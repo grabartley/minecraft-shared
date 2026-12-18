@@ -6,9 +6,13 @@
   "client": [
     "ArmorFeatureRendererMixin",
     "ClientPlayerEntityMixin",
+    "FeatureRendererMixin",
     "GeoArmorRendererMixin",
+    "HeadFeatureRendererMixin",
     "HeldItemFeatureRendererMixin",
     "HeldItemRendererMixin",
+    "LivingEntityRendererInvoker",
+    "LivingEntityRendererMixin",
     "PlayerEntityRendererMixin"
   ],
   "injectors": {

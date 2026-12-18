@@ -12,18 +12,26 @@ public final class VanillaRigSpace {
   private VanillaRigSpace() {}
 
   public static void onPart(final MatrixStack stack, final ModelPart part) {
-    part.rotate(stack);
-    stack.translate(-part.pivotX / PIXEL, -part.pivotY / PIXEL, -part.pivotZ / PIXEL);
+    alongPart(stack, part);
     toRig(stack);
   }
 
   public static void besidePart(final MatrixStack stack, final ModelPart part) {
+    withPart(stack, part);
+    toRig(stack);
+  }
+
+  public static void alongPart(final MatrixStack stack, final ModelPart part) {
+    part.rotate(stack);
+    stack.translate(-part.pivotX / PIXEL, -part.pivotY / PIXEL, -part.pivotZ / PIXEL);
+  }
+
+  public static void withPart(final MatrixStack stack, final ModelPart part) {
     final ModelTransform rest = part.getDefaultTransform();
     stack.translate(
         (part.pivotX - rest.pivotX) / PIXEL,
         (part.pivotY - rest.pivotY) / PIXEL,
         (part.pivotZ - rest.pivotZ) / PIXEL);
-    toRig(stack);
   }
 
   private static void toRig(final MatrixStack stack) {

@@ -13,10 +13,11 @@ public record PieceShape(Vector3f centre, float halfDepth) {
     final Vector3f min = new Vector3f(Float.MAX_VALUE);
     final Vector3f max = new Vector3f(-Float.MAX_VALUE);
     grow(root, skip, min, max);
-    if (min.x > max.x) {
-      return new PieceShape(new Vector3f(), 0.0F);
-    }
-    return new PieceShape(new Vector3f(min).add(max).mul(0.5F), (max.z - min.z) / 2.0F);
+    return of(min.x > max.x ? LimbMesh.Bounds.EMPTY : new LimbMesh.Bounds(min, max));
+  }
+
+  public static PieceShape of(final LimbMesh.Bounds bounds) {
+    return new PieceShape(bounds.centre(), (bounds.max().z() - bounds.min().z()) / 2.0F);
   }
 
   private static void grow(

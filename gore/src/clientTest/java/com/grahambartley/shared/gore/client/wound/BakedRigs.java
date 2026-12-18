@@ -1,5 +1,7 @@
 package com.grahambartley.shared.gore.client.wound;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,6 +34,14 @@ final class BakedRigs {
             Files.readString(ENTITY_GEO.resolve(rig + ".geo.json")), Model.class);
     return BakedModelFactory.getForNamespace("grahambartley_gore")
         .constructGeoModel(GeometryTree.fromModel(model));
+  }
+
+  static RigBody body(final String rig) throws IOException {
+    return RigBody.CODEC
+        .parse(
+            JsonOps.INSTANCE,
+            JsonParser.parseString(Files.readString(RIG_BODIES.resolve(rig + ".json"))))
+        .getOrThrow();
   }
 
   static GeoBone bone(final BakedGeoModel model, final String name) {

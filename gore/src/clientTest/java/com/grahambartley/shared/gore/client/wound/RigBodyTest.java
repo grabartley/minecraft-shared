@@ -3,11 +3,8 @@ package com.grahambartley.shared.gore.client.wound;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.JsonParser;
 import com.grahambartley.shared.gore.body.BodyPart;
-import com.mojang.serialization.JsonOps;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -24,14 +21,6 @@ class RigBodyTest {
     return BakedRigs.MAIMABLE;
   }
 
-  private static RigBody read(final String rig) throws IOException {
-    return RigBody.CODEC
-        .parse(
-            JsonOps.INSTANCE,
-            JsonParser.parseString(Files.readString(BakedRigs.RIG_BODIES.resolve(rig + ".json"))))
-        .getOrThrow();
-  }
-
   private static boolean under(final GeoBone bone, final String ancestor) {
     for (GeoBone at = bone.getParent(); at != null; at = at.getParent()) {
       if (at.getName().equals(ancestor)) {
@@ -45,7 +34,7 @@ class RigBodyTest {
   @MethodSource("rigs")
   @DisplayName("every rig that can lose a part maps all five parts to bones it really has")
   void mapsEveryPart(final String rig) throws IOException {
-    final RigBody body = read(rig);
+    final RigBody body = BakedRigs.body(rig);
     final BakedGeoModel model = BakedRigs.load(rig);
     assertEquals(Set.of(BodyPart.values()), body.parts().keySet());
     body.parts()
@@ -68,7 +57,7 @@ class RigBodyTest {
   @DisplayName("every wound and cut piece of a rig has something to draw")
   void piecesHaveCubes(final String rig) throws IOException {
     final BakedGeoModel model = BakedRigs.load(rig);
-    for (final RigPart part : read(rig).parts().values()) {
+    for (final RigPart part : BakedRigs.body(rig).parts().values()) {
       assertTrue(!BakedRigs.bone(model, part.wound()).getCubes().isEmpty(), part.wound());
       assertTrue(
           BakedRigs.bone(model, part.cut()).getChildBones().stream()
@@ -89,14 +78,14 @@ class RigBodyTest {
   void owner(final String bone, final String part) throws IOException {
     assertEquals(
         part.isEmpty() ? Optional.empty() : Optional.of(BodyPart.valueOf(part)),
-        read("player_wide").owner(bone).map(java.util.Map.Entry::getKey));
+        BakedRigs.body("player_wide").owner(bone).map(java.util.Map.Entry::getKey));
   }
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("rigs")
   @DisplayName("a rig names each of its wound bones once")
   void namesAreUnique(final String rig) throws IOException {
-    final RigBody body = read(rig);
+    final RigBody body = BakedRigs.body(rig);
     final Set<String> names =
         body.parts().values().stream()
             .flatMap(part -> java.util.stream.Stream.of(part.bone(), part.wound(), part.cut()))
@@ -108,7 +97,7 @@ class RigBodyTest {
   @MethodSource("rigs")
   @DisplayName("every armour anchor a rig names is a bone it really has, outside every part")
   void anchorsAreBones(final String rig) throws IOException {
-    final RigBody body = read(rig);
+    final RigBody body = BakedRigs.body(rig);
     final BakedGeoModel model = BakedRigs.load(rig);
     assertTrue(!body.anchors().isEmpty(), rig);
     for (final String anchor : body.anchors()) {

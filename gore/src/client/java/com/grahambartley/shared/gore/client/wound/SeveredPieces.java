@@ -28,9 +28,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
-import software.bernie.geckolib.cache.GeckoLibCache;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
 
 public final class SeveredPieces {
 
@@ -101,21 +98,14 @@ public final class SeveredPieces {
   private static void spawn(
       final ClientWorld world, final LivingEntity living, final BodyPart part, final long now) {
     final Optional<WoundLook> look = WoundLook.ofPiece(GoreOptions.level());
-    final Optional<RigSource> source = RigSource.of(living);
-    if (source.isEmpty()
-        || !PieceThrow.thrown(
-            look.isPresent(),
-            living.isInvisible(),
-            GoreClientEvents.BODY_HIDDEN.invoker().hidden(living))) {
+    if (!PieceThrow.thrown(
+        look.isPresent(),
+        living.isInvisible(),
+        GoreClientEvents.BODY_HIDDEN.invoker().hidden(living))) {
       return;
     }
-    final RigBody rig = RigBodies.of(source.get().geo());
-    final BakedGeoModel model = GeckoLibCache.getBakedModels().get(source.get().geo());
-    final Optional<GeoBone> bone =
-        model == null
-            ? Optional.empty()
-            : rig.part(part).flatMap(found -> model.getBone(found.bone()));
-    if (bone.isEmpty()) {
+    final Optional<PieceModel> model = PieceModels.of(living, part);
+    if (model.isEmpty()) {
       return;
     }
     final Random random = world.random;
@@ -127,12 +117,10 @@ public final class SeveredPieces {
             living.getVelocity());
     PIECES.add(
         new SeveredPiece(
-            source.get(),
-            part,
+            model.get(),
             look.get(),
             GoreClientEvents.PIECE_FATE.invoker().fate(living, PieceFate.FADES),
             living.bodyYaw,
-            PieceShape.of(bone.get(), b -> rig.anchor(b.getName())),
             PieceFlight.thrown(
                 WoundBleeds.site(world, living, part),
                 out,
@@ -165,7 +153,9 @@ public final class SeveredPieces {
                   ground ->
                       OptionalDouble.of(
                           PieceEnd.rest(
-                              ground.y, piece.shape().halfDepth(), piece.source().scale().width())))
+                              ground.y,
+                              piece.model().shape().halfDepth(),
+                              piece.model().scale().width())))
               .orElse(OptionalDouble.empty());
       piece.advance(
           flight.step(
@@ -177,7 +167,7 @@ public final class SeveredPieces {
   }
 
   private static double rest(final SeveredPiece piece) {
-    return piece.shape().halfDepth() * piece.source().scale().width();
+    return piece.model().shape().halfDepth() * piece.model().scale().width();
   }
 
   private static boolean solid(final ClientWorld world, final Vec3d at) {

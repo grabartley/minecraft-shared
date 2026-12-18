@@ -1,33 +1,25 @@
 package com.grahambartley.shared.gore.client.wound;
 
-import com.grahambartley.shared.gore.body.BodyPart;
-
 public final class SeveredPiece {
 
-  private final RigSource source;
-  private final BodyPart part;
+  private final PieceModel model;
   private final WoundLook look;
   private final PieceFate fate;
   private final float yaw;
-  private final PieceShape shape;
   private PieceFlight flight;
   private PieceFlight last;
   private int age;
 
   SeveredPiece(
-      final RigSource source,
-      final BodyPart part,
+      final PieceModel model,
       final WoundLook look,
       final PieceFate fate,
       final float yaw,
-      final PieceShape shape,
       final PieceFlight flight) {
-    this.source = source;
-    this.part = part;
+    this.model = model;
     this.look = look;
     this.fate = fate;
     this.yaw = yaw;
-    this.shape = shape;
     this.flight = flight;
     this.last = flight;
   }
@@ -38,12 +30,8 @@ public final class SeveredPiece {
     age++;
   }
 
-  RigSource source() {
-    return source;
-  }
-
-  BodyPart part() {
-    return part;
+  PieceModel model() {
+    return model;
   }
 
   WoundLook look() {
@@ -56,10 +44,6 @@ public final class SeveredPiece {
 
   float yaw() {
     return yaw;
-  }
-
-  PieceShape shape() {
-    return shape;
   }
 
   PieceFlight flight() {

@@ -5,46 +5,54 @@ import com.grahambartley.shared.gore.body.BodyState;
 import com.grahambartley.shared.gore.body.LimbCondition;
 import java.util.function.Predicate;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.client.render.entity.model.PlayerEntityModel;
 
 public final class LostLimbs {
 
   private LostLimbs() {}
 
   public static void hide(final BipedEntityModel<?> model, final BodyState body) {
-    hideWhere(model, body, body::missing);
+    hide(HumanoidParts.biped(model), body, new PartChanges());
   }
 
   public static void hideNotWhole(final BipedEntityModel<?> model, final BodyState body) {
-    hideWhere(model, body, part -> body.condition(part) != LimbCondition.WHOLE);
+    hideWhere(
+        HumanoidParts.biped(model),
+        body,
+        part -> body.condition(part) != LimbCondition.WHOLE,
+        new PartChanges());
+  }
+
+  public static void hide(
+      final HumanoidParts parts, final BodyState body, final PartChanges changes) {
+    hideWhere(parts, body, body::missing, changes);
   }
 
   private static void hideWhere(
-      final BipedEntityModel<?> model, final BodyState body, final Predicate<BodyPart> gone) {
+      final HumanoidParts parts,
+      final BodyState body,
+      final Predicate<BodyPart> gone,
+      final PartChanges changes) {
     if (body.whole()) {
       return;
     }
-    if (gone.test(BodyPart.HEAD)) {
-      model.head.visible = false;
-      model.hat.visible = false;
+    for (final BodyPart part : BodyPart.values()) {
+      if (gone.test(part)) {
+        changes.show(parts.limb(part), false);
+        parts.layers(part).forEach(layer -> changes.show(layer, false));
+      }
     }
-    if (gone.test(BodyPart.RIGHT_ARM)) {
-      model.rightArm.visible = false;
-    }
-    if (gone.test(BodyPart.LEFT_ARM)) {
-      model.leftArm.visible = false;
-    }
-    if (gone.test(BodyPart.RIGHT_LEG)) {
-      model.rightLeg.visible = false;
-    }
-    if (gone.test(BodyPart.LEFT_LEG)) {
-      model.leftLeg.visible = false;
-    }
-    if (model instanceof PlayerEntityModel<?> player) {
-      player.rightSleeve.visible &= player.rightArm.visible;
-      player.leftSleeve.visible &= player.leftArm.visible;
-      player.rightPants.visible &= player.rightLeg.visible;
-      player.leftPants.visible &= player.leftLeg.visible;
-    }
+    parts
+        .crossedArms()
+        .filter(
+            arms -> arms.visible && (gone.test(BodyPart.RIGHT_ARM) || gone.test(BodyPart.LEFT_ARM)))
+        .ifPresent(
+            arms -> {
+              changes.show(arms, false);
+              for (final BodyPart arm : new BodyPart[] {BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM}) {
+                if (!gone.test(arm)) {
+                  changes.show(parts.limb(arm), true);
+                }
+              }
+            });
   }
 }

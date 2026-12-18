@@ -1,33 +1,29 @@
 package com.grahambartley.shared.gore.client.body;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.gore.body.BodyPart;
 import com.grahambartley.shared.gore.body.BodyState;
-import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.render.entity.model.EntityModelPartNames;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import net.minecraft.client.render.entity.model.ZombieEntityModel;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.ZombieEntity;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class LostLimbsTest {
 
-  private static PlayerEntityModel<LivingEntity> player() {
-    final ModelPart root =
-        TexturedModelData.of(PlayerEntityModel.getTexturedModelData(Dilation.NONE, false), 64, 64)
-            .createModel();
-    return new PlayerEntityModel<>(root, false);
-  }
-
   @ParameterizedTest(name = "{0}")
   @EnumSource(BodyPart.class)
   @DisplayName("a lost part hides its piece of the plain player model and nothing else")
   void hidesPlayerModel(final BodyPart lost) {
-    final PlayerEntityModel<LivingEntity> model = player();
+    final PlayerEntityModel<LivingEntity> model = TestModels.player();
     model.setVisible(true);
     LostLimbs.hide(model, BodyState.WHOLE.cut(lost, 0L, 0));
     assertEquals(lost != BodyPart.HEAD, model.head.visible, "head");
@@ -50,17 +46,83 @@ class LostLimbsTest {
       names = {"RIGHT_ARM", "LEFT_ARM", "RIGHT_LEG", "LEFT_LEG"})
   @DisplayName("a replaced limb hides the flesh limb only where the replacement is drawn instead")
   void replacedHidesOnlyThePlayerLimb(final BodyPart part) {
-    final PlayerEntityModel<LivingEntity> hidden = player();
+    final PlayerEntityModel<LivingEntity> hidden = TestModels.player();
     hidden.setVisible(true);
     LostLimbs.hideNotWhole(hidden, BodyState.WHOLE.fit(part, 0L));
     assertEquals(part != BodyPart.RIGHT_ARM, hidden.rightArm.visible, "right arm");
     assertEquals(part != BodyPart.LEFT_ARM, hidden.leftArm.visible, "left arm");
     assertEquals(part != BodyPart.RIGHT_LEG, hidden.rightLeg.visible, "right leg");
     assertEquals(part != BodyPart.LEFT_LEG, hidden.leftLeg.visible, "left leg");
-    final PlayerEntityModel<LivingEntity> armour = player();
+    final PlayerEntityModel<LivingEntity> armour = TestModels.player();
     armour.setVisible(true);
     LostLimbs.hide(armour, BodyState.WHOLE.fit(part, 0L));
     assertTrue(armour.rightArm.visible && armour.leftArm.visible);
     assertTrue(armour.rightLeg.visible && armour.leftLeg.visible);
+  }
+
+  @Test
+  @DisplayName("the changes made to hide a lost part are all undone by restore")
+  void restoresMob() {
+    final ZombieEntityModel<ZombieEntity> zombie = TestModels.zombie();
+    final PartChanges changes = new PartChanges();
+    LostLimbs.hide(
+        HumanoidParts.biped(zombie),
+        BodyState.WHOLE.cut(BodyPart.HEAD, 0L, 0).cut(BodyPart.LEFT_LEG, 0L, 0),
+        changes);
+    assertFalse(zombie.head.visible || zombie.hat.visible || zombie.leftLeg.visible);
+    changes.restore();
+    assertTrue(zombie.head.visible && zombie.hat.visible && zombie.leftLeg.visible);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = BodyPart.class,
+      names = {"RIGHT_ARM", "LEFT_ARM"})
+  @DisplayName("an illager with crossed arms that loses one shows the other arm on its own")
+  void uncrossesArms(final BodyPart lost) {
+    final ModelPart root = TestModels.illager().getPart();
+    final ModelPart crossed = root.getChild(EntityModelPartNames.ARMS);
+    final ModelPart right = root.getChild(EntityModelPartNames.RIGHT_ARM);
+    final ModelPart left = root.getChild(EntityModelPartNames.LEFT_ARM);
+    crossed.visible = true;
+    right.visible = false;
+    left.visible = false;
+    final PartChanges changes = new PartChanges();
+    LostLimbs.hide(HumanoidParts.illager(root), BodyState.WHOLE.cut(lost, 0L, 0), changes);
+    assertFalse(crossed.visible, "crossed arms");
+    assertEquals(lost != BodyPart.RIGHT_ARM, right.visible, "right arm");
+    assertEquals(lost != BodyPart.LEFT_ARM, left.visible, "left arm");
+    changes.restore();
+    assertTrue(crossed.visible);
+    assertFalse(right.visible || left.visible);
+  }
+
+  @Test
+  @DisplayName("an illager with its arms apart only hides the lost arm")
+  void armsApart() {
+    final ModelPart root = TestModels.illager().getPart();
+    final ModelPart crossed = root.getChild(EntityModelPartNames.ARMS);
+    crossed.visible = false;
+    LostLimbs.hide(
+        HumanoidParts.illager(root),
+        BodyState.WHOLE.cut(BodyPart.LEFT_ARM, 0L, 0),
+        new PartChanges());
+    assertFalse(crossed.visible);
+    assertTrue(root.getChild(EntityModelPartNames.RIGHT_ARM).visible);
+    assertFalse(root.getChild(EntityModelPartNames.LEFT_ARM).visible);
+  }
+
+  @Test
+  @DisplayName("an illager that loses a leg keeps its arms crossed")
+  void keepsCrossedArms() {
+    final ModelPart root = TestModels.illager().getPart();
+    final ModelPart crossed = root.getChild(EntityModelPartNames.ARMS);
+    crossed.visible = true;
+    LostLimbs.hide(
+        HumanoidParts.illager(root),
+        BodyState.WHOLE.cut(BodyPart.RIGHT_LEG, 0L, 0),
+        new PartChanges());
+    assertTrue(crossed.visible);
+    assertFalse(root.getChild(EntityModelPartNames.RIGHT_LEG).visible);
   }
 }

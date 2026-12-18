@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gore.client.wound;
 
 import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.client.body.HumanoidParts;
 import com.grahambartley.shared.gore.client.body.PlayerSkin;
 import java.util.Set;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -14,17 +15,19 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.cache.GeckoLibCache;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
 
 public final class PlayerWoundFeature
     extends FeatureRenderer<
         AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
+
+  private final HumanoidParts parts;
 
   public PlayerWoundFeature(
       final FeatureRendererContext<
               AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>>
           context) {
     super(context);
+    this.parts = HumanoidParts.biped(context.getModel());
   }
 
   @Override
@@ -57,49 +60,23 @@ public final class PlayerWoundFeature
           .flatMap(RigPart::stump)
           .flatMap(model::getBone)
           .ifPresent(
-              stump -> drawAt(matrices, vertexConsumers, skinLayer, part, stump, light, overlay));
+              stump -> {
+                matrices.push();
+                WoundSlabs.inRig(matrices, parts, part);
+                GeoCubes.draw(
+                    matrices, stump, vertexConsumers.getBuffer(skinLayer), light, overlay, -1);
+                matrices.pop();
+              });
     }
-    WoundedRigs.looks(player)
-        .forEach(
-            (look, parts) -> {
-              final RenderLayer layer = RenderLayer.getEntityCutoutNoCull(look.texture());
-              parts.forEach(
-                  part ->
-                      body.part(part)
-                          .flatMap(rig -> model.getBone(rig.wound()))
-                          .ifPresent(
-                              wound ->
-                                  drawAt(
-                                      matrices,
-                                      vertexConsumers,
-                                      layer,
-                                      part,
-                                      wound,
-                                      light,
-                                      overlay)));
-            });
-  }
-
-  private void drawAt(
-      final MatrixStack matrices,
-      final VertexConsumerProvider vertexConsumers,
-      final RenderLayer layer,
-      final BodyPart part,
-      final GeoBone bone,
-      final int light,
-      final int overlay) {
-    matrices.push();
-    anchor(matrices, part);
-    GeoCubes.draw(matrices, bone, vertexConsumers.getBuffer(layer), light, overlay, -1);
-    matrices.pop();
-  }
-
-  private void anchor(final MatrixStack matrices, final BodyPart part) {
-    final PlayerEntityModel<AbstractClientPlayerEntity> model = getContextModel();
-    switch (VanillaAnchor.of(part)) {
-      case BODY -> VanillaRigSpace.onPart(matrices, model.body);
-      case RIGHT_LEG -> VanillaRigSpace.besidePart(matrices, model.rightLeg);
-      case LEFT_LEG -> VanillaRigSpace.besidePart(matrices, model.leftLeg);
-    }
+    WoundSlabs.draw(
+        matrices,
+        vertexConsumers,
+        player,
+        parts,
+        model,
+        body,
+        part -> LimbFit.NONE,
+        light,
+        overlay);
   }
 }
