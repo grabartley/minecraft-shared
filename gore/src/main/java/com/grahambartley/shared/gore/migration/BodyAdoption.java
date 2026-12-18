@@ -9,7 +9,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
-import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -52,8 +51,7 @@ public final class BodyAdoption {
       return false;
     }
     boolean removed = false;
-    for (final RegistryEntry<EntityAttribute> attribute :
-        Registries.ATTRIBUTE.streamEntries().toList()) {
+    for (final RegistryEntry<EntityAttribute> attribute : LimbPenalties.attributes()) {
       final EntityAttributeInstance instance = entity.getAttributeInstance(attribute);
       if (instance != null) {
         for (final Identifier id : modifiers) {

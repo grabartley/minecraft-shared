@@ -10,7 +10,7 @@ public final class Hits {
   public static void register() {
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
         (entity, source, base, taken, blocked) -> {
-          if (blocked || taken <= 0.0F || entity.getWorld().isClient()) {
+          if (blocked || taken <= 0.0F) {
             return;
           }
           final Blow blow = BlowReading.read(source, entity);

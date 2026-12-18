@@ -3,6 +3,8 @@ package com.grahambartley.shared.gore.limb;
 import com.grahambartley.shared.gore.Gore;
 import com.grahambartley.shared.gore.api.GoreEvents;
 import com.grahambartley.shared.gore.body.Bodies;
+import java.util.List;
+import java.util.function.ToDoubleFunction;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -21,6 +23,40 @@ public final class LimbPenalties {
   public static final Identifier CLUMSIER = Gore.id("lost_limb_attack_speed");
   public static final Identifier NEARER = Gore.id("lost_limb_reach");
   public static final Identifier CLAMBER = Gore.id("lost_limb_step");
+
+  private record Penalty(
+      RegistryEntry<EntityAttribute> attribute,
+      Identifier id,
+      ToDoubleFunction<LimbCost> value,
+      Operation operation) {}
+
+  private static final List<Penalty> PENALTIES =
+      List.of(
+          new Penalty(
+              EntityAttributes.GENERIC_MOVEMENT_SPEED,
+              SLOWER,
+              LimbCost::movementSpeed,
+              Operation.ADD_MULTIPLIED_TOTAL),
+          new Penalty(
+              EntityAttributes.GENERIC_JUMP_STRENGTH,
+              LOWER,
+              LimbCost::jumpStrength,
+              Operation.ADD_MULTIPLIED_TOTAL),
+          new Penalty(
+              EntityAttributes.GENERIC_ATTACK_SPEED,
+              CLUMSIER,
+              LimbCost::attackSpeed,
+              Operation.ADD_MULTIPLIED_TOTAL),
+          new Penalty(
+              EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE,
+              NEARER,
+              LimbCost::reach,
+              Operation.ADD_MULTIPLIED_TOTAL),
+          new Penalty(
+              EntityAttributes.GENERIC_STEP_HEIGHT,
+              CLAMBER,
+              LimbCost::stepHeight,
+              Operation.ADD_VALUE));
 
   private LimbPenalties() {}
 
@@ -41,38 +77,20 @@ public final class LimbPenalties {
     return loss > 0.0 ? attack.contract(loss, 0.0, loss) : attack;
   }
 
+  public static List<RegistryEntry<EntityAttribute>> attributes() {
+    return PENALTIES.stream().map(Penalty::attribute).toList();
+  }
+
   public static void apply(final LivingEntity entity) {
     final LimbCost cost = cost(entity);
-    set(
-        entity,
-        EntityAttributes.GENERIC_MOVEMENT_SPEED,
-        SLOWER,
-        cost.movementSpeed(),
-        Operation.ADD_MULTIPLIED_TOTAL);
-    set(
-        entity,
-        EntityAttributes.GENERIC_JUMP_STRENGTH,
-        LOWER,
-        cost.jumpStrength(),
-        Operation.ADD_MULTIPLIED_TOTAL);
-    set(
-        entity,
-        EntityAttributes.GENERIC_ATTACK_SPEED,
-        CLUMSIER,
-        cost.attackSpeed(),
-        Operation.ADD_MULTIPLIED_TOTAL);
-    set(
-        entity,
-        EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE,
-        NEARER,
-        cost.reach(),
-        Operation.ADD_MULTIPLIED_TOTAL);
-    set(
-        entity,
-        EntityAttributes.GENERIC_STEP_HEIGHT,
-        CLAMBER,
-        cost.stepHeight(),
-        Operation.ADD_VALUE);
+    for (final Penalty penalty : PENALTIES) {
+      set(
+          entity,
+          penalty.attribute(),
+          penalty.id(),
+          penalty.value().applyAsDouble(cost),
+          penalty.operation());
+    }
     if (!cost.sprint() && entity.isSprinting()) {
       entity.setSprinting(false);
     }

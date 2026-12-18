@@ -9,6 +9,7 @@ import com.grahambartley.shared.gore.spray.Sprays;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -28,7 +29,14 @@ public final class Bodies {
 
   private Bodies() {}
 
-  public static void register() {}
+  public static void register() {
+    ServerPlayerEvents.COPY_FROM.register(
+        (oldPlayer, newPlayer, alive) -> {
+          if (!alive) {
+            keep(newPlayer, state(oldPlayer).afterDeath());
+          }
+        });
+  }
 
   public static BodyState state(final LivingEntity entity) {
     return entity.getAttachedOrElse(TYPE, BodyState.WHOLE);

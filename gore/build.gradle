@@ -1,9 +1,12 @@
-description = 'Body state, hit zones, severing, bleeding, wounds, crawling and splatter.'
+description = 'Body state, hit zones, lost limbs, bleeding, wounds, crawling, blood, the gore level option and the body data formats.'
 
 repositories {
 	maven {
 		name = 'GeckoLib'
 		url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+		content {
+			includeGroup 'software.bernie.geckolib'
+		}
 	}
 }
 

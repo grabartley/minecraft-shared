@@ -1,5 +1,6 @@
 package com.grahambartley.shared.gore.mixin;
 
+import com.grahambartley.shared.gore.body.Bodies;
 import com.grahambartley.shared.gore.limb.HandLimits;
 import com.grahambartley.shared.gore.limb.HandRules;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -23,6 +24,8 @@ abstract class AbstractSkeletonEntityMixin {
 
   @Unique private boolean grahambartleyGore$aiming;
 
+  @Unique private boolean grahambartleyGore$hadBody;
+
   @WrapOperation(
       method = "updateAttackType",
       at =
@@ -38,6 +41,11 @@ abstract class AbstractSkeletonEntityMixin {
   @Inject(method = "tickMovement", at = @At("HEAD"))
   private void grahambartleyGore$changeStanceWhenTheBodyChanges(final CallbackInfo ci) {
     final AbstractSkeletonEntity self = self();
+    final boolean hadBody = grahambartleyGore$hadBody;
+    grahambartleyGore$hadBody = self.hasAttached(Bodies.TYPE);
+    if (!grahambartleyGore$hadBody && !hadBody) {
+      return;
+    }
     if (!self.getWorld().isClient()
         && HandRules.changesStance(
             grahambartleyGore$aiming,

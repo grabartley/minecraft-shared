@@ -31,15 +31,14 @@ public final class Severing {
 
   public static void onHit(
       final LivingEntity victim, final DamageSource source, final Blow blow, final float taken) {
-    if (victim.getWorld().isClient()
-        || !SeverRules.severs(
-            GoreSettingsStore.current(),
-            victim(victim),
-            blow,
-            source.getAttacker() instanceof PlayerEntity,
-            pvp(victim),
-            taken,
-            victim.getRandom().nextDouble())) {
+    if (!SeverRules.severs(
+        GoreSettingsStore.current(),
+        victim(victim),
+        blow,
+        source.getAttacker() instanceof PlayerEntity,
+        pvp(victim),
+        taken,
+        victim.getRandom().nextDouble())) {
       return;
     }
     final DynamicRegistryManager registries = victim.getWorld().getRegistryManager();

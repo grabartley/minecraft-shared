@@ -1,5 +1,5 @@
 {
-  "commands.grahambartley_gore.body.unknown_part": "%s — это не конечность, которую можно отсечь",
+  "commands.grahambartley_gore.body.unknown_part": "%s: это не конечность, которую можно отсечь",
   "commands.grahambartley_gore.body.cut": "Отсечена часть тела у %s тел",
   "commands.grahambartley_gore.body.restored": "Целыми стали %s тел",
   "commands.grahambartley_gore.body.none": "Ни одно тело не изменилось",

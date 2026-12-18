@@ -48,9 +48,6 @@ public final class Sprays {
   }
 
   public static void onHit(final LivingEntity entity, final DamageSource source, final Blow blow) {
-    if (entity.getWorld().isClient()) {
-      return;
-    }
     final Optional<Spray> sprayed =
         GoreEvents.SPRAY
             .invoker()

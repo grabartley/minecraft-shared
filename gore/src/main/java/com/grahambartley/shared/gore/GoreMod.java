@@ -15,7 +15,6 @@ import com.grahambartley.shared.gore.sever.Hits;
 import com.grahambartley.shared.gore.spray.Sprays;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 
@@ -34,12 +33,6 @@ public final class GoreMod implements ModInitializer {
     WoundSearing.register();
     HandLimits.register();
     ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> BodyAdoption.onLoad(entity));
-    ServerPlayerEvents.COPY_FROM.register(
-        (oldPlayer, newPlayer, alive) -> {
-          if (!alive) {
-            Bodies.keep(newPlayer, Bodies.state(oldPlayer).afterDeath());
-          }
-        });
     CommandRegistrationCallback.EVENT.register(
         (dispatcher, registries, environment) -> GoreCommand.register(dispatcher));
     ServerLifecycleEvents.SERVER_STARTING.register(GoreSettingsStore::load);

@@ -48,7 +48,7 @@ A part that comes off sprays blood, throws the piece, plays a cut sound and open
 
 ### Bleeding
 
-A fresh wound bleeds for `bleedSeconds`, losing 1 health every `bleedPulseSeconds`. Bleeding never takes a body below 2 health, so it weakens but does not kill on its own. A player stops the bleeding by using an item in `grahambartley_gore:sears_wounds` (a torch, a soul torch or flint and steel), which costs up to 2 health, never below 1, and one point of the item's durability.
+A fresh wound bleeds for `bleedSeconds`, losing 1 health every `bleedPulseSeconds`. Bleeding never takes a body below 2 health, so it weakens but does not kill on its own. A player stops the bleeding by using an item in `grahambartley_gore:sears_wounds` (a torch, a soul torch or flint and steel), which costs up to 2 health, never below 1. Flint and steel also loses one point of durability. Torches have no durability and are not used up.
 
 Entity types in `grahambartley_gore:bloodless` never bleed or spray blood. By default these are skeletons, armour stands, the wither, iron and snow golems, blazes, breezes, slimes, magma cubes, vexes, allays and shulkers.
 
@@ -56,11 +56,13 @@ Entity types in `grahambartley_gore:bloodless` never bleed or spray blood. By de
 
 Lost parts cost the body speed, jump, attack speed, reach and step height, through five attribute modifiers, `grahambartley_gore:lost_limb_speed`, `_jump`, `_attack_speed`, `_reach` and `_step`. The costs come from the [limb costs](#limb-costs) data. A body that is flying with an elytra, or that a mod says is aloft, pays no leg costs.
 
-A lost arm drops what its hand held. A mob drops it only when it could drop that item on death, so a mob's spawn gear is not handed out. A player who loses the main arm moves the off hand's item into the main hand and fights with the other arm. A body with one arm holds nothing in its off hand: a player's off hand item goes back to the inventory, or to the ground when there is no room. A body cannot use an item in `grahambartley_gore:two_handed` (a bow or crossbow by default) unless it has both arms and at least one leg. Eating and drinking still work. A mob with no arms cannot attack, unless its body rule says `bites_without_arms` and it still has a head.
+A lost arm drops what its hand held. A mob drops it only when it could drop that item on death, so a mob's spawn gear is not handed out. A player who loses the main arm moves the off hand's item into the main hand and fights with the other arm. A body with one arm holds nothing in its off hand: a player's off hand item goes back to the inventory, or to the ground when there is no room. A body cannot use an item in `grahambartley_gore:two_handed` (a bow or crossbow by default) unless it has both arms and at least one leg. This holds for players and for vanilla mobs that shoot a bow or crossbow, such as skeletons, strays, pillagers and piglins. Eating and drinking still work. A mob with no arms cannot attack, unless its body rule says `bites_without_arms` and it still has a head.
 
 ### Crawling
 
 A body with no legs crawls: it lies low, at most 0.6 blocks tall, and cannot sprint. It stands again when it is whole and has room. A crawling body cannot ride a living mount. A body that is aloft does not crawl.
+
+A body with one leg hobbles. `Hobbling.of(entity, limbSwing)` says which leg it stands on and whether it stands still, walks or flinches from a hit, or nothing when it does not hobble. It does not hobble when it is aloft, riding, or not standing upright. `Gait.of(limbSwing)` says whether a body is still, walking or running, and `HobbleRules` holds the same rule for a mod to test without an entity. The module only says how the body moves. Each mod plays its own GeckoLib animation for it, as Nightborn's `HobbleClip` does, since the clips belong to the mod's models.
 
 ## Data Files
 
@@ -141,7 +143,7 @@ The module adds its bleeding and searing damage types to the vanilla tags that l
 | Event | Use |
 | --- | --- |
 | `STAGGERED` | Say a body is staggered, so it can lose parts before it is badly hurt. Nightborn's held and stunned bodies |
-| `BLOW` | Change how a blow reads: severing, barred, or a shot. Nightborn's hunting knife, bite and stake. It runs once for each hit that does damage |
+| `BLOW` | Change how a blow reads: severing, barred, or a shot. Nightborn's hunting knife, bite and stake. It runs once for each hit that does damage, and once on death |
 | `BLEEDS` | Say a body bleeds or not, over the `bloodless` tag. A vampire always bleeds |
 | `BLEED_TICKS` | Change how long a new wound bleeds. A vampire's wound bleeds for 20 seconds |
 | `BLEED_PULSE` | Handle a bleed pulse instead of the health loss. A vampire loses blood instead |
@@ -169,6 +171,59 @@ A mod also calls the module directly:
 | `SIGN_TEXT` | Change the text on a lost part's sign. Nightborn's time left to regrow |
 
 The module draws a column of signs on the HUD for bleeding and each lost part. A mod that draws its own sign column calls `GoreSigns.handOver()` and reads `GoreSigns.of(player)` instead.
+
+These parts of the module are public for a mod's own code:
+
+| Code | Use |
+| --- | --- |
+| `BodyState.takeOff`, `withParts`, `limbsLost` and `LostPart.regrowing` | Nightborn's silver limbs, regrowth and mob brain |
+| `HandRules.grip` and `holdsOffHand` | Nightborn's hunter tactics |
+| `SplatterLook.of`, `apply`, `tinted` and `redrawNeeded` | Nightborn's splatter model and settings screen |
+| `GoreLevel.OPTION_KEY` and `TOOLTIP_KEY` | The gore option's name and tooltip in Nightborn's and HeistCraft's settings screens |
+| `WoundedRigs`, `WoundLayer`, `LimbLayer`, `DrawScale` and `PieceScale` | Drawing lost parts on a mod's own models, below |
+
+## Drawing Lost Parts On A Mod's Own Models
+
+The module draws lost parts itself on players and on vanilla mobs built on the biped or illager model, such as zombies, husks, drowned, skeletons, piglins, vindicators, pillagers and evokers. It hides the lost part with its outer layer, its armour, what its hand holds and what its head wears, draws the stump with its wound, and throws the piece. Mobs built on the villager model, such as villagers, witches and wandering traders, draw both arms as one part, so the module draws no lost parts on them.
+
+A mod draws lost parts on its own GeckoLib model in four steps.
+
+1. Add a client resource `assets/<namespace>/grahambartley_gore/rig_body/<geo>.json`, named after the model's `geo/entity/<geo>.geo.json`. It maps the model's bones to body parts and says where the wounds sit. The module's own `player_wide.json` and `player_slim.json` are full examples.
+2. In the renderer's `renderCubesOfBone`, draw a bone's cubes only when `WoundedRigs.drawsCubes(entity, geo, bone)` is true, so a lost part is not drawn. A model that also draws fitted or regrowing limbs first asks `WoundedRigs.drawsLimb(geo, bone, stack, buffer, light, overlay)`, which draws the bone for the limb pass and returns true when it did. Nightborn's `HunterRenderer`, `VampireRenderer` and `PlayerRigRenderer` do both. Its `RestlessDeadRenderer` only uses `drawsCubes`.
+3. Add a `WoundLayer` to the renderer for the stumps and wounds, and a `LimbLayer` for each [`LIMBS`](#hooks) pass it draws.
+4. A renderer that scales its model implements `DrawScale` and returns the scale as a `PieceScale`, so thrown pieces match the body.
+
+```json
+{
+"anchors": ["armor_head", "armor_right_arm"],
+"parts": {
+"right_arm": {
+"bone": "right_arm",
+"stump": "right_arm_stump",
+"wound": "right_arm_wound",
+"cut": "right_arm_cut"
+},
+"right_leg": {
+"bone": "right_leg",
+"stump": "right_leg_stump",
+"wound": "right_leg_wound",
+"cut": "right_leg_cut",
+"joints": ["right_shin"]
+}
+}
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `anchors` | Bones that only hold armour or items. They are never part of a thrown piece |
+| `parts` | Each body part the model can lose, by its name: `head`, `right_arm`, `left_arm`, `right_leg` or `left_leg` |
+| `bone` | The part's bone. It and its children are hidden when the part is lost, and thrown as the piece |
+| `stump` | Optional. A bone drawn only when the part is lost, such as the stub left at the shoulder |
+| `wound` | The bone drawn over the stump with the wound texture |
+| `cut` | The bone at the piece's cut end, drawn with the wound texture |
+| `limb` | Optional. The name of the matching bone in a `LIMBS` model, when it is not the part's name |
+| `joints` | Optional. Other bones that belong to the part and hide with it, such as a shin |
 
 ## Gore Level
 
@@ -212,7 +267,7 @@ GoreMigration.adoptBody(
 
 The mod stops registering that attachment itself in the same change, since adopting an id that is already registered fails at start up.
 
-The module registers the old attachment with the same format for good, so entities in unvisited chunks still load. When an entity loads, its old body moves into the module's attachment, keeping each lost part, its bleeding, its open gash and its regrow data. When the entity already has a module body, that one is kept. The old modifiers are removed and the module's own are applied. A Nightborn body saved before v0.5.0 has no gash and loads without one. Nightborn's `silver_leg` and `silver_arm` limb costs are named `replaced_leg` and `replaced_arm` here.
+The module registers the old attachment with the same format for good, so entities in unvisited chunks still load. When an entity loads, its old body moves into the module's attachment, keeping each lost part, its bleeding, its open gash and its regrow data. When the entity already has a module body, that one is kept. The old modifiers are removed from the five limb cost attributes, and the module's own are applied. A Nightborn body saved before v0.5.0 has no gash and loads without one. Nightborn's `silver_leg` and `silver_arm` limb costs are named `replaced_leg` and `replaced_arm` here.
 
 The module keeps each lost part's regrow data but never moves it on. Regrowth stays with the mod.
 
