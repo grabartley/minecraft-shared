@@ -11,6 +11,7 @@ Each module is written once here, so a system that two mods use behaves the same
 | `guns` | Yes, nested | Gun shots, falloff, spread, recoil, aiming, ammo and wear on the item, reloading, jams, cleaning, mod slots and the gun data format |
 | `gore` | Yes, nested | Body state, hit zones, severing, bleeding, wounds, crawling, splatter and the gore client option |
 | `config` | Yes, nested | The per-world server config and its operator commands |
+| `common` | Not decided yet | Code with no Minecraft classes: rules, maths and data formats, built the same for every Minecraft line |
 | `build` | No | A Gradle convention plugin, the no-comments check, Checkstyle and reusable GitHub workflows |
 | `structures-tool` | No | The structure template tools used at build time |
 
@@ -18,7 +19,11 @@ Runtime modules are small Fabric mods that a mod nests inside its own jar with L
 
 ## Using A Module
 
-Each release is a Git tag, published to this repo's Maven repository with a version such as `1.4.0+1.21.1`. A mod depends on an exact version.
+Each release is a Git tag, published to this repo's Maven repository with a version such as `1.4.0+1.21.1`. A mod's build depends on an exact version.
+
+## Design
+
+[`docs/design.md`](docs/design.md) says how the modules are built, versioned and released, and how a mod uses them. The reasons are in [ADR 0001](docs/adr/0001-one-repo-of-nested-modules-released-by-tag.md).
 
 ## Licence
 
