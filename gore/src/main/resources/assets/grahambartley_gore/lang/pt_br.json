@@ -3,6 +3,8 @@
   "commands.grahambartley_gore.body.cut": "Uma parte decepada de %s corpos",
   "commands.grahambartley_gore.body.restored": "%s corpos inteiros de novo",
   "commands.grahambartley_gore.body.none": "Nenhum corpo foi alterado",
+  "commands.grahambartley_gore.gorelevel.current": "O sangue está em %s",
+  "commands.grahambartley_gore.gorelevel.set": "Sangue definido como %s",
   "commands.grahambartley_gore.settings.value": "%s: %s",
   "commands.grahambartley_gore.settings.set": "%s definido como %s",
   "commands.grahambartley_gore.settings.reset": "%s redefinido para %s",
@@ -12,5 +14,16 @@
   "subtitles.grahambartley_gore.entity.bleeding.drip": "Sangue pinga",
   "tag.item.grahambartley_gore.sears_wounds": "Itens para cauterizar feridas",
   "tag.item.grahambartley_gore.severing_weapons": "Armas que decepam",
-  "tag.item.grahambartley_gore.two_handed": "Itens de duas mãos"
+  "tag.item.grahambartley_gore.two_handed": "Itens de duas mãos",
+  "grahambartley_gore.client.gore": "Sangue",
+  "grahambartley_gore.client.gore.full": "Completo",
+  "grahambartley_gore.client.gore.reduced": "Reduzido",
+  "grahambartley_gore.client.gore.off": "Desligado",
+  "grahambartley_gore.client.gore.tooltip": "Quanto sangue e violência você vê. Muda só a sua própria tela, nunca o mundo.",
+  "grahambartley_gore.bleeding.sign": "Sangrando",
+  "grahambartley_gore.lost_part.sign.right_arm": "Braço direito perdido",
+  "grahambartley_gore.lost_part.sign.left_arm": "Braço esquerdo perdido",
+  "grahambartley_gore.lost_part.sign.right_leg": "Perna direita perdida",
+  "grahambartley_gore.lost_part.sign.left_leg": "Perna esquerda perdida",
+  "grahambartley_gore.lost_part.sign.head": "Sem cabeça"
 }

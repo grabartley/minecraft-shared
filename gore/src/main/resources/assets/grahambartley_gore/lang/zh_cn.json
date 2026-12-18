@@ -3,6 +3,8 @@
   "commands.grahambartley_gore.body.cut": "已为 %s 个身体砍下一个部位",
   "commands.grahambartley_gore.body.restored": "已让 %s 个身体恢复完整",
   "commands.grahambartley_gore.body.none": "没有身体被改变",
+  "commands.grahambartley_gore.gorelevel.current": "血腥效果当前为%s",
+  "commands.grahambartley_gore.gorelevel.set": "血腥效果已设为%s",
   "commands.grahambartley_gore.settings.value": "%s：%s",
   "commands.grahambartley_gore.settings.set": "已将 %s 设为 %s",
   "commands.grahambartley_gore.settings.reset": "已将 %s 重置为 %s",
@@ -12,5 +14,16 @@
   "subtitles.grahambartley_gore.entity.bleeding.drip": "鲜血滴落",
   "tag.item.grahambartley_gore.sears_wounds": "可烙合伤口的物品",
   "tag.item.grahambartley_gore.severing_weapons": "可断肢武器",
-  "tag.item.grahambartley_gore.two_handed": "双手物品"
+  "tag.item.grahambartley_gore.two_handed": "双手物品",
+  "grahambartley_gore.client.gore": "血腥效果",
+  "grahambartley_gore.client.gore.full": "完整",
+  "grahambartley_gore.client.gore.reduced": "减弱",
+  "grahambartley_gore.client.gore.off": "关闭",
+  "grahambartley_gore.client.gore.tooltip": "你能看到多少血腥效果。只改变你自己的画面，从不影响世界。",
+  "grahambartley_gore.bleeding.sign": "流血",
+  "grahambartley_gore.lost_part.sign.right_arm": "失去右臂",
+  "grahambartley_gore.lost_part.sign.left_arm": "失去左臂",
+  "grahambartley_gore.lost_part.sign.right_leg": "失去右腿",
+  "grahambartley_gore.lost_part.sign.left_leg": "失去左腿",
+  "grahambartley_gore.lost_part.sign.head": "失去头颅"
 }

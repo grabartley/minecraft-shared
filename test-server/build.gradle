@@ -29,6 +29,11 @@ loom {
 			property 'fabric-api.gametest.report-file', layout.buildDirectory.file("gametest-results.xml").get().asFile.absolutePath
 			property 'shared.runtimeModIds', runtimeModIds.join(',')
 		}
+		client {
+			client()
+			name 'Client'
+			runDir 'build/client'
+		}
 		serverSmoke {
 			server()
 			name 'Server Smoke Boot'

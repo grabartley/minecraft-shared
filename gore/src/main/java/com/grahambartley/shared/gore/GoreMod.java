@@ -7,6 +7,7 @@ import com.grahambartley.shared.gore.command.GoreCommand;
 import com.grahambartley.shared.gore.limb.HandLimits;
 import com.grahambartley.shared.gore.limb.LimbCostData;
 import com.grahambartley.shared.gore.migration.BodyAdoption;
+import com.grahambartley.shared.gore.particle.GoreParticles;
 import com.grahambartley.shared.gore.settings.GoreSettingsStore;
 import com.grahambartley.shared.gore.sever.BodyRuleData;
 import com.grahambartley.shared.gore.sever.BodyZoneData;
@@ -24,6 +25,7 @@ public final class GoreMod implements ModInitializer {
   public void onInitialize() {
     Bodies.register();
     GoreSounds.register();
+    GoreParticles.register();
     BodyZoneData.register();
     BodyRuleData.register();
     LimbCostData.register();

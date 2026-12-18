@@ -1,0 +1,51 @@
+{
+  "anchors": [
+    "armor_head",
+    "armor_body",
+    "armor_right_arm",
+    "armor_left_arm",
+    "armor_right_leg",
+    "armor_left_leg",
+    "armor_right_shin",
+    "armor_left_shin",
+    "armor_right_boot",
+    "armor_left_boot"
+  ],
+  "parts": {
+    "head": {
+      "bone": "head",
+      "wound": "head_wound",
+      "cut": "head_cut"
+    },
+    "right_arm": {
+      "bone": "right_arm",
+      "stump": "right_arm_stump",
+      "wound": "right_arm_wound",
+      "cut": "right_arm_cut"
+    },
+    "left_arm": {
+      "bone": "left_arm",
+      "stump": "left_arm_stump",
+      "wound": "left_arm_wound",
+      "cut": "left_arm_cut"
+    },
+    "right_leg": {
+      "bone": "right_leg",
+      "stump": "right_leg_stump",
+      "wound": "right_leg_wound",
+      "cut": "right_leg_cut",
+      "joints": [
+        "right_shin"
+      ]
+    },
+    "left_leg": {
+      "bone": "left_leg",
+      "stump": "left_leg_stump",
+      "wound": "left_leg_wound",
+      "cut": "left_leg_cut",
+      "joints": [
+        "left_shin"
+      ]
+    }
+  }
+}

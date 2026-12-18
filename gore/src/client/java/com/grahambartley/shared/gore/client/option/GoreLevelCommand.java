@@ -1,0 +1,44 @@
+package com.grahambartley.shared.gore.client.option;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.text.Text;
+
+public final class GoreLevelCommand {
+
+  static final String NAME = "gorelevel";
+  static final String CURRENT = "commands.grahambartley_gore.gorelevel.current";
+  static final String SET = "commands.grahambartley_gore.gorelevel.set";
+
+  private GoreLevelCommand() {}
+
+  public static void register(final CommandDispatcher<FabricClientCommandSource> dispatcher) {
+    final LiteralArgumentBuilder<FabricClientCommandSource> root =
+        ClientCommandManager.literal(NAME)
+            .executes(
+                context -> {
+                  context
+                      .getSource()
+                      .sendFeedback(
+                          Text.translatable(
+                              CURRENT, Text.translatable(GoreOptions.level().translationKey())));
+                  return 1;
+                });
+    for (final GoreLevel level : GoreLevel.values()) {
+      root.then(
+          ClientCommandManager.literal(level.id())
+              .executes(
+                  context -> {
+                    GoreOptions.set(level);
+                    context
+                        .getSource()
+                        .sendFeedback(
+                            Text.translatable(SET, Text.translatable(level.translationKey())));
+                    return 1;
+                  }));
+    }
+    dispatcher.register(root);
+  }
+}

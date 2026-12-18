@@ -3,7 +3,7 @@
   "id": "${modId}",
   "version": "${version}",
   "name": "Shared Gore",
-  "description": "Body state, hit zones, severing, bleeding, wounds and splatter for Graham Bartley's mods.",
+  "description": "Body state, hit zones, severing, bleeding, wounds, crawling and splatter for Graham Bartley's mods.",
   "authors": [
     "Vit\u00f3ria Vedana",
     "Graham Bartley"
@@ -17,15 +17,23 @@
   "entrypoints": {
     "main": [
       "com.grahambartley.shared.gore.GoreMod"
+    ],
+    "client": [
+      "com.grahambartley.shared.gore.client.GoreClient"
     ]
   },
   "mixins": [
-    "grahambartley_gore.mixins.json"
+    "grahambartley_gore.mixins.json",
+    {
+      "config": "grahambartley_gore.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "depends": {
     "fabricloader": ">=0.16.5",
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "geckolib": ">=4.7"
   }
 }
