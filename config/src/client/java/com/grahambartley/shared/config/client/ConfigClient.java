@@ -1,5 +1,6 @@
 package com.grahambartley.shared.config.client;
 
+import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.ConfigRegistry;
 import com.grahambartley.shared.config.client.command.ClientConfigCommands;
 import com.grahambartley.shared.config.network.ConfigReplyPayload;
@@ -17,7 +18,13 @@ public final class ConfigClient implements ClientModInitializer {
   public void onInitializeClient() {
     ClientPlayNetworking.registerGlobalReceiver(
         ConfigSyncPayload.ID,
-        (payload, context) -> ConfigWire.decode(payload.body()).ifPresent(SyncedConfigs::accept));
+        (payload, context) ->
+            ConfigWire.decode(payload.body())
+                .ifPresentOrElse(
+                    SyncedConfigs::accept,
+                    () ->
+                        Config.LOGGER.warn(
+                            "Ignored world settings the server sent that do not decode")));
     ClientPlayNetworking.registerGlobalReceiver(
         ConfigReplyPayload.ID, (payload, context) -> PendingEdits.reply(payload));
     ClientPlayConnectionEvents.DISCONNECT.register(

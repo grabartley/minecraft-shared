@@ -33,7 +33,8 @@ class DecimalKindTest {
   @Test
   @DisplayName("steps map to values without floating point drift")
   void steps() {
-    assertEquals(20, kind.steps());
+    assertEquals(20L, kind.steps());
+    assertEquals(10_000_000_000L, new DecimalKind(0, 1.0E9, 0.1).steps());
     assertEquals(0.15, kind.atStep(3));
     assertEquals(0.3, kind.atStep(6));
     assertEquals(6, kind.stepOf(0.3));

@@ -1,6 +1,8 @@
 package com.grahambartley.shared.config.access;
 
 import com.grahambartley.shared.config.Config;
+import com.mojang.authlib.GameProfile;
+import java.util.Optional;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -12,15 +14,18 @@ public final class ConfigAccess {
 
   private ConfigAccess() {}
 
-  public static boolean canEdit(final boolean operator, final boolean singleplayerOwner) {
-    return operator || singleplayerOwner;
+  public static boolean canEdit(
+      final boolean operator, final Optional<GameProfile> host, final GameProfile player) {
+    return operator
+        || host.map(owner -> owner.getName().equalsIgnoreCase(player.getName())).orElse(false);
   }
 
   public static boolean canEdit(final ServerPlayerEntity player) {
     final MinecraftServer server = player.getServer();
     return canEdit(
         player.hasPermissionLevel(OPERATOR_LEVEL),
-        server != null && server.isSingleplayer() && server.isHost(player.getGameProfile()));
+        Optional.ofNullable(server).map(MinecraftServer::getHostProfile),
+        player.getGameProfile());
   }
 
   public static boolean canRunCommands(final ServerCommandSource source) {

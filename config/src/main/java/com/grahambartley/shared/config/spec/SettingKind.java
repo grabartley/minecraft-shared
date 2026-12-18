@@ -1,6 +1,7 @@
 package com.grahambartley.shared.config.spec;
 
 import com.google.gson.JsonElement;
+import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.network.WireValue;
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +19,10 @@ public sealed interface SettingKind<T>
   Optional<Text> problem(T value, SettingUnit unit);
 
   Optional<T> parse(String text);
+
+  default Text unreadable(final String text, final SettingUnit unit) {
+    return Text.translatable(Config.key("reason.not_a_number"));
+  }
 
   String text(T value);
 

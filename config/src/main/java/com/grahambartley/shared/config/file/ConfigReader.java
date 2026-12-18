@@ -3,16 +3,16 @@ package com.grahambartley.shared.config.file;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.grahambartley.shared.config.spec.ConfigSection;
+import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.JsonPath;
 import com.grahambartley.shared.config.spec.MovedFrom;
 import com.grahambartley.shared.config.spec.Setting;
 import com.grahambartley.shared.config.value.ConfigValues;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 final class ConfigReader {
 
@@ -44,10 +44,9 @@ final class ConfigReader {
   }
 
   private <T> T value(final JsonObject root, final Setting<T> setting) {
-    Optional<JsonElement> json = entry(root, setting.section().jsonKey(), setting.jsonKey());
+    Optional<JsonElement> json = setting.jsonPath().get(root);
     if (json.isEmpty() && setting.movedFrom().isPresent()) {
-      final MovedFrom moved = setting.movedFrom().get();
-      json = entry(root, moved.section(), moved.key());
+      json = setting.movedFrom().get().path().get(root);
       if (json.isPresent()) {
         changed = true;
       }
@@ -76,48 +75,45 @@ final class ConfigReader {
     return normalised;
   }
 
-  private static Optional<JsonElement> entry(
-      final JsonObject root, final String section, final String key) {
-    final JsonElement holder = root.get(section);
-    if (holder == null || !holder.isJsonObject()) {
-      return Optional.empty();
-    }
-    return Optional.ofNullable(holder.getAsJsonObject().get(key));
-  }
-
   private void dropUnknown(final JsonObject root) {
-    final Map<String, Set<String>> known = new HashMap<>();
-    for (final ConfigSection section : sections) {
-      final Set<String> keys = known.computeIfAbsent(section.jsonKey(), unused -> new HashSet<>());
-      section.settings().forEach(setting -> keys.add(setting.jsonKey()));
-    }
-    final Set<String> moved = new HashSet<>();
-    sections.stream()
-        .flatMap(section -> section.settings().stream())
-        .flatMap(setting -> setting.movedFrom().stream())
-        .forEach(from -> moved.add(from.section() + "." + from.key()));
+    final List<JsonPath> known =
+        sections.stream()
+            .flatMap(section -> section.settings().stream())
+            .map(Setting::jsonPath)
+            .toList();
+    final List<JsonPath> moved =
+        sections.stream()
+            .flatMap(section -> section.settings().stream())
+            .flatMap(setting -> setting.movedFrom().stream())
+            .map(MovedFrom::path)
+            .toList();
     for (final Map.Entry<String, JsonElement> top : root.entrySet()) {
-      if (top.getKey().equals(ConfigFile.SCHEMA_VERSION)) {
-        continue;
-      }
-      final Set<String> keys = known.get(top.getKey());
-      if (keys == null || !top.getValue().isJsonObject()) {
-        unknown(top.getKey(), moved);
-        continue;
-      }
-      for (final String key : top.getValue().getAsJsonObject().keySet()) {
-        if (!keys.contains(key)) {
-          unknown(top.getKey() + "." + key, moved);
-        }
+      if (!top.getKey().equals(ConfigSpec.SCHEMA_VERSION_KEY)) {
+        dropUnknown(List.of(top.getKey()), top.getValue(), known, moved);
       }
     }
   }
 
-  private void unknown(final String path, final Set<String> moved) {
-    changed = true;
-    if (moved.contains(path) || moved.stream().anyMatch(old -> old.startsWith(path + "."))) {
+  private void dropUnknown(
+      final List<String> segments,
+      final JsonElement value,
+      final List<JsonPath> known,
+      final List<JsonPath> moved) {
+    final JsonPath path = new JsonPath(segments);
+    if (known.contains(path)) {
       return;
     }
-    warnings.add("Dropped unknown key '" + path + "'");
+    if (value.isJsonObject() && known.stream().anyMatch(path::within)) {
+      for (final Map.Entry<String, JsonElement> child : value.getAsJsonObject().entrySet()) {
+        final List<String> deeper = new ArrayList<>(segments);
+        deeper.add(child.getKey());
+        dropUnknown(deeper, child.getValue(), known, moved);
+      }
+      return;
+    }
+    changed = true;
+    if (!moved.contains(path) && moved.stream().noneMatch(path::within)) {
+      warnings.add("Dropped unknown key '" + path + "'");
+    }
   }
 }

@@ -6,6 +6,7 @@ import com.grahambartley.shared.config.network.WireValue;
 import com.grahambartley.shared.config.value.Figures;
 import java.math.BigDecimal;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import net.minecraft.text.Text;
 
 public record IntegerKind(int min, int max) implements SettingKind<Integer> {
@@ -43,6 +44,8 @@ public record IntegerKind(int min, int max) implements SettingKind<Integer> {
     return new JsonPrimitive(value);
   }
 
+  private static final Pattern WHOLE_NUMBER = Pattern.compile("[-+]?\\d+");
+
   @Override
   public Integer normalise(final Integer value) {
     return Math.clamp(value, min, max);
@@ -62,6 +65,13 @@ public record IntegerKind(int min, int max) implements SettingKind<Integer> {
     } catch (NumberFormatException error) {
       return Optional.empty();
     }
+  }
+
+  @Override
+  public Text unreadable(final String text, final SettingUnit unit) {
+    return WHOLE_NUMBER.matcher(text.strip()).matches()
+        ? Figures.outOfRange(text(min), text(max), unit)
+        : SettingKind.super.unreadable(text, unit);
   }
 
   @Override

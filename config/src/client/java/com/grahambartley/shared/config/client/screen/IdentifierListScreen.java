@@ -65,7 +65,7 @@ public final class IdentifierListScreen extends Screen {
                 rowWidth));
     final Optional<Registry<?>> registry = registry();
     final Set<Identifier> ids = new TreeSet<>(chosen);
-    registry.ifPresent(entries -> ids.addAll(entries.getIds()));
+    registry.ifPresent(entries -> IdentifierListKind.choices(entries).forEach(ids::add));
     for (final Identifier id : ids) {
       final CyclingButtonWidget<Boolean> toggle =
           CyclingButtonWidget.onOffBuilder(chosen.contains(id))

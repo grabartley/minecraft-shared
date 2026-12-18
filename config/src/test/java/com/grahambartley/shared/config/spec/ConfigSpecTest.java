@@ -58,7 +58,7 @@ class ConfigSpecTest {
   }
 
   @Test
-  @DisplayName("duplicate sections, keys or JSON keys and an empty spec are refused")
+  @DisplayName("duplicate sections, keys or JSON paths and an empty spec are refused")
   void refusesClashes() {
     assertThrows(
         IllegalArgumentException.class,
@@ -74,10 +74,52 @@ class ConfigSpecTest {
         () ->
             ConfigSpec.builder("m")
                 .section("a", Setting.bool("x", true))
-                .add(ConfigSection.world("b").jsonKey("a"))
+                .add(ConfigSection.world("b", Setting.bool("x", true)).jsonKey("a"))
+                .build());
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            ConfigSpec.builder("m")
+                .section("a", Setting.bool("b", true))
+                .add(ConfigSection.world("c", Setting.bool("x", true)).jsonKey("a.b"))
+                .build());
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            ConfigSpec.builder("m")
+                .add(
+                    ConfigSection.world("a", Setting.integer("schemaVersion", 1, 0, 9)).jsonKey(""))
                 .build());
     assertThrows(IllegalArgumentException.class, () -> ConfigSpec.builder("m").build());
     assertThrows(IllegalArgumentException.class, () -> ConfigSpec.builder("Bad Id"));
     assertThrows(IllegalArgumentException.class, () -> ConfigSpec.builder("m").schemaVersion(0));
+  }
+
+  @Test
+  @DisplayName("sections can share a JSON key, nest deeper or sit at the top of the file")
+  void jsonPaths() {
+    final Setting<Boolean> top = Setting.bool("top", true);
+    final Setting<Boolean> shared = Setting.bool("shared", true);
+    final Setting<Integer> deep = Setting.integer("delayTicks", 10, 1, 99);
+    ConfigSpec.builder("m")
+        .add(ConfigSection.world("a", top).jsonKey(""))
+        .add(ConfigSection.world("b", shared).jsonKey(""))
+        .add(ConfigSection.world("c", deep).jsonKey("explosive.gunpowder"))
+        .build();
+
+    assertEquals("top", top.jsonPath().toString());
+    assertEquals("shared", shared.jsonPath().toString());
+    assertEquals("explosive.gunpowder.delayTicks", deep.jsonPath().toString());
+  }
+
+  @Test
+  @DisplayName("a JSON key with an empty part or spaces is refused")
+  void badJsonKeys() {
+    assertThrows(IllegalArgumentException.class, () -> ConfigSection.world("a").jsonKey("a..b"));
+    assertThrows(IllegalArgumentException.class, () -> ConfigSection.world("a").jsonKey(".a"));
+    assertThrows(IllegalArgumentException.class, () -> ConfigSection.world("a").jsonKey("a b"));
+    assertThrows(IllegalArgumentException.class, () -> Setting.bool("x", true).jsonKey("a.b"));
+    assertThrows(IllegalArgumentException.class, () -> Setting.bool("x", true).jsonKey(""));
+    assertThrows(IllegalArgumentException.class, () -> Setting.bool("x", true).moved("a..b", "x"));
   }
 }

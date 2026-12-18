@@ -4,6 +4,7 @@ import com.grahambartley.shared.config.access.ConfigAccess;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.spec.ConfigSection;
 import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.IdentifierListKind;
 import com.grahambartley.shared.config.spec.Setting;
 import com.grahambartley.shared.config.value.ConfigValues;
 import com.grahambartley.shared.config.world.WorldConfigs;
@@ -73,6 +74,6 @@ public record ServerConfigCommands(ConfigSpec spec) implements CommandTarget<Ser
   public Stream<Identifier> registryIds(
       final ServerCommandSource source, final RegistryKey<? extends Registry<?>> registry) {
     return source.getRegistryManager().getOptional(registry).stream()
-        .flatMap(entries -> entries.getIds().stream());
+        .flatMap(IdentifierListKind::choices);
   }
 }

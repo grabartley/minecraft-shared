@@ -17,6 +17,7 @@
   "grahambartley_config.reason.range": "Doit être de %s",
   "grahambartley_config.reason.step": "Doit être un multiple de %s",
   "grahambartley_config.reason.not_a_number": "Doit être un nombre",
+  "grahambartley_config.reason.too_many": "Doit avoir au plus %s entrées",
   "grahambartley_config.reason.read_only": "Seuls les opérateurs peuvent modifier les paramètres du monde",
   "grahambartley_config.reason.no_world": "Les paramètres du monde ne se modifient que dans un monde",
   "grahambartley_config.reason.newer_file": "Le fichier de paramètres vient d'une version plus récente et est en lecture seule",

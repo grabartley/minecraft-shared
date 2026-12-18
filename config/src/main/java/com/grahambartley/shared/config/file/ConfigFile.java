@@ -5,7 +5,9 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.spec.ConfigSection;
+import com.grahambartley.shared.config.spec.ConfigSpec;
 import com.grahambartley.shared.config.spec.LegacyFile;
 import com.grahambartley.shared.config.spec.LegacyReader;
 import com.grahambartley.shared.config.spec.Setting;
@@ -25,8 +27,6 @@ import java.util.List;
 import java.util.Optional;
 
 public final class ConfigFile {
-
-  public static final String SCHEMA_VERSION = "schemaVersion";
 
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
   private static final DateTimeFormatter STAMP =
@@ -98,7 +98,7 @@ public final class ConfigFile {
       return new LoadResult(defaults(), false, true, warnings);
     }
     boolean converted = false;
-    if (version.isEmpty() && legacyReader.isPresent()) {
+    if (older(version) && legacyReader.isPresent()) {
       final Optional<JsonObject> current = legacyReader.get().read(root);
       if (current.isPresent()) {
         root = current.get();
@@ -108,19 +108,23 @@ public final class ConfigFile {
     final ConfigReader reader = new ConfigReader(sections);
     final ConfigValues values = reader.read(root);
     warnings.addAll(reader.warnings());
-    final boolean needsWrite = converted || version.isEmpty() || reader.changed();
+    final boolean needsWrite = converted || older(version) || reader.changed();
     return new LoadResult(values, needsWrite, false, warnings);
+  }
+
+  private boolean older(final Optional<BigDecimal> version) {
+    return version
+        .map(found -> found.compareTo(BigDecimal.valueOf(schemaVersion)) < 0)
+        .orElse(true);
   }
 
   public void save(final ConfigValues values) throws IOException {
     final JsonObject root = new JsonObject();
-    root.addProperty(SCHEMA_VERSION, schemaVersion);
+    root.addProperty(ConfigSpec.SCHEMA_VERSION_KEY, schemaVersion);
     for (final ConfigSection section : sections) {
-      final JsonObject holder = new JsonObject();
       for (final Setting<?> setting : section.settings()) {
-        holder.add(setting.jsonKey(), json(setting, values));
+        setting.jsonPath().put(root, json(setting, values));
       }
-      root.add(section.jsonKey(), holder);
     }
     final Path parent = file.toAbsolutePath().getParent();
     Files.createDirectories(parent);
@@ -137,6 +141,8 @@ public final class ConfigFile {
     try {
       Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
     } catch (AtomicMoveNotSupportedException error) {
+      Config.LOGGER.warn(
+          "{} cannot be replaced atomically here, so it is overwritten in place", file);
       Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
     }
   }
@@ -190,7 +196,7 @@ public final class ConfigFile {
   }
 
   private static Optional<BigDecimal> version(final JsonObject root) {
-    final JsonElement version = root.get(SCHEMA_VERSION);
+    final JsonElement version = root.get(ConfigSpec.SCHEMA_VERSION_KEY);
     if (version == null || !version.isJsonPrimitive() || !version.getAsJsonPrimitive().isNumber()) {
       return Optional.empty();
     }

@@ -29,8 +29,8 @@ public record DecimalKind(double min, double max, double step) implements Settin
     }
   }
 
-  public int steps() {
-    return (int) Math.round((max - min) / step);
+  public long steps() {
+    return Math.round((max - min) / step);
   }
 
   public double atStep(final int index) {

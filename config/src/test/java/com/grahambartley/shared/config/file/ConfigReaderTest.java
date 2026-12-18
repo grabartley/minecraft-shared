@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.TestSpecs;
 import com.grahambartley.shared.config.TestSpecs.Mode;
+import com.grahambartley.shared.config.spec.ConfigSection;
 import com.grahambartley.shared.config.spec.ConfigSpec;
 import com.grahambartley.shared.config.spec.Setting;
 import com.grahambartley.shared.config.value.ConfigValues;
@@ -79,5 +80,29 @@ class ConfigReaderTest {
     final ConfigReader reader = new ConfigReader(specs.spec.worldSections());
     reader.read(json("{\"general\": 5}"));
     assertEquals(List.of("Dropped unknown key 'general'"), reader.warnings());
+  }
+
+  @Test
+  @DisplayName("unknown keys inside a nested path are dropped with their full path")
+  void nestedUnknown() {
+    final Setting<Integer> deep = Setting.integer("delayTicks", 10, 1, 99);
+    final ConfigSpec spec =
+        ConfigSpec.builder("nested")
+            .add(ConfigSection.world("gunpowder", deep).jsonKey("explosive.gunpowder"))
+            .build();
+    final ConfigReader reader = new ConfigReader(spec.worldSections());
+    final ConfigValues values =
+        reader.read(
+            json(
+                "{\"explosive\": {\"gunpowder\": {\"delayTicks\": 7, \"power\": 2},"
+                    + " \"tnt\": {}}, \"loose\": 1}"));
+    assertEquals(7, values.get(deep));
+    assertTrue(reader.changed());
+    assertEquals(
+        List.of(
+            "Dropped unknown key 'explosive.gunpowder.power'",
+            "Dropped unknown key 'explosive.tnt'",
+            "Dropped unknown key 'loose'"),
+        reader.warnings());
   }
 }

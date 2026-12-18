@@ -1,21 +1,17 @@
 package com.grahambartley.shared.config.client;
 
-import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.ConfigRegistry;
-import com.grahambartley.shared.config.edit.ConfigEdits;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.file.ConfigFile;
 import com.grahambartley.shared.config.file.StoredConfig;
 import com.grahambartley.shared.config.spec.ConfigSpec;
 import com.grahambartley.shared.config.spec.Setting;
 import com.grahambartley.shared.config.value.ConfigValues;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.text.Text;
 
 public final class ClientConfigs {
 
@@ -53,22 +49,7 @@ public final class ClientConfigs {
   }
 
   public static EditOutcome edit(final ConfigSpec spec, final Map<Setting<?>, Object> edits) {
-    final StoredConfig store = store(spec);
-    if (store.locked()) {
-      return new EditOutcome.Rejected(Text.translatable(Config.key("reason.newer_file")));
-    }
-    final EditOutcome outcome = ConfigEdits.apply(spec.clientSettings(), store.values(), edits);
-    if (!(outcome instanceof EditOutcome.Accepted accepted) || accepted.changed().isEmpty()) {
-      return outcome;
-    }
-    try {
-      store.commit(accepted.values());
-    } catch (IOException error) {
-      Config.LOGGER.error("Could not save {}: {}", store.file().path(), error.getMessage());
-      return new EditOutcome.Rejected(Text.translatable(Config.key("reason.client_not_saved")));
-    }
-    accepted.changed().forEach(setting -> setting.changed(accepted.values().raw(setting)));
-    return outcome;
+    return store(spec).edit(spec.clientSettings(), edits, "reason.client_not_saved");
   }
 
   private static StoredConfig store(final ConfigSpec spec) {

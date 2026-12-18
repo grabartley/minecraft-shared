@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.TestSpecs;
+import com.grahambartley.shared.config.spec.ConfigSection;
 import com.grahambartley.shared.config.spec.ConfigSpec;
 import com.grahambartley.shared.config.spec.LegacyFile;
 import com.grahambartley.shared.config.spec.LegacyReader;
@@ -232,5 +233,53 @@ class ConfigFileTest {
     assertEquals(77, result.values().get(specs.delay));
     assertTrue(result.needsWrite());
     assertTrue(result.warnings().stream().anyMatch(w -> w.contains("broken-old.json")));
+  }
+
+  @Test
+  @DisplayName(
+      "an older schema version runs through the legacy reader and the current one does not")
+  void legacyReaderByVersion() throws IOException {
+    final LegacyReader reader =
+        old -> {
+          final JsonObject general = new JsonObject();
+          general.addProperty("delay", 55);
+          final JsonObject root = new JsonObject();
+          root.add("general", general);
+          return Optional.of(root);
+        };
+    write("{\"schemaVersion\": 1, \"general\": {\"delay\": 3}}");
+    final LoadResult older = file(Optional.of(reader), List.of()).load();
+    assertEquals(55, older.values().get(specs.delay));
+    assertTrue(older.needsWrite());
+
+    write("{\"schemaVersion\": 2, \"general\": {\"delay\": 3}}");
+    assertEquals(3, file(Optional.of(reader), List.of()).load().values().get(specs.delay));
+  }
+
+  @Test
+  @DisplayName("settings save at their JSON paths, top level and nested, and load back clean")
+  void nestedPaths() throws IOException {
+    final Setting<Boolean> top = Setting.bool("enabled", true);
+    final Setting<Integer> deep = Setting.integer("delayTicks", 10, 1, 99);
+    final ConfigSpec spec =
+        ConfigSpec.builder("nested")
+            .add(ConfigSection.world("main", top).jsonKey(""))
+            .add(ConfigSection.world("gunpowder", deep).jsonKey("explosive.gunpowder"))
+            .build();
+    final Path path = dir.resolve("nested.json");
+    final ConfigFile nested =
+        new ConfigFile(path, spec.worldSections(), 1, Optional.empty(), List.of(), dir, CLOCK);
+
+    nested.save(ConfigValues.defaults(spec.worldSettings()).with(deep, 20));
+
+    assertEquals(
+        JsonParser.parseString(
+            "{\"schemaVersion\": 1, \"enabled\": true,"
+                + " \"explosive\": {\"gunpowder\": {\"delayTicks\": 20}}}"),
+        JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8)));
+    final LoadResult loaded = nested.load();
+    assertEquals(20, loaded.values().get(deep));
+    assertFalse(loaded.needsWrite());
+    assertTrue(loaded.warnings().isEmpty());
   }
 }

@@ -38,6 +38,10 @@ public final class ConfigSection {
 
   public ConfigSection jsonKey(final String value) {
     open();
+    if (!JsonPath.SECTION_KEY.matcher(value).matches()) {
+      throw new IllegalArgumentException(
+          "Section JSON key '" + value + "' must be empty or dot separated keys");
+    }
     this.jsonKey = value;
     return this;
   }

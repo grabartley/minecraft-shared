@@ -30,7 +30,9 @@ public final class ConfigCommandTree<S> {
       final CommandDispatcher<S> dispatcher, final List<String> aliases) {
     final LiteralCommandNode<S> root = dispatcher.register(build());
     aliases.forEach(
-        alias -> dispatcher.register(LiteralArgumentBuilder.<S>literal(alias).redirect(root)));
+        alias ->
+            dispatcher.register(
+                LiteralArgumentBuilder.<S>literal(alias).executes(this::help).redirect(root)));
     return root;
   }
 

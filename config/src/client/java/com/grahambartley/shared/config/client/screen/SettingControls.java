@@ -98,7 +98,7 @@ public final class SettingControls {
     final DecimalKind decimal = (DecimalKind) setting.kind();
     final Setting<Double> fraction = (Setting<Double>) setting;
     return new SettingSlider(
-        decimal.steps(),
+        (int) decimal.steps(),
         decimal.stepOf(draft.get(fraction)),
         step -> fraction.shown(decimal.atStep(step)),
         step -> change(fraction, decimal.atStep(step)));

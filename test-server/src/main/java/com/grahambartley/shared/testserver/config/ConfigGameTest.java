@@ -9,8 +9,10 @@ import com.grahambartley.shared.config.network.ConfigReplyPayload;
 import com.grahambartley.shared.config.network.ConfigSyncPayload;
 import com.grahambartley.shared.config.network.ConfigWire;
 import com.grahambartley.shared.config.network.WireBatch;
+import com.grahambartley.shared.config.network.WireValue;
 import com.grahambartley.shared.config.network.WireValues;
 import com.grahambartley.shared.config.spec.ConfigLangCheck;
+import com.grahambartley.shared.config.spec.IdentifierListKind;
 import com.grahambartley.shared.config.spec.Setting;
 import com.grahambartley.shared.config.world.WorldConfigs;
 import com.grahambartley.shared.config.world.WorldEditor;
@@ -30,11 +32,13 @@ import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
+import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
 
@@ -44,7 +48,9 @@ public final class ConfigGameTest implements FabricGameTest {
   private static final String COMMAND_EDIT = "ConfigGameTest.aCommandEditSavesSyncsAndAnnounces";
   private static final String SAME_REFUSAL = "ConfigGameTest.aBadValueIsRefusedTheSameBothWays";
   private static final String READ_ONLY = "ConfigGameTest.aPlayerWhoIsNotAnOperatorCannotEdit";
+  private static final String CHOICES = "ConfigGameTest.idChoicesLeaveOutAir";
   private static final String LANG = "ConfigGameTest.theFixtureLangHasEveryKey";
+  private static final String UNUSABLE = "ConfigGameTest.anEditTheServerCannotUseIsRefused";
   private static final BlockPos STAND = new BlockPos(0, 1, 0);
   private static final int REQUEST = 7;
 
@@ -63,11 +69,9 @@ public final class ConfigGameTest implements FabricGameTest {
     final List<Object> seen = TestPlayers.sent(watcher);
     context.assertEquals(
         syncedIds(seen), Set.of(ConfigFixtures.RADIUS.id()), "the settings synced to a player");
-    context.assertTrue(
-        chat(seen).stream()
-            .anyMatch(
-                text ->
-                    text.getContent().equals(changeMessage(ConfigFixtures.RADIUS).getContent())),
+    context.assertEquals(
+        chat(seen).stream().map(Text::getString).toList(),
+        List.of("Changed Shared Test Server settings: Radius to 32 blocks"),
         "another operator is told about the change");
     TestPlayers.finish(context, editor, watcher);
   }
@@ -106,9 +110,13 @@ public final class ConfigGameTest implements FabricGameTest {
     context.assertEquals(errors.size(), 1, "the command sends one error");
     context.assertTrue(reply.refusal().isPresent(), "the screen edit is refused");
     context.assertEquals(
-        errors.getFirst().getSiblings().getFirst(),
-        reply.refusal().get(),
-        "the command and the screen give the same reason");
+        errors.getFirst().getString(),
+        "Radius: Must be 1 to 64 blocks",
+        "the command gives the reason");
+    context.assertEquals(
+        reply.refusal().get().getString(),
+        "Radius: Must be 1 to 64 blocks",
+        "the screen gives the same reason");
     context.assertEquals(
         WorldConfigs.value(ConfigFixtures.RADIUS),
         ConfigFixtures.RADIUS.defaultValue(),
@@ -143,11 +151,67 @@ public final class ConfigGameTest implements FabricGameTest {
     TestPlayers.finish(context, player);
   }
 
+  @GameTest(templateName = EMPTY_STRUCTURE, batchId = UNUSABLE)
+  public void anEditTheServerCannotUseIsRefused(final TestContext context) {
+    reset(context);
+    final ServerPlayerEntity editor = operator(context);
+
+    context.assertEquals(
+        refusal(ConfigNetworking.receive(new ConfigEditPayload(new byte[] {9, 9, 9}), editor)),
+        "The server could not read that change",
+        "a body that does not decode");
+    context.assertEquals(
+        refusal(wireEdit(editor, "no_such_mod", Map.of("general.radius", new WireValue.Whole(5)))),
+        "The server does not have that mod",
+        "an unknown mod");
+    context.assertEquals(
+        refusal(
+            wireEdit(
+                editor, ConfigFixtures.MOD_ID, Map.of("general.nothing", new WireValue.Whole(5)))),
+        "The server has no setting called general.nothing",
+        "an unknown setting");
+    context.assertEquals(
+        refusal(
+            wireEdit(
+                editor,
+                ConfigFixtures.MOD_ID,
+                Map.of(ConfigFixtures.CHANCE.id(), new WireValue.Fraction(Double.NaN)))),
+        "Chance: Must be a number",
+        "a number that is not finite");
+    context.assertEquals(
+        WorldConfigs.value(ConfigFixtures.CHANCE),
+        ConfigFixtures.CHANCE.defaultValue(),
+        "the chance is unchanged");
+    TestPlayers.finish(context, editor);
+  }
+
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = LANG)
   public void theFixtureLangHasEveryKey(final TestContext context) {
     final List<String> missing =
         ConfigLangCheck.missing(ConfigFixtures.SPEC, fixtureLang().keySet());
     context.assertTrue(missing.isEmpty(), "the fixture lang is missing " + missing);
+    context.complete();
+  }
+
+  @GameTest(templateName = EMPTY_STRUCTURE, batchId = CHOICES)
+  public void idChoicesLeaveOutAir(final TestContext context) {
+    final Set<Identifier> items =
+        IdentifierListKind.choices(Registries.ITEM).collect(Collectors.toSet());
+    final Set<Identifier> blocks =
+        IdentifierListKind.choices(Registries.BLOCK).collect(Collectors.toSet());
+    final Set<Identifier> entities =
+        IdentifierListKind.choices(Registries.ENTITY_TYPE).collect(Collectors.toSet());
+
+    context.assertFalse(items.contains(Identifier.ofVanilla("air")), "air is not an item choice");
+    context.assertTrue(items.contains(Identifier.ofVanilla("torch")), "a torch is an item choice");
+    for (final String air : List.of("air", "cave_air", "void_air")) {
+      context.assertFalse(
+          blocks.contains(Identifier.ofVanilla(air)), air + " is not a block choice");
+    }
+    context.assertTrue(blocks.contains(Identifier.ofVanilla("stone")), "stone is a block choice");
+    context.assertTrue(
+        entities.contains(Identifier.ofVanilla("pig")),
+        "the entity registry keeps its default entry");
     context.complete();
   }
 
@@ -182,6 +246,16 @@ public final class ConfigGameTest implements FabricGameTest {
     return ConfigNetworking.receive(ConfigEditPayload.of(batch), player);
   }
 
+  private static ConfigReplyPayload wireEdit(
+      final ServerPlayerEntity player, final String modId, final Map<String, WireValue> values) {
+    return ConfigNetworking.receive(
+        ConfigEditPayload.of(new WireBatch(modId, REQUEST, false, values)), player);
+  }
+
+  private static String refusal(final ConfigReplyPayload reply) {
+    return reply.refusal().map(Text::getString).orElse("accepted");
+  }
+
   private static int saved(final MinecraftServer server, final Setting<?> setting) {
     final Path file =
         server.getSavePath(WorldSavePath.ROOT).resolve(ConfigFixtures.SPEC.worldFile());
@@ -209,11 +283,6 @@ public final class ConfigGameTest implements FabricGameTest {
         .filter(GameMessageS2CPacket.class::isInstance)
         .map(packet -> ((GameMessageS2CPacket) packet).content())
         .toList();
-  }
-
-  private static Text changeMessage(final Setting<?> setting) {
-    return WorldEditor.changeMessage(
-        ConfigFixtures.SPEC, setting, WorldConfigs.values(ConfigFixtures.SPEC));
   }
 
   private static Map<String, String> fixtureLang() {

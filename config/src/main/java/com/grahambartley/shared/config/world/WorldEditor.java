@@ -2,14 +2,12 @@ package com.grahambartley.shared.config.world;
 
 import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.access.ConfigAccess;
-import com.grahambartley.shared.config.edit.ConfigEdits;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.file.StoredConfig;
 import com.grahambartley.shared.config.network.ConfigSync;
 import com.grahambartley.shared.config.spec.ConfigSpec;
 import com.grahambartley.shared.config.spec.Setting;
 import com.grahambartley.shared.config.value.ConfigValues;
-import java.io.IOException;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.server.MinecraftServer;
@@ -30,21 +28,11 @@ public final class WorldEditor {
     if (store.isEmpty()) {
       return new EditOutcome.Rejected(Text.translatable(Config.key("reason.no_world")));
     }
-    if (store.get().locked()) {
-      return new EditOutcome.Rejected(Text.translatable(Config.key("reason.newer_file")));
-    }
     final EditOutcome outcome =
-        ConfigEdits.apply(spec.worldSettings(), store.get().values(), edits);
+        store.get().edit(spec.worldSettings(), edits, "reason.could_not_save");
     if (!(outcome instanceof EditOutcome.Accepted accepted) || accepted.changed().isEmpty()) {
       return outcome;
     }
-    try {
-      store.get().commit(accepted.values());
-    } catch (IOException error) {
-      Config.LOGGER.error("Could not save {}: {}", store.get().file().path(), error.getMessage());
-      return new EditOutcome.Rejected(Text.translatable(Config.key("reason.could_not_save")));
-    }
-    accepted.changed().forEach(setting -> setting.changed(accepted.values().raw(setting)));
     ConfigSync.sendChanged(server, spec, accepted.changed(), accepted.values());
     announce(server, spec, accepted, editor);
     return outcome;

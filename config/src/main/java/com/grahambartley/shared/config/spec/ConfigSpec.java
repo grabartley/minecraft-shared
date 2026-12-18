@@ -13,6 +13,7 @@ public final class ConfigSpec {
 
   static final Pattern MOD_ID = Pattern.compile("[a-z][a-z0-9_.-]*");
   public static final int DEFAULT_SCHEMA_VERSION = 1;
+  public static final String SCHEMA_VERSION_KEY = "schemaVersion";
 
   private final String modId;
   private final List<ConfigSection> sections;
@@ -226,28 +227,39 @@ public final class ConfigSpec {
 
     private void check() {
       final Set<String> ids = new HashSet<>();
-      final Set<String> worldJson = new HashSet<>();
-      final Set<String> clientJson = new HashSet<>();
+      final List<JsonPath> worldPaths = new ArrayList<>();
+      final List<JsonPath> clientPaths = new ArrayList<>();
       for (final ConfigSection section : sections) {
         if (!ids.add(section.id())) {
           throw new IllegalArgumentException("Section '" + section.id() + "' is declared twice");
         }
-        if (!(section.client() ? clientJson : worldJson).add(section.jsonKey())) {
-          throw new IllegalArgumentException(
-              "Section JSON key '" + section.jsonKey() + "' is used twice");
-        }
         final Set<String> keys = new HashSet<>();
-        final Set<String> jsonKeys = new HashSet<>();
         for (final Setting<?> setting : section.settings()) {
-          if (!keys.add(setting.key()) || !jsonKeys.add(setting.jsonKey())) {
+          if (!keys.add(setting.key())) {
             throw new IllegalArgumentException(
                 "Setting '" + setting.key() + "' is declared twice in '" + section.id() + "'");
           }
+          claim(
+              section.client() ? clientPaths : worldPaths,
+              JsonPath.of(section.jsonKey(), setting.jsonKey()));
         }
       }
       if (sections.isEmpty()) {
         throw new IllegalArgumentException("A config spec needs at least one section");
       }
+    }
+
+    private static void claim(final List<JsonPath> taken, final JsonPath path) {
+      if (path.toString().equals(SCHEMA_VERSION_KEY)) {
+        throw new IllegalArgumentException("JSON path '" + path + "' is kept for the file version");
+      }
+      for (final JsonPath other : taken) {
+        if (other.equals(path) || other.within(path) || path.within(other)) {
+          throw new IllegalArgumentException(
+              "JSON paths '" + other + "' and '" + path + "' overlap in one file");
+        }
+      }
+      taken.add(path);
     }
   }
 }

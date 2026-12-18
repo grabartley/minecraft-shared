@@ -3,6 +3,7 @@ package com.grahambartley.shared.config.spec;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.grahambartley.shared.config.Config;
+import com.grahambartley.shared.config.network.ConfigWire;
 import com.grahambartley.shared.config.network.WireValue;
 import com.grahambartley.shared.config.value.Figures;
 import java.util.ArrayList;
@@ -10,6 +11,10 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import net.minecraft.block.Block;
+import net.minecraft.item.Item;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.text.Text;
@@ -22,6 +27,18 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry)
 
   public static List<Identifier> of(final Collection<Identifier> ids) {
     return ids.stream().distinct().sorted().toList();
+  }
+
+  public static Stream<Identifier> choices(final Registry<?> registry) {
+    return registry.getIds().stream().filter(id -> !isAir(registry.get(id), id)).sorted();
+  }
+
+  private static boolean isAir(final Object entry, final Identifier id) {
+    return switch (entry) {
+      case Item item -> id.equals(Registries.ITEM.getDefaultId());
+      case Block block -> block.getDefaultState().isAir();
+      case null, default -> false;
+    };
   }
 
   @Override
@@ -52,12 +69,14 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry)
 
   @Override
   public List<Identifier> normalise(final List<Identifier> value) {
-    return of(value);
+    return of(value).stream().limit(ConfigWire.MAX_IDS).toList();
   }
 
   @Override
   public Optional<Text> problem(final List<Identifier> value, final SettingUnit unit) {
-    return Optional.empty();
+    return value.size() > ConfigWire.MAX_IDS
+        ? Optional.of(Text.translatable(Config.key("reason.too_many"), ConfigWire.MAX_IDS))
+        : Optional.empty();
   }
 
   @Override

@@ -21,9 +21,6 @@ public final class WorldConfigs {
 
   public static synchronized void open(final Path worldRoot) {
     final Path root = worldRoot.toAbsolutePath().normalize();
-    if (root.equals(world)) {
-      return;
-    }
     STORES.clear();
     world = root;
     ConfigRegistry.specs()

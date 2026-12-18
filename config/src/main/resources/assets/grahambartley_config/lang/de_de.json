@@ -17,6 +17,7 @@
   "grahambartley_config.reason.range": "Muss %s sein",
   "grahambartley_config.reason.step": "Muss ein Vielfaches von %s sein",
   "grahambartley_config.reason.not_a_number": "Muss eine Zahl sein",
+  "grahambartley_config.reason.too_many": "Darf höchstens %s Einträge haben",
   "grahambartley_config.reason.read_only": "Nur Operatoren können Welteinstellungen ändern",
   "grahambartley_config.reason.no_world": "Welteinstellungen lassen sich nur in einer Welt ändern",
   "grahambartley_config.reason.newer_file": "Die Einstellungsdatei stammt von einer neueren Version und ist schreibgeschützt",

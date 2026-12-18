@@ -17,6 +17,7 @@
   "grahambartley_config.reason.range": "Допустимо %s",
   "grahambartley_config.reason.step": "Должно быть кратно %s",
   "grahambartley_config.reason.not_a_number": "Должно быть числом",
+  "grahambartley_config.reason.too_many": "Должно быть не больше %s записей",
   "grahambartley_config.reason.read_only": "Только операторы могут менять настройки мира",
   "grahambartley_config.reason.no_world": "Настройки мира можно менять только в мире",
   "grahambartley_config.reason.newer_file": "Файл настроек сохранён более новой версией и доступен только для чтения",

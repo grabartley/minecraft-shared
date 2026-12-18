@@ -63,6 +63,17 @@ class IntegerKindTest {
   }
 
   @Test
+  @DisplayName("a whole number too big to read names the range, other text is not a number")
+  void unreadable() {
+    assertTrue(kind.parse("99999999999").isEmpty());
+    assertEquals(
+        "Must be 1 to 600 ticks", kind.unreadable(" 99999999999 ", SettingUnit.TICKS).getString());
+    assertEquals(
+        "Must be 1 to 600 ticks", kind.unreadable("-99999999999", SettingUnit.TICKS).getString());
+    assertEquals("Must be a number", kind.unreadable("12a", SettingUnit.TICKS).getString());
+  }
+
+  @Test
   @DisplayName("the hint gives range, unit and default")
   void hint() {
     assertEquals("1 to 600 ticks, default 40", kind.hint(40, SettingUnit.TICKS, "x").getString());

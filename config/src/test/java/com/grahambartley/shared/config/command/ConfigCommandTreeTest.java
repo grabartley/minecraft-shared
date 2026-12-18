@@ -120,7 +120,7 @@ class ConfigCommandTreeTest {
   }
 
   @Test
-  @DisplayName("aliases reach the same commands")
+  @DisplayName("aliases reach the same commands and show help on their own")
   void aliases() throws CommandSyntaxException {
     final Setting<Integer> size = Setting.integer("size", 1, 1, 9);
     final ConfigSpec spec =
@@ -128,6 +128,7 @@ class ConfigCommandTreeTest {
     final TestTarget aliased = new TestTarget(spec);
     aliased.run(operator, "du pack size 4");
     assertEquals(4, aliased.current().get(size));
+    assertEquals(aliased.run(operator, "dogs"), aliased.run(operator, "du"));
   }
 
   @Test

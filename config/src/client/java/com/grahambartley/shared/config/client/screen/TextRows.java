@@ -19,8 +19,7 @@ public final class TextRows {
   public static List<OrderedText> tooltip(
       final TextRenderer font, final List<Text> paragraphs, final int width) {
     return paragraphs.stream()
-        .flatMap(paragraph -> TextFit.wrap(paragraph.getString(), width, font::getWidth).stream())
-        .map(line -> Text.literal(line).asOrderedText())
+        .flatMap(paragraph -> font.wrapLines(paragraph, width).stream())
         .toList();
   }
 

@@ -3,7 +3,9 @@ package com.grahambartley.shared.config.client.screen;
 import com.grahambartley.shared.config.access.ConfigAccess;
 import com.grahambartley.shared.config.client.SyncedConfigs;
 import com.grahambartley.shared.config.spec.ConfigSpec;
+import java.util.Optional;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.server.MinecraftServer;
 
 public enum ScreenAccess {
   NO_WORLD,
@@ -25,6 +27,7 @@ public enum ScreenAccess {
         inWorld
             && ConfigAccess.canEdit(
                 client.player.hasPermissionLevel(ConfigAccess.OPERATOR_LEVEL),
-                client.getServer() != null));
+                Optional.ofNullable(client.getServer()).map(MinecraftServer::getHostProfile),
+                client.player.getGameProfile()));
   }
 }

@@ -79,6 +79,7 @@ public final class ConfigScreen extends Screen {
   protected void init() {
     unlisten.run();
     unlisten = SyncedConfigs.listen(this::synced);
+    draft.rebase(ClientConfigs.values(spec), SyncedConfigs.values(spec));
     access = ScreenAccess.of(client, spec);
     draft.worldEditable(access == ScreenAccess.EDITABLE);
     if (list != null) {
@@ -249,7 +250,6 @@ public final class ConfigScreen extends Screen {
     if (!modId.isEmpty() && !modId.equals(spec.modId())) {
       return;
     }
-    draft.rebase(ClientConfigs.values(spec), SyncedConfigs.values(spec));
     if (client != null && client.currentScreen == this) {
       clearAndInit();
     }

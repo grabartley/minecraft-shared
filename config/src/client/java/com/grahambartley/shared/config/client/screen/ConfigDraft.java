@@ -1,6 +1,5 @@
 package com.grahambartley.shared.config.client.screen;
 
-import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.edit.ConfigEdits;
 import com.grahambartley.shared.config.edit.Problem;
 import com.grahambartley.shared.config.spec.ConfigSpec;
@@ -83,7 +82,7 @@ public final class ConfigDraft {
       set(setting, parsed.get());
     } else {
       edits.remove(setting);
-      unreadable.put(setting, Text.translatable(Config.key("reason.not_a_number")));
+      unreadable.put(setting, setting.kind().unreadable(text, setting.unit()));
     }
     typed.put(setting, text);
   }

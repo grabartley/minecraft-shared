@@ -1,5 +1,6 @@
 package com.grahambartley.shared.config.spec;
 
+import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.value.ConfigValues;
 import java.util.ArrayList;
 import java.util.List;
@@ -95,6 +96,11 @@ public final class Setting<T> {
 
   public Setting<T> moved(final String oldSection, final String oldKey) {
     open();
+    if (!JsonPath.SECTION_KEY.matcher(oldSection).matches()
+        || !JsonPath.KEY.matcher(oldKey).matches()) {
+      throw new IllegalArgumentException(
+          "Old place '" + oldSection + "." + oldKey + "' of '" + key + "' is not a JSON path");
+    }
     this.moved = new MovedFrom(oldSection, oldKey);
     return this;
   }
@@ -119,6 +125,9 @@ public final class Setting<T> {
 
   public Setting<T> jsonKey(final String value) {
     open();
+    if (!JsonPath.KEY.matcher(value).matches()) {
+      throw new IllegalArgumentException("Setting JSON key '" + value + "' must be one key");
+    }
     this.jsonKey = value;
     return this;
   }
@@ -193,6 +202,10 @@ public final class Setting<T> {
     return jsonKey;
   }
 
+  public JsonPath jsonPath() {
+    return JsonPath.of(section().jsonKey(), jsonKey);
+  }
+
   public String langStem() {
     return langStem;
   }
@@ -228,7 +241,13 @@ public final class Setting<T> {
 
   public void changed(final Object value) {
     final T typed = cast(value);
-    listeners.forEach(listener -> listener.accept(typed));
+    for (final Consumer<T> listener : listeners) {
+      try {
+        listener.accept(typed);
+      } catch (RuntimeException error) {
+        Config.LOGGER.error("A change listener of '{}' failed", id(), error);
+      }
+    }
   }
 
   @Override

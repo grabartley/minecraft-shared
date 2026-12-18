@@ -7,7 +7,7 @@ The test server's `ConfigFixtures` is a worked example. It declares a world sect
 ## Adding Config To A Mod
 
 1. Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says, including the version range in `depends`.
-2. Declare the mod's settings in a [spec](#declaring-settings) and register it in the mod's main entrypoint with `ConfigRegistry.register(SPEC)`. Register it in `onInitialize`, before the server starts, so the file loads with the world.
+2. Declare the mod's settings in a [spec](#declaring-settings) and register it in the mod's main entrypoint with `ConfigRegistry.register(SPEC)`. Register it in `onInitialize`, so the file loads when the server starts.
 3. Add the [lang keys](#lang-keys) for every section and setting, and a unit test that runs `ConfigLangCheck` over them.
 4. Read values where the mod needs them, as [Reading Values](#reading-values) says.
 5. Add the [Mod Menu entry](#mod-menu).
@@ -47,7 +47,7 @@ A setting's id is `section.key`, for example `general.delay`. That one name is t
 | `integer` | Whole numbers from `min` to `max` | A slider when the range has at most 100 steps, otherwise a digits-only text field |
 | `decimal` | Numbers from `min` to `max` in multiples of `step` | The same as `integer`, counting steps |
 | `choice` | The constants of an enum | A button that cycles through the options in player words |
-| `identifierList` | Ids from one registry | A button that shows how many are chosen and opens a list with one ON/OFF row per id |
+| `identifierList` | Up to 4096 ids from one registry. Ids the registry does not have, such as those from a mod that is not loaded, are kept. | A button that shows how many are chosen and opens a list with one ON/OFF row per id |
 
 A default outside its range or off its step is refused when the setting is declared.
 
@@ -60,31 +60,32 @@ A default outside its range or off its step is refused when the setting is decla
 | `rule(predicate, reasonKey)` | A check over more than one setting, for example a minimum below a maximum. An edit that breaks it is refused with the lang line `reasonKey`. |
 | `moved(oldSection, oldKey)` | Reads the old key when the new one is missing from the file. The next save drops the old key. |
 | `hidden()` | Kept in the file and the commands, but not shown on the screen or in `status`. |
-| `onChange(listener)` | Runs on the server after an edit changes the value. |
+| `onChange(listener)` | Runs after an edit changes the value: on the server for a world setting, on the player's machine for a client setting. |
 | `customRow()` | Marks the rare setting the standard controls cannot show. The mod's client code then registers a widget for it with `CustomRows.register(setting, factory)`. |
 | `jsonKey(key)`, `langKey(key)` | Keep an old mod's names. See [Keeping An Old Mod's Names](#keeping-an-old-mods-names). |
 
 ## Files
 
-World settings live in `<world>/<modid>/server-config.json`. Client settings live in `config/<modid>/client.json`. The JSON is nested by section, then key:
+World settings live in `<world>/<modid>/server-config.json`. Client settings live in `config/<modid>/client.json`. By default the JSON is nested by section, then key:
 
 ```json
 {
-"schemaVersion": 1,
-"general": {
-	"enabled": true,
-	"delay": 40
-}
+	"schemaVersion": 1,
+	"general": {
+		"enabled": true,
+		"delay": 40
+	}
 }
 ```
 
-- World settings load when the world's save is opened, before the server starts. Client settings load when the client starts.
+- World settings load each time a server starts, before it creates or ticks any world. Client settings load when the client starts.
 - Saves are atomic: the module writes a temporary file and moves it over the real one.
 - A missing file is written with the defaults.
 - A file that does not parse, or whose root is not an object, is kept as `<name>.broken.<timestamp>.json`, and the defaults load with a warning.
 - A key with the wrong JSON type loads that setting's default, with a warning that names it. A boolean must be a JSON boolean.
 - A number out of range is clamped on load, and a decimal off its step is snapped to the nearest step, with a warning. A bad file never stops a world from loading.
 - A file with a newer `schemaVersion` than the mod knows loads the defaults and is never overwritten, so an older mod cannot destroy a newer mod's settings. Edits are refused until the mod is updated.
+- A section's `jsonKey` can change where its settings sit. An empty key puts them at the top of the file, and a dotted key such as `explosive.gunpowder` nests them deeper. Sections can share a key as long as no two settings land on the same path.
 - Unknown keys are dropped on the next save, with one warning.
 - A file the module had to fix on load is saved again straight away.
 
@@ -155,10 +156,10 @@ The module has no Mod Menu class. Each mod keeps one small entry class that retu
 ```java
 public final class MyModMenu implements ModMenuApi {
 
-@Override
-public ConfigScreenFactory<?> getModConfigScreenFactory() {
-	return parent -> ConfigScreen.create(MyModConfig.SPEC, parent);
-}
+	@Override
+	public ConfigScreenFactory<?> getModConfigScreenFactory() {
+		return parent -> ConfigScreen.create(MyModConfig.SPEC, parent);
+	}
 }
 ```
 
@@ -190,7 +191,7 @@ A mod that already has settings keeps its file, keys and commands, so players lo
 | `worldFile(path)`, `clientFile(path)` | The old file paths, relative to the world folder and the config folder |
 | `commandRoot(root, aliases...)`, `clientCommandRoot(root)` | The old command names |
 | `langPrefix(prefix)`, and `langKey` on a section or setting | The old lang keys |
-| `jsonKey` on a section or setting | The old JSON keys |
-| `legacyReader(reader)` | Turns an old-format file at the same path, one with no `schemaVersion`, into the new layout |
+| `jsonKey` on a section or setting | The old JSON layout, including settings at the top of the file or nested deeper (see [Files](#files)) |
+| `legacyReader(reader)` | Turns a file at the same path with no `schemaVersion`, or an older one, into the current layout. It gets the whole old file, version included. |
 | `legacyWorldFile(path, reader)`, `legacyClientFile(path, reader)` | Reads an old file at another path when the new file does not exist yet |
 | `schemaVersion(version)` | Raises the file's schema version when the layout changes |

@@ -79,6 +79,21 @@ class SettingTest {
   }
 
   @Test
+  @DisplayName("a failing change listener does not stop the next one")
+  void failingListener() {
+    final List<Integer> heard = new ArrayList<>();
+    final Setting<Integer> setting =
+        Setting.integer("x", 1, 0, 5)
+            .onChange(
+                value -> {
+                  throw new IllegalStateException("listener broke");
+                })
+            .onChange(heard::add);
+    setting.changed(4);
+    assertEquals(List.of(4), heard);
+  }
+
+  @Test
   @DisplayName("change listeners hear the new value")
   void listeners() {
     final List<Integer> heard = new ArrayList<>();

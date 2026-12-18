@@ -6,6 +6,7 @@ import com.grahambartley.shared.config.command.ConfigCommandTree;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.spec.ConfigSection;
 import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.IdentifierListKind;
 import com.grahambartley.shared.config.spec.Setting;
 import com.grahambartley.shared.config.value.ConfigValues;
 import com.mojang.brigadier.CommandDispatcher;
@@ -69,6 +70,6 @@ public record ClientConfigCommands(ConfigSpec spec)
   public Stream<Identifier> registryIds(
       final FabricClientCommandSource source, final RegistryKey<? extends Registry<?>> registry) {
     return source.getRegistryManager().getOptional(registry).stream()
-        .flatMap(entries -> entries.getIds().stream());
+        .flatMap(IdentifierListKind::choices);
   }
 }
