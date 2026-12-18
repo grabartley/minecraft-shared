@@ -34,15 +34,18 @@ Code that uses no Minecraft classes, such as rules, maths and data formats, live
 
 ## Building And Checks
 
-The Gradle build at the root sets up every module the same way: Java 21, Spotless, Checkstyle with `config/checkstyle/checkstyle.xml`, JUnit and JaCoCo. Runtime modules also get Fabric Loom with split client and server source sets, so code in `main` cannot reach client classes. Versions of Minecraft, Fabric and the tools live in `gradle.properties`, and the Gradle version in `gradle/wrapper/gradle-wrapper.properties`, as set out in [Fabric, Loom And GeckoLib](#fabric-loom-and-geckolib).
+The Gradle build at the root sets up every module the same way: Java 21, Spotless, Checkstyle with the no-comments rule, JUnit and JaCoCo. The Checkstyle rules live once, in `gradle-plugin/src/main/resources/com/grahambartley/shared/gradle/checkstyle.xml`: this build reads them from there, and the plugin hands the same file to every mod. Runtime modules also get Fabric Loom with split client and server source sets, so code in `main` cannot reach client classes. Versions of Minecraft, Fabric and the tools live in `gradle.properties`, and the Gradle version in `gradle/wrapper/gradle-wrapper.properties`, as set out in [Fabric, Loom And GeckoLib](#fabric-loom-and-geckolib).
+
+The root build cannot apply `gradle-plugin` to its own modules. It builds the plugin, so the plugin does not exist yet when the root build is set up, and the library modules are not mods: they have no `fabric.mod.json`, no store uploads and no runs of their own. The root build sets the same Spotless, Checkstyle, JUnit and JaCoCo rules itself, from the same versions in `gradle.properties` and the same Checkstyle file. `plugin-mod-ci` proves the plugin gives a mod the same checks.
 
 The `build` module from the first plan is named `gradle-plugin`. Gradle writes the root project's own output to `build/`, so a module cannot live in a folder of that name.
 
 `test-server` is a subproject but not a published module. It is a Fabric project that loads every runtime module together, and it runs two checks:
 
 - `./gradlew :test-server:runGametest` runs every gametest with all runtime modules loaded, and fails if any runtime module is missing or loaded at a version other than the library's.
-- `.github/scripts/server-smoke-boot.sh` starts a dedicated server with every runtime module, lets it tick, stops it, and fails on a crash, an error in the log or a runtime module that did not load.
-- `.github/scripts/gametest-failures.sh` prints each failed gametest and its reason from the gametest report, so a red run says why in the CI log.
+- `.github/scripts/server-smoke-boot.sh` starts a dedicated server with every runtime module, lets it tick, stops it, and fails on a crash, an error in the log or a runtime module that did not load. CI passes it the mod ids from `./gradlew -q :test-server:runtimeModIds`. Mods run the same script through the reusable workflow.
+
+`./gradlew :test-server:showGametestFailures` prints each failed gametest and its reason from the gametest report, so a red run says why in the CI log. It runs `GametestFailures` from `gradle-plugin`, the same code a mod runs through the plugin.
 
 `./gradlew :test-server:runClient` starts a game client with every runtime module and the test server's fixtures loaded, in `test-server/build/client`. It is for checking by eye what a module draws, such as gore's wounds and severed pieces. CI does not run it.
 
@@ -51,7 +54,7 @@ A runtime module's gametests live in its own `main` source set and are listed un
 CI runs only what a change can affect. `.github/scripts/affected-modules.sh` lists the files a pull request or push changed and works out the affected modules:
 
 - A file inside a module's folder affects that module.
-- `config/checkstyle/` affects every module, because every module uses it.
+- The Checkstyle rules in `gradle-plugin` affect every module, because every module uses them.
 - `docs/`, the root `README.md`, `LICENSE`, the root `.gitignore`, `.claude/`, `.github/CODEOWNERS` and `.github/FUNDING.yml` affect no module.
 - Any other file, such as a root Gradle file, the wrapper or a workflow, affects every module.
 
@@ -65,6 +68,7 @@ The jobs that then run:
 | `root-format` | A Gradle file, Markdown file or `.gitignore` changed: `./gradlew :spotlessCheck` |
 | `publish-check` | A published module is affected: publishes every module to a local Maven repository and resolves it |
 | `gametests` and `server-smoke` | A runtime module or `test-server` is affected |
+| `plugin-comment-check`, `plugin-mod-ci` and `plugin-mod-release` | `gradle-plugin` is affected: builds `gradle-plugin/test-mod`, a mod that applies only the plugin, through the reusable mod workflows, with the release as a dry run, and checks that a comment in its source fails its build |
 | `ci` | Every run that is not cancelled. It passes only when every job that ran passed |
 
 A push to `main` is compared with the commit before it. A release runs every job, because the CI workflow it calls has an `all` input that is on by default. `ci` is the only check required to merge into `main`, beside one approval from a code owner.
@@ -77,7 +81,7 @@ All modules share one version and release together. There is never a `guns` 1.4.
 
 ### Fabric, Loom And GeckoLib
 
-This library and every mod build against the same versions of Fabric, Loom and GeckoLib, so the build plugin can set them in one place. `gradle.properties` holds the Fabric, Loom and GeckoLib versions, and the build reads them from there. The Gradle version lives in `gradle/wrapper/gradle-wrapper.properties`.
+This library and every mod build against the same versions of Fabric, Loom and GeckoLib, so the build plugin sets them in one place. `gradle.properties` holds the Fabric, Loom and GeckoLib versions, and the build reads them from there. The plugin is built with the Minecraft, Yarn, Fabric, GeckoLib and tool versions from the same file, so a mod that applies it does not repeat them. The Gradle version lives in `gradle/wrapper/gradle-wrapper.properties`.
 
 | Tool | Version |
 | --- | --- |

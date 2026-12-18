@@ -45,7 +45,7 @@ else
 
 		case "$file" in
 		docs/* | README.md | LICENSE | .gitignore | .claude/* | .github/CODEOWNERS | .github/FUNDING.yml) continue ;;
-		config/checkstyle/*)
+		gradle-plugin/src/main/resources/com/grahambartley/shared/gradle/checkstyle.xml)
 			all=true
 			continue
 			;;
@@ -63,6 +63,7 @@ fi
 selected=""
 publish=false
 runtime=false
+plugin=false
 for module in $modules; do
 	if [ "$all" != true ] && [[ "$affected" != *" $module "* ]]; then
 		continue
@@ -72,6 +73,9 @@ for module in $modules; do
 		runtime=true
 	else
 		publish=true
+		if [ "$module" = "gradle-plugin" ]; then
+			plugin=true
+		fi
 		if [ -f "$module/src/main/resources/fabric.mod.json" ]; then
 			runtime=true
 		fi
@@ -83,4 +87,5 @@ done
 	echo "root-format=$root_format"
 	echo "publish=$publish"
 	echo "runtime=$runtime"
+	echo "plugin=$plugin"
 } >>"${GITHUB_OUTPUT:-/dev/stdout}"

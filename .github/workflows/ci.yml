@@ -30,6 +30,7 @@ jobs:
       root-format: ${{ steps.affected.outputs.root-format }}
       publish: ${{ steps.affected.outputs.publish }}
       runtime: ${{ steps.affected.outputs.runtime }}
+      plugin: ${{ steps.affected.outputs.plugin }}
 
     steps:
       - name: Checkout repository
@@ -151,11 +152,17 @@ jobs:
         run: |
           set -euo pipefail
 
-          VERSION="0.0.0-check+$(sed -n 's/^minecraft_version=//p' gradle.properties)"
-          ./gradlew publishAllPublicationsToReleaseRepository -Pversion="$VERSION" --build-cache
+          .github/scripts/publish-for-check.sh
+          VERSION=$(.github/scripts/publish-for-check.sh --version)
 
           if [ -e build/release-repository/com/grahambartley/shared/test-server ]; then
             echo "::error::test-server must never be published."
+            exit 1
+          fi
+
+          MARKER=com/grahambartley/shared/mod/com.grahambartley.shared.mod.gradle.plugin
+          if [ ! -f "build/release-repository/$MARKER/$VERSION/com.grahambartley.shared.mod.gradle.plugin-$VERSION.pom" ]; then
+            echo "::error::The plugin marker for com.grahambartley.shared.mod was not published."
             exit 1
           fi
 
@@ -193,7 +200,7 @@ jobs:
 
       - name: Show gametest failures
         if: failure() && steps.gametests.outcome == 'failure'
-        run: .github/scripts/gametest-failures.sh
+        run: ./gradlew :test-server:showGametestFailures --no-daemon -q
 
       - name: Upload gametest logs on failure
         if: failure()
@@ -227,7 +234,7 @@ jobs:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Dedicated server smoke boot
-        run: .github/scripts/server-smoke-boot.sh
+        run: .github/scripts/server-smoke-boot.sh . :test-server:runServerSmoke test-server/build/server-smoke $(./gradlew -q :test-server:runtimeModIds)
 
       - name: Upload server smoke log on failure
         if: failure()
@@ -240,8 +247,72 @@ jobs:
             test-server/build/server-smoke/logs/
             test-server/build/server-smoke/crash-reports/
 
+  plugin-comment-check:
+    needs: affected
+    if: needs.affected.outputs.plugin == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Check that the plugin fails a mod whose source carries a comment
+        run: |
+          set -euo pipefail
+
+          .github/scripts/publish-for-check.sh gradle-plugin
+          SOURCE=gradle-plugin/test-mod/src/main/java/com/grahambartley/shared/testmod/TestMod.java
+          printf '\n// a comment\n' >> "$SOURCE"
+          if ./gradlew -p gradle-plugin/test-mod checkstyleMain > checkstyle.log 2>&1; then
+            cat checkstyle.log
+            echo "::error::The test mod passed checkstyle with a comment in its source."
+            exit 1
+          fi
+          if ! grep -q "\[NoComments\]" checkstyle.log; then
+            cat checkstyle.log
+            echo "::error::The test mod failed checkstyle, but not on the NoComments rule."
+            exit 1
+          fi
+          grep "\[NoComments\]" checkstyle.log
+
+  plugin-mod-ci:
+    needs: affected
+    if: needs.affected.outputs.plugin == 'true'
+    uses: ./.github/workflows/mod-ci.yml
+    secrets: inherit
+    with:
+      mod-id: shared_test_mod
+      datagen: true
+      project-dir: gradle-plugin/test-mod
+      prepare: .github/scripts/publish-for-check.sh gradle-plugin
+
+  plugin-mod-release:
+    needs: affected
+    if: needs.affected.outputs.plugin == 'true'
+    uses: ./.github/workflows/mod-release.yml
+    secrets: inherit
+    with:
+      bump: patch
+      release-type: alpha
+      curseforge: false
+      project-dir: gradle-plugin/test-mod
+      prepare: .github/scripts/publish-for-check.sh gradle-plugin
+      dry-run: true
+
   ci:
-    needs: [affected, root-format, unit-tests, publish-check, gametests, server-smoke]
+    needs: [affected, root-format, unit-tests, publish-check, gametests, server-smoke, plugin-comment-check, plugin-mod-ci, plugin-mod-release]
     if: '!cancelled()'
     runs-on: ubuntu-latest
     timeout-minutes: 5

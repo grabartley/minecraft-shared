@@ -1,13 +1,57 @@
-description = 'A Gradle convention plugin and the no-comments check for our mods.'
+description = 'The Gradle convention plugin every mod builds with, and the no-comments check.'
+
+repositories {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Fabric'
+				url = 'https://maven.fabricmc.net/'
+			}
+		}
+		filter {
+			includeGroupByRegex 'net\\.fabricmc(\\..*)?'
+		}
+	}
+	gradlePluginPortal()
+}
 
 dependencies {
+	implementation "net.fabricmc:fabric-loom:${loom_version}"
+	implementation "com.diffplug.spotless:spotless-plugin-gradle:${spotless_version}"
+	implementation "com.modrinth.minotaur:Minotaur:${minotaur_version}"
+	implementation "net.darkhax.curseforgegradle:CurseForgeGradle:${curseforge_gradle_version}"
+	implementation "com.google.code.gson:gson:${gson_version}"
+
 	testImplementation "com.puppycrawl.tools:checkstyle:${checkstyle_version}"
 }
 
-test {
-	workingDir = rootProject.projectDir
-	inputs
-		.file(rootProject.file('config/checkstyle/checkstyle.xml'))
-		.withPropertyName('noCommentsGateConfig')
-		.withPathSensitivity(PathSensitivity.RELATIVE)
+gradlePlugin {
+	plugins {
+		mod {
+			id = 'com.grahambartley.shared.mod'
+			implementationClass = 'com.grahambartley.shared.gradle.ModPlugin'
+			displayName = 'Minecraft mod conventions'
+			description = project.description
+		}
+	}
+}
+
+processResources {
+	def versions = [
+		minecraftVersion: minecraft_version,
+		yarnMappings: yarn_mappings,
+		loaderVersion: loader_version,
+		fabricVersion: fabric_version,
+		geckolibVersion: geckolib_version,
+		checkstyleVersion: checkstyle_version,
+		junitVersion: junit_version,
+		mockitoVersion: mockito_version,
+		jacocoVersion: jacoco_version,
+		googleJavaFormatVersion: google_java_format_version,
+	]
+	inputs.properties versions
+
+	filesMatching('**/versions.properties') {
+		expand versions
+	}
 }

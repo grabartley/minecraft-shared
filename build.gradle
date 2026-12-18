@@ -1,10 +1,12 @@
 plugins {
 	id 'fabric-loom' version "${loom_version}" apply false
-	id 'com.diffplug.spotless' version '8.12.0'
+	id 'com.diffplug.spotless' version "${spotless_version}"
 }
 
 def runtimeModules = subprojects.findAll { it.name != 'test-server' && it.file('src/main/resources/fabric.mod.json').exists() }*.name
 def libraryVersion = gradle.startParameter.projectProperties.getOrDefault('version', "${library_version}+${minecraft_version}")
+
+def checkstyleConfig = 'gradle-plugin/src/main/resources/com/grahambartley/shared/gradle/checkstyle.xml'
 
 ext.modIdOf = { String moduleName -> "grahambartley_${moduleName.replace('-', '_')}" }
 ext.runtimeModules = runtimeModules
@@ -55,7 +57,7 @@ subprojects {
 	}
 
 	jacoco {
-		toolVersion = '0.8.12'
+		toolVersion = jacoco_version
 	}
 
 	jacocoTestReport {
@@ -69,7 +71,7 @@ subprojects {
 
 	checkstyle {
 		toolVersion = checkstyle_version
-		configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+		configFile = rootProject.file(checkstyleConfig)
 		maxWarnings = 0
 		maxErrors = 0
 	}
@@ -77,7 +79,7 @@ subprojects {
 	spotless {
 		java {
 			target 'src/**/*.java'
-			googleJavaFormat('1.19.2')
+			googleJavaFormat(google_java_format_version)
 			removeUnusedImports()
 			trimTrailingWhitespace()
 			endWithNewline()
@@ -137,30 +139,38 @@ def releaseRepository = providers.gradleProperty('releaseRepository')
 	.map { file(it) }
 	.orElse(layout.buildDirectory.dir('release-repository').map { it.asFile })
 
+configure(project(':gradle-plugin')) {
+	apply plugin: 'java-gradle-plugin'
+}
+
 configure(publishedModules) {
 	apply plugin: 'maven-publish'
 
 	publishing {
-		publications {
-			library(MavenPublication) {
-				from components.java
-				pom {
-					name = project.name
-					description = providers.provider { project.description }
+		if (!plugins.hasPlugin('java-gradle-plugin')) {
+			publications {
+				library(MavenPublication) {
+					from components.java
+				}
+			}
+		}
+		publications.withType(MavenPublication).configureEach {
+			pom {
+				name = project.name
+				description = providers.provider { project.description }
+				url = 'https://github.com/grabartley/minecraft-shared'
+				licenses {
+					license {
+						name = 'MIT'
+						url = 'https://github.com/grabartley/minecraft-shared/blob/main/LICENSE'
+					}
+				}
+				scm {
 					url = 'https://github.com/grabartley/minecraft-shared'
-					licenses {
-						license {
-							name = 'MIT'
-							url = 'https://github.com/grabartley/minecraft-shared/blob/main/LICENSE'
-						}
-					}
-					scm {
-						url = 'https://github.com/grabartley/minecraft-shared'
-						connection = 'scm:git:https://github.com/grabartley/minecraft-shared.git'
-					}
-					if (providers.gradleProperty('releaseCommit').present) {
-						properties.put('git.commit', providers.gradleProperty('releaseCommit'))
-					}
+					connection = 'scm:git:https://github.com/grabartley/minecraft-shared.git'
+				}
+				if (providers.gradleProperty('releaseCommit').present) {
+					properties.put('git.commit', providers.gradleProperty('releaseCommit'))
 				}
 			}
 		}

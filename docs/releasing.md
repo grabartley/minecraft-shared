@@ -38,7 +38,7 @@ Every module is published under the group `com.grahambartley.shared` with its mo
 
 ## Using A Module In A Mod
 
-Add the repository to the mod's `build.gradle`:
+Add the repository to the mod's `build.gradle`, unless the mod applies [the plugin](#building-a-mod-with-the-plugin), which adds it:
 
 ```groovy
 repositories {
@@ -67,7 +67,7 @@ dependencies {
 }
 ```
 
-`gore` draws with GeckoLib. Its published POM names GeckoLib, but its jar does not nest it. A mod that uses `gore` adds GeckoLib's Maven repository, `https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/`, and depends on GeckoLib itself, as Nightborn and HeistCraft already do.
+`gore` draws with GeckoLib. Its published POM names GeckoLib, but its jar does not nest it. A mod that uses `gore` adds GeckoLib's Maven repository, `https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/`, and depends on GeckoLib itself, as Nightborn and HeistCraft already do. With the plugin, `mod { geckolib() }` does both.
 
 Then the mod states the range of the module it accepts in its `fabric.mod.json`, using the module's mod id:
 
@@ -77,19 +77,119 @@ Then the mod states the range of the module it accepts in its `fabric.mod.json`,
 }
 ```
 
-A build module is added to the build's own classpath, so nothing from it reaches the mod's jar. `gradle-plugin` has no plugin to apply yet, so this only puts it on the classpath until it does:
+A build module runs in the mod's build, so nothing from it reaches the mod's jar. `gradle-plugin` is applied as a plugin, as [Building A Mod With The Plugin](#building-a-mod-with-the-plugin) shows.
+
+`common` is published too, but how it reaches a mod is not decided yet. See [Plain Java Code](design.md#plain-java-code).
+
+Updating a mod to a new library version is a change to `shared_version` in that mod's repo, like any other dependency update. A mod that applies the plugin also moves the plugin version in `settings.gradle` and the workflow tags to the same release.
+
+## Building A Mod With The Plugin
+
+`gradle-plugin` holds the Gradle plugin `com.grahambartley.shared.mod`. A mod that applies it gets the build every mod shares, so its own `build.gradle` keeps only what is its own. The plugin needs the Gradle version in [Fabric, Loom And GeckoLib](design.md#fabric-loom-and-geckolib) or a newer one.
+
+The mod's `settings.gradle` adds the repositories and the plugin version:
 
 ```groovy
-buildscript {
+pluginManagement {
 	repositories {
-		maven { url = 'https://grabartley.github.io/minecraft-shared' }
+		maven {
+			name = 'Minecraft Shared'
+			url = 'https://grabartley.github.io/minecraft-shared'
+		}
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		gradlePluginPortal()
+		mavenCentral()
 	}
-	dependencies {
-		classpath "com.grahambartley.shared:gradle-plugin:1.4.0+1.21.1"
+	plugins {
+		id 'com.grahambartley.shared.mod' version '1.4.0+1.21.1'
 	}
 }
 ```
 
-`common` is published too, but how it reaches a mod is not decided yet. See [Plain Java Code](design.md#plain-java-code).
+Its `build.gradle` applies the plugin and adds its own dependencies:
 
-Updating a mod to a new library version is a change to `shared_version` in that mod's repo, like any other dependency update.
+```groovy
+plugins {
+	id 'com.grahambartley.shared.mod'
+}
+
+mod {
+	geckolib()
+	optionalMods.add 'modmenu'
+}
+
+dependencies {
+	modImplementation "com.grahambartley.shared:guns:${shared_version}"
+	include "com.grahambartley.shared:guns:${shared_version}"
+}
+```
+
+The plugin reads the mod id and name from `src/main/resources/fabric.mod.json`, and sets:
+
+- Java 21, sources jar, the `LICENSE` file in the jar, and the Maven repositories of this library and GeckoLib.
+- Loom with split client and server source sets, the mod's access widener if `src/main/resources/<mod id>.accesswidener` exists, and the `client`, `gametest`, `gametestServer` and `serverSmoke` runs. `runGametest` writes `build/gametest-results.xml` and stops after 15 minutes.
+- Minecraft, Yarn, Fabric Loader and Fabric API at the versions this library builds with, so the mod does not repeat them. `mod { geckolib() }` adds GeckoLib the same way. `fabric.mod.json` can use `${version}`, `${minecraftVersion}`, `${loaderVersion}`, `${fabricVersion}` and `${geckolibVersion}`.
+- JUnit, Mockito and Fabric Loader JUnit for `test`, and a `clientTest` source set and task for tests of client code.
+- Spotless, Checkstyle with the no-comments rule, and JaCoCo.
+- `check` runs Spotless, Checkstyle, the unit tests, `clientTest`, `verifyMainSourceSideSafety`, which fails if `main` names a client class, and `verifyNoBundledMods`, which fails if the jar nests Mod Menu, JEI, EMI, REI or GeckoLib. It does not run the gametests.
+- `showGametestFailures` prints each failed gametest as a GitHub annotation.
+- `showStoreProjects` prints the Modrinth and CurseForge projects the uploads use.
+- `modrinth` and `curseforge` upload the remapped jar, with `fabric-api`, GeckoLib when the mod uses `geckolib()`, and any `requiredMods` as required and `optionalMods` as optional. They read `MODRINTH_TOKEN`, `CURSEFORGE_TOKEN`, `MOD_RELEASE_TYPE` and `release-notes.md`. `MOD_PUBLISH_DRY_RUN=true` checks an upload without sending it.
+
+The mod's `gradle.properties` holds `mod_version` and `maven_group`, and can set `archives_base_name` when the jar is not named after the mod id, `modrinth_project` when the Modrinth project is not named after the mod id, and `curseforge_project_id`.
+
+The `mod` block adds to what the plugin already sets, so a mod lists only its own extras:
+
+| Setting | The plugin already has | A mod adds |
+| --- | --- | --- |
+| `geckolib()` | | GeckoLib as a dependency and a required store dependency. |
+| `requiredMods` | `fabric-api` | Other mods players must install. |
+| `optionalMods` | | Mods that work with this one but are not needed. |
+| `curseforgeSlugs` | `patchouli` is `patchouli-fabric` and `rei` is `roughly-enough-items` | CurseForge names for mods whose Modrinth id differs, as `curseforgeSlugs.put 'modrinth-id', 'curseforge-slug'`. |
+| `clientOnlyReferences` | `net.minecraft.client.` | Its own client packages that `main` must not name. |
+| `neverBundledPackages` | Mod Menu, JEI, EMI, REI and GeckoLib packages | Other packages the jar must not nest. |
+| `neverBundledModIds` | `modmenu`, `jei`, `emi`, `roughlyenoughitems`, `geckolib` | Other mod ids the jar must not nest. |
+
+When `fabric.mod.json` has a `fabric-datagen` entrypoint, the plugin sets up data generation on the server side, writing to `src/main/generated`. Commit that folder and ignore `src/main/generated/.cache/`, which changes on every run. Anything else stays in the mod's own `build.gradle`. For example, a mod that formats Java outside `src` sets `spotless.java.target` itself, and a mod whose gametests need more memory adds `loom.runs.gametest.jvmArguments.add '-Xmx3g'`.
+
+## Mod Workflows
+
+A mod's CI and release run the reusable workflows in this repo, so every mod checks and releases the same way. Pin them to the release tag of the plugin the mod uses.
+
+[examples/mod-ci.yml](examples/mod-ci.yml) is a mod's `.github/workflows/ci.yml`. It runs on pushes and pull requests to `main`, and a new push to a pull request cancels the run before it.
+
+`mod-ci.yml` runs `check`, the gametests, the dedicated server smoke boot and a snapshot jar, and ends in a `ci` job that passes only when every job that ran passed. Make `ci` the required check on `main`. Its inputs:
+
+| Input | Default | What it does |
+| --- | --- | --- |
+| `mod-id` | | The mod id in `fabric.mod.json`. The smoke boot checks this mod loaded. |
+| `project-dir` | `.` | The folder that holds the mod's `settings.gradle`. |
+| `prepare` | | A shell command run before each Gradle build, for example to publish something the build needs. |
+| `datagen` | `false` | Runs `runDatagen` and fails if `src/main/generated` changes. |
+| `gametests` | `true` | Runs `runGametest`. |
+| `server-smoke` | `true` | Boots a dedicated server with the mod. |
+
+[examples/mod-cicd.yml](examples/mod-cicd.yml) is a mod's `.github/workflows/cicd.yml`. It runs `mod-ci.yml` first and releases only when that passes. The calling job must grant `contents` and `issues` write and `pull-requests` read, as the example does, because the release tags the commit, creates the GitHub release, reads the merged pull requests and fills the milestone.
+
+`mod-release.yml` checks the store settings, takes the next `v<major>.<minor>.<patch>` from the GitHub releases, builds the jar, tags the commit, creates the GitHub release, uploads to Modrinth and CurseForge, and puts the closed issues into a milestone. It needs the `MODRINTH_TOKEN` secret, and `CURSEFORGE_TOKEN` when `curseforge` is on. It reads both store projects from the plugin with `showStoreProjects`, so they come only from `gradle.properties`. Its inputs:
+
+| Input | Default | What it does |
+| --- | --- | --- |
+| `bump` | | `patch`, `minor` or `major`. |
+| `release-type` | | `alpha`, `beta` or `stable`. |
+| `curseforge` | `true` | Set `false` for a mod that is not on CurseForge. |
+| `project-dir` | `.` | As in `mod-ci.yml`. |
+| `prepare` | | As in `mod-ci.yml`. |
+| `dry-run` | `false` | Builds and checks the Modrinth upload, but tags, releases and uploads nothing. CurseForge is skipped, because its dry run still needs a real token. |
+
+Both workflows also take an optional `GRADLE_ENCRYPTION_KEY` secret, which encrypts the Gradle cache that GitHub Actions saves between runs.
+
+The CI of this repo runs both workflows on `gradle-plugin/test-mod`, a small mod that applies only the plugin, whenever the plugin or a workflow changes. To build it by hand, publish the plugin first:
+
+```bash
+.github/scripts/publish-for-check.sh gradle-plugin
+./gradlew -p gradle-plugin/test-mod build
+```

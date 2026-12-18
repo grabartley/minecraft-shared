@@ -1,0 +1,298 @@
+name: Mod release
+
+on:
+  workflow_call:
+    inputs:
+      bump:
+        description: "Version bump: patch, minor or major"
+        required: true
+        type: string
+      release-type:
+        description: "Release type: alpha, beta or stable"
+        required: true
+        type: string
+      curseforge:
+        description: "Also upload to CurseForge, using curseforge_project_id from gradle.properties"
+        type: boolean
+        default: true
+      project-dir:
+        description: "The folder that holds the mod's settings.gradle, from the repository root"
+        type: string
+        default: "."
+      prepare:
+        description: "A shell command run from the repository root before the Gradle build"
+        type: string
+        default: ""
+      dry-run:
+        description: "Build and check everything, but tag, release and upload nothing"
+        type: boolean
+        default: false
+    secrets:
+      MODRINTH_TOKEN:
+        required: false
+      CURSEFORGE_TOKEN:
+        required: false
+      GRADLE_ENCRYPTION_KEY:
+        required: false
+
+env:
+  PROJECT_DIR: ${{ inputs.project-dir }}
+  PREPARE: ${{ inputs.prepare }}
+
+jobs:
+  publishing-settings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check the release inputs
+        env:
+          BUMP: ${{ inputs.bump }}
+          RELEASE_TYPE: ${{ inputs.release-type }}
+        run: |
+          set -euo pipefail
+
+          case "$BUMP" in
+            patch | minor | major) ;;
+            *) echo "::error::bump must be patch, minor or major, not '${BUMP}'."; exit 1 ;;
+          esac
+          case "$RELEASE_TYPE" in
+            alpha | beta | stable) ;;
+            *) echo "::error::release-type must be alpha, beta or stable, not '${RELEASE_TYPE}'."; exit 1 ;;
+          esac
+
+      - name: Check the store tokens
+        if: ${{ !inputs.dry-run }}
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE: ${{ inputs.curseforge }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$MODRINTH_TOKEN" ]; then
+            echo "::error::Set the MODRINTH_TOKEN repo secret."
+            exit 1
+          fi
+          if [ "$CURSEFORGE" = "true" ]; then
+            if [ -z "$CURSEFORGE_TOKEN" ]; then
+              echo "::error::Set the CURSEFORGE_TOKEN repo secret."
+              exit 1
+            fi
+          fi
+
+  release:
+    needs: publishing-settings
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Prepare the build
+        if: inputs.prepare != ''
+        run: bash -c "$PREPARE"
+
+      - name: Check the store projects
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE: ${{ inputs.curseforge }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          set -euo pipefail
+
+          PROJECTS=$(./gradlew -p "$PROJECT_DIR" -q showStoreProjects)
+          echo "$PROJECTS"
+          MODRINTH_PROJECT=$(echo "$PROJECTS" | sed -n 's/^modrinth=//p')
+          CURSEFORGE_PROJECT=$(echo "$PROJECTS" | sed -n 's/^curseforge=//p')
+          if [ "$CURSEFORGE" = "true" ] && [ -z "$CURSEFORGE_PROJECT" ]; then
+            echo "::error::Set curseforge_project_id in gradle.properties to the numeric CurseForge project ID."
+            exit 1
+          fi
+          if [ "$DRY_RUN" != "true" ] && ! curl -fsS -o /dev/null -H "Authorization: $MODRINTH_TOKEN" "https://api.modrinth.com/v2/project/${MODRINTH_PROJECT}"; then
+            echo "::error::The ${MODRINTH_PROJECT} project is not on Modrinth, or MODRINTH_TOKEN cannot read it."
+            exit 1
+          fi
+
+      - name: Compute next version
+        id: semver
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          set -euo pipefail
+
+          PREV_RELEASE=$(gh release list --limit 1000 --json tagName,publishedAt \
+            --jq 'map(select(.publishedAt != null and (.tagName | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))))
+                  | sort_by(.publishedAt)
+                  | reverse
+                  | .[0] // {tagName: "v0.0.0", publishedAt: ""}
+                  | "\(.tagName)\t\(.publishedAt)"')
+
+          PREV_TAG=$(cut -f1 <<< "$PREV_RELEASE")
+          PREV_PUBLISHED=$(cut -f2 <<< "$PREV_RELEASE")
+          PREV_VERSION=${PREV_TAG#v}
+
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$PREV_VERSION"
+          case "$BUMP" in
+            major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+            minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+            patch) PATCH=$((PATCH + 1)) ;;
+          esac
+          NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}"
+
+          echo "Previous: ${PREV_VERSION} (published ${PREV_PUBLISHED:-never})"
+          echo "New:      ${NEW_VERSION}"
+
+          {
+            echo "new_version=${NEW_VERSION}"
+            echo "prev_tag=${PREV_TAG}"
+            echo "prev_published=${PREV_PUBLISHED}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Map the release type to a store version type
+        id: release_meta
+        env:
+          RELEASE_TYPE: ${{ inputs.release-type }}
+        run: |
+          case "$RELEASE_TYPE" in
+            stable) echo "store_type=release" >> "$GITHUB_OUTPUT" ;;
+            *) echo "store_type=${RELEASE_TYPE}" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Build release jar
+        run: ./gradlew -p "$PROJECT_DIR" assemble -Pversion=${{ steps.semver.outputs.new_version }}
+
+      - name: Generate changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_TAG: v${{ steps.semver.outputs.new_version }}
+          PREV_TAG: ${{ steps.semver.outputs.prev_tag }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          set -euo pipefail
+
+          NOTES="$PROJECT_DIR/release-notes.md"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run of ${NEW_TAG}." > "$NOTES"
+            cat "$NOTES"
+            exit 0
+          fi
+
+          ARGS=(-f "tag_name=${NEW_TAG}" -f "target_commitish=${GITHUB_SHA}")
+          if [ "$PREV_TAG" != "v0.0.0" ]; then
+            ARGS+=(-f "previous_tag_name=${PREV_TAG}")
+          fi
+
+          gh api \
+            --method POST \
+            "/repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+            "${ARGS[@]}" \
+            --jq .body > "$NOTES"
+
+          if [ ! -s "$NOTES" ]; then
+            echo "::warning::Generated changelog is empty"
+            echo "No changes recorded for this release." > "$NOTES"
+          fi
+
+          echo "--- Changelog ---"
+          cat "$NOTES"
+
+      - name: Create tag and GitHub release
+        if: ${{ !inputs.dry-run }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.semver.outputs.new_version }}
+          target_commitish: ${{ github.sha }}
+          files: ${{ inputs.project-dir }}/build/libs/*.jar
+          body_path: ${{ inputs.project-dir }}/release-notes.md
+          prerelease: ${{ inputs.release-type != 'stable' }}
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Publish to Modrinth
+        run: ./gradlew -p "$PROJECT_DIR" modrinth -Pversion=${{ steps.semver.outputs.new_version }}
+        env:
+          MODRINTH_TOKEN: ${{ inputs.dry-run && 'dry-run' || secrets.MODRINTH_TOKEN }}
+          MOD_RELEASE_TYPE: ${{ steps.release_meta.outputs.store_type }}
+          MOD_PUBLISH_DRY_RUN: ${{ inputs.dry-run }}
+
+      - name: Publish to CurseForge
+        if: ${{ inputs.curseforge && !inputs.dry-run }}
+        run: ./gradlew -p "$PROJECT_DIR" curseforge -Pversion=${{ steps.semver.outputs.new_version }}
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          MOD_RELEASE_TYPE: ${{ steps.release_meta.outputs.store_type }}
+
+      - name: Create and apply release milestone
+        if: ${{ !inputs.dry-run }}
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MILESTONE: v${{ steps.semver.outputs.new_version }}
+          PREV_PUBLISHED: ${{ steps.semver.outputs.prev_published }}
+        run: |
+          set -uo pipefail
+
+          if [ -z "$PREV_PUBLISHED" ]; then
+            echo "No previous release; treating every merged pull request as part of ${MILESTONE}."
+            PREV_PUBLISHED="1970-01-01T00:00:00Z"
+          fi
+
+          ISSUES=$(gh pr list --state merged --base "$GITHUB_REF_NAME" --limit 300 \
+            --json mergedAt,closingIssuesReferences \
+            --jq "[.[]
+                   | select(.mergedAt != null and .mergedAt > \"${PREV_PUBLISHED}\")
+                   | .closingIssuesReferences[].number]
+                  | unique | .[]")
+
+          if [ -z "$ISSUES" ]; then
+            echo "::warning::No closed issues found since ${PREV_PUBLISHED}; skipping ${MILESTONE} milestone."
+            exit 0
+          fi
+
+          NUMBER=$(gh api "repos/${GITHUB_REPOSITORY}/milestones?state=all&per_page=100" \
+            --jq "map(select(.title == \"${MILESTONE}\")) | .[0].number // empty")
+
+          if [ -z "$NUMBER" ]; then
+            NUMBER=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/milestones" \
+              -f title="${MILESTONE}" \
+              -f description="Shipped in ${MILESTONE}." \
+              --jq .number)
+            echo "Created milestone ${MILESTONE} (#${NUMBER})."
+          else
+            echo "Reusing existing milestone ${MILESTONE} (#${NUMBER})."
+          fi
+
+          for issue in $ISSUES; do
+            if gh issue edit "$issue" --milestone "${MILESTONE}" >/dev/null 2>&1; then
+              echo "  #${issue} -> ${MILESTONE}"
+            else
+              echo "::warning::Could not set ${MILESTONE} on issue #${issue}"
+            fi
+          done
+
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/milestones/${NUMBER}" \
+            -f state=closed --jq '"Closed milestone \(.title)."'

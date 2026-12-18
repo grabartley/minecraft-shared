@@ -1,0 +1,9 @@
+plugins {
+	id 'com.grahambartley.shared.mod'
+}
+
+mod {
+	geckolib()
+	optionalMods.add 'modmenu'
+	clientOnlyReferences.add 'com.grahambartley.shared.testmod.client.'
+}

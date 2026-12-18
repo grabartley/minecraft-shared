@@ -20,15 +20,16 @@ new_repo() {
 		includeBuild 'build-logic'
 		include "guns", ':gore'
 		include('test-server')
+		include 'gradle-plugin'
 	EOF
-	for module in common config guns gore test-server; do
+	for module in common config guns gore test-server gradle-plugin; do
 		mkdir -p "$module/src/main/resources"
 		echo "" >"$module/build.gradle"
 	done
 	for module in config guns gore test-server; do
 		echo "{}" >"$module/src/main/resources/fabric.mod.json"
 	done
-	mkdir -p docs config/checkstyle
+	mkdir -p docs
 	echo "" >build.gradle
 	echo "" >README.md
 	echo "" >docs/design.md
@@ -57,31 +58,32 @@ expect() {
 	fi
 }
 
-none='modules=[] root-format=false publish=false runtime=false '
-docs='modules=[] root-format=true publish=false runtime=false '
-everything='modules=["common","config","guns","gore","test-server"] root-format=false publish=true runtime=true '
+none='modules=[] root-format=false publish=false runtime=false plugin=false '
+docs='modules=[] root-format=true publish=false runtime=false plugin=false '
+everything='modules=["common","config","guns","gore","test-server","gradle-plugin"] root-format=false publish=true runtime=true plugin=true '
 
 new_repo
 expect "no change" "$none"
 expect "docs only" "$docs" docs/design.md README.md
 expect "repo metadata" "$none" .claude/settings.json .github/CODEOWNERS .github/FUNDING.yml LICENSE
 expect "root .gitignore" "$docs" .gitignore
-expect "one runtime module" 'modules=["gore"] root-format=false publish=true runtime=true ' gore/src/main/java/A.java
-expect "library module" 'modules=["common"] root-format=false publish=true runtime=false ' common/src/main/java/A.java
-expect "two modules" 'modules=["common","guns"] root-format=false publish=true runtime=true ' guns/a common/b
-expect "test-server" 'modules=["test-server"] root-format=false publish=false runtime=true ' test-server/src/main/A.java
-expect "module readme" 'modules=["guns"] root-format=true publish=true runtime=true ' guns/README.md
-expect "checkstyle rules" "$everything" config/checkstyle/checkstyle.xml
-expect "config module" 'modules=["config"] root-format=false publish=true runtime=true ' config/src/main/java/A.java
+expect "one runtime module" 'modules=["gore"] root-format=false publish=true runtime=true plugin=false ' gore/src/main/java/A.java
+expect "library module" 'modules=["common"] root-format=false publish=true runtime=false plugin=false ' common/src/main/java/A.java
+expect "two modules" 'modules=["common","guns"] root-format=false publish=true runtime=true plugin=false ' guns/a common/b
+expect "test-server" 'modules=["test-server"] root-format=false publish=false runtime=true plugin=false ' test-server/src/main/A.java
+expect "module readme" 'modules=["guns"] root-format=true publish=true runtime=true plugin=false ' guns/README.md
+expect "checkstyle rules" "$everything" gradle-plugin/src/main/resources/com/grahambartley/shared/gradle/checkstyle.xml
+expect "plugin module" 'modules=["gradle-plugin"] root-format=false publish=true runtime=false plugin=true ' gradle-plugin/test-mod/src/main/java/A.java
+expect "config module" 'modules=["config"] root-format=false publish=true runtime=true plugin=false ' config/src/main/java/A.java
 expect "workflow" "$everything" .github/workflows/ci.yml
 expect "unknown folder" "$everything" tools/a
-expect "root gradle file" 'modules=["common","config","guns","gore","test-server"] root-format=true publish=true runtime=true ' build.gradle
+expect "root gradle file" 'modules=["common","config","guns","gore","test-server","gradle-plugin"] root-format=true publish=true runtime=true plugin=true ' build.gradle
 
 git checkout -q -B change main
 git mv gore/build.gradle guns/moved.gradle
 git commit -qm move
 actual=$(GITHUB_OUTPUT= bash "$script" main change | tr '\n' ' ')
-if [ "$actual" = 'modules=["guns","gore"] root-format=true publish=true runtime=true ' ]; then
+if [ "$actual" = 'modules=["guns","gore"] root-format=true publish=true runtime=true plugin=false ' ]; then
 	echo "ok   move between modules"
 else
 	echo "FAIL move between modules: $actual"
@@ -89,7 +91,7 @@ else
 fi
 
 actual=$(GITHUB_OUTPUT= bash "$script" --all | tr '\n' ' ')
-if [ "$actual" = 'modules=["common","config","guns","gore","test-server"] root-format=true publish=true runtime=true ' ]; then
+if [ "$actual" = 'modules=["common","config","guns","gore","test-server","gradle-plugin"] root-format=true publish=true runtime=true plugin=true ' ]; then
 	echo "ok   --all"
 else
 	echo "FAIL --all: $actual"
@@ -108,7 +110,7 @@ fi
 
 new_repo
 echo "rootProject.name = 'fixture'" >settings.gradle
-rm -rf common config guns gore test-server
+rm -rf common config guns gore test-server gradle-plugin
 if GITHUB_OUTPUT= bash "$script" --all >/dev/null 2>&1; then
 	echo "FAIL an empty module list was not caught"
 	failures=$((failures + 1))
