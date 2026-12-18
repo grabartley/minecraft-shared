@@ -21,6 +21,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8
+
 jobs:
   affected:
     runs-on: ubuntu-latest

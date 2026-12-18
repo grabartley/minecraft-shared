@@ -157,7 +157,7 @@ When `fabric.mod.json` has a `fabric-datagen` entrypoint, the plugin sets up dat
 
 ## Mod Workflows
 
-A mod's CI and release run the reusable workflows in this repo, so every mod checks and releases the same way. Pin them to the release tag of the plugin the mod uses.
+A mod's CI and release run the reusable workflows in this repo, so every mod checks and releases the same way. Pin them to the release tag of the plugin the mod uses. Both give Gradle more tries when Maven Central answers `429 Too Many Requests`, as [Building And Checks](design.md#building-and-checks) explains.
 
 [examples/mod-ci.yml](examples/mod-ci.yml) is a mod's `.github/workflows/ci.yml`. It runs on pushes and pull requests to `main`, and a new push to a pull request cancels the run before it.
 
