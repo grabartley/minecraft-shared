@@ -1,0 +1,239 @@
+name: Mod CI
+
+on:
+  workflow_call:
+    inputs:
+      mod-id:
+        description: "The mod id in fabric.mod.json"
+        required: true
+        type: string
+      project-dir:
+        description: "The folder that holds the mod's settings.gradle, from the repository root"
+        type: string
+        default: "."
+      prepare:
+        description: "A shell command run from the repository root before each Gradle build"
+        type: string
+        default: ""
+      datagen:
+        description: "Check that the generated data in src/main/generated is up to date"
+        type: boolean
+        default: false
+      gametests:
+        description: "Run the gametests on a game test server"
+        type: boolean
+        default: true
+      server-smoke:
+        description: "Boot a dedicated server with the mod, let it tick and stop it"
+        type: boolean
+        default: true
+    secrets:
+      GRADLE_ENCRYPTION_KEY:
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_DIR: ${{ inputs.project-dir }}
+  PREPARE: ${{ inputs.prepare }}
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Prepare the build
+        if: inputs.prepare != ''
+        run: bash -c "$PREPARE"
+
+      - name: Check formatting, style, side safety, bundled mods and tests with coverage
+        run: ./gradlew -p "$PROJECT_DIR" check -x runGametest --configuration-cache --build-cache
+
+      - name: Check generated data is up to date
+        if: inputs.datagen
+        run: |
+          set -euo pipefail
+
+          rm -rf "$PROJECT_DIR/src/main/generated"
+          ./gradlew -p "$PROJECT_DIR" runDatagen --no-configuration-cache
+          git status --porcelain -- "$PROJECT_DIR/src/main/generated"
+          test -z "$(git status --porcelain -- "$PROJECT_DIR/src/main/generated")"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: success() || failure()
+        with:
+          name: coverage-report-${{ inputs.mod-id }}
+          path: ${{ inputs.project-dir }}/build/reports/jacoco/test/html/
+          if-no-files-found: ignore
+
+  gametests:
+    if: inputs.gametests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Prepare the build
+        if: inputs.prepare != ''
+        run: bash -c "$PREPARE"
+
+      - name: Run gametests
+        id: gametests
+        timeout-minutes: 18
+        run: ./gradlew -p "$PROJECT_DIR" runGametest --no-daemon --stacktrace
+
+      - name: Show gametest failures
+        if: failure() && steps.gametests.outcome == 'failure'
+        run: ./gradlew -p "$PROJECT_DIR" showGametestFailures --no-daemon -q
+
+      - name: Upload gametest logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-run-logs-gametest-${{ inputs.mod-id }}-${{ github.sha }}
+          if-no-files-found: ignore
+          path: |
+            ${{ inputs.project-dir }}/build/gametest/
+            ${{ inputs.project-dir }}/build/gametest-results.xml
+
+  server-smoke:
+    if: inputs.server-smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Find the shared scripts at the commit of this workflow
+        env:
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$WORKFLOW_REPOSITORY" ] || [ -z "$WORKFLOW_SHA" ]; then
+            echo "::error::GitHub did not say which repository and commit this workflow came from."
+            exit 1
+          fi
+          echo "Shared scripts: ${WORKFLOW_REPOSITORY}@${WORKFLOW_SHA}"
+
+      - name: Check out the shared scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .minecraft-shared
+          sparse-checkout: .github/scripts
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Prepare the build
+        if: inputs.prepare != ''
+        run: bash -c "$PREPARE"
+
+      - name: Dedicated server smoke boot
+        env:
+          MOD_ID: ${{ inputs.mod-id }}
+        run: .minecraft-shared/.github/scripts/server-smoke-boot.sh "$PROJECT_DIR" runServerSmoke "$PROJECT_DIR/build/server-smoke" "$MOD_ID"
+
+      - name: Upload server logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-run-logs-server-smoke-${{ inputs.mod-id }}-${{ github.sha }}
+          if-no-files-found: ignore
+          path: |
+            ${{ inputs.project-dir }}/build/server-smoke/smoke.log
+            ${{ inputs.project-dir }}/build/server-smoke/logs/
+            ${{ inputs.project-dir }}/build/server-smoke/crash-reports/
+
+  snapshot-jar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Prepare the build
+        if: inputs.prepare != ''
+        run: bash -c "$PREPARE"
+
+      - name: Build snapshot jar
+        run: ./gradlew -p "$PROJECT_DIR" assemble -Pversion=1.0.0-SNAPSHOT-${{ github.sha }}
+
+      - name: Upload snapshot jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.mod-id }}-${{ github.sha }}
+          path: ${{ inputs.project-dir }}/build/libs/*.jar
+
+  ci:
+    needs: [unit-tests, gametests, server-smoke, snapshot-jar]
+    if: "!cancelled()"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Pass only when every job that ran passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")' >/dev/null

@@ -1,0 +1,3 @@
+plugins {
+	id 'com.grahambartley.shared.mod'
+}

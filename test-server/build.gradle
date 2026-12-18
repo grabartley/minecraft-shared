@@ -56,3 +56,30 @@ tasks.named('runGametest') {
 		delete 'build/gametest/world'
 	}
 }
+
+configurations {
+	gametestFailures {
+		transitive = false
+		canBeConsumed = false
+	}
+}
+
+dependencies {
+	gametestFailures project(':gradle-plugin')
+}
+
+tasks.register('showGametestFailures', JavaExec) {
+	group = 'verification'
+	description = 'Prints each failed gametest in build/gametest-results.xml as a GitHub Actions annotation.'
+	classpath = configurations.gametestFailures
+	mainClass = 'com.grahambartley.shared.gradle.GametestFailures'
+	args layout.buildDirectory.file('gametest-results.xml').get().asFile.absolutePath
+}
+
+tasks.register('runtimeModIds') {
+	group = 'help'
+	description = 'Prints the mod id of every runtime module, separated by spaces.'
+	doLast {
+		println runtimeModIds.join(' ')
+	}
+}

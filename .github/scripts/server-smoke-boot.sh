@@ -1,9 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")/../.."
+if (( $# < 4 )); then
+  echo "Usage: $0 <project dir> <gradle task> <run dir> <mod id>..." >&2
+  exit 2
+fi
 
-RUN_DIR=test-server/build/server-smoke
+PROJECT_DIR="$1"
+TASK="$2"
+RUN_DIR="$3"
+shift 3
+MOD_IDS=("$@")
 BOOT_TIMEOUT="${BOOT_TIMEOUT:-300}"
 STOP_TIMEOUT="${STOP_TIMEOUT:-60}"
 SETTLE_SECONDS="${SETTLE_SECONDS:-10}"
@@ -44,8 +51,6 @@ drain_log() {
   TEE_PID=
 }
 
-./gradlew processResources --no-daemon --quiet
-
 rm -rf "$RUN_DIR"
 mkdir -p "$RUN_DIR"
 LOG="$RUN_DIR/smoke.log"
@@ -55,7 +60,7 @@ touch "$RUN_DIR/server.properties"
 mkfifo "$FIFO" "$OUT_FIFO"
 tee "$LOG" < "$OUT_FIFO" &
 TEE_PID=$!
-./gradlew :test-server:runServerSmoke --no-daemon --stacktrace < "$FIFO" > "$OUT_FIFO" 2>&1 &
+./gradlew -p "$PROJECT_DIR" "$TASK" --no-daemon --stacktrace < "$FIFO" > "$OUT_FIFO" 2>&1 &
 SERVER_PID=$!
 exec 3> "$FIFO"
 
@@ -110,12 +115,9 @@ if ! grep -qF 'All dimensions are saved' "$LOG"; then
   exit 1
 fi
 
-for source_mod_json in */src/main/resources/fabric.mod.json; do
-  module="${source_mod_json%%/*}"
-  [[ "$module" == test-server ]] && continue
-  mod_id="$(jq -r .id "$module/build/resources/main/fabric.mod.json")"
+for mod_id in "${MOD_IDS[@]}"; do
   if ! grep -qE "^[[:space:]]+- ${mod_id} " "$LOG"; then
-    echo "::error::Runtime module ${mod_id} did not load on the server"
+    echo "::error::Mod ${mod_id} did not load on the server"
     exit 1
   fi
 done
@@ -125,4 +127,4 @@ if grep -E "$FAILURE_PATTERN" "$LOG"; then
   exit 1
 fi
 
-echo "Server reached Done with every runtime module loaded, ticked for ${SETTLE_SECONDS}s, and stopped cleanly"
+echo "Server reached Done with every mod loaded, ticked for ${SETTLE_SECONDS}s, and stopped cleanly"

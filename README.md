@@ -10,7 +10,7 @@ Shared code and build tooling for the Fabric mods Dogs Unleashed, Hardwired, Hei
 | `gore` | Runtime | Body state, hit zones, lost limbs, bleeding, wounds, crawling, blood, the gore level option and the body data formats. See [docs/gore.md](docs/gore.md) |
 | `config` | Runtime | The per-world server config and its operator commands |
 | `common` | Plain Java | Code with no Minecraft classes: rules, maths and data formats, built the same for every Minecraft line |
-| `gradle-plugin` | Build | A Gradle convention plugin and the no-comments check for our mods |
+| `gradle-plugin` | Build | The Gradle plugin every mod builds with, including the no-comments check, and the reusable mod CI and release workflows. See [docs/releasing.md](docs/releasing.md#building-a-mod-with-the-plugin) |
 | `structures-tool` | Build | The structure template tools used while a mod is built |
 
 A runtime module is a small Fabric mod that a mod nests in its own jar with Loom's `include`. A build module runs only while a mod is built and never ships in a jar.
@@ -19,15 +19,17 @@ A runtime module is a small Fabric mod that a mod nests in its own jar with Loom
 
 ## Building
 
-The build needs JDK 21. The smoke boot script also needs `jq`.
+The build needs JDK 21.
 
 | Command | What it does |
 | --- | --- |
 | `./gradlew build` | Checks formatting and Checkstyle, including the no-comments rule, and runs the unit tests of every module |
 | `./gradlew spotlessApply` | Fixes formatting |
 | `./gradlew :test-server:runGametest` | Runs every gametest with all runtime modules loaded |
-| `.github/scripts/server-smoke-boot.sh` | Boots a dedicated server with every runtime module and fails on a crash or a module that did not load |
-| `.github/scripts/gametest-failures.sh [report]` | Prints each failed gametest and why, from `test-server/build/gametest-results.xml` by default |
+| `.github/scripts/server-smoke-boot.sh . :test-server:runServerSmoke test-server/build/server-smoke $(./gradlew -q :test-server:runtimeModIds)` | Boots a dedicated server with every runtime module and fails on a crash or a module that did not load |
+| `./gradlew :test-server:showGametestFailures` | Prints each failed gametest and why, from `test-server/build/gametest-results.xml` |
+| `.github/scripts/publish-for-check.sh [module]` | Publishes every module, or one, to `build/release-repository` at the version CI checks with. `--version` prints that version |
+| `./gradlew -p gradle-plugin/test-mod build` | Builds the test mod with the plugin. Run `.github/scripts/publish-for-check.sh gradle-plugin` first |
 | `.github/scripts/affected-modules.sh <base> <head>` | Prints which modules a change between two commits affects, and which CI jobs it needs. `--all` selects everything |
 | `.github/scripts/affected-modules-test.sh` | Tests that script against a small fixture repo |
 

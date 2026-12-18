@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "shared_test_mod",
+  "version": "${version}",
+  "name": "Shared Test Mod",
+  "description": "Builds with only the shared Gradle plugin, so CI can prove the plugin builds a mod. Never published.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.grahambartley.shared.testmod.TestMod"
+    ],
+    "client": [
+      "com.grahambartley.shared.testmod.client.TestModClient"
+    ],
+    "fabric-gametest": [
+      "com.grahambartley.shared.testmod.gametest.MarkerGameTest"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "minecraft": "~${minecraftVersion}",
+    "java": ">=21",
+    "fabric-api": ">=${fabricVersion}"
+  }
+}

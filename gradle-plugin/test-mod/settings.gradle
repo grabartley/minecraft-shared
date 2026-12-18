@@ -1,0 +1,23 @@
+pluginManagement {
+	def sharedProperties = new Properties()
+	file('../../gradle.properties').withInputStream { sharedProperties.load(it) }
+
+	repositories {
+		maven {
+			name = 'Minecraft Shared check'
+			url = file('../../build/release-repository')
+		}
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		gradlePluginPortal()
+		mavenCentral()
+	}
+
+	plugins {
+		id 'com.grahambartley.shared.mod' version "0.0.0-check+${sharedProperties.minecraft_version}"
+	}
+}
+
+rootProject.name = 'shared-test-mod'

@@ -25,6 +25,7 @@ repositories {
 		}
 	}
 	mavenCentral()
+	gradlePluginPortal()
 }
 
 configurations {

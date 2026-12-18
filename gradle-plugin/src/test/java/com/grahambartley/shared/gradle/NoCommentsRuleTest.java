@@ -30,7 +30,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class NoCommentsRuleTest {
 
-  private static final String CONFIG = "config/checkstyle/checkstyle.xml";
   private static final String FIXTURE = "/comment-gate/CommentGateFixture.java.txt";
   private static final String RULE_ID = "NoComments";
   private static final String STANDARD = "docs/standards.md";
@@ -68,9 +67,7 @@ class NoCommentsRuleTest {
 
   @BeforeAll
   static void auditTheFixture() throws Exception {
-    File config = new File(CONFIG);
-    assertTrue(config.isFile(), CONFIG + " is missing; the gate has no configuration to enforce");
-    violations = audit(config, writeFixtureToDisk());
+    violations = audit(configOnDisk(), fixtureOnDisk());
   }
 
   @ParameterizedTest(name = "line {0}, {1}")
@@ -122,7 +119,13 @@ class NoCommentsRuleTest {
     return violations.stream().map(AuditEvent::getLine).collect(Collectors.toSet());
   }
 
-  private static File writeFixtureToDisk() throws IOException {
+  private static File configOnDisk() throws IOException {
+    Path target = workspace.resolve("checkstyle.xml");
+    Files.writeString(target, QualityConventions.checkstyleConfig());
+    return target.toFile();
+  }
+
+  private static File fixtureOnDisk() throws IOException {
     Path target = workspace.resolve("CommentGateFixture.java");
     try (InputStream source = NoCommentsRuleTest.class.getResourceAsStream(FIXTURE)) {
       assertNotNull(source, FIXTURE + " is missing from the test resources");

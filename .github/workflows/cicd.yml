@@ -392,6 +392,14 @@ jobs:
             echo "Served: ${POM_URL}"
           done
 
+          MARKER=com.grahambartley.shared.mod.gradle.plugin
+          MARKER_URL="${MAVEN_URL}/com/grahambartley/shared/mod/${MARKER}/${VERSION}/${MARKER}-${VERSION}.pom"
+          until curl -fs -o /dev/null "$MARKER_URL"; do
+            echo "Waiting for ${MARKER_URL}"
+            sleep 15
+          done
+          echo "Served: ${MARKER_URL}"
+
           if curl -fs -o /dev/null "${MAVEN_URL}/com/grahambartley/shared/test-server/maven-metadata.xml"; then
             echo "::error::test-server is in the Maven repository, but must never be published."
             exit 1
