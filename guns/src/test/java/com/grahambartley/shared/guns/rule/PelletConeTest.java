@@ -48,4 +48,11 @@ class PelletConeTest {
     assertEquals(0.0, pellet.y, 1.0E-9);
     assertEquals(1.0, pellet.z, 1.0E-9);
   }
+
+  @ParameterizedTest(name = "cone {0}, spread {1}: {2}")
+  @CsvSource({"8, 0, 8", "8, 4, 12", "6, 0, 6", "0, 3, 3", "8, -1, 8"})
+  @DisplayName("a volley's cone widens by the shooter's steady or moving spread")
+  void halfAngle(final double cone, final double spread, final double half) {
+    assertEquals(half, PelletCone.halfAngle(cone, spread), 1.0E-9);
+  }
 }

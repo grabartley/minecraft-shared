@@ -45,7 +45,8 @@ class GunSpecTest {
           "sounds": {"shot": "test:shot"},
           "stats": {"damage": 4, "fire_interval": 2, "capacity": 30},
           "crowded": {"cone": {"multiply": 2}},
-          "mod_slots": {"muzzle": ["test:suppressor", "#test:muzzles"]}
+          "mod_slots": {"muzzle": ["test:suppressor", "#test:muzzles"]},
+          "repair": "minecraft:iron_ingot"
         }
         """;
     final GunSpec spec = parse(json).getOrThrow();
@@ -73,6 +74,7 @@ class GunSpecTest {
                 ItemMatch.item(Identifier.of("test", "suppressor")),
                 new ItemMatch(Identifier.of("test", "muzzles"), true))),
         spec.modSlots());
+    assertEquals(Optional.of(ItemMatch.item(Identifier.ofVanilla("iron_ingot"))), spec.repair());
   }
 
   @Test
@@ -96,6 +98,7 @@ class GunSpecTest {
     assertEquals(GunStats.DEFAULTS, spec.stats());
     assertEquals(StatChanges.NONE, spec.crowded());
     assertEquals(Map.of(), spec.modSlots());
+    assertEquals(Optional.empty(), spec.repair());
   }
 
   @ParameterizedTest(name = "{0}")

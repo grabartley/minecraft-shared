@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.item.ItemStack;
 
 public record GunSpec(
     Hands hands,
@@ -22,7 +23,8 @@ public record GunSpec(
     GunSounds sounds,
     GunStats stats,
     StatChanges crowded,
-    Map<String, List<ItemMatch>> modSlots) {
+    Map<String, List<ItemMatch>> modSlots,
+    Optional<ItemMatch> repair) {
 
   private static final Codec<GunSpec> FIELDS =
       RecordCodecBuilder.create(
@@ -59,7 +61,8 @@ public record GunSpec(
                           .forGetter(GunSpec::crowded),
                       Codec.unboundedMap(Codec.STRING, ItemMatch.CODEC.listOf())
                           .optionalFieldOf("mod_slots", Map.of())
-                          .forGetter(GunSpec::modSlots))
+                          .forGetter(GunSpec::modSlots),
+                      ItemMatch.CODEC.optionalFieldOf("repair").forGetter(GunSpec::repair))
                   .apply(instance, GunSpec::new));
 
   public static final Codec<GunSpec> CODEC = FIELDS.validate(GunSpec::checked);
@@ -85,7 +88,12 @@ public record GunSpec(
         sounds,
         next,
         crowded,
-        modSlots);
+        modSlots,
+        repair);
+  }
+
+  public boolean repairedBy(final ItemStack ingredient) {
+    return repair.map(match -> match.matches(ingredient)).orElse(false);
   }
 
   public boolean twoHanded() {

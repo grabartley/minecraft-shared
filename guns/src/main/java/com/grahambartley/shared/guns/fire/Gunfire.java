@@ -157,11 +157,11 @@ public final class Gunfire {
       final boolean aims,
       final Vec3d aim,
       final float aimSpread) {
+    final float spread = Math.max(aimSpread, Unsteadiness.spread(shooter, stats, aims));
     if (stats.integer(GunStat.PELLETS) > 1) {
-      return Volley.fire(world, shooter, gun, round, aim, stats);
+      return Volley.fire(world, shooter, gun, round, aim, stats, spread);
     }
     final BulletEntity bullet = new BulletEntity(world, shooter, round, gun, Flight.of(stats));
-    final float spread = Math.max(aimSpread, Unsteadiness.spread(shooter, stats, aims));
     bullet.setVelocity(aim.x, aim.y, aim.z, (float) stats.get(GunStat.SPEED), spread);
     world.spawnEntity(bullet);
     return bullet;

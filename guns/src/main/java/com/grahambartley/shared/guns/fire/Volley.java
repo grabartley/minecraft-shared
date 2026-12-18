@@ -2,6 +2,7 @@ package com.grahambartley.shared.guns.fire;
 
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
+import com.grahambartley.shared.guns.rule.HitZone;
 import com.grahambartley.shared.guns.rule.PelletCone;
 import com.grahambartley.shared.guns.rule.Shove;
 import com.grahambartley.shared.guns.rule.VolleyHits;
@@ -37,7 +38,8 @@ public final class Volley {
       final ItemStack gun,
       final ItemStack round,
       final Vec3d aim,
-      final GunStats stats) {
+      final GunStats stats,
+      final float spread) {
     final Vec3d eye = shooter.getEyePos();
     final Flight flight = Flight.of(stats);
     final VolleyHits<Entity> hits = new VolleyHits<>();
@@ -45,7 +47,7 @@ public final class Volley {
       final Vec3d heading =
           PelletCone.pellet(
               aim,
-              stats.get(GunStat.CONE),
+              PelletCone.halfAngle(stats.get(GunStat.CONE), spread),
               shooter.getRandom().nextDouble(),
               shooter.getRandom().nextDouble());
       fly(world, shooter, eye, heading, flight, hits);
@@ -101,7 +103,13 @@ public final class Volley {
                     && !shooter.isConnectedThroughVehicle(candidate),
             eye.squaredDistanceTo(stop));
     if (entity != null) {
-      hits.land(entity.getEntity(), flight.blow(eye.distanceTo(entity.getPos())), entity.getPos());
+      final Entity struck = entity.getEntity();
+      final boolean head =
+          struck instanceof LivingEntity && HitZone.head(struck.getBoundingBox(), entity.getPos());
+      hits.land(
+          struck,
+          flight.onPart(flight.blow(eye.distanceTo(entity.getPos())), head),
+          entity.getPos());
       return;
     }
     if (block.getType() != HitResult.Type.MISS) {

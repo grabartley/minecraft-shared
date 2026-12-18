@@ -31,6 +31,7 @@ class GunItemTest {
   @AfterEach
   void reset() {
     GunDefinitions.loaded(GunData.EMPTY);
+    GunDefinitions.client(GunData.EMPTY);
   }
 
   private static ItemStack ball() {
@@ -48,6 +49,69 @@ class GunItemTest {
     assertEquals(GunItem.USE_TICKS, TestItems.PISTOL.getMaxUseTime(gun, null));
     assertEquals(UseAction.NONE, TestItems.PISTOL.getUseAction(gun));
     assertEquals(TestItems.PISTOL_ID, TestItems.PISTOL.gun());
+  }
+
+  @Test
+  @DisplayName("a gun is mended by the item its data names and by nothing else")
+  void canRepair() {
+    GunDefinitions.loaded(
+        new GunData(
+            Map.of(
+                TestItems.PISTOL_ID,
+                TestGuns.mendedWith(TestGuns.wheellock(), TestItems.match(Items.IRON_INGOT))),
+            Map.of(),
+            Map.of()));
+    final ItemStack gun = new ItemStack(TestItems.PISTOL);
+    assertTrue(TestItems.PISTOL.canRepair(gun, new ItemStack(Items.IRON_INGOT)));
+    assertFalse(TestItems.PISTOL.canRepair(gun, new ItemStack(Items.GOLD_INGOT)));
+    assertFalse(TestItems.PISTOL.canRepair(gun, ItemStack.EMPTY));
+  }
+
+  @Test
+  @DisplayName("the server's gun data decides mending over a stale client copy")
+  void serverDataDecidesMending() {
+    GunDefinitions.loaded(
+        new GunData(
+            Map.of(
+                TestItems.PISTOL_ID,
+                TestGuns.mendedWith(TestGuns.wheellock(), TestItems.match(Items.IRON_INGOT))),
+            Map.of(),
+            Map.of()));
+    GunDefinitions.client(
+        new GunData(
+            Map.of(
+                TestItems.PISTOL_ID,
+                TestGuns.mendedWith(TestGuns.wheellock(), TestItems.match(Items.GOLD_INGOT))),
+            Map.of(),
+            Map.of()));
+    final ItemStack gun = new ItemStack(TestItems.PISTOL);
+    assertTrue(TestItems.PISTOL.canRepair(gun, new ItemStack(Items.IRON_INGOT)));
+    assertFalse(TestItems.PISTOL.canRepair(gun, new ItemStack(Items.GOLD_INGOT)));
+  }
+
+  @Test
+  @DisplayName("a client with no server data mends by its synced copy")
+  void clientDataMendsWithoutServer() {
+    GunDefinitions.client(
+        new GunData(
+            Map.of(
+                TestItems.PISTOL_ID,
+                TestGuns.mendedWith(TestGuns.wheellock(), TestItems.match(Items.GOLD_INGOT))),
+            Map.of(),
+            Map.of()));
+    assertTrue(
+        TestItems.PISTOL.canRepair(
+            new ItemStack(TestItems.PISTOL), new ItemStack(Items.GOLD_INGOT)));
+  }
+
+  @Test
+  @DisplayName("a gun whose data names no repair item cannot be mended with one")
+  void cannotRepairWithoutData() {
+    GunDefinitions.loaded(
+        new GunData(Map.of(TestItems.PISTOL_ID, TestGuns.wheellock()), Map.of(), Map.of()));
+    assertFalse(
+        TestItems.PISTOL.canRepair(
+            new ItemStack(TestItems.PISTOL), new ItemStack(Items.IRON_INGOT)));
   }
 
   @Test

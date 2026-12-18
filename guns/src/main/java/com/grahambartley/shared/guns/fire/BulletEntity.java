@@ -4,6 +4,7 @@ import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.rule.ArmourRule;
 import com.grahambartley.shared.guns.rule.Falloff;
+import com.grahambartley.shared.guns.rule.HitZone;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -11,6 +12,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.FlyingItemEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ProjectileDeflection;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -33,6 +35,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -147,14 +150,21 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
 
   @Override
   protected void onEntityHit(final EntityHitResult hit) {
-    final double travelled = hit.getPos().distanceTo(origin);
+    final Entity target = hit.getEntity();
+    final Vec3d at = volley() ? hit.getPos() : impact(target);
+    final double travelled = at.distanceTo(origin);
     if (blow < 0.0 && flight.spent(travelled)) {
       discard();
       return;
     }
-    final Entity target = hit.getEntity();
-    double damage = blow >= 0.0 ? blow : flight.blow(travelled);
+    double damage = volley() ? blow : flight.blow(travelled);
     if (target instanceof LivingEntity living) {
+      if (!volley()) {
+        damage =
+            flight.onPart(
+                damage,
+                HitZone.head(living.getBoundingBox(), getPos(), getPos().add(getVelocity())));
+      }
       damage =
           ArmourRule.typed(damage, living.getArmor() > 0, flight.unarmoured(), flight.armoured());
     }
@@ -167,7 +177,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
                       shooter,
                       target,
                       this,
-                      hit.getPos(),
+                      at,
                       weaponOrEmpty(),
                       getItemStack(),
                       pellets,
@@ -214,6 +224,23 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
       }
     }
     return shared;
+  }
+
+  private Vec3d impact(final Entity target) {
+    return HitZone.impact(target.getBoundingBox(), getPos(), getPos().add(getVelocity()));
+  }
+
+  @Override
+  protected ProjectileDeflection hitOrDeflect(final HitResult hit) {
+    if (hit.getType() == HitResult.Type.ENTITY) {
+      onCollision(hit);
+      return ProjectileDeflection.NONE;
+    }
+    return super.hitOrDeflect(hit);
+  }
+
+  public static boolean fired(final DamageSource source) {
+    return source.getSource() instanceof BulletEntity;
   }
 
   private ItemStack weaponOrEmpty() {

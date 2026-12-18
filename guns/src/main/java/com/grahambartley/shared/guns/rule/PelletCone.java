@@ -6,6 +6,10 @@ public final class PelletCone {
 
   private PelletCone() {}
 
+  public static double halfAngle(final double cone, final double spread) {
+    return cone + Math.max(0.0, spread);
+  }
+
   public static Vec3d pellet(
       final Vec3d aim, final double halfAngleDegrees, final double spread, final double turn) {
     final Vec3d forward = aim.normalize();
