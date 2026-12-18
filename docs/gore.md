@@ -9,7 +9,7 @@ The test server's fixtures are worked examples: body rules for zombies, husks, z
 ## Adding Gore To A Mod
 
 1. Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says, including the version range in `depends`.
-2. The module draws with GeckoLib 4.7 or newer and does not nest it. The mod depends on GeckoLib itself, as Nightborn and HeistCraft already do.
+2. The module draws with GeckoLib, at the version in [Fabric, Loom And GeckoLib](design.md#fabric-loom-and-geckolib) or newer, and does not nest it. The mod depends on GeckoLib itself, as Nightborn and HeistCraft already do.
 3. Add a [body rule](#body-rules) for each mob type that can lose parts.
 4. Add the mod's weapons, projectiles and damage types to the module's [tags](#tags) where the defaults do not cover them.
 5. Add any [hooks](#hooks) the mod needs.

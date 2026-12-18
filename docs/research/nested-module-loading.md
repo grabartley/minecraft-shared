@@ -1,6 +1,6 @@
 # How Fabric Picks One Nested Copy Of A Module
 
-Checked on 2026-12-18 against Fabric Loader 0.16.5, the version this repo builds with. The resolver files below are unchanged up to Loader 0.20.1, apart from a cleanup in `ModResolver` that does not change which copy is picked.
+Checked on 2026-12-18 against Fabric Loader 0.16.5, the version this repo built with at the time. The resolver files below are unchanged up to Loader 0.20.1, apart from a cleanup in `ModResolver` that does not change which copy is picked.
 
 ## The Rule
 

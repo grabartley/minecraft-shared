@@ -58,7 +58,7 @@ Put the exact version in the mod's `gradle.properties`:
 shared_version=1.4.0+1.21.1
 ```
 
-A runtime module is added with Loom and nested in the mod's jar with `include`:
+A runtime module is added with Loom and nested in the mod's jar with `include`. The mod must build with the Loom version in [Fabric, Loom And GeckoLib](design.md#fabric-loom-and-geckolib) or a newer one:
 
 ```groovy
 dependencies {

@@ -1,6 +1,6 @@
 plugins {
 	id 'fabric-loom' version "${loom_version}" apply false
-	id 'com.diffplug.spotless' version '6.25.0'
+	id 'com.diffplug.spotless' version '8.12.0'
 }
 
 def runtimeModules = subprojects.findAll { it.name != 'test-server' && it.file('src/main/resources/fabric.mod.json').exists() }*.name
@@ -92,7 +92,7 @@ subprojects {
 configure(runtimeModules.collect { project(":${it}") } + project(':test-server')) {
 	apply plugin: 'fabric-loom'
 
-	def modId = modIdOf(name)
+	def modId = rootProject.modIdOf(name)
 
 	base {
 		archivesName = modId
@@ -120,9 +120,11 @@ configure(runtimeModules.collect { project(":${it}") } + project(':test-server')
 		def templateVersion = project.version
 		inputs.property 'version', templateVersion
 		inputs.property 'modId', modId
+		inputs.property 'loaderVersion', loader_version
+		inputs.property 'geckolibVersion', geckolib_version
 
 		filesMatching('fabric.mod.json') {
-			expand 'version': templateVersion, 'modId': modId
+			expand 'version': templateVersion, 'modId': modId, 'loaderVersion': loader_version, 'geckolibVersion': geckolib_version
 		}
 	}
 }
@@ -194,7 +196,7 @@ spotless {
 		target '*.gradle', '*/*.gradle', '.github/release-check/*.gradle', '**/*.md', '**/.gitignore'
 		targetExclude '.claude/**', '**/build/**', '.gradle/**'
 		trimTrailingWhitespace()
-		indentWithTabs()
+		leadingSpacesToTabs()
 		endWithNewline()
 	}
 }

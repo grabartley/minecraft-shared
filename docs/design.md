@@ -34,7 +34,7 @@ Code that uses no Minecraft classes, such as rules, maths and data formats, live
 
 ## Building And Checks
 
-The Gradle build at the root sets up every module the same way: Java 21, Spotless, Checkstyle with `config/checkstyle/checkstyle.xml`, JUnit and JaCoCo. Runtime modules also get Fabric Loom with split client and server source sets, so code in `main` cannot reach client classes. Versions of Minecraft, Fabric and the tools live in `gradle.properties` and match our mods.
+The Gradle build at the root sets up every module the same way: Java 21, Spotless, Checkstyle with `config/checkstyle/checkstyle.xml`, JUnit and JaCoCo. Runtime modules also get Fabric Loom with split client and server source sets, so code in `main` cannot reach client classes. Versions of Minecraft, Fabric and the tools live in `gradle.properties`, as set out in [Fabric, Loom And GeckoLib](#fabric-loom-and-geckolib).
 
 The `build` module from the first plan is named `gradle-plugin`. Gradle writes the root project's own output to `build/`, so a module cannot live in a folder of that name.
 
@@ -74,6 +74,32 @@ A push to `main` is compared with the commit before it. A release runs every job
 Every version string is `<library version>+<Minecraft version>`, for example `1.4.0+1.21.1`. The library version follows semantic versioning. The part after `+` says which Minecraft line the build is for. Fabric ignores that part when it compares versions. Fabric API versions use the same shape, for example `0.116.12+1.21.1`.
 
 All modules share one version and release together. There is never a `guns` 1.4.0 next to a `gore` 1.3.2.
+
+### Fabric, Loom And GeckoLib
+
+This library and every mod build against the same versions of Fabric, Loom and GeckoLib, so the build plugin can set them in one place. `gradle.properties` holds them, and the build reads them from there.
+
+| Tool | Version |
+| --- | --- |
+| Fabric Loader | 0.20.1 |
+| Fabric API | 0.116.19+1.21.1 |
+| Fabric Loom | 1.17.21 |
+| GeckoLib | 4.9.3 |
+| Gradle | 9.9.4 |
+
+The rule:
+
+- A mod never moves to a lower version than the one listed here.
+- When a mod needs a newer version, raise it here first. Every mod then moves to it.
+
+Loom will not build against a mod jar made with a newer Loom. So a mod must build with at least the Loom listed here to use a module released from this repo, and this repo can only take a GeckoLib made with the same Loom or an older one.
+
+Two limits keep Loom and GeckoLib where they are:
+
+- Loom 1.18 and later need Java 25 to run Gradle. Moving past 1.17 means running Gradle on Java 25 here, in CI and in every mod, even though the code itself still targets Java 21.
+- GeckoLib 4.9.4 and later were made with Loom 1.19, so GeckoLib stays at 4.9.3 until Loom moves.
+
+No module nests GeckoLib, so a player can still install any newer GeckoLib. Each runtime module's `fabric.mod.json` takes its lowest Fabric Loader and GeckoLib versions from `gradle.properties` when it is built.
 
 ## Compatibility
 

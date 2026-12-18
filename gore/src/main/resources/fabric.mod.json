@@ -30,10 +30,10 @@
     }
   ],
   "depends": {
-    "fabricloader": ">=0.16.5",
+    "fabricloader": ">=${loaderVersion}",
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*",
-    "geckolib": ">=4.7"
+    "geckolib": ">=${geckolibVersion}"
   }
 }
