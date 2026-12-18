@@ -11,6 +11,7 @@ import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
 import net.minecraft.client.render.entity.model.IllagerEntityModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import net.minecraft.client.render.entity.model.VillagerResemblingModel;
 
 public record HumanoidParts(
     ModelPart body,
@@ -29,6 +30,10 @@ public record HumanoidParts(
     }
     if (model instanceof IllagerEntityModel<?> illager) {
       return Optional.of(illager(illager.getPart()));
+    }
+    if (model instanceof VillagerResemblingModel<?> villager
+        && VillagerArms.present(villager.getPart())) {
+      return Optional.of(villager(villager.getPart()));
     }
     return Optional.empty();
   }
@@ -56,6 +61,19 @@ public record HumanoidParts(
             root.getChild(EntityModelPartNames.HEAD),
             root.getChild(EntityModelPartNames.RIGHT_ARM),
             root.getChild(EntityModelPartNames.LEFT_ARM),
+            root.getChild(EntityModelPartNames.RIGHT_LEG),
+            root.getChild(EntityModelPartNames.LEFT_LEG)),
+        Map.of(),
+        Optional.of(root.getChild(EntityModelPartNames.ARMS)));
+  }
+
+  static HumanoidParts villager(final ModelPart root) {
+    return new HumanoidParts(
+        root.getChild(EntityModelPartNames.BODY),
+        limbs(
+            root.getChild(EntityModelPartNames.HEAD),
+            root.getChild(VillagerArms.RIGHT),
+            root.getChild(VillagerArms.LEFT),
             root.getChild(EntityModelPartNames.RIGHT_LEG),
             root.getChild(EntityModelPartNames.LEFT_LEG)),
         Map.of(),

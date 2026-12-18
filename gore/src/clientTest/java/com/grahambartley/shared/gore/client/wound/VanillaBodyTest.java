@@ -24,6 +24,7 @@ class VanillaBodyTest {
     final var zombie = TestModels.zombie();
     assertSame(VanillaBody.of(zombie).orElseThrow(), VanillaBody.of(zombie).orElseThrow());
     assertTrue(VanillaBody.of(TestModels.illager()).isPresent());
+    assertTrue(VanillaBody.of(TestModels.villager()).isPresent());
     assertTrue(VanillaBody.of(TestModels.cow()).isEmpty());
   }
 
@@ -62,5 +63,25 @@ class VanillaBodyTest {
   void headUnfitted() {
     assertEquals(
         LimbFit.NONE, VanillaBody.of(TestModels.skeleton()).orElseThrow().fit(BodyPart.HEAD));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = BodyPart.class,
+      names = {"RIGHT_ARM", "LEFT_ARM"})
+  @DisplayName("a villager's arms apart hang where the wide player's arms do, so need no fit")
+  void villagerArmsUnfitted(final BodyPart part) {
+    assertEquals(LimbFit.NONE, VanillaBody.of(TestModels.villager()).orElseThrow().fit(part));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = BodyPart.class,
+      names = {"RIGHT_LEG", "LEFT_LEG"})
+  @DisplayName("a villager's legs are the wide player's size, so the wound is not scaled")
+  void villagerLegsUnscaled(final BodyPart part) {
+    final LimbFit fit = VanillaBody.of(TestModels.villager()).orElseThrow().fit(part);
+    assertEquals(1.0F, fit.scaleX(), CLOSE, "width");
+    assertEquals(1.0F, fit.scaleZ(), CLOSE, "depth");
   }
 }

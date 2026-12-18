@@ -4,6 +4,7 @@ import com.grahambartley.shared.gore.body.Bodies;
 import com.grahambartley.shared.gore.body.BodyState;
 import com.grahambartley.shared.gore.client.body.HumanoidParts;
 import com.grahambartley.shared.gore.client.body.LostLimbs;
+import com.grahambartley.shared.gore.client.body.ModelSkins;
 import com.grahambartley.shared.gore.client.body.PartChanges;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -66,15 +67,17 @@ abstract class LivingEntityRendererMixin<T extends LivingEntity, M extends Entit
       final VertexConsumerProvider vertexConsumers,
       final int light,
       final CallbackInfo ci) {
-    final BodyState body = Bodies.state(entity);
-    if (body.whole()) {
-      return;
-    }
     if (grahambartleyGore$partsOf != model) {
       grahambartleyGore$partsOf = model;
       grahambartleyGore$parts = HumanoidParts.of(model);
     }
-    grahambartleyGore$parts.ifPresent(
-        parts -> LostLimbs.hide(parts, body, grahambartleyGore$changes));
+    if (grahambartleyGore$parts.isEmpty()) {
+      return;
+    }
+    ModelSkins.begin(entity, model);
+    final BodyState body = Bodies.state(entity);
+    if (!body.whole()) {
+      LostLimbs.hide(grahambartleyGore$parts.get(), body, grahambartleyGore$changes);
+    }
   }
 }

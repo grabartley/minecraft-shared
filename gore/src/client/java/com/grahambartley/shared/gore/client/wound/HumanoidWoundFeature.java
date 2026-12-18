@@ -1,6 +1,9 @@
 package com.grahambartley.shared.gore.client.wound;
 
 import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.client.body.ModelSkins;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -48,14 +51,19 @@ public final class HumanoidWoundFeature<T extends LivingEntity, M extends Entity
     }
     final RigBody rigBody = RigBodies.of(geo);
     final int overlay = LivingEntityRenderer.getOverlay(entity, 0.0F);
-    final VertexConsumer skin =
-        vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(getTexture(entity)));
-    for (final BodyPart part : missing) {
-      if (part != BodyPart.HEAD) {
-        matrices.push();
-        WoundSlabs.inModel(matrices, body.parts(), part);
-        body.stump(part).draw(matrices, skin, light, overlay, -1);
-        matrices.pop();
+    final List<ModelSkins.Skin> skins = new ArrayList<>();
+    skins.add(new ModelSkins.Skin(getTexture(entity), -1));
+    skins.addAll(ModelSkins.of(entity));
+    for (final ModelSkins.Skin skin : skins) {
+      final VertexConsumer buffer =
+          vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(skin.texture()));
+      for (final BodyPart part : missing) {
+        if (part != BodyPart.HEAD) {
+          matrices.push();
+          WoundSlabs.inModel(matrices, body.parts(), part);
+          body.stump(part).draw(matrices, buffer, light, overlay, skin.colour());
+          matrices.pop();
+        }
       }
     }
     WoundSlabs.draw(

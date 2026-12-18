@@ -13,7 +13,9 @@
     "HeldItemRendererMixin",
     "LivingEntityRendererInvoker",
     "LivingEntityRendererMixin",
-    "PlayerEntityRendererMixin"
+    "PlayerEntityRendererMixin",
+    "VillagerHeldItemFeatureRendererMixin",
+    "VillagerResemblingModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

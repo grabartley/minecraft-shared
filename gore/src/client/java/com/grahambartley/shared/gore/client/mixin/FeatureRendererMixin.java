@@ -4,6 +4,7 @@ import com.grahambartley.shared.gore.body.Bodies;
 import com.grahambartley.shared.gore.body.BodyState;
 import com.grahambartley.shared.gore.client.body.HumanoidParts;
 import com.grahambartley.shared.gore.client.body.LostLimbs;
+import com.grahambartley.shared.gore.client.body.ModelSkins;
 import com.grahambartley.shared.gore.client.body.PartChanges;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -28,6 +29,7 @@ abstract class FeatureRendererMixin {
       final T entity,
       final int color,
       final Operation<Void> original) {
+    ModelSkins.add(entity, model, texture, color);
     final BodyState body = Bodies.state(entity);
     final PartChanges changes = new PartChanges();
     if (!body.whole()) {

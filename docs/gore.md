@@ -184,7 +184,9 @@ These parts of the module are public for a mod's own code:
 
 ## Drawing Lost Parts On A Mod's Own Models
 
-The module draws lost parts itself on players and on vanilla mobs built on the biped or illager model, such as zombies, husks, drowned, skeletons, piglins, vindicators, pillagers and evokers. It hides the lost part with its outer layer, its armour, what its hand holds and what its head wears, draws the stump with its wound, and throws the piece. Mobs built on the villager model, such as villagers, witches and wandering traders, draw both arms as one part, so the module draws no lost parts on them.
+The module draws lost parts itself on players and on vanilla mobs built on the biped or illager model, such as zombies, husks, drowned, skeletons, piglins, vindicators, pillagers and evokers. It hides the lost part with its outer layer, its armour, what its hand holds and what its head wears, draws the stump with its wound, and throws the piece. Stumps and pieces are drawn with every texture the mob's layers draw on its body, so a villager's stump shows its robe and profession clothes.
+
+Mobs built on the villager model, such as villagers, witches and wandering traders, hold their arms crossed as one part. The module adds a separate right and left arm to that model, hidden while both arms are whole. When an arm is lost, the crossed arms are hidden and the other arm hangs and swings on its own. The item the mob held moves into the remaining hand, or drops with the arm as for any mob. A witch's potion at its mouth stays there while it has a head. A lost head also hides the villager's hat and nose and the witch's hat. A lost leg hides the leg under the robe, but the robe covers the stump, so the wound shows only as blood below it. A mod's renderer that builds `VillagerResemblingModel` from the vanilla villager layer gets the same arms.
 
 A mod draws lost parts on its own GeckoLib model in four steps.
 

@@ -1,7 +1,10 @@
 package com.grahambartley.shared.gore.client.wound;
 
 import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.client.body.ModelSkins;
 import com.grahambartley.shared.gore.client.mixin.LivingEntityRendererInvoker;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
@@ -65,10 +68,12 @@ public final class PieceModels {
     final MatrixStack drawn = new MatrixStack();
     ((LivingEntityRendererInvoker) renderer).grahambartleyGore$scale(entity, drawn, 1.0F);
     final Vector3f scale = drawn.peek().getPositionMatrix().getScale(new Vector3f());
-    final Identifier texture = renderer.getTexture(entity);
+    final List<ModelSkins.Skin> skins = new ArrayList<>();
+    skins.add(new ModelSkins.Skin(renderer.getTexture(entity), -1));
+    skins.addAll(ModelSkins.of(entity));
     return Optional.of(
         new VanillaPiece(
-            texture,
+            skins,
             mesh,
             PieceShape.of(mesh.bounds()),
             new PieceScale(scale.x(), scale.y()).times(entity.getScale()),

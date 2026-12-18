@@ -62,6 +62,28 @@ class HumanoidPartsTest {
   }
 
   @Test
+  @DisplayName("a villager maps its arms apart to the arms and keeps the crossed arms apart")
+  void villager() {
+    final ModelPart root = TestModels.villager().getPart();
+    final HumanoidParts parts = HumanoidParts.of(TestModels.villager()).orElseThrow();
+    final HumanoidParts same = HumanoidParts.villager(root);
+    assertSame(root.getChild(EntityModelPartNames.BODY), same.body());
+    assertSame(root.getChild(EntityModelPartNames.HEAD), same.limb(BodyPart.HEAD));
+    assertSame(root.getChild(VillagerArms.RIGHT), same.limb(BodyPart.RIGHT_ARM));
+    assertSame(root.getChild(VillagerArms.LEFT), same.limb(BodyPart.LEFT_ARM));
+    assertSame(root.getChild(EntityModelPartNames.RIGHT_LEG), same.limb(BodyPart.RIGHT_LEG));
+    assertSame(root.getChild(EntityModelPartNames.LEFT_LEG), same.limb(BodyPart.LEFT_LEG));
+    assertSame(root.getChild(EntityModelPartNames.ARMS), same.crossedArms().orElseThrow());
+    assertTrue(parts.crossedArms().isPresent());
+  }
+
+  @Test
+  @DisplayName("a villager model built without the arms apart has no parts")
+  void villagerWithoutArmsApart() {
+    assertTrue(HumanoidParts.of(TestModels.villagerWithoutArmsApart()).isEmpty());
+  }
+
+  @Test
   @DisplayName("a model without a humanoid body has no parts")
   void notHumanoid() {
     assertTrue(HumanoidParts.of(TestModels.cow()).isEmpty());

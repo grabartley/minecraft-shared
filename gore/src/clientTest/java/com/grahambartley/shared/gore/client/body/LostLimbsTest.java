@@ -125,4 +125,41 @@ class LostLimbsTest {
     assertTrue(crossed.visible);
     assertFalse(root.getChild(EntityModelPartNames.RIGHT_LEG).visible);
   }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = BodyPart.class,
+      names = {"RIGHT_ARM", "LEFT_ARM"})
+  @DisplayName("a villager that loses an arm uncrosses its arms and shows the other on its own")
+  void villagerUncrossesArms(final BodyPart lost) {
+    final ModelPart root = TestModels.villager().getPart();
+    final ModelPart crossed = root.getChild(EntityModelPartNames.ARMS);
+    final ModelPart right = root.getChild(VillagerArms.RIGHT);
+    final ModelPart left = root.getChild(VillagerArms.LEFT);
+    final PartChanges changes = new PartChanges();
+    LostLimbs.hide(HumanoidParts.villager(root), BodyState.WHOLE.cut(lost, 0L, 0), changes);
+    assertFalse(crossed.visible, "crossed arms");
+    assertEquals(lost != BodyPart.RIGHT_ARM, right.visible, "right arm");
+    assertEquals(lost != BodyPart.LEFT_ARM, left.visible, "left arm");
+    changes.restore();
+    assertTrue(crossed.visible);
+    assertFalse(right.visible || left.visible);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = BodyPart.class,
+      names = {"HEAD", "RIGHT_LEG", "LEFT_LEG"})
+  @DisplayName("a villager that loses its head or a leg hides that part and keeps its arms crossed")
+  void villagerKeepsCrossedArms(final BodyPart lost) {
+    final ModelPart root = TestModels.villager().getPart();
+    LostLimbs.hide(
+        HumanoidParts.villager(root), BodyState.WHOLE.cut(lost, 0L, 0), new PartChanges());
+    assertEquals(lost != BodyPart.HEAD, root.getChild(EntityModelPartNames.HEAD).visible);
+    assertEquals(lost != BodyPart.RIGHT_LEG, root.getChild(EntityModelPartNames.RIGHT_LEG).visible);
+    assertEquals(lost != BodyPart.LEFT_LEG, root.getChild(EntityModelPartNames.LEFT_LEG).visible);
+    assertTrue(root.getChild(EntityModelPartNames.ARMS).visible);
+    assertFalse(root.getChild(VillagerArms.RIGHT).visible);
+    assertFalse(root.getChild(VillagerArms.LEFT).visible);
+  }
 }
