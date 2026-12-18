@@ -27,6 +27,8 @@ The build needs JDK 21. The smoke boot script also needs `jq`.
 | `./gradlew spotlessApply` | Fixes formatting |
 | `./gradlew :test-server:runGametest` | Runs every gametest with all runtime modules loaded |
 | `.github/scripts/server-smoke-boot.sh` | Boots a dedicated server with every runtime module and fails on a crash or a module that did not load |
+| `.github/scripts/affected-modules.sh <base> <head>` | Prints which modules a change between two commits affects, and which CI jobs it needs. `--all` selects everything |
+| `.github/scripts/affected-modules-test.sh` | Tests that script against a small fixture repo |
 
 ## Docs
 
