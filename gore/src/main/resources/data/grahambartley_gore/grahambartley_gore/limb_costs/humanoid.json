@@ -1,0 +1,29 @@
+{
+  "one_leg": {
+    "movement_speed": -0.4,
+    "jump_strength": -0.1,
+    "sprint": false
+  },
+  "both_legs": {
+    "movement_speed": -0.75,
+    "jump_strength": -1.0,
+    "reach": -0.4,
+    "step_height": 0.4,
+    "sprint": false
+  },
+  "crawl_one_arm": {
+    "movement_speed": -0.1
+  },
+  "crawl_no_arms": {
+    "movement_speed": -0.15
+  },
+  "main_arm": {
+    "attack_speed": -0.25
+  },
+  "replaced_leg": {
+    "movement_speed": -0.15
+  },
+  "replaced_arm": {
+    "attack_speed": -0.15
+  }
+}

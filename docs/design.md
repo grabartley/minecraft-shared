@@ -22,6 +22,8 @@ Runtime modules are never uploaded to Modrinth or CurseForge as projects of thei
 
 Each runtime module's mod id is `grahambartley_` followed by the module name, for example `grahambartley_guns`, and its code lives under `com.grahambartley.shared.<module>`. The prefix keeps the ids clear of other authors' mods, since a mod id is shared by every mod a player installs. The build sets the id in `fabric.mod.json`, so it is written in one place.
 
+A runtime module that needs another mod, such as `gore` needing GeckoLib to draw, lists it under `depends` and does not nest it. The mod that uses the module depends on it too.
+
 ### Build Modules
 
 A build module runs only while a mod is built: a Gradle plugin, a check, or a tool that writes files. A mod uses it from its build script, and nothing from it ends up in the mod's jar.
@@ -41,6 +43,8 @@ The `build` module from the first plan is named `gradle-plugin`. Gradle writes t
 - `./gradlew :test-server:runGametest` runs every gametest with all runtime modules loaded, and fails if any runtime module is missing or loaded at a version other than the library's.
 - `.github/scripts/server-smoke-boot.sh` starts a dedicated server with every runtime module, lets it tick, stops it, and fails on a crash, an error in the log or a runtime module that did not load.
 - `.github/scripts/gametest-failures.sh` prints each failed gametest and its reason from the gametest report, so a red run says why in the CI log.
+
+`./gradlew :test-server:runClient` starts a game client with every runtime module and the test server's fixtures loaded, in `test-server/build/client`. It is for checking by eye what a module draws, such as gore's wounds and severed pieces. CI does not run it.
 
 A runtime module's gametests live in its own `main` source set and are listed under the `fabric-gametest` entrypoint in its `fabric.mod.json`, as in our mods. `test-server` loads the module, so `runGametest` there runs them beside every other module's. A gametest that needs items or data of a mod, such as a gun and its data file, lives in `test-server` instead, with those fixtures registered under the `grahambartley_test_server` namespace, so no module ships test content. A runtime module is any subproject with a `src/main/resources/fabric.mod.json`, so adding one needs no other list to be edited.
 

@@ -67,6 +67,8 @@ dependencies {
 }
 ```
 
+`gore` draws with GeckoLib. Its published POM names GeckoLib, but its jar does not nest it. A mod that uses `gore` adds GeckoLib's Maven repository, `https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/`, and depends on GeckoLib itself, as Nightborn and HeistCraft already do.
+
 Then the mod states the range of the module it accepts in its `fabric.mod.json`, using the module's mod id:
 
 ```json

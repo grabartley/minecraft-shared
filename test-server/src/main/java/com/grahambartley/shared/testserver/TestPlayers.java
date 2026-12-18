@@ -31,19 +31,28 @@ public final class TestPlayers {
   private static final Map<ServerPlayerEntity, List<Runnable>> ACTIONS =
       Collections.synchronizedMap(new WeakHashMap<>());
 
+  private static final Map<ServerPlayerEntity, EmbeddedChannel> CHANNELS =
+      Collections.synchronizedMap(new WeakHashMap<>());
+
   private TestPlayers() {}
 
   public static ServerPlayerEntity join(final TestContext context, final BlockPos relative) {
+    return join(context, relative, UUID.randomUUID());
+  }
+
+  public static ServerPlayerEntity join(
+      final TestContext context, final BlockPos relative, final UUID id) {
     final MinecraftServer server = context.getWorld().getServer();
     final ConnectedClientData data =
         ConnectedClientData.createDefault(
-            new GameProfile(UUID.randomUUID(), NAME_PREFIX + NAMES.incrementAndGet()), false);
+            new GameProfile(id, NAME_PREFIX + NAMES.incrementAndGet()), false);
     final ServerPlayerEntity player =
         new ServerPlayerEntity(
             server, context.getWorld(), data.gameProfile(), data.syncedOptions());
     final ClientConnection connection = new ClientConnection(NetworkSide.SERVERBOUND);
-    new EmbeddedChannel(connection);
+    final EmbeddedChannel channel = new EmbeddedChannel(connection);
     server.getPlayerManager().onPlayerConnect(connection, player, data);
+    CHANNELS.put(player, channel);
     player.changeGameMode(GameMode.SURVIVAL);
     final Vec3d at = context.getAbsolute(Vec3d.ofBottomCenter(relative));
     player.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
@@ -61,8 +70,18 @@ public final class TestPlayers {
     ACTIONS.computeIfAbsent(player, unused -> new ArrayList<>()).add(action);
   }
 
+  public static List<Object> sent(final ServerPlayerEntity player) {
+    final EmbeddedChannel channel = CHANNELS.get(player);
+    final List<Object> sent = new ArrayList<>();
+    for (Object packet = channel.readOutbound(); packet != null; packet = channel.readOutbound()) {
+      sent.add(packet);
+    }
+    return sent;
+  }
+
   public static void finish(final TestContext context, final ServerPlayerEntity... players) {
     for (final ServerPlayerEntity player : players) {
+      CHANNELS.remove(player);
       context.getWorld().getServer().getPlayerManager().remove(player);
     }
     context.complete();
