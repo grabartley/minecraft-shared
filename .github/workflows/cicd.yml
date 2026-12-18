@@ -70,10 +70,35 @@ jobs:
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
+      - name: Check out the Maven repository
+        run: |
+          set -euo pipefail
+
+          if ! git ls-remote --exit-code --heads origin "$MAVEN_BRANCH" >/dev/null; then
+            echo "::error::The ${MAVEN_BRANCH} branch that holds the Maven repository does not exist."
+            exit 1
+          fi
+          git fetch --depth 1 origin "$MAVEN_BRANCH"
+          git worktree add maven-repository FETCH_HEAD
+
+      - name: List published modules
+        id: modules
+        run: |
+          set -euo pipefail
+
+          MODULES=$(./gradlew -q publishedModules)
+          if [[ ! "$MODULES" =~ ^[a-z0-9-]+(,[a-z0-9-]+)*$ ]]; then
+            echo "::error::Unexpected module list from publishedModules: '${MODULES}'"
+            exit 1
+          fi
+          echo "Modules: ${MODULES}"
+          echo "modules=${MODULES}" >> "$GITHUB_OUTPUT"
+
       - name: Compute next version
         id: semver
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODULES: ${{ steps.modules.outputs.modules }}
         run: |
           set -euo pipefail
 
@@ -82,31 +107,72 @@ jobs:
             echo "::error::minecraft_version is missing from gradle.properties"
             exit 1
           fi
+          GROUP_PATH=maven-repository/com/grahambartley/shared
+          FIRST_MODULE=${MODULES%%,*}
+          MODULE_COUNT=$(tr ',' '\n' <<< "$MODULES" | wc -l | tr -d ' ')
 
-          PREV_RELEASE=$(gh release list --limit 100 --json tagName,publishedAt \
-            --jq "map(select(.publishedAt != null and (.tagName | endswith(\"+${MINECRAFT_VERSION}\"))))
+          latest_release() {
+            gh release list --limit 100 --json tagName,publishedAt \
+              --jq "map(select(.publishedAt != null and .tagName != \"${1:-}\" and (.tagName | endswith(\"+${MINECRAFT_VERSION}\"))))
                   | sort_by(.publishedAt)
                   | reverse
-                  | .[0] // {tagName: \"v0.0.0+${MINECRAFT_VERSION}\", publishedAt: \"\"}
-                  | \"\(.tagName)\t\(.publishedAt)\"")
+                  | .[0] // {tagName: \"\", publishedAt: \"\"}
+                  | \"\(.tagName)\t\(.publishedAt)\""
+          }
 
+          PREV_RELEASE=$(latest_release)
           PREV_TAG=$(cut -f1 <<< "$PREV_RELEASE")
           PREV_PUBLISHED=$(cut -f2 <<< "$PREV_RELEASE")
-          PREV_VERSION=${PREV_TAG#v}
-          PREV_VERSION=${PREV_VERSION%+"$MINECRAFT_VERSION"}
+          RELEASED_VERSION=${PREV_TAG#v}
+          RELEASED_VERSION=${RELEASED_VERSION%+"$MINECRAFT_VERSION"}
 
-          if [[ ! "$PREV_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Could not parse a semver version from previous release tag '${PREV_TAG}'"
-            exit 1
+          PUBLISHED_VERSION=""
+          if [ -f "${GROUP_PATH}/${FIRST_MODULE}/maven-metadata.xml" ]; then
+            PUBLISHED_VERSION=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "${GROUP_PATH}/${FIRST_MODULE}/maven-metadata.xml" \
+              | { grep -F "+${MINECRAFT_VERSION}" || true; } \
+              | sed "s/+${MINECRAFT_VERSION}\$//" \
+              | sort -V | tail -n 1)
           fi
 
-          IFS='.' read -r MAJOR MINOR PATCH <<< "$PREV_VERSION"
-          case "${{ inputs.bump }}" in
-            major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
-            minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
-            patch) PATCH=$((PATCH + 1)) ;;
-          esac
-          NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}+${MINECRAFT_VERSION}"
+          RESUME=false
+          if [ -n "$PUBLISHED_VERSION" ]; then
+            PUBLISHED_POM="${GROUP_PATH}/${FIRST_MODULE}/${PUBLISHED_VERSION}+${MINECRAFT_VERSION}/${FIRST_MODULE}-${PUBLISHED_VERSION}+${MINECRAFT_VERSION}.pom"
+            PUBLISHED_COMMIT=$(sed -n 's:.*<git.commit>\(.*\)</git.commit>.*:\1:p' "$PUBLISHED_POM")
+            if [ "$PUBLISHED_COMMIT" = "$GITHUB_SHA" ]; then
+              RESUME_TAG="v${PUBLISHED_VERSION}+${MINECRAFT_VERSION}"
+              RELEASED_ASSETS=$(gh release view "$RESUME_TAG" --json isDraft,assets \
+                --jq 'if .isDraft then 0 else (.assets | length) end' 2>/dev/null || echo 0)
+              if [ "$RELEASED_ASSETS" -ge "$MODULE_COUNT" ]; then
+                echo "::error::This commit is already released as ${RESUME_TAG}."
+                exit 1
+              fi
+              RESUME=true
+            fi
+          fi
+
+          if [ "$RESUME" = true ]; then
+            NEW_VERSION="${PUBLISHED_VERSION}+${MINECRAFT_VERSION}"
+            echo "Finishing ${NEW_VERSION}, already published from this commit by an earlier run."
+            PREV_RELEASE=$(latest_release "v${NEW_VERSION}")
+            PREV_TAG=$(cut -f1 <<< "$PREV_RELEASE")
+            PREV_PUBLISHED=$(cut -f2 <<< "$PREV_RELEASE")
+          else
+            PREV_VERSION=$(printf '%s\n' "0.0.0" "$RELEASED_VERSION" "$PUBLISHED_VERSION" | sed '/^$/d' | sort -V | tail -n 1)
+            if [[ ! "$PREV_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Could not parse a semver version from '${PREV_VERSION}'"
+              exit 1
+            fi
+
+            IFS='.' read -r MAJOR MINOR PATCH <<< "$PREV_VERSION"
+            case "${{ inputs.bump }}" in
+              major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+              minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+              patch) PATCH=$((PATCH + 1)) ;;
+            esac
+            NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}+${MINECRAFT_VERSION}"
+            echo "Last released:  ${RELEASED_VERSION:-none} (published ${PREV_PUBLISHED:-never})"
+            echo "Last published: ${PUBLISHED_VERSION:-none}"
+          fi
           NEW_TAG="v${NEW_VERSION}"
 
           EXISTING_TAG_COMMIT=$(git rev-parse -q --verify "refs/tags/${NEW_TAG}^{commit}" || true)
@@ -114,16 +180,10 @@ jobs:
             echo "::error::Tag ${NEW_TAG} already exists on ${EXISTING_TAG_COMMIT}, not on ${GITHUB_SHA}."
             exit 1
           fi
-
-          if [ -n "$PREV_PUBLISHED" ]; then
-            echo "Previous: ${PREV_TAG} (published ${PREV_PUBLISHED})"
-          else
-            echo "Previous: none for Minecraft ${MINECRAFT_VERSION}"
-            PREV_TAG=""
-          fi
-          echo "New:      ${NEW_TAG}"
+          echo "New: ${NEW_TAG}"
 
           {
+            echo "minecraft_version=${MINECRAFT_VERSION}"
             echo "new_version=${NEW_VERSION}"
             echo "new_tag=${NEW_TAG}"
             echo "prev_tag=${PREV_TAG}"
@@ -133,27 +193,12 @@ jobs:
       - name: Build every module
         run: ./gradlew assemble releaseJars -Pversion=${{ steps.semver.outputs.new_version }}
 
-      - name: Check out the Maven repository
-        run: |
-          set -euo pipefail
-
-          if git ls-remote --exit-code --heads origin "$MAVEN_BRANCH" >/dev/null; then
-            git fetch --depth 1 origin "$MAVEN_BRANCH"
-            git worktree add maven-repository FETCH_HEAD
-          else
-            echo "::error::The ${MAVEN_BRANCH} branch that holds the Maven repository does not exist."
-            exit 1
-          fi
-
       - name: Publish to the Maven repository
-        id: maven
         env:
           VERSION: ${{ steps.semver.outputs.new_version }}
+          MODULES: ${{ steps.modules.outputs.modules }}
         run: |
           set -euo pipefail
-
-          MODULES=$(./gradlew -q publishedModules)
-          echo "modules=${MODULES}" >> "$GITHUB_OUTPUT"
 
           FIRST_MODULE=${MODULES%%,*}
           PUBLISHED_POM="maven-repository/com/grahambartley/shared/${FIRST_MODULE}/${VERSION}/${FIRST_MODULE}-${VERSION}.pom"
@@ -189,8 +234,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NEW_TAG: ${{ steps.semver.outputs.new_tag }}
           PREV_TAG: ${{ steps.semver.outputs.prev_tag }}
+          MINECRAFT_VERSION: ${{ steps.semver.outputs.minecraft_version }}
         run: |
           set -euo pipefail
+
+          if [ -z "$PREV_TAG" ] && [ -n "$(gh release list --limit 100 --json tagName --jq "map(select(.tagName != \"${NEW_TAG}\")) | .[0].tagName // empty")" ]; then
+            echo "First release for Minecraft ${MINECRAFT_VERSION}." > release-notes.md
+            cat release-notes.md
+            exit 0
+          fi
 
           ARGS=(-f "tag_name=${NEW_TAG}" -f "target_commitish=${GITHUB_SHA}")
           if [ -n "$PREV_TAG" ]; then
@@ -238,7 +290,7 @@ jobs:
             PREV_PUBLISHED="1970-01-01T00:00:00Z"
           fi
 
-          ISSUES=$(gh pr list --state merged --base main --limit 300 \
+          ISSUES=$(gh pr list --state merged --base "$GITHUB_REF_NAME" --limit 300 \
             --json mergedAt,closingIssuesReferences \
             --jq "[.[]
                    | select(.mergedAt != null and .mergedAt > \"${PREV_PUBLISHED}\")
@@ -276,7 +328,7 @@ jobs:
 
     outputs:
       new_version: ${{ steps.semver.outputs.new_version }}
-      modules: ${{ steps.maven.outputs.modules }}
+      modules: ${{ steps.modules.outputs.modules }}
 
   verify:
     needs: build

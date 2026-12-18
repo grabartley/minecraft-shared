@@ -9,7 +9,15 @@ repositories {
 	maven {
 		name = 'shared'
 		url = providers.gradleProperty('mavenUrl').get()
+		content {
+			includeGroup 'com.grahambartley.shared'
+		}
 	}
+	maven {
+		name = 'Fabric'
+		url = 'https://maven.fabricmc.net/'
+	}
+	mavenCentral()
 }
 
 configurations {
@@ -32,6 +40,7 @@ dependencies {
 
 tasks.register('resolveLibrary') {
 	def artifacts = configurations.library.incoming.artifacts.resolvedArtifacts
+	def transitiveJars = configurations.runtimeClasspath.incoming.artifacts.resolvedArtifacts.map { it*.file }
 	doLast {
 		def resolved = artifacts.get().collectEntries { [(it.id.componentIdentifier.module): it.file] }
 		def missing = modules.findAll { !resolved.containsKey(it) || resolved[it].length() == 0 }
@@ -43,5 +52,6 @@ tasks.register('resolveLibrary') {
 			throw new GradleException("Resolved modules that were not asked for: ${unexpected.join(', ')}")
 		}
 		resolved.each { module, jar -> println "${module} ${libraryVersion}: ${jar.name}" }
+		println "Resolved every module with its dependencies: ${transitiveJars.get()*.name.join(', ')}"
 	}
 }

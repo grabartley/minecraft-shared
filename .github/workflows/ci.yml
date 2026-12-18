@@ -57,10 +57,11 @@ jobs:
             exit 1
           fi
 
+          MODULES=$(./gradlew -q publishedModules)
           ./gradlew -p .github/release-check resolveLibrary \
             -PmavenUrl="file://$PWD/build/release-repository" \
             -PlibraryVersion="$VERSION" \
-            -Pmodules="$(./gradlew -q publishedModules)"
+            -Pmodules="$MODULES"
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
