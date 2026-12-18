@@ -1,0 +1,53 @@
+description = 'Loads every runtime module together for gametests and the dedicated server smoke boot. Never published.'
+
+import java.time.Duration
+
+def runtimeModules = rootProject.runtimeModules
+def modIdOf = rootProject.modIdOf
+def runtimeModIds = runtimeModules.collect { modIdOf(it) }
+
+loom {
+	mods {
+		runtimeModules.each { moduleName ->
+			"${modIdOf(moduleName)}" {
+				sourceSet 'main', project(":${moduleName}")
+				sourceSet 'client', project(":${moduleName}")
+			}
+		}
+	}
+
+	runs {
+		gametest {
+			server()
+			name 'Game Test'
+			vmArg '-ea'
+			vmArg '-XX:+ExitOnOutOfMemoryError'
+			vmArg '-Xmx3g'
+			runDir 'build/gametest'
+			programArgs '--nogui'
+			property 'fabric-api.gametest', 'true'
+			property 'fabric-api.gametest.report-file', layout.buildDirectory.file("gametest-results.xml").get().asFile.absolutePath
+			property 'shared.runtimeModIds', runtimeModIds.join(',')
+		}
+		serverSmoke {
+			server()
+			name 'Server Smoke Boot'
+			runDir 'build/server-smoke'
+			programArgs '--nogui'
+		}
+	}
+}
+
+dependencies {
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+	runtimeModules.each { moduleName ->
+		implementation project(path: ":${moduleName}", configuration: 'namedElements')
+	}
+}
+
+tasks.named('runGametest') {
+	timeout = Duration.ofMinutes(15)
+	doFirst {
+		delete 'build/gametest/world'
+	}
+}

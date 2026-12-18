@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "${modId}",
+  "version": "${version}",
+  "name": "Shared Config",
+  "description": "The per-world server config and its operator commands for Graham Bartley's mods.",
+  "authors": [
+    "Vit\u00f3ria Vedana",
+    "Graham Bartley"
+  ],
+  "contact": {
+    "sources": "https://github.com/grabartley/minecraft-shared",
+    "issues": "https://github.com/grabartley/minecraft-shared/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "depends": {
+    "fabricloader": ">=0.16.5",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  }
+}

@@ -16,7 +16,7 @@ The shared code needs one home, a way into each mod's jar, and a release process
 All shared code lives in this one repo, split into Gradle subprojects.
 
 - **Runtime modules** (`guns`, `gore`, `config`) are small Fabric mods, each with its own mod id.
-- **Build modules** (`build`, `structures-tool`) run only while a mod is built and never ship in a jar.
+- **Build modules** (`gradle-plugin`, `structures-tool`) run only while a mod is built and never ship in a jar.
 - **Code with no Minecraft classes** (rules, maths, data formats) lives in a plain Java module that every Minecraft line builds from the same source.
 
 ### How a mod gets a module

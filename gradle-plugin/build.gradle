@@ -1,0 +1,13 @@
+description = 'A Gradle convention plugin and the no-comments check for our mods.'
+
+dependencies {
+	testImplementation "com.puppycrawl.tools:checkstyle:${checkstyle_version}"
+}
+
+test {
+	workingDir = rootProject.projectDir
+	inputs
+		.file(rootProject.file('config/checkstyle/checkstyle.xml'))
+		.withPropertyName('noCommentsGateConfig')
+		.withPathSensitivity(PathSensitivity.RELATIVE)
+}

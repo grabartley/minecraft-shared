@@ -11,7 +11,7 @@ There are three kinds of module.
 | Kind | Modules | Where it runs |
 | --- | --- | --- |
 | Runtime | `guns`, `gore`, `config` | In the game, nested inside each mod that uses it |
-| Build | `build`, `structures-tool` | Only while a mod is built. Never ships in a jar |
+| Build | `gradle-plugin`, `structures-tool` | Only while a mod is built. Never ships in a jar |
 | Plain Java | `common` | Anywhere, since it uses no Minecraft classes |
 
 ### Runtime Modules
@@ -20,6 +20,8 @@ A runtime module is a small Fabric mod with its own mod id. A mod that uses one 
 
 Runtime modules are never uploaded to Modrinth or CurseForge as projects of their own. Both sites have an "embedded" dependency type, but it can only point at a project hosted on that site. So each mod's store page names the library in words instead.
 
+Each runtime module's mod id is `grahambartley_` followed by the module name, for example `grahambartley_guns`, and its code lives under `com.grahambartley.shared.<module>`. The prefix keeps the ids clear of other authors' mods, since a mod id is shared by every mod a player installs. The build sets the id in `fabric.mod.json`, so it is written in one place.
+
 ### Build Modules
 
 A build module runs only while a mod is built: a Gradle plugin, a check, or a tool that writes files. A mod uses it from its build script, and nothing from it ends up in the mod's jar.
@@ -27,6 +29,21 @@ A build module runs only while a mod is built: a Gradle plugin, a check, or a to
 ### Plain Java Code
 
 Code that uses no Minecraft classes, such as rules, maths and data formats, lives in a plain Java module. The source is the same on every Minecraft line branch, and a fix to it is copied between lines like any other fix. How it reaches a mod's jar is not decided yet.
+
+## Building And Checks
+
+The Gradle build at the root sets up every module the same way: Java 21, Spotless, Checkstyle with `config/checkstyle/checkstyle.xml`, JUnit and JaCoCo. Runtime modules also get Fabric Loom with split client and server source sets, so code in `main` cannot reach client classes. Versions of Minecraft, Fabric and the tools live in `gradle.properties` and match our mods.
+
+The `build` module from the first plan is named `gradle-plugin`. Gradle writes the root project's own output to `build/`, so a module cannot live in a folder of that name.
+
+`test-server` is a subproject but not a published module. It is a Fabric project that loads every runtime module together, and it runs two checks:
+
+- `./gradlew :test-server:runGametest` runs every gametest with all runtime modules loaded, and fails if any runtime module is missing or loaded at a version other than the library's.
+- `.github/scripts/server-smoke-boot.sh` starts a dedicated server with every runtime module, lets it tick, stops it, and fails on a crash, an error in the log or a runtime module that did not load.
+
+A runtime module's gametests live in its own `main` source set and are listed under the `fabric-gametest` entrypoint in its `fabric.mod.json`, as in our mods. `test-server` loads the module, so `runGametest` there runs them beside every other module's. A runtime module is any subproject with a `src/main/resources/fabric.mod.json`, so adding one needs no other list to be edited.
+
+CI runs these as the `gametests` and `server-smoke` jobs, beside `unit-tests`, which runs Spotless and `./gradlew check` for every module. All three are required to merge into `main`.
 
 ## Versions
 

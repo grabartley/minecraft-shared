@@ -12,10 +12,18 @@ Each module is written once here, so a system that two mods use behaves the same
 | `gore` | Yes, nested | Body state, hit zones, severing, bleeding, wounds, crawling, splatter and the gore client option |
 | `config` | Yes, nested | The per-world server config and its operator commands |
 | `common` | Not decided yet | Code with no Minecraft classes: rules, maths and data formats, built the same for every Minecraft line |
-| `build` | No | A Gradle convention plugin, the no-comments check, Checkstyle and reusable GitHub workflows |
+| `gradle-plugin` | No | A Gradle convention plugin, the no-comments check, Checkstyle and reusable GitHub workflows |
 | `structures-tool` | No | The structure template tools used at build time |
 
 Runtime modules are small Fabric mods that a mod nests inside its own jar with Loom's `include`. They are never published as projects of their own on Modrinth or CurseForge.
+
+## Building
+
+```bash
+./gradlew build
+```
+
+This checks the formatting of and tests every module. `./gradlew spotlessApply` fixes the formatting. A comment in any Java source fails the build, as in our mods. Gametests and the dedicated server boot are described in [`docs/design.md`](docs/design.md#building-and-checks).
 
 ## Using A Module
 

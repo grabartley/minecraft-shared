@@ -34,7 +34,7 @@ replay_pid*
 .gradle/
 run/
 /build/
-/tools/*/build/
+/*/build/
 AGENTS.md
 CLAUDE.md
 TODO.md
