@@ -1,0 +1,45 @@
+package com.grahambartley.shared.guns.rule;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import net.minecraft.util.Arm;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class MuzzleTest {
+
+  @ParameterizedTest(name = "yaw {0}, right arm {1}: {2}, {3}, {4}")
+  @CsvSource({
+    "0, true, -0.35, -0.35, 1.1",
+    "0, false, 0.35, -0.35, 1.1",
+    "90, true, -1.1, -0.35, -0.35",
+    "180, true, 0.35, -0.35, -1.1",
+    "-90, false, 1.1, -0.35, -0.35"
+  })
+  @DisplayName(
+      "the muzzle sits ahead of the shooter, below the eyes and out to the side of the gun hand")
+  void offset(
+      final float yaw, final boolean rightArm, final double x, final double y, final double z) {
+    final double radians = Math.toRadians(yaw);
+    final Vec3d facing = new Vec3d(-Math.sin(radians), 0.0, Math.cos(radians));
+    final Vec3d muzzle = Muzzle.offset(facing, yaw, rightArm);
+    assertEquals(x, muzzle.x, 1.0E-4);
+    assertEquals(y, muzzle.y, 1.0E-4);
+    assertEquals(z, muzzle.z, 1.0E-4);
+  }
+
+  @ParameterizedTest(name = "main arm {0}, {1}: right arm {2}")
+  @CsvSource({
+    "RIGHT, MAIN_HAND, true",
+    "RIGHT, OFF_HAND, false",
+    "LEFT, MAIN_HAND, false",
+    "LEFT, OFF_HAND, true"
+  })
+  @DisplayName("the gun sits in the right arm when that is the hand holding it")
+  void rightArm(final Arm mainArm, final Hand hand, final boolean right) {
+    assertEquals(right, Muzzle.rightArm(mainArm, hand));
+  }
+}

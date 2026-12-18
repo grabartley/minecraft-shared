@@ -1,0 +1,9 @@
+{
+  "items": "grahambartley_test_server:suppressor",
+  "slot": "muzzle",
+  "changes": {
+    "heard_at": {"set": 8},
+    "damage": {"multiply": 0.95}
+  },
+  "worn": "grahambartley_test_server:worn_suppressor"
+}

@@ -1,0 +1,10 @@
+{
+  "block.grahambartley_guns.muzzle_flash": "Muzzle Flash",
+  "entity.grahambartley_guns.bullet": "Bullet",
+  "item.grahambartley_guns.rounds": "Rounds: %s / %s",
+  "item.grahambartley_guns.ammo": "Chambered: %s",
+  "item.grahambartley_guns.no_magazine": "No magazine",
+  "item.grahambartley_guns.charge": "Charge: %s",
+  "item.grahambartley_guns.jammed": "Jammed",
+  "item.grahambartley_guns.mod": "%s: %s"
+}

@@ -6,7 +6,7 @@ Shared code and build tooling for the Fabric mods Dogs Unleashed, Hardwired, Hei
 
 | Module | Kind | Scope |
 | --- | --- | --- |
-| `guns` | Runtime | Gun shots, aiming, recoil, ammo, reloading, wear and the gun data format |
+| `guns` | Runtime | Gun shots, falloff, spread, recoil, aiming, ammo and wear on the item, reloading, jams, cleaning, mod slots and the gun data format. See [docs/guns.md](docs/guns.md) |
 | `gore` | Runtime | Body state, hit zones, severing, bleeding, wounds, crawling and splatter |
 | `config` | Runtime | The per-world server config and its operator commands |
 | `common` | Plain Java | Code with no Minecraft classes: rules, maths and data formats, built the same for every Minecraft line |

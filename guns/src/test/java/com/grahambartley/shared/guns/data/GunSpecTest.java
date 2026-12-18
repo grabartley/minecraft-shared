@@ -1,0 +1,145 @@
+package com.grahambartley.shared.guns.data;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonParser;
+import com.grahambartley.shared.guns.TestGuns;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.util.Identifier;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class GunSpecTest {
+
+  private static DataResult<GunSpec> parse(final String json) {
+    return GunSpec.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json));
+  }
+
+  @Test
+  @DisplayName("a gun file reads every field")
+  void reads() {
+    final String json =
+        """
+        {
+          "hands": "two",
+          "action": "automatic",
+          "feed": "magazine",
+          "ammo": "#c:ammunition",
+          "magazines": "test:magazine",
+          "aims": true,
+          "water": "jam",
+          "failure": "jam",
+          "reload_steps": [
+            {"name": "drop"},
+            {"name": "insert", "action": "swap_magazine"},
+            {"name": "rack", "action": "chamber", "only_when_chamber_empty": true}
+          ],
+          "sounds": {"shot": "test:shot"},
+          "stats": {"damage": 4, "fire_interval": 2, "capacity": 30},
+          "crowded": {"cone": {"multiply": 2}},
+          "mod_slots": {"muzzle": ["test:suppressor", "#test:muzzles"]}
+        }
+        """;
+    final GunSpec spec = parse(json).getOrThrow();
+    assertEquals(Hands.TWO, spec.hands());
+    assertTrue(spec.twoHanded());
+    assertEquals(FireAction.AUTOMATIC, spec.action());
+    assertEquals(Feed.MAGAZINE, spec.feed());
+    assertTrue(spec.cycles());
+    assertEquals(new ItemMatch(Identifier.of("c", "ammunition"), true), spec.ammo());
+    assertEquals(Optional.of(ItemMatch.item(Identifier.of("test", "magazine"))), spec.magazines());
+    assertEquals(Optional.empty(), spec.charge());
+    assertTrue(spec.aims());
+    assertEquals(WaterRule.JAM, spec.water());
+    assertEquals(FailureKind.JAM, spec.failure());
+    assertEquals(
+        List.of("drop", "insert", "rack"), spec.steps().stream().map(ReloadStep::name).toList());
+    assertEquals(Optional.of(Identifier.of("test", "shot")), spec.sounds().shot());
+    assertEquals(4.0, spec.stats().get(GunStat.DAMAGE));
+    assertEquals(30, spec.stats().integer(GunStat.CAPACITY));
+    assertEquals(StatChanges.of(GunStat.CONE, StatChange.multiply(2)), spec.crowded());
+    assertEquals(
+        Map.of(
+            "muzzle",
+            List.of(
+                ItemMatch.item(Identifier.of("test", "suppressor")),
+                new ItemMatch(Identifier.of("test", "muzzles"), true))),
+        spec.modSlots());
+  }
+
+  @Test
+  @DisplayName("a gun file leaves out what it does not need")
+  void defaults() {
+    final GunSpec spec =
+        parse(
+                """
+                {"feed": "muzzle", "ammo": "minecraft:iron_nugget",
+                 "reload_steps": [{"name": "seat", "action": "seat_round"}]}
+                """)
+            .getOrThrow();
+    assertEquals(Hands.ONE, spec.hands());
+    assertFalse(spec.twoHanded());
+    assertEquals(FireAction.SEMI, spec.action());
+    assertFalse(spec.cycles());
+    assertFalse(spec.aims());
+    assertEquals(WaterRule.NONE, spec.water());
+    assertEquals(FailureKind.MISFIRE, spec.failure());
+    assertEquals(GunSounds.NONE, spec.sounds());
+    assertEquals(GunStats.DEFAULTS, spec.stats());
+    assertEquals(StatChanges.NONE, spec.crowded());
+    assertEquals(Map.of(), spec.modSlots());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "no steps | {\"feed\": \"muzzle\", \"ammo\": \"a:b\", \"reload_steps\": []}",
+        "no magazines | {\"feed\": \"magazine\", \"ammo\": \"a:b\","
+            + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"swap_magazine\"}]}",
+        "muzzle with no seat | {\"feed\": \"muzzle\", \"ammo\": \"a:b\","
+            + " \"reload_steps\": [{\"name\": \"x\"}]}",
+        "tube with no insert | {\"feed\": \"by_hand\", \"ammo\": \"a:b\","
+            + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"chamber\"}]}",
+        "spent before true | {\"feed\": \"muzzle\", \"ammo\": \"a:b\","
+            + " \"stats\": {\"true_range\": 40, \"spent_range\": 30},"
+            + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"seat_round\"}]}",
+        "no feed | {\"ammo\": \"a:b\", \"reload_steps\": [{\"name\": \"x\"}]}",
+        "unknown action | {\"feed\": \"muzzle\", \"action\": \"lever\", \"ammo\": \"a:b\","
+            + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"seat_round\"}]}"
+      })
+  @DisplayName("a gun that could never load or fire is an error")
+  void rejects(final String why, final String json) {
+    assertTrue(parse(json).error().isPresent(), why);
+  }
+
+  @Test
+  @DisplayName("a gun writes out and reads back the same")
+  void roundTrip() {
+    final GunSpec spec = TestGuns.servicePistol();
+    assertEquals(
+        spec,
+        GunSpec.CODEC
+            .parse(JsonOps.INSTANCE, GunSpec.CODEC.encodeStart(JsonOps.INSTANCE, spec).getOrThrow())
+            .getOrThrow());
+  }
+
+  @Test
+  @DisplayName("withStats swaps only the stats")
+  void withStats() {
+    final GunSpec spec = TestGuns.wheellock();
+    final GunStats next = new GunStats(Map.of(GunStat.DAMAGE, 12.0));
+    final GunSpec changed = spec.withStats(next);
+    assertEquals(next, changed.stats());
+    assertEquals(spec.steps(), changed.steps());
+    assertEquals(spec.charge(), changed.charge());
+  }
+}

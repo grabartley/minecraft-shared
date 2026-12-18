@@ -11,14 +11,25 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
+    "main": [
+      "com.grahambartley.shared.testserver.guns.GunFixtures"
+    ],
     "fabric-gametest": [
-      "com.grahambartley.shared.testserver.RuntimeModulesGameTest"
+      "com.grahambartley.shared.testserver.RuntimeModulesGameTest",
+      "com.grahambartley.shared.testserver.guns.WheellockGameTest",
+      "com.grahambartley.shared.testserver.guns.MusketoonGameTest",
+      "com.grahambartley.shared.testserver.guns.ServicePistolGameTest",
+      "com.grahambartley.shared.testserver.guns.SubmachineGunGameTest",
+      "com.grahambartley.shared.testserver.guns.BurstRifleGameTest",
+      "com.grahambartley.shared.testserver.guns.GunModsGameTest",
+      "com.grahambartley.shared.testserver.guns.GunMigrationGameTest"
     ]
   },
   "depends": {
     "fabricloader": ">=0.16.5",
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "grahambartley_guns": "*"
   }
 }

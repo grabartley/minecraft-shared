@@ -1,0 +1,226 @@
+package com.grahambartley.shared.guns.fire;
+
+import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.data.FailureKind;
+import com.grahambartley.shared.guns.data.GunDefinitions;
+import com.grahambartley.shared.guns.data.GunSpec;
+import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.data.GunStats;
+import com.grahambartley.shared.guns.data.WaterRule;
+import com.grahambartley.shared.guns.item.GunMods;
+import com.grahambartley.shared.guns.network.GunNetworking;
+import com.grahambartley.shared.guns.reload.Feeds;
+import com.grahambartley.shared.guns.reload.KeyedReloads;
+import com.grahambartley.shared.guns.rule.Muzzle;
+import com.grahambartley.shared.guns.rule.ReloadPlan;
+import com.grahambartley.shared.guns.rule.Shove;
+import com.grahambartley.shared.guns.rule.Wear;
+import com.grahambartley.shared.guns.state.GunComponents;
+import com.grahambartley.shared.guns.state.GunState;
+import java.util.Optional;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
+
+public final class Gunfire {
+
+  public enum Outcome {
+    NOT_READY,
+    BLOCKED,
+    JAMMED,
+    MISFIRE,
+    FIRED
+  }
+
+  static final int MISFIRE_PUFFS = 2;
+  static final double PUFF_SPREAD = 0.05;
+  static final double PUFF_SPEED = 0.01;
+
+  private Gunfire() {}
+
+  public static Outcome fire(
+      final ServerWorld world,
+      final LivingEntity shooter,
+      final Hand hand,
+      final ItemStack gun,
+      final float aimSpread,
+      @Nullable final LivingEntity target) {
+    final Optional<ResolvedGun> resolved = ResolvedGun.of(shooter, hand, gun);
+    if (resolved.isEmpty()) {
+      return Outcome.NOT_READY;
+    }
+    final GunSpec spec = resolved.get().spec();
+    final GunStats stats = resolved.get().stats();
+    final GunState state = GunComponents.state(gun);
+    if (resolved.get().blocked()) {
+      GunNoise.play(shooter, spec.sounds().click());
+      return Outcome.BLOCKED;
+    }
+    if (state.jammed()) {
+      GunNoise.play(shooter, spec.sounds().click());
+      return Outcome.JAMMED;
+    }
+    if (!ReloadPlan.fireable(spec, state)) {
+      return Outcome.NOT_READY;
+    }
+    KeyedReloads.stop(shooter);
+    final Vec3d muzzle = muzzle(shooter, hand);
+    if (state.soaked() && spec.water() == WaterRule.JAM) {
+      return jam(shooter, hand, gun, spec, state.withSoaked(false));
+    }
+    if (shooter.getRandom().nextDouble() < Wear.of(stats).failureChance(state.wear() + 1)) {
+      if (spec.failure() == FailureKind.JAM) {
+        return jam(shooter, hand, gun, spec, state);
+      }
+      GunComponents.set(gun, state.sparked());
+      world.spawnParticles(
+          ParticleTypes.SMOKE,
+          muzzle.x,
+          muzzle.y,
+          muzzle.z,
+          MISFIRE_PUFFS,
+          PUFF_SPREAD,
+          PUFF_SPREAD,
+          PUFF_SPREAD,
+          PUFF_SPEED);
+      GunNoise.play(shooter, spec.sounds().misfire());
+      GunEvents.CUE.invoker().cued(shooter, hand, GunEvents.MISFIRE);
+      return Outcome.MISFIRE;
+    }
+    final Vec3d aim = aim(shooter, target);
+    final ProjectileEntity shot =
+        discharge(world, shooter, hand, gun, state.chamber(), stats, spec.aims(), aim, aimSpread);
+    final GunState fired =
+        Feeds.chamberNext(
+            spec, state.withChamber(ItemStack.EMPTY).withWear(state.wear() + 1).sparked());
+    GunComponents.set(gun, fired);
+    if (spec.cycles() && fired.chambered()) {
+      GunNoise.play(shooter, spec.sounds().cycle());
+    }
+    GunMods.wear(gun, GunDefinitions.of(world));
+    gun.damage(1, shooter, LivingEntity.getSlotForHand(hand));
+    report(world, shooter, muzzle, spec, stats);
+    kick(shooter, aim, stats);
+    GunEvents.CUE.invoker().cued(shooter, hand, GunEvents.SHOT);
+    GunEvents.FIRED
+        .invoker()
+        .fired(
+            new GunEvents.Shot(
+                shooter, hand, gun, state.chamber(), shot, stats.get(GunStat.HEARD_AT)));
+    return Outcome.FIRED;
+  }
+
+  public static Vec3d muzzle(final LivingEntity shooter, final Hand hand) {
+    return shooter
+        .getEyePos()
+        .add(
+            Muzzle.offset(
+                shooter.getRotationVector(),
+                shooter.getYaw(),
+                Muzzle.rightArm(shooter.getMainArm(), hand)));
+  }
+
+  private static Outcome jam(
+      final LivingEntity shooter,
+      final Hand hand,
+      final ItemStack gun,
+      final GunSpec spec,
+      final GunState state) {
+    GunComponents.set(gun, state.withJammed(true).sparked());
+    GunNoise.play(shooter, spec.sounds().click());
+    GunNoise.play(shooter, spec.sounds().jam());
+    GunEvents.CUE.invoker().cued(shooter, hand, GunEvents.JAM);
+    return Outcome.JAMMED;
+  }
+
+  private static Vec3d aim(final LivingEntity shooter, @Nullable final LivingEntity target) {
+    return target == null
+        ? shooter.getRotationVector()
+        : target.getBoundingBox().getCenter().subtract(shooter.getEyePos());
+  }
+
+  private static ProjectileEntity discharge(
+      final ServerWorld world,
+      final LivingEntity shooter,
+      final Hand hand,
+      final ItemStack gun,
+      final ItemStack round,
+      final GunStats stats,
+      final boolean aims,
+      final Vec3d aim,
+      final float aimSpread) {
+    if (stats.integer(GunStat.PELLETS) > 1) {
+      return Volley.fire(world, shooter, gun, round, aim, stats);
+    }
+    final BulletEntity bullet = new BulletEntity(world, shooter, round, gun, Flight.of(stats));
+    final float spread = Math.max(aimSpread, Unsteadiness.spread(shooter, stats, aims));
+    bullet.setVelocity(aim.x, aim.y, aim.z, (float) stats.get(GunStat.SPEED), spread);
+    world.spawnEntity(bullet);
+    return bullet;
+  }
+
+  private static void kick(final LivingEntity shooter, final Vec3d aim, final GunStats stats) {
+    final double pushBack = stats.get(GunStat.PUSH_BACK);
+    if (pushBack > 0.0) {
+      shooter.addVelocity(Shove.along(aim.negate(), pushBack));
+      shooter.velocityModified = true;
+    }
+    if (shooter instanceof ServerPlayerEntity player && stats.get(GunStat.RECOIL) > 0.0) {
+      GunNetworking.recoil(
+          player, (float) stats.get(GunStat.RECOIL), stats.integer(GunStat.RECOIL_SETTLE_TICKS));
+    }
+  }
+
+  private static void report(
+      final ServerWorld world,
+      final LivingEntity shooter,
+      final Vec3d muzzle,
+      final GunSpec spec,
+      final GunStats stats) {
+    GunNoise.play(shooter, muzzle, spec.sounds().shot(), stats.get(GunStat.HEARD_AT));
+    final double width = stats.get(GunStat.FLASH_WIDTH);
+    if (stats.flag(GunStat.FLASH)) {
+      world.spawnParticles(
+          ParticleTypes.FLASH, muzzle.x, muzzle.y, muzzle.z, 1, 0.0, 0.0, 0.0, 0.0);
+      MuzzleFlashBlock.flash(world, BlockPos.ofFloored(muzzle));
+    }
+    world.spawnParticles(
+        ParticleTypes.LAVA,
+        muzzle.x,
+        muzzle.y,
+        muzzle.z,
+        stats.integer(GunStat.SPARKS),
+        width,
+        width,
+        width,
+        0.0);
+    final int puffs = stats.integer(GunStat.SMOKE);
+    world.spawnParticles(
+        ParticleTypes.LARGE_SMOKE,
+        muzzle.x,
+        muzzle.y,
+        muzzle.z,
+        puffs,
+        width * 3.0,
+        width * 2.0,
+        width * 3.0,
+        PUFF_SPEED);
+    world.spawnParticles(
+        ParticleTypes.POOF,
+        muzzle.x,
+        muzzle.y,
+        muzzle.z,
+        puffs,
+        width * 2.0,
+        width * 2.0,
+        width * 2.0,
+        PUFF_SPEED * 2.0);
+  }
+}

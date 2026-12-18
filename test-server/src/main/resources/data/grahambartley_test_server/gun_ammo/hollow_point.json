@@ -1,0 +1,8 @@
+{
+  "items": "grahambartley_test_server:hollow_point_round",
+  "changes": {
+    "unarmoured_damage": {"set": 1.25},
+    "armoured_damage": {"set": 0.75},
+    "limb_chance": {"multiply": 2}
+  }
+}

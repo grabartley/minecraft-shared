@@ -1,0 +1,104 @@
+package com.grahambartley.shared.guns.data;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+public record GunSpec(
+    Hands hands,
+    FireAction action,
+    Feed feed,
+    ItemMatch ammo,
+    Optional<ItemMatch> magazines,
+    Optional<ItemMatch> charge,
+    boolean aims,
+    WaterRule water,
+    FailureKind failure,
+    List<ReloadStep> steps,
+    GunSounds sounds,
+    GunStats stats,
+    StatChanges crowded,
+    Map<String, List<ItemMatch>> modSlots) {
+
+  private static final Codec<GunSpec> FIELDS =
+      RecordCodecBuilder.create(
+          instance ->
+              instance
+                  .group(
+                      Hands.CODEC.optionalFieldOf("hands", Hands.ONE).forGetter(GunSpec::hands),
+                      FireAction.CODEC
+                          .optionalFieldOf("action", FireAction.SEMI)
+                          .forGetter(GunSpec::action),
+                      Feed.CODEC.fieldOf("feed").forGetter(GunSpec::feed),
+                      ItemMatch.CODEC.fieldOf("ammo").forGetter(GunSpec::ammo),
+                      ItemMatch.CODEC.optionalFieldOf("magazines").forGetter(GunSpec::magazines),
+                      ItemMatch.CODEC.optionalFieldOf("charge").forGetter(GunSpec::charge),
+                      Codec.BOOL.optionalFieldOf("aims", false).forGetter(GunSpec::aims),
+                      WaterRule.CODEC
+                          .optionalFieldOf("water", WaterRule.NONE)
+                          .forGetter(GunSpec::water),
+                      FailureKind.CODEC
+                          .optionalFieldOf("failure", FailureKind.MISFIRE)
+                          .forGetter(GunSpec::failure),
+                      ReloadStep.CODEC.listOf().fieldOf("reload_steps").forGetter(GunSpec::steps),
+                      GunSounds.CODEC
+                          .optionalFieldOf("sounds", GunSounds.NONE)
+                          .forGetter(GunSpec::sounds),
+                      GunStats.CODEC
+                          .optionalFieldOf("stats", GunStats.DEFAULTS)
+                          .forGetter(GunSpec::stats),
+                      StatChanges.CODEC
+                          .optionalFieldOf("crowded", StatChanges.NONE)
+                          .forGetter(GunSpec::crowded),
+                      Codec.unboundedMap(Codec.STRING, ItemMatch.CODEC.listOf())
+                          .optionalFieldOf("mod_slots", Map.of())
+                          .forGetter(GunSpec::modSlots))
+                  .apply(instance, GunSpec::new));
+
+  public static final Codec<GunSpec> CODEC = FIELDS.validate(GunSpec::checked);
+
+  public GunSpec {
+    steps = List.copyOf(steps);
+    modSlots = Map.copyOf(modSlots);
+  }
+
+  public GunSpec withStats(final GunStats next) {
+    return new GunSpec(
+        hands, action, feed, ammo, magazines, charge, aims, water, failure, steps, sounds, next,
+        crowded, modSlots);
+  }
+
+  public boolean twoHanded() {
+    return hands == Hands.TWO;
+  }
+
+  public boolean cycles() {
+    return feed != Feed.MUZZLE;
+  }
+
+  private static DataResult<GunSpec> checked(final GunSpec spec) {
+    if (spec.steps().isEmpty()) {
+      return DataResult.error(() -> "A gun needs at least one reload step");
+    }
+    if (spec.feed() == Feed.MAGAZINE && spec.magazines().isEmpty()) {
+      return DataResult.error(() -> "A magazine-fed gun names its magazines");
+    }
+    if (spec.stats().get(GunStat.SPENT_RANGE) <= spec.stats().get(GunStat.TRUE_RANGE)) {
+      return DataResult.error(() -> "A gun's spent range must be beyond its true range");
+    }
+    final StepAction loads =
+        switch (spec.feed()) {
+          case MUZZLE -> StepAction.SEAT_ROUND;
+          case MAGAZINE -> StepAction.SWAP_MAGAZINE;
+          case BY_HAND -> StepAction.INSERT_ROUND;
+        };
+    if (spec.steps().stream().noneMatch(step -> step.action() == loads)) {
+      return DataResult.error(
+          () -> "A " + spec.feed().asString() + " gun needs a " + loads.asString() + " step");
+    }
+    return DataResult.success(spec);
+  }
+}
