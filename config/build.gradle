@@ -1,1 +1,31 @@
-description = 'The per-world server config and its operator commands.'
+description = 'Settings in sections, their JSON files, operator commands, sync to players and one config screen.'
+
+sourceSets {
+	clientTest {
+		compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output + sourceSets.test.output
+		runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output + sourceSets.test.output
+	}
+}
+
+dependencies {
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+
+	clientTestImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+	clientTestRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+def clientTest = tasks.register('clientTest', Test) {
+	group = 'verification'
+	description = 'Runs the client side unit tests.'
+	useJUnitPlatform()
+	testClassesDirs = sourceSets.clientTest.output.classesDirs
+	classpath = sourceSets.clientTest.runtimeClasspath
+	testLogging {
+		events 'passed', 'skipped', 'failed'
+		exceptionFormat = 'full'
+	}
+}
+
+tasks.named('check') {
+	dependsOn clientTest
+}

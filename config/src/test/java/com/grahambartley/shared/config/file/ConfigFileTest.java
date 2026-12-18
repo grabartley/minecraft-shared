@@ -1,0 +1,236 @@
+package com.grahambartley.shared.config.file;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.grahambartley.shared.config.TestSpecs;
+import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.LegacyFile;
+import com.grahambartley.shared.config.spec.LegacyReader;
+import com.grahambartley.shared.config.spec.Setting;
+import com.grahambartley.shared.config.value.ConfigValues;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ConfigFileTest {
+
+  private static final Clock CLOCK =
+      Clock.fixed(Instant.parse("2026-03-04T05:06:07Z"), ZoneOffset.UTC);
+
+  @TempDir Path dir;
+
+  private final TestSpecs specs = new TestSpecs();
+
+  private ConfigFile file() {
+    return file(Optional.empty(), List.of());
+  }
+
+  private ConfigFile file(final Optional<LegacyReader> reader, final List<LegacyFile> legacy) {
+    return new ConfigFile(
+        dir.resolve("test_mod/server-config.json"),
+        specs.spec.worldSections(),
+        2,
+        reader,
+        legacy,
+        dir,
+        CLOCK);
+  }
+
+  private void write(final String json) throws IOException {
+    final Path path = dir.resolve("test_mod/server-config.json");
+    Files.createDirectories(path.getParent());
+    Files.writeString(path, json, StandardCharsets.UTF_8);
+  }
+
+  private JsonObject saved() throws IOException {
+    return JsonParser.parseString(
+            Files.readString(dir.resolve("test_mod/server-config.json"), StandardCharsets.UTF_8))
+        .getAsJsonObject();
+  }
+
+  private ConfigValues defaults() {
+    return ConfigValues.defaults(specs.spec.worldSettings());
+  }
+
+  @Test
+  @DisplayName("a missing file loads defaults and asks to be written")
+  void missing() {
+    final LoadResult result = file().load();
+    assertEquals(defaults(), result.values());
+    assertTrue(result.needsWrite());
+    assertFalse(result.locked());
+  }
+
+  @Test
+  @DisplayName("a file that does not parse is kept aside with a timestamp and defaults load")
+  void broken() throws IOException {
+    write("{ not json");
+    final LoadResult result = file().load();
+    assertEquals(defaults(), result.values());
+    assertTrue(result.needsWrite());
+    assertTrue(Files.exists(dir.resolve("test_mod/server-config.broken.20260304-050607.json")));
+    assertEquals(1, result.warnings().size());
+  }
+
+  @Test
+  @DisplayName("a second broken file on the same second gets its own name")
+  void brokenTwice() throws IOException {
+    write("{");
+    file().load();
+    write("[");
+    file().load();
+    assertTrue(Files.exists(dir.resolve("test_mod/server-config.broken.20260304-050607-1.json")));
+  }
+
+  @Test
+  @DisplayName("a root that is not an object loads defaults the same way")
+  void notAnObject() throws IOException {
+    write("[1, 2]");
+    final LoadResult result = file().load();
+    assertEquals(defaults(), result.values());
+    assertTrue(result.warnings().getFirst().contains("is not a JSON object"));
+  }
+
+  @Test
+  @DisplayName("a wrong type loads that key's default with a warning naming the key")
+  void wrongType() throws IOException {
+    write("{\"schemaVersion\": 2, \"general\": {\"enabled\": \"false\", \"delay\": 80}}");
+    final LoadResult result = file().load();
+    assertEquals(true, result.values().get(specs.enabled));
+    assertEquals(80, result.values().get(specs.delay));
+    assertTrue(result.warnings().stream().anyMatch(w -> w.contains("general.enabled")));
+    assertTrue(result.needsWrite());
+  }
+
+  @Test
+  @DisplayName("an out of range number is clamped on load and logged")
+  void outOfRange() throws IOException {
+    write("{\"schemaVersion\": 2, \"general\": {\"delay\": 9000}}");
+    final LoadResult result = file().load();
+    assertEquals(600, result.values().get(specs.delay));
+    assertTrue(result.warnings().stream().anyMatch(w -> w.contains("brought to 600")));
+  }
+
+  @Test
+  @DisplayName("a newer schema loads defaults, is locked and is never rewritten")
+  void newerSchema() throws IOException {
+    write("{\"schemaVersion\": 3, \"general\": {\"delay\": 80}}");
+    final LoadResult result = file().load();
+    assertEquals(defaults(), result.values());
+    assertTrue(result.locked());
+    assertFalse(result.needsWrite());
+  }
+
+  @Test
+  @DisplayName("a schema version too big for an int still counts as newer")
+  void hugeSchema() throws IOException {
+    write("{\"schemaVersion\": 1e40}");
+    assertTrue(file().load().locked());
+  }
+
+  @Test
+  @DisplayName("a moved setting reads its old key only when the new key is missing")
+  void moved() throws IOException {
+    final Path path = dir.resolve("moved.json");
+    final Setting<Integer> radius = Setting.integer("radius", 16, 1, 64).moved("old", "range");
+    final ConfigSpec spec = ConfigSpec.builder("m").section("area", radius).build();
+    final ConfigFile moved =
+        new ConfigFile(path, spec.worldSections(), 1, Optional.empty(), List.of(), dir, CLOCK);
+    Files.writeString(path, "{\"schemaVersion\": 1, \"old\": {\"range\": 30}}");
+    final LoadResult fromOld = moved.load();
+    assertEquals(30, fromOld.values().get(radius));
+    assertTrue(fromOld.needsWrite());
+    assertTrue(fromOld.warnings().isEmpty());
+    moved.save(fromOld.values());
+    final JsonObject saved = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    assertFalse(saved.has("old"));
+    Files.writeString(
+        path, "{\"schemaVersion\": 1, \"old\": {\"range\": 30}, \"area\": {\"radius\": 20}}");
+    assertEquals(20, moved.load().values().get(radius));
+  }
+
+  @Test
+  @DisplayName("unknown keys are logged once, dropped on save and trigger a rewrite")
+  void unknownKeys() throws IOException {
+    write("{\"schemaVersion\": 2, \"general\": {\"delay\": 80, \"extra\": 1}, \"gone\": {}}");
+    final LoadResult result = file().load();
+    assertEquals(
+        2, result.warnings().stream().filter(w -> w.startsWith("Dropped unknown key")).count());
+    assertTrue(result.needsWrite());
+    file().save(result.values());
+    assertFalse(saved().has("gone"));
+    assertFalse(saved().getAsJsonObject("general").has("extra"));
+  }
+
+  @Test
+  @DisplayName("a clean current file loads as it is and needs no write")
+  void clean() throws IOException {
+    file().save(defaults().with(specs.delay, 120));
+    final LoadResult result = file().load();
+    assertEquals(120, result.values().get(specs.delay));
+    assertFalse(result.needsWrite());
+    assertTrue(result.warnings().isEmpty());
+  }
+
+  @Test
+  @DisplayName("save writes the schema version first and leaves no temp file behind")
+  void atomicSave() throws IOException {
+    file().save(defaults());
+    final String text = Files.readString(dir.resolve("test_mod/server-config.json"));
+    assertTrue(text.startsWith("{\n  \"schemaVersion\": 2"));
+    try (Stream<Path> files = Files.list(dir.resolve("test_mod"))) {
+      assertEquals(
+          List.of("server-config.json"), files.map(p -> p.getFileName().toString()).toList());
+    }
+    assertEquals(40, saved().getAsJsonObject("general").get("delay").getAsInt());
+  }
+
+  @Test
+  @DisplayName("a file without a schema version runs through the legacy reader")
+  void legacyReader() throws IOException {
+    write("{\"delayTicks\": 99}");
+    final LegacyReader reader =
+        old -> {
+          final JsonObject general = new JsonObject();
+          general.add("delay", old.get("delayTicks"));
+          final JsonObject root = new JsonObject();
+          root.add("general", general);
+          return Optional.of(root);
+        };
+    final LoadResult result = file(Optional.of(reader), List.of()).load();
+    assertEquals(99, result.values().get(specs.delay));
+    assertTrue(result.needsWrite());
+  }
+
+  @Test
+  @DisplayName("with no file, the first readable legacy file is read")
+  void legacyFiles() throws IOException {
+    Files.writeString(dir.resolve("broken-old.json"), "{");
+    Files.writeString(dir.resolve("old.json"), "{\"general\": {\"delay\": 77}}");
+    final LoadResult result =
+        file(
+                Optional.empty(),
+                List.of(
+                    new LegacyFile("absent.json", Optional::of),
+                    new LegacyFile("broken-old.json", Optional::of),
+                    new LegacyFile("old.json", Optional::of)))
+            .load();
+    assertEquals(77, result.values().get(specs.delay));
+    assertTrue(result.needsWrite());
+    assertTrue(result.warnings().stream().anyMatch(w -> w.contains("broken-old.json")));
+  }
+}

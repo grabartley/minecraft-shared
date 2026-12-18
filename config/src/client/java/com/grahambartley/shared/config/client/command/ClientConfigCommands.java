@@ -1,0 +1,74 @@
+package com.grahambartley.shared.config.client.command;
+
+import com.grahambartley.shared.config.client.ClientConfigs;
+import com.grahambartley.shared.config.command.CommandTarget;
+import com.grahambartley.shared.config.command.ConfigCommandTree;
+import com.grahambartley.shared.config.edit.EditOutcome;
+import com.grahambartley.shared.config.spec.ConfigSection;
+import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.Setting;
+import com.grahambartley.shared.config.value.ConfigValues;
+import com.mojang.brigadier.CommandDispatcher;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+
+public record ClientConfigCommands(ConfigSpec spec)
+    implements CommandTarget<FabricClientCommandSource> {
+
+  public static void register(
+      final CommandDispatcher<FabricClientCommandSource> dispatcher, final ConfigSpec spec) {
+    if (spec.clientSections().isEmpty()) {
+      return;
+    }
+    new ConfigCommandTree<>(new ClientConfigCommands(spec)).register(dispatcher, List.of());
+  }
+
+  @Override
+  public String root() {
+    return spec.clientCommandRoot();
+  }
+
+  @Override
+  public List<ConfigSection> sections() {
+    return spec.clientSections();
+  }
+
+  @Override
+  public ConfigValues values(final FabricClientCommandSource source) {
+    return ClientConfigs.values(spec);
+  }
+
+  @Override
+  public EditOutcome edit(
+      final FabricClientCommandSource source, final Map<Setting<?>, Object> edits) {
+    return ClientConfigs.edit(spec, edits);
+  }
+
+  @Override
+  public boolean canEdit(final FabricClientCommandSource source) {
+    return true;
+  }
+
+  @Override
+  public void feedback(final FabricClientCommandSource source, final Text message) {
+    source.sendFeedback(message);
+  }
+
+  @Override
+  public void error(final FabricClientCommandSource source, final Text message) {
+    source.sendError(message);
+  }
+
+  @Override
+  public Stream<Identifier> registryIds(
+      final FabricClientCommandSource source, final RegistryKey<? extends Registry<?>> registry) {
+    return source.getRegistryManager().getOptional(registry).stream()
+        .flatMap(entries -> entries.getIds().stream());
+  }
+}

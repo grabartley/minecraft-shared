@@ -3,7 +3,7 @@
   "id": "${modId}",
   "version": "${version}",
   "name": "Shared Config",
-  "description": "The per-world server config and its operator commands for Graham Bartley's mods.",
+  "description": "Settings in sections, their JSON files, operator commands, sync to players and one config screen for Graham Bartley's mods.",
   "authors": [
     "Vit\u00f3ria Vedana",
     "Graham Bartley"
@@ -14,9 +14,21 @@
   },
   "license": "MIT",
   "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.grahambartley.shared.config.ConfigMod"
+    ],
+    "client": [
+      "com.grahambartley.shared.config.client.ConfigClient"
+    ]
+  },
+  "mixins": [
+    "grahambartley_config.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=${loaderVersion}",
     "minecraft": "~1.21.1",
-    "java": ">=21"
+    "java": ">=21",
+    "fabric-api": ">=${fabricVersion}"
   }
 }

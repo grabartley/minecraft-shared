@@ -9,12 +9,16 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.fabricmc.fabric.impl.networking.RegistrationPayload;
+import net.fabricmc.fabric.impl.networking.server.ServerNetworkingImpl;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.OperatorEntry;
 import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
@@ -23,6 +27,7 @@ public final class TestPlayers {
 
   public static final int JOIN_PROTECTION_TICKS = 60;
   public static final int READY = JOIN_PROTECTION_TICKS + 2;
+  public static final int OPERATOR_LEVEL = 4;
 
   static final String NAME_PREFIX = "shared-";
 
@@ -66,6 +71,21 @@ public final class TestPlayers {
     return player;
   }
 
+  public static void declareChannels(
+      final ServerPlayerEntity player, final Identifier... channels) {
+    ServerNetworkingImpl.getAddon(player.networkHandler)
+        .handle(new RegistrationPayload(RegistrationPayload.REGISTER, List.of(channels)));
+  }
+
+  public static void makeOperator(final ServerPlayerEntity player) {
+    final MinecraftServer server = player.getServer();
+    server
+        .getPlayerManager()
+        .getOpList()
+        .add(new OperatorEntry(player.getGameProfile(), OPERATOR_LEVEL, false));
+    server.getPlayerManager().sendCommandTree(player);
+  }
+
   public static void beforeEachTick(final ServerPlayerEntity player, final Runnable action) {
     ACTIONS.computeIfAbsent(player, unused -> new ArrayList<>()).add(action);
   }
@@ -82,6 +102,7 @@ public final class TestPlayers {
   public static void finish(final TestContext context, final ServerPlayerEntity... players) {
     for (final ServerPlayerEntity player : players) {
       CHANNELS.remove(player);
+      context.getWorld().getServer().getPlayerManager().getOpList().remove(player.getGameProfile());
       context.getWorld().getServer().getPlayerManager().remove(player);
     }
     context.complete();

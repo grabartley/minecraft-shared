@@ -1,0 +1,49 @@
+package com.grahambartley.shared.config.value;
+
+import com.grahambartley.shared.config.Config;
+import com.grahambartley.shared.config.spec.SettingUnit;
+import java.math.BigDecimal;
+import net.minecraft.text.Text;
+
+public final class Figures {
+
+  private Figures() {}
+
+  public static String decimal(final double value) {
+    if (value == 0.0D) {
+      return "0";
+    }
+    return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+  }
+
+  public static Text figure(final String figure, final SettingUnit unit) {
+    if (unit == SettingUnit.NONE) {
+      return Text.literal(figure);
+    }
+    return Text.translatable(unit.langKey(), figure);
+  }
+
+  public static Text bare(final String figure, final SettingUnit unit) {
+    return unit.attached() ? figure(figure, unit) : Text.literal(figure);
+  }
+
+  public static Text range(final String min, final String max, final SettingUnit unit) {
+    if (unit.attached() || unit == SettingUnit.NONE) {
+      return Text.translatable(Config.key("range"), bare(min, unit), bare(max, unit));
+    }
+    return Text.translatable(unit.langKey(), Text.translatable(Config.key("range"), min, max));
+  }
+
+  public static Text rangeHint(
+      final String min, final String max, final String fallback, final SettingUnit unit) {
+    return Text.translatable(Config.key("hint.range"), range(min, max, unit), bare(fallback, unit));
+  }
+
+  public static Text defaultHint(final Text fallback) {
+    return Text.translatable(Config.key("hint.default"), fallback);
+  }
+
+  public static Text outOfRange(final String min, final String max, final SettingUnit unit) {
+    return Text.translatable(Config.key("reason.range"), range(min, max, unit));
+  }
+}
