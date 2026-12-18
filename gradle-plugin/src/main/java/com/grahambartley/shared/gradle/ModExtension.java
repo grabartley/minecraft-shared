@@ -8,7 +8,6 @@ import org.gradle.api.provider.Property;
 public abstract class ModExtension {
 
   static final String NAME = "mod";
-  static final String GECKOLIB_STORE_ID = "geckolib";
 
   private final FabricModJson modJson;
   private final SharedVersions versions;
@@ -30,6 +29,10 @@ public abstract class ModExtension {
     return modJson.name();
   }
 
+  public boolean generatesData() {
+    return modJson.generatesData();
+  }
+
   public SharedVersions getVersions() {
     return versions;
   }
@@ -37,6 +40,8 @@ public abstract class ModExtension {
   public abstract Property<String> getModrinthProject();
 
   public abstract Property<String> getCurseforgeProject();
+
+  public abstract Property<Boolean> getUsesGeckolib();
 
   public abstract ListProperty<String> getRequiredMods();
 
@@ -56,6 +61,6 @@ public abstract class ModExtension {
                 + versions.minecraft()
                 + ":"
                 + versions.geckolib());
-    getRequiredMods().add(GECKOLIB_STORE_ID);
+    getUsesGeckolib().set(true);
   }
 }

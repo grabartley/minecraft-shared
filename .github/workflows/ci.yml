@@ -294,6 +294,7 @@ jobs:
     secrets: inherit
     with:
       mod-id: shared_test_mod
+      datagen: true
       project-dir: gradle-plugin/test-mod
       prepare: .github/scripts/publish-for-check.sh gradle-plugin
 

@@ -1,6 +1,8 @@
 package com.grahambartley.shared.gradle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -68,11 +70,23 @@ class BundledModsTest {
   }
 
   @Test
-  void aNestedModJsonThatCannotBeReadIsNotAMatch() throws IOException {
+  void aNestedModJsonThatCannotBeReadFailsTheCheck() throws IOException {
     byte[] nested = jar(Map.of("fabric.mod.json", text("{\"id\": ")));
     byte[] jar = jar(Map.of("META-INF/jars/broken.jar", nested));
 
-    assertEquals(List.of(), find(jar));
+    IllegalStateException error = assertThrows(IllegalStateException.class, () -> find(jar));
+    assertTrue(
+        error.getMessage().contains("META-INF/jars/broken.jar!/fabric.mod.json"),
+        error.getMessage());
+  }
+
+  @Test
+  void aNestedModJsonWithNoIdFailsTheCheck() throws IOException {
+    byte[] nested = jar(Map.of("fabric.mod.json", text("{}")));
+    byte[] jar = jar(Map.of("META-INF/jars/no-id.jar", nested));
+
+    IllegalStateException error = assertThrows(IllegalStateException.class, () -> find(jar));
+    assertTrue(error.getMessage().contains("has no mod id"), error.getMessage());
   }
 
   private static List<String> find(byte[] jar) throws IOException {

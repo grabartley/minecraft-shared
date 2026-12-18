@@ -41,7 +41,7 @@ public final class BundledMods {
       if (packages.stream().anyMatch(name::startsWith)) {
         found.add(path);
       } else if (name.equals(MOD_JSON) && !location.isEmpty()) {
-        String modId = modId(zip.readAllBytes());
+        String modId = modId(zip.readAllBytes(), path);
         if (modIds.contains(modId)) {
           found.add(path + " (mod id " + modId + ")");
         }
@@ -56,15 +56,15 @@ public final class BundledMods {
     }
   }
 
-  private static String modId(byte[] json) {
+  private static String modId(byte[] json, String path) {
     try {
       JsonElement root = JsonParser.parseString(new String(json, StandardCharsets.UTF_8));
       if (root.isJsonObject() && root.getAsJsonObject().has("id")) {
         return root.getAsJsonObject().get("id").getAsString();
       }
     } catch (JsonParseException | IllegalStateException | UnsupportedOperationException e) {
-      return "";
+      throw new IllegalStateException(path + " is not a readable fabric.mod.json", e);
     }
-    return "";
+    throw new IllegalStateException(path + " has no mod id");
   }
 }

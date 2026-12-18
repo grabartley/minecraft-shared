@@ -1,11 +1,26 @@
 package com.grahambartley.shared.gradle;
 
+import java.util.List;
+import java.util.stream.Stream;
 import org.gradle.api.Project;
+import org.gradle.api.provider.ListProperty;
+import org.gradle.api.provider.Provider;
 import org.gradle.api.tasks.SourceSet;
 import org.gradle.api.tasks.SourceSetContainer;
 import org.gradle.api.tasks.bundling.AbstractArchiveTask;
 
 final class CheckConventions {
+
+  static final List<String> CLIENT_ONLY_REFERENCES = List.of("net.minecraft.client.");
+  static final List<String> NEVER_BUNDLED_PACKAGES =
+      List.of(
+          "com/terraformersmc/modmenu/",
+          "mezz/jei/",
+          "dev/emi/",
+          "me/shedaniel/rei/",
+          "software/bernie/geckolib/");
+  static final List<String> NEVER_BUNDLED_MOD_IDS =
+      List.of("modmenu", "jei", "emi", "roughlyenoughitems", StoreDependencies.GECKOLIB);
 
   private CheckConventions() {}
 
@@ -25,7 +40,8 @@ final class CheckConventions {
               task.setGroup("verification");
               task.setDescription("Fails if the main source set references client-only classes.");
               task.getSources().from(main.getAllJava());
-              task.getClientOnlyReferences().set(mod.getClientOnlyReferences());
+              task.getClientOnlyReferences()
+                  .set(withBase(CLIENT_ONLY_REFERENCES, mod.getClientOnlyReferences()));
             });
 
     project
@@ -43,8 +59,9 @@ final class CheckConventions {
                           .getTasks()
                           .named("remapJar", AbstractArchiveTask.class)
                           .flatMap(AbstractArchiveTask::getArchiveFile));
-              task.getPackages().set(mod.getNeverBundledPackages());
-              task.getModIds().set(mod.getNeverBundledModIds());
+              task.getPackages()
+                  .set(withBase(NEVER_BUNDLED_PACKAGES, mod.getNeverBundledPackages()));
+              task.getModIds().set(withBase(NEVER_BUNDLED_MOD_IDS, mod.getNeverBundledModIds()));
             });
 
     project
@@ -75,5 +92,9 @@ final class CheckConventions {
                     "verifyMainSourceSideSafety",
                     "verifyNoBundledMods",
                     "clientTest"));
+  }
+
+  private static Provider<List<String>> withBase(List<String> base, ListProperty<String> extra) {
+    return extra.map(added -> Stream.concat(base.stream(), added.stream()).distinct().toList());
   }
 }

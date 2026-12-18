@@ -4,7 +4,6 @@ import com.modrinth.minotaur.ModrinthExtension;
 import com.modrinth.minotaur.dependencies.Dependency;
 import com.modrinth.minotaur.dependencies.DependencyType;
 import com.modrinth.minotaur.dependencies.ModDependency;
-import java.util.ArrayList;
 import java.util.List;
 import net.darkhax.curseforgegradle.TaskPublishCurseForge;
 import net.darkhax.curseforgegradle.UploadArtifact;
@@ -50,8 +49,17 @@ final class StoreConventions {
             .fileContents(project.getLayout().getProjectDirectory().file(RELEASE_NOTES))
             .getAsText()
             .orElse(NO_CHANGELOG);
-    Provider<String> displayName =
-        project.provider(() -> mod.getName() + " v" + project.getVersion());
+    Provider<List<StoreDependencies.Dependency>> dependencies =
+        mod.getRequiredMods()
+            .zip(mod.getOptionalMods(), List::of)
+            .zip(
+                mod.getUsesGeckolib(),
+                (lists, usesGeckolib) ->
+                    StoreDependencies.of(usesGeckolib, lists.get(0), lists.get(1)));
+    Provider<String> curseforgeId = mod.getCurseforgeProject().orElse("");
+    String minecraft = mod.getVersions().minecraft();
+    String name = mod.getName();
+    Provider<String> displayName = project.provider(() -> name + " v" + project.getVersion());
 
     project
         .getExtensions()
@@ -80,11 +88,7 @@ final class StoreConventions {
     modrinth.getLoaders().add("fabric");
     modrinth.getChangelog().set(changelog);
     modrinth.getDebugMode().set(dryRun);
-    modrinth
-        .getDependencies()
-        .addAll(
-            mod.getRequiredMods()
-                .zip(mod.getOptionalMods(), StoreConventions::modrinthDependencies));
+    modrinth.getDependencies().addAll(dependencies.map(StoreConventions::modrinthDependencies));
 
     project
         .getTasks()
@@ -101,29 +105,34 @@ final class StoreConventions {
               task.doFirst(
                   unused -> {
                     UploadArtifact file =
-                        task.upload(
-                            curseforgeProject(mod.getCurseforgeProject().getOrElse("")), remapJar);
+                        task.upload(curseforgeProject(curseforgeId.get()), remapJar);
                     file.displayName = displayName.get();
                     file.releaseType = releaseType.get();
                     file.changelogType = "markdown";
                     file.changelog = changelog.get();
-                    file.addGameVersion(mod.getVersions().minecraft());
+                    file.addGameVersion(minecraft);
                     file.addModLoader("Fabric");
                     file.addJavaVersion("Java " + ProjectConventions.JAVA_RELEASE);
                     file.addEnvironment("Client", "Server");
-                    file.addRequirement(mod.getRequiredMods().get().toArray());
-                    if (!mod.getOptionalMods().get().isEmpty()) {
-                      file.addOptional(mod.getOptionalMods().get().toArray());
+                    List<String> required = StoreDependencies.ids(dependencies.get(), true);
+                    List<String> optional = StoreDependencies.ids(dependencies.get(), false);
+                    file.addRequirement(required.toArray());
+                    if (!optional.isEmpty()) {
+                      file.addOptional(optional.toArray());
                     }
                   });
             });
   }
 
-  static List<Dependency> modrinthDependencies(List<String> required, List<String> optional) {
-    List<Dependency> dependencies = new ArrayList<>();
-    required.forEach(id -> dependencies.add(new ModDependency(id, DependencyType.REQUIRED)));
-    optional.forEach(id -> dependencies.add(new ModDependency(id, DependencyType.OPTIONAL)));
-    return dependencies;
+  private static List<Dependency> modrinthDependencies(
+      List<StoreDependencies.Dependency> dependencies) {
+    return dependencies.stream()
+        .<Dependency>map(
+            dependency ->
+                new ModDependency(
+                    dependency.id(),
+                    dependency.required() ? DependencyType.REQUIRED : DependencyType.OPTIONAL))
+        .toList();
   }
 
   static long curseforgeProject(String project) {

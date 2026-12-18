@@ -13,6 +13,9 @@
     "client": [
       "com.grahambartley.shared.testmod.client.TestModClient"
     ],
+    "fabric-datagen": [
+      "com.grahambartley.shared.testmod.datagen.TestModDataGenerator"
+    ],
     "fabric-gametest": [
       "com.grahambartley.shared.testmod.gametest.MarkerGameTest"
     ]
@@ -21,6 +24,11 @@
     "fabricloader": ">=${loaderVersion}",
     "minecraft": "~${minecraftVersion}",
     "java": ">=21",
-    "fabric-api": ">=${fabricVersion}"
-  }
+    "fabric-api": ">=${fabricVersion}",
+    "geckolib": ">=${geckolibVersion}"
+  },
+  "suggests": {
+    "modmenu": "*"
+  },
+  "accessWidener": "shared_test_mod.accesswidener"
 }

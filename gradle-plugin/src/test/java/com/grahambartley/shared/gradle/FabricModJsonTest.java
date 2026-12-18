@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gradle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -19,14 +20,15 @@ class FabricModJsonTest {
   @Test
   void readsTheIdAndName() throws IOException {
     assertEquals(
-        new FabricModJson("heistcraft", "HeistCraft"),
+        new FabricModJson("heistcraft", "HeistCraft", false),
         FabricModJson.read(write("{\"id\": \"heistcraft\", \"name\": \"HeistCraft\"}")));
   }
 
   @Test
   void aModWithNoNameIsNamedAfterItsId() throws IOException {
     assertEquals(
-        new FabricModJson("volley", "volley"), FabricModJson.read(write("{\"id\": \"volley\"}")));
+        new FabricModJson("volley", "volley", false),
+        FabricModJson.read(write("{\"id\": \"volley\"}")));
   }
 
   @Test
@@ -34,6 +36,22 @@ class FabricModJsonTest {
     assertEquals(
         "loot_lock",
         FabricModJson.read(write("{\"id\": \"loot_lock\", \"version\": \"${version}\"}")).id());
+  }
+
+  @Test
+  void aModWithADataGeneratorSaysSo() throws IOException {
+    assertTrue(
+        FabricModJson.read(
+                write(
+                    "{\"id\": \"dogs-unleashed\", \"entrypoints\": {\"fabric-datagen\": [\"a.B\"]}}"))
+            .generatesData());
+  }
+
+  @Test
+  void aModWithOtherEntrypointsDoesNotGenerateData() throws IOException {
+    assertFalse(
+        FabricModJson.read(write("{\"id\": \"volley\", \"entrypoints\": {\"main\": [\"a.B\"]}}"))
+            .generatesData());
   }
 
   @ParameterizedTest

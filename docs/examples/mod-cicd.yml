@@ -1,0 +1,40 @@
+name: CI/CD
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      release_type:
+        type: choice
+        options: [alpha, beta, stable]
+        default: alpha
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: grabartley/minecraft-shared/.github/workflows/mod-ci.yml@v1.4.0+1.21.1
+    secrets: inherit
+    with:
+      mod-id: heistcraft
+
+  release:
+    needs: checks
+    uses: grabartley/minecraft-shared/.github/workflows/mod-release.yml@v1.4.0+1.21.1
+    secrets: inherit
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    with:
+      bump: ${{ inputs.bump }}
+      release-type: ${{ inputs.release_type }}
+      mod-id: heistcraft

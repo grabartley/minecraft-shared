@@ -1,35 +1,87 @@
 package com.grahambartley.shared.gradle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.modrinth.minotaur.dependencies.Dependency;
+import com.modrinth.minotaur.ModrinthExtension;
 import com.modrinth.minotaur.dependencies.ModDependency;
-import java.lang.reflect.Method;
-import java.util.ArrayList;
+import java.nio.file.Path;
 import java.util.List;
+import net.darkhax.curseforgegradle.TaskPublishCurseForge;
 import org.gradle.api.GradleException;
+import org.gradle.api.Project;
+import org.gradle.api.publish.PublishingExtension;
+import org.gradle.api.publish.maven.MavenPublication;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class StoreConventionsTest {
 
-  @Test
-  void requiredModsComeFirstThenOptionalOnes() throws ReflectiveOperationException {
-    List<Dependency> dependencies =
-        StoreConventions.modrinthDependencies(
-            List.of("fabric-api", "geckolib"), List.of("modmenu"));
+  @TempDir Path folder;
 
+  @Test
+  void modrinthGetsTheModVersionAndGame() {
+    Project project = ModProjects.applied(folder);
+    project.setVersion("1.2.3");
+    ModrinthExtension modrinth = project.getExtensions().getByType(ModrinthExtension.class);
+
+    assertEquals("sample_mod", modrinth.getProjectId().get());
+    assertEquals("1.2.3", modrinth.getVersionNumber().get());
+    assertEquals("Sample Mod v1.2.3", modrinth.getVersionName().get());
+    assertEquals(StoreConventions.DEFAULT_RELEASE_TYPE, modrinth.getVersionType().get());
     assertEquals(
-        List.of("fabric-api:REQUIRED", "geckolib:REQUIRED", "modmenu:OPTIONAL"),
-        describe(dependencies));
+        List.of(ModProjects.mod(project).getVersions().minecraft()),
+        modrinth.getGameVersions().get());
+    assertEquals(List.of("fabric"), modrinth.getLoaders().get());
+    assertEquals(StoreConventions.NO_CHANGELOG, modrinth.getChangelog().get());
+    assertFalse(modrinth.getDebugMode().get());
   }
 
   @Test
-  void noModsMeansNoDependencies() {
-    assertEquals(List.of(), StoreConventions.modrinthDependencies(List.of(), List.of()));
+  void modrinthDependenciesFollowTheModBlock() {
+    Project project = ModProjects.applied(folder);
+    ModExtension mod = ModProjects.mod(project);
+    mod.geckolib();
+    mod.getRequiredMods().add("trinkets");
+    mod.getOptionalMods().add("modmenu");
+    ModrinthExtension modrinth = project.getExtensions().getByType(ModrinthExtension.class);
+
+    assertEquals(
+        List.of("fabric-api", "geckolib", "trinkets", "modmenu"),
+        modrinth.getDependencies().get().stream()
+            .map(dependency -> ((ModDependency) dependency).getProjectId())
+            .toList());
+  }
+
+  @Test
+  void theMavenPublicationIsNamedAfterTheArchive() {
+    Project project = ModProjects.applied(folder);
+    MavenPublication publication =
+        (MavenPublication)
+            project
+                .getExtensions()
+                .getByType(PublishingExtension.class)
+                .getPublications()
+                .getByName("mavenJava");
+
+    assertEquals("sample_mod", publication.getArtifactId());
+  }
+
+  @Test
+  void theCurseforgeTaskUploadsTheRemappedJar() {
+    Project project = ModProjects.applied(folder);
+    TaskPublishCurseForge curseforge =
+        project.getTasks().named("curseforge", TaskPublishCurseForge.class).get();
+
+    assertEquals("publishing", curseforge.getGroup());
+    assertTrue(
+        curseforge.getTaskDependencies().getDependencies(curseforge).stream()
+            .anyMatch(task -> task.getName().equals("remapJar")));
+    assertFalse(curseforge.debugMode);
   }
 
   @Test
@@ -43,16 +95,5 @@ class StoreConventionsTest {
     GradleException error =
         assertThrows(GradleException.class, () -> StoreConventions.curseforgeProject(project));
     assertTrue(error.getMessage().contains("curseforge_project_id"), error.getMessage());
-  }
-
-  private static List<String> describe(List<Dependency> dependencies)
-      throws ReflectiveOperationException {
-    Method type = Dependency.class.getDeclaredMethod("getDependencyType");
-    type.setAccessible(true);
-    List<String> described = new ArrayList<>();
-    for (Dependency dependency : dependencies) {
-      described.add(((ModDependency) dependency).getProjectId() + ":" + type.invoke(dependency));
-    }
-    return described;
   }
 }

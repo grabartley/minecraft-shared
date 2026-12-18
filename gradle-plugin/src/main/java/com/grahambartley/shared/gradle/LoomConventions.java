@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Stream;
 import net.fabricmc.loom.api.LoomGradleExtensionAPI;
+import net.fabricmc.loom.api.fabricapi.FabricApiExtension;
 import net.fabricmc.loom.configuration.ide.RunConfigSettings;
 import org.gradle.api.Project;
 import org.gradle.api.artifacts.dsl.DependencyHandler;
@@ -47,6 +48,13 @@ final class LoomConventions {
     File accessWidener = project.file("src/main/resources/" + mod.getId() + ".accesswidener");
     if (accessWidener.isFile()) {
       loom.getAccessWidenerPath().set(accessWidener);
+    }
+
+    if (mod.generatesData()) {
+      project
+          .getExtensions()
+          .getByType(FabricApiExtension.class)
+          .configureDataGeneration(datagen -> datagen.getClient().set(false));
     }
 
     configureRuns(project, loom);

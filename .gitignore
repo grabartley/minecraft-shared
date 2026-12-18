@@ -36,6 +36,7 @@ run/
 /build/
 /*/build/
 /gradle-plugin/test-mod/build/
+/gradle-plugin/test-mod/src/main/generated/.cache/
 AGENTS.md
 CLAUDE.md
 TODO.md

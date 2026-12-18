@@ -1,0 +1,39 @@
+package com.grahambartley.shared.gradle;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+final class StoreDependencies {
+
+  static final String FABRIC_API = "fabric-api";
+  static final String GECKOLIB = "geckolib";
+
+  record Dependency(String id, boolean required) {}
+
+  private StoreDependencies() {}
+
+  static List<Dependency> of(boolean usesGeckolib, List<String> required, List<String> optional) {
+    Set<String> requiredIds = new LinkedHashSet<>();
+    requiredIds.add(FABRIC_API);
+    if (usesGeckolib) {
+      requiredIds.add(GECKOLIB);
+    }
+    requiredIds.addAll(required);
+    Set<String> optionalIds = new LinkedHashSet<>(optional);
+    optionalIds.removeAll(requiredIds);
+
+    List<Dependency> dependencies = new ArrayList<>();
+    requiredIds.forEach(id -> dependencies.add(new Dependency(id, true)));
+    optionalIds.forEach(id -> dependencies.add(new Dependency(id, false)));
+    return dependencies;
+  }
+
+  static List<String> ids(List<Dependency> dependencies, boolean required) {
+    return dependencies.stream()
+        .filter(dependency -> dependency.required() == required)
+        .map(Dependency::id)
+        .toList();
+  }
+}

@@ -20,21 +20,21 @@ final class ProjectConventions {
     project.getPluginManager().apply("java");
 
     if (Project.DEFAULT_VERSION.equals(project.getVersion().toString())) {
-      Object modVersion = project.findProperty("mod_version");
+      String modVersion = project.getProviders().gradleProperty("mod_version").getOrNull();
       if (modVersion != null) {
         project.setVersion(modVersion);
       }
     }
-    Object group = project.findProperty("maven_group");
+    String group = project.getProviders().gradleProperty("maven_group").getOrNull();
     if (group != null) {
       project.setGroup(group);
     }
-    Object archivesName = project.findProperty("archives_base_name");
+    String archivesName = project.getProviders().gradleProperty("archives_base_name").getOrNull();
     project
         .getExtensions()
         .getByType(BasePluginExtension.class)
         .getArchivesName()
-        .set(archivesName != null ? archivesName.toString() : mod.getId());
+        .set(archivesName != null ? archivesName : mod.getId());
 
     project
         .getRepositories()
