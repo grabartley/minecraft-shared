@@ -10,7 +10,7 @@ public record Wear(
     boolean failures,
     int failureStart,
     int failureStep,
-    int rampShots) {
+    int failureMax) {
 
   public enum Stage {
     CLEAN,
@@ -26,7 +26,7 @@ public record Wear(
         stats.flag(GunStat.FAILURES),
         stats.integer(GunStat.FAILURE_START),
         stats.integer(GunStat.FAILURE_STEP),
-        stats.integer(GunStat.FAILURE_RAMP_SHOTS));
+        stats.integer(GunStat.FAILURE_MAX));
   }
 
   public Stage stage(final int shots) {
@@ -44,11 +44,27 @@ public record Wear(
     return 1.0 + share * fouledReloadPercent / 100.0;
   }
 
+  public boolean wears() {
+    return cleanShots + fouledShots > 0 || failures;
+  }
+
+  public double share(final int shots) {
+    final int full = cleanShots + fouledShots + shotsToMax();
+    return full <= 0 ? 0.0 : Math.min(1.0, shots / (double) full);
+  }
+
+  int shotsToMax() {
+    if (!failures || failureStep <= 0 || failureMax <= failureStart) {
+      return 1;
+    }
+    return (int) Math.ceil((failureMax - failureStart) / (double) failureStep) + 1;
+  }
+
   public double failureChance(final int nextShot) {
     if (!failures || stage(nextShot) != Stage.CHOKED) {
       return 0.0;
     }
-    final int into = Math.min(nextShot - cleanShots - fouledShots, Math.max(1, rampShots)) - 1;
-    return Math.min(1.0, (failureStart + into * failureStep) / 100.0);
+    final int into = nextShot - cleanShots - fouledShots - 1;
+    return Math.min(failureStart + (double) into * failureStep, failureMax) / 100.0;
   }
 }

@@ -17,10 +17,22 @@ public final class CarriedSupply implements GunSupply {
 
   private record Found(ItemStack carrier, int index, ItemStack stack) {}
 
-  private final PlayerEntity player;
+  private final PlayerInventory inventory;
+  private final List<ItemStack> worn;
+  private final boolean creative;
 
   public CarriedSupply(final PlayerEntity player) {
-    this.player = player;
+    this(
+        player.getInventory(),
+        GunEvents.WORN_SUPPLIES.invoker().worn(player),
+        player.isInCreativeMode());
+  }
+
+  CarriedSupply(
+      final PlayerInventory inventory, final List<ItemStack> worn, final boolean creative) {
+    this.inventory = inventory;
+    this.worn = worn;
+    this.creative = creative;
   }
 
   @Override
@@ -47,22 +59,22 @@ public final class CarriedSupply implements GunSupply {
 
   @Override
   public void give(final ItemStack stack) {
-    if (!stack.isEmpty() && !player.isInCreativeMode()) {
-      player.getInventory().offerOrDrop(stack);
+    if (!stack.isEmpty() && !creative) {
+      inventory.offerOrDrop(stack);
     }
   }
 
   @Override
   public boolean free() {
-    return player.isInCreativeMode();
+    return creative;
   }
 
   private ItemStack taken(final Found found) {
-    if (player.isInCreativeMode()) {
+    if (creative) {
       return found.stack().copyWithCount(1);
     }
     if (found.carrier().isEmpty()) {
-      return player.getInventory().getStack(found.index()).split(1);
+      return inventory.getStack(found.index()).split(1);
     }
     return AmmoCarriers.takeOne(found.carrier(), found.index());
   }
@@ -77,7 +89,6 @@ public final class CarriedSupply implements GunSupply {
         }
       }
     }
-    final PlayerInventory inventory = player.getInventory();
     for (int slot = 0; slot < inventory.size(); slot++) {
       final ItemStack stack = inventory.getStack(slot);
       if (wanted.test(stack)) {
@@ -88,9 +99,7 @@ public final class CarriedSupply implements GunSupply {
   }
 
   private List<ItemStack> carriers() {
-    final List<ItemStack> carriers =
-        new ArrayList<>(GunEvents.WORN_SUPPLIES.invoker().worn(player));
-    final PlayerInventory inventory = player.getInventory();
+    final List<ItemStack> carriers = new ArrayList<>(worn);
     for (int slot = 0; slot < inventory.size(); slot++) {
       final ItemStack stack = inventory.getStack(slot);
       if (stack.isIn(GunTags.AMMO_CARRIERS) && carriers.stream().noneMatch(seen -> seen == stack)) {

@@ -53,6 +53,12 @@ public final class ReloadPlan {
     return step.action() != StepAction.INSERT_ROUND || before.progress() != after.progress();
   }
 
+  public static boolean loadsChamber(final GunSpec spec, final GunState state) {
+    return spec.feed() == Feed.BY_HAND
+        && !state.chambered()
+        && spec.steps().stream().noneMatch(step -> step.action() == StepAction.CHAMBER);
+  }
+
   public static int room(final GunStats stats, final GunState state) {
     return Math.max(0, stats.integer(GunStat.CAPACITY) - Stacks.count(state.feed()));
   }

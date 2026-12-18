@@ -32,7 +32,7 @@
     "fouled_reload_percent": 33,
     "failure_start": 10,
     "failure_step": 10,
-    "failure_ramp_shots": 6,
+    "failure_max": 60,
     "cleaning_ticks": 60
   }
 }

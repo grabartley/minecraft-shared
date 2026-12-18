@@ -9,6 +9,8 @@ import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.TestItems;
 import com.grahambartley.shared.guns.data.GunSpec;
+import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
 import java.util.List;
@@ -124,5 +126,25 @@ class FeedsTest {
   void magazineRounds() {
     assertEquals(7, Feeds.magazineRounds(TestItems.magazine(7)));
     assertEquals(0, Feeds.magazineRounds(ItemStack.EMPTY));
+  }
+
+  @ParameterizedTest(name = "scale {0}: {1} rounds")
+  @CsvSource({"1, 12", "1.5, 18", "2, 24", "0.5, 6"})
+  @DisplayName("a magazine holds its own capacity times the gun's magazine scale")
+  void magazineCapacity(final double scale, final int capacity) {
+    final GunStats stats = GunStats.DEFAULTS.with(GunStat.MAGAZINE_SCALE, scale);
+    assertEquals(capacity, Feeds.magazineCapacity(stats, TestItems.magazine(0)));
+    assertEquals(
+        capacity + 1,
+        Feeds.capacity(
+            TestGuns.servicePistol(), stats, GunState.EMPTY.withMagazine(TestItems.magazine(0))));
+  }
+
+  @ParameterizedTest(name = "scale {0}: {1}")
+  @CsvSource({"1, false", "0.5, false", "1.5, true"})
+  @DisplayName("only a scale above one lets a magazine take more than it was made for")
+  void scalesMagazines(final double scale, final boolean scales) {
+    assertEquals(
+        scales, Feeds.scalesMagazines(GunStats.DEFAULTS.with(GunStat.MAGAZINE_SCALE, scale)));
   }
 }

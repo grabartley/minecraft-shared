@@ -31,6 +31,7 @@ public final class GunFixtures implements ModInitializer {
   public static final Item SERVICE_PISTOL = gun("service_pistol", 600);
   public static final Item SUBMACHINE_GUN = gun("submachine_gun", 900);
   public static final Item BURST_RIFLE = gun("burst_rifle", 900);
+  public static final Item REVOLVER = gun("revolver", 800);
 
   public static final Item IRON_BALL = item("iron_ball", new Item.Settings());
   public static final Item SILVER_BALL = item("silver_ball", new Item.Settings());
@@ -38,6 +39,8 @@ public final class GunFixtures implements ModInitializer {
   public static final Item PISTOL_ROUND = item("pistol_round", new Item.Settings());
   public static final Item SUBSONIC_ROUND = item("subsonic_round", new Item.Settings());
   public static final Item HOLLOW_POINT_ROUND = item("hollow_point_round", new Item.Settings());
+  public static final Item ARMOUR_PIERCING_ROUND =
+      item("armour_piercing_round", new Item.Settings());
 
   public static final Item SERVICE_MAGAZINE =
       register("service_magazine", new MagazineItem(new Item.Settings(), 12, PISTOL_ROUNDS));
@@ -53,6 +56,9 @@ public final class GunFixtures implements ModInitializer {
   public static final Item CLEANING_KIT = item("cleaning_kit", new Item.Settings().maxDamage(32));
   public static final Item SUPPRESSOR = item("suppressor", new Item.Settings().maxDamage(150));
   public static final Item WORN_SUPPRESSOR = item("worn_suppressor", new Item.Settings());
+  public static final Item EXTENDED_MAGAZINE = item("extended_magazine", new Item.Settings());
+  public static final Item DRUM_MAGAZINE = item("drum_magazine", new Item.Settings());
+  public static final Item SPEEDLOADER = item("speedloader", new Item.Settings());
 
   @Override
   public void onInitialize() {}

@@ -8,6 +8,7 @@ import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.data.LegacySettings;
+import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.state.GunMigration;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
@@ -30,9 +31,23 @@ public final class GunSettingsStore {
 
   private GunSettingsStore() {}
 
+  public static void open(final Path world) {
+    final Path file = file(world);
+    GunDefinitions.overrides(
+        Files.exists(file) ? read(file).orElse(GunOverrides.NONE) : GunOverrides.NONE);
+  }
+
   public static void load(final MinecraftServer server) {
     final Path world = server.getSavePath(WorldSavePath.ROOT);
-    GunDefinitions.overrides(load(world, GunDefinitions.loaded(), GunMigration.legacySettings()));
+    if (!Files.exists(file(world))) {
+      GunDefinitions.overrides(load(world, GunDefinitions.loaded(), GunMigration.legacySettings()));
+    }
+  }
+
+  public static void save(final MinecraftServer server, final GunOverrides next) {
+    write(file(server.getSavePath(WorldSavePath.ROOT)), next);
+    GunDefinitions.overrides(next);
+    GunNetworking.syncAll(server);
   }
 
   public static Path file(final Path world) {

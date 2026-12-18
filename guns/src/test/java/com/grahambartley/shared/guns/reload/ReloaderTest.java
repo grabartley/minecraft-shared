@@ -9,6 +9,8 @@ import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.TestItems;
 import com.grahambartley.shared.guns.TestSupply;
 import com.grahambartley.shared.guns.data.GunSpec;
+import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.data.ReloadStep;
 import com.grahambartley.shared.guns.data.StepAction;
 import com.grahambartley.shared.guns.state.GunComponents;
@@ -30,6 +32,11 @@ class ReloaderTest {
 
   private static ItemStack balls(final int count) {
     return new ItemStack(Items.IRON_NUGGET, count);
+  }
+
+  private static boolean available(
+      final ReloadStep step, final GunSpec spec, final GunState state, final TestSupply supply) {
+    return Reloader.available(step, spec, spec.stats(), state, supply);
   }
 
   private static Optional<GunState> step(
@@ -166,10 +173,9 @@ class ReloaderTest {
   void availableWithoutSupplies() {
     final GunSpec spec = TestGuns.wheellock();
     final TestSupply none = new TestSupply(false);
-    assertTrue(Reloader.available(spec.steps().get(0), spec, GunState.EMPTY, none));
-    assertTrue(Reloader.available(spec.steps().get(2), spec, GunState.EMPTY, none));
-    assertTrue(
-        Reloader.available(TestGuns.servicePistol().steps().get(2), spec, GunState.EMPTY, none));
+    assertTrue(available(spec.steps().get(0), spec, GunState.EMPTY, none));
+    assertTrue(available(spec.steps().get(2), spec, GunState.EMPTY, none));
+    assertTrue(available(TestGuns.servicePistol().steps().get(2), spec, GunState.EMPTY, none));
   }
 
   @ParameterizedTest
@@ -180,18 +186,18 @@ class ReloaderTest {
   void availableNeedsRound(final StepAction action) {
     final GunSpec spec = TestGuns.wheellock();
     final ReloadStep step = TestGuns.step("load", action);
-    assertFalse(Reloader.available(step, spec, GunState.EMPTY, new TestSupply(false)));
-    assertTrue(Reloader.available(step, spec, GunState.EMPTY, new TestSupply(false, balls(1))));
-    assertTrue(Reloader.available(step, spec, GunState.EMPTY, new TestSupply(true)));
+    assertFalse(available(step, spec, GunState.EMPTY, new TestSupply(false)));
+    assertTrue(available(step, spec, GunState.EMPTY, new TestSupply(false, balls(1))));
+    assertTrue(available(step, spec, GunState.EMPTY, new TestSupply(true)));
   }
 
   @Test
   @DisplayName("charging needs gunpowder carried")
   void availableNeedsCharge() {
     final GunSpec spec = TestGuns.wheellock();
-    assertFalse(Reloader.available(CHARGE, spec, GunState.EMPTY, new TestSupply(false)));
+    assertFalse(available(CHARGE, spec, GunState.EMPTY, new TestSupply(false)));
     assertTrue(
-        Reloader.available(
+        available(
             CHARGE, spec, GunState.EMPTY, new TestSupply(false, new ItemStack(Items.GUNPOWDER))));
   }
 
@@ -201,8 +207,119 @@ class ReloaderTest {
     final GunSpec spec = TestGuns.servicePistol();
     final ReloadStep swap = spec.steps().get(1);
     final GunState state = GunState.EMPTY.withMagazine(TestItems.magazine(6));
+    assertFalse(available(swap, spec, state, new TestSupply(false, TestItems.magazine(6))));
+    assertTrue(available(swap, spec, state, new TestSupply(false, TestItems.magazine(7))));
+  }
+
+  @Test
+  @DisplayName("a revolver speedloads only with a speedloader carried and a speedloader time set")
+  void speedloads() {
+    final GunSpec spec = TestGuns.revolver();
+    final TestSupply loader = new TestSupply(false, new ItemStack(Items.CLOCK));
+    assertTrue(Reloader.speedloads(spec, spec.stats(), loader));
+    assertTrue(Reloader.speedloads(spec, spec.stats(), new TestSupply(true)));
+    assertFalse(Reloader.speedloads(spec, spec.stats(), new TestSupply(false, balls(6))));
     assertFalse(
-        Reloader.available(swap, spec, state, new TestSupply(false, TestItems.magazine(6))));
-    assertTrue(Reloader.available(swap, spec, state, new TestSupply(false, TestItems.magazine(7))));
+        Reloader.speedloads(spec, spec.stats().with(GunStat.SPEEDLOADER_RELOAD_TICKS, 0), loader));
+    assertFalse(Reloader.speedloads(TestGuns.shotgun(), spec.stats(), loader));
+  }
+
+  @Test
+  @DisplayName("a speedloader fills every empty chamber of the cylinder in one step and is kept")
+  void speedloaderFillsCylinder() {
+    final GunSpec spec = TestGuns.revolver();
+    final TestSupply supply = new TestSupply(false, new ItemStack(Items.CLOCK), balls(9));
+    final GunState loaded =
+        step(spec.steps().getFirst(), spec, GunState.EMPTY.withFeed(List.of(balls(1))), supply)
+            .orElseThrow();
+    assertTrue(loaded.chambered());
+    assertEquals(6, Feeds.loaded(spec, loaded));
+    assertTrue(Feeds.full(spec, spec.stats(), loaded));
+    assertEquals(0, loaded.progress());
+    assertEquals(List.of(1, 4), supply.stacks().stream().map(ItemStack::getCount).toList());
+  }
+
+  @Test
+  @DisplayName("without a speedloader a revolver loads one round a step, the chamber first")
+  void revolverLoadsByHand() {
+    final GunSpec spec = TestGuns.revolver();
+    final TestSupply supply = new TestSupply(false, balls(9));
+    final GunState first =
+        step(spec.steps().getFirst(), spec, GunState.EMPTY, supply).orElseThrow();
+    assertTrue(first.chambered());
+    assertTrue(first.feed().isEmpty());
+    final GunState second = step(spec.steps().getFirst(), spec, first, supply).orElseThrow();
+    assertEquals(2, Feeds.loaded(spec, second));
+    assertEquals(1, second.feed().size());
+  }
+
+  @Test
+  @DisplayName("a gun with a rack step fills its tube and leaves the chamber to the rack")
+  void tubeLeavesChamberToRack() {
+    final GunSpec spec = TestGuns.shotgun();
+    final GunState loaded =
+        step(spec.steps().getFirst(), spec, GunState.EMPTY, new TestSupply(false, balls(9)))
+            .orElseThrow();
+    assertFalse(loaded.chambered());
+    assertEquals(1, Feeds.loaded(spec, loaded));
+  }
+
+  @Test
+  @DisplayName("an insert step with a full tube passes on to the rack, even with no rounds carried")
+  void fullTubeGoesToRack() {
+    final GunSpec spec = TestGuns.shotgun();
+    final GunState full = GunState.EMPTY.withFeed(List.of(balls(5)));
+    final TestSupply none = new TestSupply(false);
+    assertTrue(available(spec.steps().getFirst(), spec, full, none));
+    final GunState inserted = step(spec.steps().getFirst(), spec, full, none).orElseThrow();
+    assertEquals(5, Feeds.loaded(spec, inserted));
+    assertEquals(1, inserted.progress());
+    final GunState racked = step(spec.steps().get(1), spec, inserted, none).orElseThrow();
+    assertTrue(racked.chambered());
+    assertEquals(0, racked.progress());
+  }
+
+  @Test
+  @DisplayName("an extended magazine is topped up from loose rounds past what it was made for")
+  void extendedMagazineToppedUp() {
+    final GunSpec spec = TestGuns.servicePistol();
+    final GunStats stats = spec.stats().with(GunStat.MAGAZINE_SCALE, 1.5);
+    final TestSupply supply = new TestSupply(false, TestItems.magazine(12), balls(10));
+    final GunState swapped =
+        Reloader.step(spec.steps().get(1), spec, stats, GunState.EMPTY, supply).orElseThrow();
+    assertEquals(18, Feeds.magazineRounds(swapped.magazine()));
+    assertEquals(4, supply.stacks().getFirst().getCount());
+  }
+
+  @Test
+  @DisplayName("an extended magazine can be swapped in with loose rounds even when none is fuller")
+  void extendedMagazineAvailable() {
+    final GunSpec spec = TestGuns.servicePistol();
+    final GunStats stats = spec.stats().with(GunStat.MAGAZINE_SCALE, 1.5);
+    final GunState state = GunState.EMPTY.withMagazine(TestItems.magazine(12));
+    final ReloadStep swap = spec.steps().get(1);
+    assertTrue(
+        Reloader.available(
+            swap, spec, stats, state, new TestSupply(false, TestItems.magazine(0), balls(1))));
+    assertFalse(
+        Reloader.available(swap, spec, stats, state, new TestSupply(false, TestItems.magazine(0))));
+  }
+
+  @Test
+  @DisplayName("a magazine taken out of an extended gun gives its extra rounds back loose")
+  void extendedMagazineGivesBackOverflow() {
+    final GunSpec spec = TestGuns.servicePistol();
+    final GunStats stats = spec.stats().with(GunStat.MAGAZINE_SCALE, 1.5);
+    final ItemStack overfilled = TestItems.magazine(12);
+    GunComponents.setMagazine(
+        overfilled, GunComponents.magazine(overfilled).pushed(balls(1)).pushed(balls(1)));
+    final TestSupply supply = new TestSupply(false, TestItems.magazine(12), balls(6));
+    Reloader.step(spec.steps().get(1), spec, stats, GunState.EMPTY.withMagazine(overfilled), supply)
+        .orElseThrow();
+    assertEquals(
+        List.of(1, 1, 12),
+        supply.given().stream()
+            .map(stack -> stack.isOf(TestItems.MAGAZINE) ? Feeds.magazineRounds(stack) : 1)
+            .toList());
   }
 }

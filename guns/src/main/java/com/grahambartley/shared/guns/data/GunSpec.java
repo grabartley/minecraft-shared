@@ -14,6 +14,7 @@ public record GunSpec(
     ItemMatch ammo,
     Optional<ItemMatch> magazines,
     Optional<ItemMatch> charge,
+    Optional<ItemMatch> speedloader,
     boolean aims,
     WaterRule water,
     FailureKind failure,
@@ -36,6 +37,9 @@ public record GunSpec(
                       ItemMatch.CODEC.fieldOf("ammo").forGetter(GunSpec::ammo),
                       ItemMatch.CODEC.optionalFieldOf("magazines").forGetter(GunSpec::magazines),
                       ItemMatch.CODEC.optionalFieldOf("charge").forGetter(GunSpec::charge),
+                      ItemMatch.CODEC
+                          .optionalFieldOf("speedloader")
+                          .forGetter(GunSpec::speedloader),
                       Codec.BOOL.optionalFieldOf("aims", false).forGetter(GunSpec::aims),
                       WaterRule.CODEC
                           .optionalFieldOf("water", WaterRule.NONE)
@@ -67,8 +71,21 @@ public record GunSpec(
 
   public GunSpec withStats(final GunStats next) {
     return new GunSpec(
-        hands, action, feed, ammo, magazines, charge, aims, water, failure, steps, sounds, next,
-        crowded, modSlots);
+        hands,
+        action,
+        feed,
+        ammo,
+        magazines,
+        charge,
+        speedloader,
+        aims,
+        water,
+        failure,
+        steps,
+        sounds,
+        next,
+        crowded,
+        modSlots);
   }
 
   public boolean twoHanded() {

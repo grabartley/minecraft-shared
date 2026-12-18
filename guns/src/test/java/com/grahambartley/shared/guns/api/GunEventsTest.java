@@ -12,6 +12,7 @@ import java.util.Map;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -75,7 +76,8 @@ class GunEventsTest {
   @DisplayName("hit listeners each change the damage the one before them passed on")
   void hit() {
     final GunEvents.Hit hit =
-        new GunEvents.Hit(null, null, ItemStack.EMPTY, ItemStack.EMPTY, 3, false, 0.0);
+        new GunEvents.Hit(
+            null, null, null, Vec3d.ZERO, ItemStack.EMPTY, ItemStack.EMPTY, 3, false, 0.0);
     assertEquals(13.0, GunEvents.HIT.invoker().damage(hit, 5.0));
   }
 

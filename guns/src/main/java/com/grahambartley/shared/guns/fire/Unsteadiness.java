@@ -19,7 +19,10 @@ public final class Unsteadiness {
   private Unsteadiness() {}
 
   public static void watch(final LivingEntity holder, final GunStats stats) {
-    final long now = holder.getWorld().getTime();
+    watch(holder, stats, holder.getWorld().getTime());
+  }
+
+  static void watch(final LivingEntity holder, final GunStats stats, final long now) {
     final Seen before = SEEN.get(holder);
     if (before != null && before.tick() == now) {
       return;
@@ -36,10 +39,15 @@ public final class Unsteadiness {
   }
 
   public static double share(final LivingEntity holder, final GunStats stats, final boolean aims) {
+    return share(holder, stats, aims, holder.getWorld().getTime());
+  }
+
+  static double share(
+      final LivingEntity holder, final GunStats stats, final boolean aims, final long now) {
     if (aims && holder.isSneaking()) {
       return 0.0;
     }
-    watch(holder, stats);
+    watch(holder, stats, now);
     final Seen seen = SEEN.get(holder);
     return Steadiness.shakenShare(
         seen.tick() - seen.shakenAt(), stats.integer(GunStat.SETTLE_TICKS));

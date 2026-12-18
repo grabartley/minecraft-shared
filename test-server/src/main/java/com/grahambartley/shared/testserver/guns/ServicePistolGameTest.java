@@ -4,8 +4,6 @@ import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.fire.Gunfire;
-import com.grahambartley.shared.guns.fire.ResolvedGun;
-import com.grahambartley.shared.guns.fire.Unsteadiness;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
@@ -30,7 +28,6 @@ public final class ServicePistolGameTest implements FabricGameTest {
   static final int START = TestPlayers.READY;
   static final int FIRE_INTERVAL = 4;
   static final int CLEAN_SHOTS = 60;
-  static final int FLIGHT_TICKS = 10;
 
   @BeforeBatch(batchId = BATCH)
   public void clearReloads(final ServerWorld world) {
@@ -257,65 +254,18 @@ public final class ServicePistolGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 20)
-  public void spreadIsSteadyAtRestAndWideOnTheMove(final TestContext context) {
-    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
-    context.runAtTick(1, () -> player.setStackInHand(Hand.MAIN_HAND, loaded(11)));
-    context.runAtEveryTick(() -> player.setOnGround(true));
-    context.runAtTick(
-        START,
-        () -> {
-          context.assertEquals(spread(player, false), 1.0F, "the spread of a settled shooter");
-          final BlockPos step = context.getAbsolutePos(new BlockPos(3, 2, 2));
-          player.refreshPositionAndAngles(step.getX() + 0.5, step.getY(), step.getZ() + 0.5, 0, 0);
-        });
-    context.runAtTick(
-        START + 1,
-        () -> {
-          context.assertEquals(spread(player, false), 5.0F, "the spread of a moving shooter");
-          player.setSneaking(true);
-          context.assertEquals(spread(player, true), 1.0F, "the spread while sneaking and aiming");
-          player.setSneaking(false);
-        });
-    context.runAtTick(
-        START + 15,
-        () -> {
-          context.assertEquals(spread(player, false), 1.0F, "the spread after standing still");
-          TestPlayers.finish(context, player);
-        });
-  }
-
-  private static float spread(final ServerPlayerEntity player, final boolean aims) {
-    final ResolvedGun gun =
-        ResolvedGun.of(player, Hand.MAIN_HAND, player.getMainHandStack()).orElseThrow();
-    return Unsteadiness.spread(player, gun.stats(), aims);
+  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + GunKit.SPREAD_TICKS)
+  public void spreadIsOneDegreeAtRestAndFiveOnTheMove(final TestContext context) {
+    GunKit.checkSpread(context, START, loaded(11), 1.0F, 5.0F, 1.0F);
   }
 
   @GameTest(templateName = GunKit.LANE, batchId = STRAIGHT_BATCH, tickLimit = START + 40)
   public void damageHoldsToTrueRangeThenFallsAwayToNothing(final TestContext context) {
     final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 1));
     final int[] ranges = {10, 40, 49};
-    final float[] dealt = new float[ranges.length];
-    for (int shot = 0; shot < ranges.length; shot++) {
-      final int index = shot;
-      final long firedAt = START + index * FLIGHT_TICKS;
-      final IronGolemEntity[] golem = new IronGolemEntity[1];
-      context.runAtTick(
-          firedAt,
-          () -> {
-            golem[0] = GunKit.golem(context, new BlockPos(2, 2, 1 + ranges[index]));
-            dealt[index] = golem[0].getHealth();
-            GunKit.fire(context, shooter, loaded(0), golem[0]);
-          });
-      context.runAtTick(
-          firedAt + FLIGHT_TICKS - 1,
-          () -> {
-            dealt[index] -= golem[0].getHealth();
-            golem[0].discard();
-          });
-    }
+    final float[] dealt = GunKit.dealtAtRanges(context, shooter, START, ranges, () -> loaded(0));
     context.runAtTick(
-        START + ranges.length * FLIGHT_TICKS,
+        START + ranges.length * GunKit.FLIGHT_TICKS,
         () -> {
           context.assertEquals(dealt[0], 6.0F, "the damage of a round at 10 blocks");
           context.assertTrue(
@@ -323,6 +273,18 @@ public final class ServicePistolGameTest implements FabricGameTest {
               "a round at 40 blocks has fallen off: " + dealt[1]);
           context.assertEquals(dealt[2], 0.0F, "the damage of a round past 48 blocks");
           TestPlayers.finish(context, shooter);
+        });
+  }
+
+  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  public void jamsStartAfter60CleanShotsAndRiseTo15Percent(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, loaded(11));
+          GunKit.checkJamRamp(context, player);
+          TestPlayers.finish(context, player);
         });
   }
 }

@@ -21,10 +21,6 @@
     "push_back": 0.3,
     "knockback": 1.5,
     "knockback_pellets": 4,
-    "steady_spread": 1,
-    "moving_spread": 6,
-    "settle_ticks": 10,
-    "shaken_ticks": 20,
     "heard_at": 64,
     "smoke": 20,
     "sparks": 14,
@@ -36,7 +32,7 @@
     "fouled_reload_percent": 33,
     "failure_start": 10,
     "failure_step": 10,
-    "failure_ramp_shots": 6,
+    "failure_max": 60,
     "cleaning_ticks": 60
   },
   "crowded": {

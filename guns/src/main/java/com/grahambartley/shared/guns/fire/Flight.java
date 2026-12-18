@@ -15,7 +15,8 @@ public record Flight(
     double unarmoured,
     double armoured,
     double armourShare,
-    double limbChance) {
+    double limbChance,
+    boolean piercesShields) {
 
   public static final Flight NONE = of(GunStats.DEFAULTS);
 
@@ -32,7 +33,10 @@ public record Flight(
                       Codec.DOUBLE.fieldOf("unarmoured").forGetter(Flight::unarmoured),
                       Codec.DOUBLE.fieldOf("armoured").forGetter(Flight::armoured),
                       Codec.DOUBLE.fieldOf("armour_share").forGetter(Flight::armourShare),
-                      Codec.DOUBLE.fieldOf("limb_chance").forGetter(Flight::limbChance))
+                      Codec.DOUBLE.fieldOf("limb_chance").forGetter(Flight::limbChance),
+                      Codec.BOOL
+                          .optionalFieldOf("pierces_shields", false)
+                          .forGetter(Flight::piercesShields))
                   .apply(instance, Flight::new));
 
   public static Flight of(final GunStats stats) {
@@ -45,7 +49,8 @@ public record Flight(
         stats.get(GunStat.UNARMOURED_DAMAGE),
         stats.get(GunStat.ARMOURED_DAMAGE),
         stats.get(GunStat.ARMOUR_SHARE),
-        stats.get(GunStat.LIMB_CHANCE));
+        stats.get(GunStat.LIMB_CHANCE),
+        stats.flag(GunStat.PIERCES_SHIELDS));
   }
 
   public double blow(final double travelled) {

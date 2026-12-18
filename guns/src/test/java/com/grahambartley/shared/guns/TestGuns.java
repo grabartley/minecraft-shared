@@ -71,6 +71,38 @@ public final class TestGuns {
         new GunStats(Map.of(GunStat.CAPACITY, 5.0)));
   }
 
+  public static final ItemMatch SPEEDLOADER = ItemMatch.item(Identifier.ofVanilla("clock"));
+
+  public static GunSpec revolver() {
+    final GunSpec base =
+        spec(
+            Feed.BY_HAND,
+            Optional.empty(),
+            Optional.empty(),
+            List.of(step("insert", StepAction.INSERT_ROUND)),
+            new GunStats(
+                Map.of(
+                    GunStat.CAPACITY, 5.0,
+                    GunStat.RELOAD_TICKS, 12.0,
+                    GunStat.SPEEDLOADER_RELOAD_TICKS, 30.0)));
+    return new GunSpec(
+        base.hands(),
+        base.action(),
+        base.feed(),
+        base.ammo(),
+        base.magazines(),
+        base.charge(),
+        Optional.of(SPEEDLOADER),
+        base.aims(),
+        base.water(),
+        base.failure(),
+        base.steps(),
+        base.sounds(),
+        base.stats(),
+        base.crowded(),
+        base.modSlots());
+  }
+
   public static GunSpec reshaped(
       final GunSpec base,
       final FireAction action,
@@ -83,6 +115,7 @@ public final class TestGuns {
         base.ammo(),
         base.magazines(),
         base.charge(),
+        base.speedloader(),
         base.aims(),
         water,
         base.failure(),
@@ -106,6 +139,7 @@ public final class TestGuns {
         BALL,
         magazines,
         charge,
+        Optional.empty(),
         false,
         WaterRule.NONE,
         FailureKind.MISFIRE,

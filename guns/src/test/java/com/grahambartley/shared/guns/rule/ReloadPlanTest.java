@@ -129,6 +129,26 @@ class ReloadPlanTest {
         ReloadPlan.finishes(done, state(1, before, false, false), state(1, after, false, false)));
   }
 
+  @ParameterizedTest(name = "{0}, chambered {1}: loads the chamber {2}")
+  @CsvSource({
+    "revolver, false, true",
+    "revolver, true, false",
+    "shotgun, false, false",
+    "servicePistol, false, false",
+    "wheellock, false, false"
+  })
+  @DisplayName("only a by-hand gun with no rack step loads rounds straight into its chamber")
+  void loadsChamber(final String gun, final boolean chambered, final boolean loads) {
+    final GunSpec spec =
+        switch (gun) {
+          case "revolver" -> TestGuns.revolver();
+          case "shotgun" -> TestGuns.shotgun();
+          case "servicePistol" -> TestGuns.servicePistol();
+          default -> TestGuns.wheellock();
+        };
+    assertEquals(loads, ReloadPlan.loadsChamber(spec, state(0, 0, chambered, false)));
+  }
+
   @ParameterizedTest(name = "feed {0}, chambered {1}: room {2}")
   @CsvSource({"0, false, 5", "3, false, 2", "3, true, 2", "5, true, 0", "7, false, 0"})
   @DisplayName("a tube holds its capacity, and the chambered round is extra")

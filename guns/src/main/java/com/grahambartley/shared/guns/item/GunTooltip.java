@@ -2,6 +2,8 @@ package com.grahambartley.shared.guns.item;
 
 import com.grahambartley.shared.guns.data.Feed;
 import com.grahambartley.shared.guns.data.GunSpec;
+import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.reload.Feeds;
 import com.grahambartley.shared.guns.state.GunState;
 import java.util.ArrayList;
@@ -15,13 +17,11 @@ public final class GunTooltip {
 
   private GunTooltip() {}
 
-  public static List<Text> lines(final GunSpec spec, final GunState state) {
+  public static List<Text> lines(final GunSpec spec, final GunStats stats, final GunState state) {
     final List<Text> lines = new ArrayList<>();
     lines.add(
         Text.translatable(
-                PREFIX + "rounds",
-                Feeds.loaded(spec, state),
-                Feeds.capacity(spec, spec.stats(), state))
+                PREFIX + "rounds", Feeds.loaded(spec, state), Feeds.capacity(spec, stats, state))
             .formatted(Formatting.GRAY));
     if (state.chambered()) {
       lines.add(
@@ -31,7 +31,9 @@ public final class GunTooltip {
       lines.add(Text.translatable(PREFIX + "no_magazine").formatted(Formatting.DARK_GRAY));
     }
     if (spec.charge().isPresent()) {
-      lines.add(Text.translatable(PREFIX + "charge", state.charge()).formatted(Formatting.GRAY));
+      lines.add(
+          Text.translatable(PREFIX + "charge", state.charge(), stats.integer(GunStat.CHARGE_SHOTS))
+              .formatted(Formatting.GRAY));
     }
     if (state.jammed()) {
       lines.add(Text.translatable(PREFIX + "jammed").formatted(Formatting.RED));

@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.TestItems;
+import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.state.GunState;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +32,9 @@ class GunTooltipTest {
   @Test
   @DisplayName("an empty magazine gun shows its rounds and that it has no magazine")
   void noMagazine() {
-    final List<Text> lines = GunTooltip.lines(TestGuns.servicePistol(), GunState.EMPTY);
+    final List<Text> lines =
+        GunTooltip.lines(
+            TestGuns.servicePistol(), TestGuns.servicePistol().stats(), GunState.EMPTY);
     assertEquals(List.of("rounds", "no_magazine"), keys(lines));
     assertEquals(Formatting.DARK_GRAY.getColorValue(), lines.get(1).getStyle().getColor().getRgb());
   }
@@ -40,11 +44,23 @@ class GunTooltipTest {
   void muzzleLoader() {
     final GunState state =
         GunState.EMPTY.withCharge(19).withChamber(new ItemStack(Items.IRON_NUGGET));
-    final List<Text> lines = GunTooltip.lines(TestGuns.wheellock(), state);
+    final List<Text> lines =
+        GunTooltip.lines(TestGuns.wheellock(), TestGuns.wheellock().stats(), state);
     assertEquals(List.of("rounds", "ammo", "charge"), keys(lines));
     final TranslatableTextContent rounds = (TranslatableTextContent) lines.getFirst().getContent();
     assertEquals(List.of(1, 1), List.of(rounds.getArgs()));
-    assertEquals(19, ((TranslatableTextContent) lines.get(2).getContent()).getArgs()[0]);
+    assertEquals(
+        List.of(19, 20), List.of(((TranslatableTextContent) lines.get(2).getContent()).getArgs()));
+  }
+
+  @Test
+  @DisplayName("a gun that scales its magazines shows the scaled capacity")
+  void scaledMagazine() {
+    final GunState state = GunState.EMPTY.withMagazine(TestItems.magazine(12));
+    final GunStats extended = TestGuns.servicePistol().stats().with(GunStat.MAGAZINE_SCALE, 1.5);
+    final List<Text> lines = GunTooltip.lines(TestGuns.servicePistol(), extended, state);
+    final TranslatableTextContent rounds = (TranslatableTextContent) lines.getFirst().getContent();
+    assertEquals(List.of(12, 19), List.of(rounds.getArgs()));
   }
 
   @Test
@@ -55,7 +71,8 @@ class GunTooltipTest {
             .withMagazine(TestItems.magazine(3))
             .withJammed(true)
             .withMods(Map.of("muzzle", new ItemStack(TestItems.SUPPRESSOR)));
-    final List<Text> lines = GunTooltip.lines(TestGuns.servicePistol(), state);
+    final List<Text> lines =
+        GunTooltip.lines(TestGuns.servicePistol(), TestGuns.servicePistol().stats(), state);
     assertEquals(List.of("rounds", "jammed", "mod"), keys(lines));
     assertEquals(Formatting.RED.getColorValue(), lines.get(1).getStyle().getColor().getRgb());
     assertEquals(Formatting.BLUE.getColorValue(), lines.get(2).getStyle().getColor().getRgb());

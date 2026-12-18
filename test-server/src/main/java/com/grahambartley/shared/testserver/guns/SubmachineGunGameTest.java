@@ -1,11 +1,21 @@
 package com.grahambartley.shared.testserver.guns;
 
+import com.grahambartley.shared.guns.data.GunDefinitions;
+import com.grahambartley.shared.guns.data.GunOverrides;
+import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.reload.KeyedReloads;
+import com.grahambartley.shared.guns.state.GunComponents;
+import com.grahambartley.shared.guns.state.GunState;
 import com.grahambartley.shared.testserver.TestPlayers;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.AfterBatch;
+import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -14,6 +24,8 @@ import net.minecraft.util.math.BlockPos;
 public final class SubmachineGunGameTest implements FabricGameTest {
 
   static final String BATCH = "submachine-gun";
+  static final String STRAIGHT_BATCH = "submachine-gun-straight";
+  static final int ROUNDS_IN_BURST = 5;
   static final int START = TestPlayers.READY;
   static final int FIRE_INTERVAL = 2;
 
@@ -66,6 +78,133 @@ public final class SubmachineGunGameTest implements FabricGameTest {
           context.assertEquals(
               player.getMainHandStack().getDamage(), 0, "the shots fired with the other hand full");
           context.assertEquals(GunKit.bullets(context), 0, "the rounds in the air");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @BeforeBatch(batchId = BATCH)
+  public void clearReloads(final ServerWorld world) {
+    KeyedReloads.clear();
+  }
+
+  @BeforeBatch(batchId = STRAIGHT_BATCH)
+  public void flyStraight(final ServerWorld world) {
+    GunOverrides straight =
+        GunKit.override(GunOverrides.NONE, GunFixtures.SUBMACHINE_GUN, GunStat.STEADY_SPREAD, 0);
+    straight = GunKit.override(straight, GunFixtures.SUBMACHINE_GUN, GunStat.MOVING_SPREAD, 0);
+    GunDefinitions.overrides(straight);
+  }
+
+  @AfterBatch(batchId = STRAIGHT_BATCH)
+  public void spreadAgain(final ServerWorld world) {
+    GunDefinitions.overrides(GunOverrides.NONE);
+  }
+
+  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 20)
+  public void everyRoundOfABurstLandsThroughHurtImmunity(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    final IronGolemEntity target = GunKit.golem(context, new BlockPos(2, 2, 5));
+    final ItemStack gun = loaded();
+    final float before = target.getMaxHealth();
+    for (int shot = 0; shot < ROUNDS_IN_BURST; shot++) {
+      context.runAtTick(
+          START + (long) shot * FIRE_INTERVAL, () -> GunKit.fire(context, player, gun, target));
+    }
+    context.runAtTick(
+        START + ROUNDS_IN_BURST * FIRE_INTERVAL + 5,
+        () -> {
+          context.assertEquals(
+              before - target.getHealth(), 15.0F, "the damage of five rounds of 3 each");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = GunKit.LANE, batchId = STRAIGHT_BATCH, tickLimit = START + 35)
+  public void damageHoldsTo16BlocksThenFallsAwayToNothingAt32(final TestContext context) {
+    final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 1));
+    final int[] ranges = {8, 24, 33};
+    final float[] dealt = GunKit.dealtAtRanges(context, shooter, START, ranges, () -> loaded());
+    context.runAtTick(
+        START + ranges.length * GunKit.FLIGHT_TICKS,
+        () -> {
+          context.assertEquals(dealt[0], 3.0F, "the damage of a round at 8 blocks");
+          context.assertTrue(
+              dealt[1] > 0.0F && dealt[1] < 3.0F,
+              "a round at 24 blocks has fallen off: " + dealt[1]);
+          context.assertEquals(dealt[2], 0.0F, "the damage of a round past 32 blocks");
+          TestPlayers.finish(context, shooter);
+        });
+  }
+
+  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + GunKit.SPREAD_TICKS)
+  public void spreadIsThreeDegreesAtRestAndEightOnTheMove(final TestContext context) {
+    GunKit.checkSpread(context, START, loaded(), 3.0F, 8.0F, 3.0F);
+  }
+
+  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 45)
+  public void aPartialReloadTakes36TicksAndKeepsTheChamberedRound(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(
+              Hand.MAIN_HAND,
+              GunKit.magazineFed(GunFixtures.SUBMACHINE_GUN, GunFixtures.SMG_MAGAZINE, 4));
+          player.getInventory().insertStack(GunKit.magazine(GunFixtures.SMG_MAGAZINE, 30));
+          context.assertTrue(KeyedReloads.start(player), "the reload key starts a reload");
+        });
+    context.runAtTick(
+        START + 33,
+        () -> context.assertTrue(KeyedReloads.reloading(player), "still reloading at 33 ticks"));
+    context.runAtTick(
+        START + 39,
+        () -> {
+          context.assertFalse(KeyedReloads.reloading(player), "the reload is done by 39 ticks");
+          final GunState state = GunComponents.state(player.getMainHandStack());
+          context.assertTrue(state.chambered(), "the chambered round stays");
+          context.assertEquals(
+              GunComponents.magazine(state.magazine()).count(), 30, "the rounds in the magazine");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 60)
+  public void anEmptyReloadTakes48TicksAndRacksARound(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(
+              Hand.MAIN_HAND,
+              GunKit.gun(
+                  GunFixtures.SUBMACHINE_GUN,
+                  GunState.EMPTY.withMagazine(GunKit.magazine(GunFixtures.SMG_MAGAZINE, 0))));
+          player.getInventory().insertStack(GunKit.magazine(GunFixtures.SMG_MAGAZINE, 30));
+          context.assertTrue(KeyedReloads.start(player), "the reload key starts a reload");
+        });
+    context.runAtTick(
+        START + 45,
+        () -> context.assertTrue(KeyedReloads.reloading(player), "still reloading at 45 ticks"));
+    context.runAtTick(
+        START + 51,
+        () -> {
+          context.assertFalse(KeyedReloads.reloading(player), "the reload is done by 51 ticks");
+          final GunState state = GunComponents.state(player.getMainHandStack());
+          context.assertTrue(state.chambered(), "a round is racked");
+          context.assertEquals(
+              GunComponents.magazine(state.magazine()).count(), 29, "the rounds in the magazine");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  public void jamsStartAfter60CleanShotsAndRiseTo15Percent(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, loaded());
+          GunKit.checkJamRamp(context, player);
           TestPlayers.finish(context, player);
         });
   }

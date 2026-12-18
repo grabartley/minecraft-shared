@@ -2,6 +2,7 @@ package com.grahambartley.shared.guns.item;
 
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.data.FireAction;
+import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.GunStat;
@@ -12,6 +13,7 @@ import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.Gunfire;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Unsteadiness;
+import com.grahambartley.shared.guns.reload.Charging;
 import com.grahambartley.shared.guns.reload.Feeds;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.reload.Reloader;
@@ -279,21 +281,7 @@ public class GunItem extends RangedWeaponItem {
     if (click != ClickType.RIGHT || cursor.isEmpty() || !slot.canTakePartial(player)) {
       return false;
     }
-    final Optional<GunSpec> spec = spec(player.getWorld());
-    final GunState state = GunComponents.state(stack);
-    if (spec.isEmpty()
-        || state.charge() > 0
-        || spec.get().charge().map(match -> !match.matches(cursor)).orElse(true)) {
-      return false;
-    }
-    final int shots =
-        ResolvedGun.of(player, Hand.MAIN_HAND, stack)
-            .map(resolved -> resolved.stats().integer(GunStat.CHARGE_SHOTS))
-            .orElse(spec.get().stats().integer(GunStat.CHARGE_SHOTS));
-    GunComponents.set(stack, state.withCharge(shots));
-    cursor.decrementUnlessCreative(1, player);
-    GunNoise.play(player, spec.get().sounds().charge());
-    return true;
+    return Charging.fill(player, Hand.MAIN_HAND, stack, cursor);
   }
 
   @Override
@@ -302,10 +290,19 @@ public class GunItem extends RangedWeaponItem {
       final TooltipContext context,
       final List<Text> tooltip,
       final TooltipType type) {
-    GunDefinitions.client()
-        .gun(gun)
-        .or(() -> GunDefinitions.server().gun(gun))
-        .ifPresent(spec -> tooltip.addAll(GunTooltip.lines(spec, GunComponents.state(stack))));
+    final GunData data =
+        GunDefinitions.client().gun(gun).isPresent()
+            ? GunDefinitions.client()
+            : GunDefinitions.server();
+    final GunState state = GunComponents.state(stack);
+    data.gun(gun)
+        .ifPresent(
+            spec ->
+                tooltip.addAll(
+                    GunTooltip.lines(
+                        spec,
+                        spec.stats().apply(ResolvedGun.changes(data, spec, state, false)),
+                        state)));
   }
 
   @Override

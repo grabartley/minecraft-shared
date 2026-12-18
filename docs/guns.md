@@ -2,7 +2,7 @@
 
 The `guns` module (mod id `grahambartley_guns`) runs every gun in our mods. A mod registers its own gun, round and magazine items under its own namespace, and describes each gun in a data file. The module does the rest: firing, falloff, spread, recoil, reloading, wear, jams, cleaning and mods.
 
-The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol and submachine gun, in `test-server/src/main/resources/data/grahambartley_test_server/`.
+The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol, submachine gun and revolver, with HeistCraft's extended and drum magazines, suppressor and armour piercing rounds, in `test-server/src/main/resources/data/grahambartley_test_server/`.
 
 ## Adding Guns To A Mod
 
@@ -19,6 +19,7 @@ ReloadKey.watch(reload);
 
 5. Add any [hooks](#hooks) the mod needs, such as `GunHolder` on mobs that carry guns.
 6. A mod that already had guns adds the steps in [Moving A Mod Onto The Module](#moving-a-mod-onto-the-module).
+7. The module ships its own lines in 7 languages. A mod rewords any of them by adding the same keys to its own `assets/grahambartley_guns/lang/` files.
 
 ## Items
 
@@ -52,11 +53,12 @@ An item field takes an item id, or a tag id starting with `#`.
 | `ammo` | none | The rounds the gun fires |
 | `magazines` | none | The magazines a `magazine` gun takes |
 | `charge` | none | What fills the charge, such as gunpowder. A gun with a charge spends it as its reload steps say |
-| `aims` | `false` | Whether sneaking aims down the sights, which zooms the view and removes the moving spread |
+| `aims` | `false` | Whether sneaking aims down the sights, which zooms the view and drops the spread to the steady spread at once. HeistCraft's guns aim. Nightborn's do not |
 | `water` | `none` | `none`, `lose_round` (going under water washes out the chambered round) or `jam` (the next shot jams) |
 | `failure` | `misfire` | What a worn gun does when it fails: `misfire` (the round stays, the shot does not go) or `jam` |
+| `speedloader` | none | An item that, when carried, loads every empty chamber of a `by_hand` gun in one step taking `speedloader_reload_ticks`. The speedloader is kept |
 | `reload_steps` | none | The steps of a reload, in order |
-| `sounds` | none | Sound ids for `shot`, `click`, `misfire`, `jam`, `unjam`, `cycle`, `charge`, `clean` and `interrupt` |
+| `sounds` | none | Sound ids for `shot`, `far_shot`, `suppressed_shot`, `click`, `misfire`, `jam`, `unjam`, `cycle`, `charge`, `clean` and `interrupt`. Players far from a shot hear `far_shot` blended in by distance. A suppressed gun plays `suppressed_shot` and no far sound |
 | `stats` | defaults | The gun's numbers, by the stat names below |
 | `crowded` | none | Stat changes while the other hand holds anything |
 | `mod_slots` | none | Each slot name and the mod items that fit it |
@@ -68,9 +70,9 @@ Each reload step has a `name`, an `action`, an optional `sound` and `fouled_soun
 | `none` | Takes time only, for a step such as ramming or dropping a magazine |
 | `spend_charge` | Spends one shot of the charge |
 | `seat_round` | Takes one round from the holder and chambers it |
-| `swap_magazine` | Puts in the fullest carried magazine that has more rounds than the one in the gun, and hands the old one back |
+| `swap_magazine` | Puts in the fullest carried magazine that has more rounds than the one in the gun, and hands the old one back. When `magazine_scale` grows the magazine, loose rounds top it up and any rounds over the scaled size go back loose |
 | `chamber` | Chambers the next round from the magazine or the tube |
-| `insert_round` | Puts one round in the tube, and repeats while there is room and rounds are carried |
+| `insert_round` | Puts one round in the tube, and repeats while there is room and rounds are carried. A gun with no `chamber` step, such as a revolver, loads its chamber first. When nothing fits, the step passes on to the next one |
 
 A gun with a charge and an empty charge first runs a charge step. The reload time is split evenly between the steps that apply, in whole ticks, as Nightborn's guns do. A reload started with a reload key stops when the holder sprints. Any reload stops when the holder attacks with the other hand or switches item. The gun keeps the steps already done, so the next reload carries on from where it stopped.
 
@@ -87,7 +89,7 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `true_range` | 16 | Blocks the shot keeps its full damage |
 | `quarter_range` | 0 | When set, damage falls to a quarter here, then to nothing at the spent range |
 | `spent_range` | 32 | Blocks after which the shot is gone |
-| `cone` | 0 | Degrees the pellets of one shot spread over |
+| `cone` | 0 | Degrees from the aim that pellets of one shot may stray, as a half angle |
 | `steady_spread` | 0 | Degrees of spread when settled |
 | `moving_spread` | 0 | Degrees of spread when moving or just hit |
 | `settle_ticks` | 10 | Ticks to settle from moving spread to steady spread |
@@ -101,11 +103,16 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `fire_interval` | 10 | Ticks between shots, or between bursts |
 | `burst_shots` | 1 | Shots in each burst |
 | `burst_gap` | 2 | Ticks between the shots of a burst |
-| `capacity` | 1 | Rounds a `by_hand` tube holds, not counting the chamber |
+| `capacity` | 1 | Rounds a `by_hand` tube holds, not counting the chamber. A six round cylinder is 5 |
+| `magazine_scale` | 1 | Multiplier on the size of every magazine the gun takes, such as 1.5 for an extended magazine |
 | `reload_ticks` | 20 | Ticks for a reload with a round chambered |
 | `empty_reload_ticks` | 0 | Ticks for a reload from empty. 0 uses `reload_ticks` |
+| `speedloader_reload_ticks` | 0 | Ticks for a speedloader to load the gun |
+| `key_reloads` | 1 | 1 lets a reload key reload the gun, 0 reloads only by holding use |
+| `holder_speed` | 1 | Multiplier on the movement speed of whoever holds the gun |
 | `charge_shots` | 1 | Shots one charge item gives |
 | `heard_at` | 16 | Blocks the shot is heard |
+| `suppressed` | 0 | 1 plays the suppressed shot sound |
 | `flash` | 1 | 1 lights a muzzle flash, 0 does not |
 | `smoke` | 4 | Smoke particles at the muzzle |
 | `sparks` | 4 | Spark particles at the muzzle |
@@ -116,15 +123,18 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `failures` | 1 | 1 lets a choked gun fail, 0 never fails |
 | `failure_start` | 0 | Percent chance of failing on the first choked shot |
 | `failure_step` | 0 | Percent added for each choked shot after that |
-| `failure_ramp_shots` | 1 | Choked shots over which the chance keeps rising |
+| `failure_max` | 100 | Highest percent chance of failing |
 | `clear_ticks` | 20 | Ticks of held use to clear a jam. Clearing throws away the jammed round and chambers the next |
 | `cleaning_ticks` | 60 | Ticks of held use to clean the gun |
 | `unarmoured_damage` | 1 | Damage multiplier against a target with no armour |
 | `armoured_damage` | 1 | Damage multiplier against a target with armour |
-| `armour_share` | 1 | Share of the target's armour that counts against the shot |
+| `armour_share` | 1 | Share of the target's armour and toughness that counts against the shot. Armour counts in whole points, rounded down, as it does for every hit |
+| `pierces_shields` | 0 | 1 lets the shot through a raised shield |
 | `limb_chance` | 1 | Multiplier on the chance to hit a limb, passed to the `HIT` event |
 
 Out of range values are clamped to each stat's bounds.
+
+Every hit lands even when the target was just hurt, so pellets and fast shots are never lost to hurt immunity. Like an arrow's, each blow is rounded up to a whole point before armour.
 
 ### Stat Changes
 
@@ -155,6 +165,8 @@ A `gun_ammo` file has `items` and `changes`. A `gun_mods` file has `items`, `slo
 | `STATS` | Change a gun's stats for one holder |
 | `WORN_SUPPLIES` | Add worn items, such as a bandolier, to the ammo carriers searched first |
 
+A `HIT` listener gets the shooter, the target, the bullet, where it hit, the gun, the round, how many pellets landed, whether the blow knocked the target back, and the limb chance.
+
 A mob reloads only when it implements `GunHolder`, which gives the module a `GunSupply` to take rounds and magazines from. A supply that says it is `free` never runs out.
 
 ## Moving A Mod Onto The Module
@@ -166,6 +178,8 @@ GunMigration.adoptComponent(Identifier.of("nightborn", "gun"));
 ```
 
 The module registers it with the old codec for good, so stacks in chests and unvisited chunks still load. A gun reads either component, and the old one moves into the module's component the first time the gun is used or ticks in an inventory.
+
+The migration gametest loads stacks saved with Nightborn v0.5.0's component fields (`powder`, `round`, `steps`, `fouling` and `sparks`). It uses a test server component in place of `nightborn:gun`, since Nightborn's items are not in the test server.
 
 A mod that had gun settings in its own config file names the file, relative to the world folder, the JSON object that held them, and each old key with the gun stats it fills. A scale turns an old unit into the new one, such as seconds into ticks:
 
@@ -188,5 +202,7 @@ Each world keeps its gun settings in `<world>/grahambartley_guns/gun-settings.js
 "nightborn:wheellock_pistol": {"reload_ticks": 120}
 }
 ```
+
+The file is read when the world opens. Operators (permission level 2) change it in game with `/guns settings list <gun>`, `get <gun> <stat>`, `set <gun> <stat> <value>` and `reset <gun> [stat]`, which apply at once and save the file.
 
 When the file does not exist, the module reads every adopted settings file once, writes what it found, and uses that from then on. A file that cannot be read is kept as it is, and no overrides apply.

@@ -7,6 +7,8 @@ import net.minecraft.util.Identifier;
 
 public record GunSounds(
     Optional<Identifier> shot,
+    Optional<Identifier> farShot,
+    Optional<Identifier> suppressedShot,
     Optional<Identifier> click,
     Optional<Identifier> misfire,
     Optional<Identifier> jam,
@@ -26,6 +28,8 @@ public record GunSounds(
           Optional.empty(),
           Optional.empty(),
           Optional.empty(),
+          Optional.empty(),
+          Optional.empty(),
           Optional.empty());
 
   public static final Codec<GunSounds> CODEC =
@@ -34,6 +38,10 @@ public record GunSounds(
               instance
                   .group(
                       Identifier.CODEC.optionalFieldOf("shot").forGetter(GunSounds::shot),
+                      Identifier.CODEC.optionalFieldOf("far_shot").forGetter(GunSounds::farShot),
+                      Identifier.CODEC
+                          .optionalFieldOf("suppressed_shot")
+                          .forGetter(GunSounds::suppressedShot),
                       Identifier.CODEC.optionalFieldOf("click").forGetter(GunSounds::click),
                       Identifier.CODEC.optionalFieldOf("misfire").forGetter(GunSounds::misfire),
                       Identifier.CODEC.optionalFieldOf("jam").forGetter(GunSounds::jam),

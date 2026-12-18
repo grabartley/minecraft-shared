@@ -1,6 +1,8 @@
 package com.grahambartley.shared.guns.fire;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
@@ -26,7 +28,7 @@ class FlightTest {
   @Test
   @DisplayName("a flight keeps the gun's numbers from the moment it fired")
   void of() {
-    assertEquals(new Flight(9, 16, 0, 32, 0.01, 1, 1, 0.5, 1), PISTOL);
+    assertEquals(new Flight(9, 16, 0, 32, 0.01, 1, 1, 0.5, 1, false), PISTOL);
   }
 
   @ParameterizedTest(name = "{0} blocks: {1}")
@@ -58,5 +60,13 @@ class FlightTest {
   @DisplayName("a flight with no gun behind it uses the default stats")
   void none() {
     assertEquals(Flight.of(GunStats.DEFAULTS), Flight.NONE);
+  }
+
+  @Test
+  @DisplayName("a gun that pierces shields says so in its flight")
+  void piercesShields() {
+    final Flight piercing = Flight.of(new GunStats(Map.of(GunStat.PIERCES_SHIELDS, 1.0)));
+    assertTrue(piercing.piercesShields());
+    assertFalse(PISTOL.piercesShields());
   }
 }

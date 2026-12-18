@@ -1,13 +1,19 @@
 package com.grahambartley.shared.guns.fire;
 
+import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.rule.ArmourRule;
 import com.grahambartley.shared.guns.rule.Falloff;
-import net.minecraft.entity.DamageUtil;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.FlyingItemEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -20,9 +26,11 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.Vec3d;
@@ -35,6 +43,8 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   static final int CHIPS = 6;
   static final double CHIP_SPREAD = 0.05;
   static final double CHIP_SPEED = 0.1;
+
+  static final Identifier ARMOUR_SHARE = Guns.id("armour_share");
 
   private static final TrackedData<ItemStack> SHOWN =
       DataTracker.registerData(BulletEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
@@ -97,6 +107,18 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     return origin;
   }
 
+  public static boolean piercesShields(final DamageSource source) {
+    return source.getSource() instanceof BulletEntity bullet && bullet.flight().piercesShields();
+  }
+
+  public int pellets() {
+    return pellets;
+  }
+
+  public boolean volley() {
+    return blow >= 0.0;
+  }
+
   public void from(final Vec3d at, final Vec3d velocity) {
     setPosition(at);
     origin = at;
@@ -144,6 +166,8 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
                   new GunEvents.Hit(
                       shooter,
                       target,
+                      this,
+                      hit.getPos(),
                       weaponOrEmpty(),
                       getItemStack(),
                       pellets,
@@ -152,11 +176,17 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
                   damage);
     }
     if (target instanceof LivingEntity living) {
-      damage = throughArmour(living, damage);
+      living.timeUntilRegen = 0;
     }
     setDamage(Falloff.perSpeed(damage, getVelocity().length()));
     final int stuck = target instanceof LivingEntity living ? living.getStuckArrowCount() : 0;
-    super.onEntityHit(hit);
+    final List<EntityAttributeInstance> shared =
+        target instanceof LivingEntity living ? sharedArmour(living) : List.of();
+    try {
+      super.onEntityHit(hit);
+    } finally {
+      shared.forEach(instance -> instance.removeModifier(ARMOUR_SHARE));
+    }
     if (target instanceof LivingEntity living) {
       living.setStuckArrowCount(stuck);
     }
@@ -165,24 +195,25 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     }
   }
 
-  private double throughArmour(final LivingEntity target, final double damage) {
-    final DamageSource source =
-        getDamageSources().arrow(this, getOwner() != null ? getOwner() : this);
-    final float armour = target.getArmor();
-    final float toughness =
-        (float) target.getAttributeValue(EntityAttributes.GENERIC_ARMOR_TOUGHNESS);
-    final double share = flight.armourShare();
-    return ArmourRule.piercing(
-        damage,
-        share,
-        dealt -> DamageUtil.getDamageLeft(target, (float) dealt, source, armour, toughness),
-        dealt ->
-            DamageUtil.getDamageLeft(
-                target,
-                (float) dealt,
-                source,
-                (float) (armour * share),
-                (float) (toughness * share)));
+  private List<EntityAttributeInstance> sharedArmour(final LivingEntity target) {
+    final Optional<Double> change = ArmourRule.shareChange(flight.armourShare());
+    if (change.isEmpty()) {
+      return List.of();
+    }
+    final List<EntityAttributeInstance> shared = new ArrayList<>();
+    for (final RegistryEntry<EntityAttribute> attribute :
+        List.of(EntityAttributes.GENERIC_ARMOR, EntityAttributes.GENERIC_ARMOR_TOUGHNESS)) {
+      final EntityAttributeInstance instance = target.getAttributeInstance(attribute);
+      if (instance != null && !instance.hasModifier(ARMOUR_SHARE)) {
+        instance.addTemporaryModifier(
+            new EntityAttributeModifier(
+                ARMOUR_SHARE,
+                change.get(),
+                EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        shared.add(instance);
+      }
+    }
+    return shared;
   }
 
   private ItemStack weaponOrEmpty() {

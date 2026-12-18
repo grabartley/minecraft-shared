@@ -184,7 +184,7 @@ public final class Gunfire {
       final Vec3d muzzle,
       final GunSpec spec,
       final GunStats stats) {
-    GunNoise.play(shooter, muzzle, spec.sounds().shot(), stats.get(GunStat.HEARD_AT));
+    GunNoise.shot(shooter, muzzle, spec.sounds(), stats);
     final double width = stats.get(GunStat.FLASH_WIDTH);
     if (stats.flag(GunStat.FLASH)) {
       world.spawnParticles(

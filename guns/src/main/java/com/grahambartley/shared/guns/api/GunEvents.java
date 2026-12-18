@@ -11,6 +11,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
 public final class GunEvents {
@@ -26,6 +27,8 @@ public final class GunEvents {
   public record Hit(
       LivingEntity shooter,
       Entity target,
+      Entity bullet,
+      Vec3d at,
       ItemStack gun,
       ItemStack round,
       int pellets,

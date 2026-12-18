@@ -1,0 +1,7 @@
+{
+  "items": "grahambartley_test_server:armour_piercing_round",
+  "changes": {
+    "armour_share": {"set": 0.25},
+    "pierces_shields": {"set": 1}
+  }
+}

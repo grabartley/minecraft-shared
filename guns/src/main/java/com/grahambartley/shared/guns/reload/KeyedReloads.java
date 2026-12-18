@@ -1,5 +1,7 @@
 package com.grahambartley.shared.guns.reload;
 
+import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.item.GunItem;
 import java.util.Collections;
 import java.util.Iterator;
@@ -34,7 +36,10 @@ public final class KeyedReloads {
       return false;
     }
     final ItemStack gun = holder.getStackInHand(hand.get());
-    if (!Reloader.canStart(holder, hand.get(), gun)) {
+    if (!ResolvedGun.of(holder, hand.get(), gun)
+            .map(resolved -> resolved.stats().flag(GunStat.KEY_RELOADS))
+            .orElse(false)
+        || !Reloader.canStart(holder, hand.get(), gun)) {
       return false;
     }
     RELOADING.put(holder, new Keyed(hand.get(), gun));

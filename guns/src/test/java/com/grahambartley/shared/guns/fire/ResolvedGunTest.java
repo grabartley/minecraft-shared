@@ -44,6 +44,7 @@ class ResolvedGunTest {
         base.ammo(),
         base.magazines(),
         base.charge(),
+        base.speedloader(),
         base.aims(),
         base.water(),
         base.failure(),

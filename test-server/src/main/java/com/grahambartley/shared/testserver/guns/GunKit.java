@@ -2,14 +2,19 @@ package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.fire.BulletEntity;
 import com.grahambartley.shared.guns.fire.Gunfire;
+import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.fire.Unsteadiness;
 import com.grahambartley.shared.guns.item.MagazineItem;
+import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
 import com.grahambartley.shared.testserver.TestPlayers;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BundleContentsComponent;
@@ -24,11 +29,14 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 
 final class GunKit {
 
   static final String ARENA = "grahambartley_test_server:gun_arena";
   static final String LANE = "grahambartley_test_server:gun_lane";
+  static final int FLIGHT_TICKS = 10;
+  static final int SPREAD_TICKS = 20;
 
   private GunKit() {}
 
@@ -154,5 +162,91 @@ final class GunKit {
   static GunOverrides override(
       final GunOverrides base, final Item gun, final GunStat stat, final double value) {
     return base.with(Registries.ITEM.getId(gun), stat, value);
+  }
+
+  static IronGolemEntity golemAt(final TestContext context, final Vec3d relative) {
+    final IronGolemEntity golem = context.spawnEntity(EntityType.IRON_GOLEM, relative);
+    golem.setAiDisabled(true);
+    return golem;
+  }
+
+  static GunStats stats(final LivingEntity holder, final Hand hand) {
+    return ResolvedGun.of(holder, hand, holder.getStackInHand(hand)).orElseThrow().stats();
+  }
+
+  static float[] dealtAtRanges(
+      final TestContext context,
+      final ServerPlayerEntity shooter,
+      final long start,
+      final int[] ranges,
+      final Supplier<ItemStack> loaded) {
+    final float[] dealt = new float[ranges.length];
+    for (int shot = 0; shot < ranges.length; shot++) {
+      final int index = shot;
+      final long firedAt = start + (long) index * FLIGHT_TICKS;
+      final IronGolemEntity[] golem = new IronGolemEntity[1];
+      context.runAtTick(
+          firedAt,
+          () -> {
+            golem[0] = golem(context, new BlockPos(2, 2, 1 + ranges[index]));
+            dealt[index] = golem[0].getHealth();
+            fire(context, shooter, loaded.get(), golem[0]);
+          });
+      context.runAtTick(
+          firedAt + FLIGHT_TICKS - 1,
+          () -> {
+            dealt[index] -= golem[0].getHealth();
+            golem[0].discard();
+          });
+    }
+    return dealt;
+  }
+
+  static void checkSpread(
+      final TestContext context,
+      final long start,
+      final ItemStack gun,
+      final float steady,
+      final float moving,
+      final float aimed) {
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(1, () -> player.setStackInHand(Hand.MAIN_HAND, gun));
+    context.runAtEveryTick(() -> player.setOnGround(true));
+    context.runAtTick(
+        start,
+        () -> {
+          context.assertEquals(spread(player), steady, "the spread of a settled shooter");
+          final BlockPos step = context.getAbsolutePos(new BlockPos(3, 2, 2));
+          player.refreshPositionAndAngles(step.getX() + 0.5, step.getY(), step.getZ() + 0.5, 0, 0);
+        });
+    context.runAtTick(
+        start + 1,
+        () -> {
+          context.assertEquals(spread(player), moving, "the spread of a moving shooter");
+          player.setSneaking(true);
+          context.assertEquals(spread(player), aimed, "the spread while sneaking");
+          player.setSneaking(false);
+        });
+    context.runAtTick(
+        start + SPREAD_TICKS - 5,
+        () -> {
+          context.assertEquals(spread(player), steady, "the spread after standing still");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  private static float spread(final ServerPlayerEntity player) {
+    final ResolvedGun gun =
+        ResolvedGun.of(player, Hand.MAIN_HAND, player.getMainHandStack()).orElseThrow();
+    return Unsteadiness.spread(player, gun.stats(), gun.spec().aims());
+  }
+
+  static void checkJamRamp(final TestContext context, final ServerPlayerEntity player) {
+    final Wear wear = Wear.of(stats(player, Hand.MAIN_HAND));
+    context.assertEquals(wear.failureChance(60), 0.0, "the jam chance of shot 60");
+    context.assertEquals(wear.failureChance(61), 0.02, "the jam chance of shot 61");
+    context.assertEquals(wear.failureChance(62), 0.03, "the jam chance of shot 62");
+    context.assertEquals(wear.failureChance(74), 0.15, "the jam chance of shot 74");
+    context.assertEquals(wear.failureChance(90), 0.15, "the jam chance of shot 90");
   }
 }

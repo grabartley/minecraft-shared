@@ -28,7 +28,7 @@ public final class Feeds {
   public static int capacity(final GunSpec spec, final GunStats stats, final GunState state) {
     return switch (spec.feed()) {
       case MUZZLE -> 1;
-      case MAGAZINE -> MagazineItem.capacity(state.magazine()) + 1;
+      case MAGAZINE -> magazineCapacity(stats, state.magazine()) + 1;
       case BY_HAND -> stats.integer(GunStat.CAPACITY) + 1;
     };
   }
@@ -65,6 +65,14 @@ public final class Feeds {
               ? state
               : state.withChamber(Stacks.top(state.feed())).withFeed(Stacks.popped(state.feed()));
     };
+  }
+
+  public static int magazineCapacity(final GunStats stats, final ItemStack magazine) {
+    return (int) Math.round(MagazineItem.capacity(magazine) * stats.get(GunStat.MAGAZINE_SCALE));
+  }
+
+  public static boolean scalesMagazines(final GunStats stats) {
+    return stats.get(GunStat.MAGAZINE_SCALE) > 1.0;
   }
 
   public static int magazineRounds(final ItemStack magazine) {

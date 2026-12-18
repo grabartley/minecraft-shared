@@ -1,7 +1,12 @@
 package com.grahambartley.shared.testserver.guns;
 
+import com.grahambartley.shared.guns.data.GunDefinitions;
+import com.grahambartley.shared.guns.data.GunOverrides;
+import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.fire.Gunfire;
 import com.grahambartley.shared.guns.item.GunItem;
+import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
 import com.grahambartley.shared.testserver.TestPlayers;
@@ -12,6 +17,9 @@ import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.AfterBatch;
+import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -20,9 +28,12 @@ import net.minecraft.util.math.BlockPos;
 public final class WheellockGameTest implements FabricGameTest {
 
   static final String BATCH = "wheellock";
+  static final String STRAIGHT_BATCH = "wheellock-straight";
+  static final String MISFIRE_BATCH = "wheellock-misfire";
   static final int START = TestPlayers.READY;
-  static final int RELOADED = START + 140;
-  static final int DRY_RELOADED = START + 185;
+  static final int RELOADED = START + 132;
+  static final int DRY_RELOADED = START + 176;
+  static final int FOULED_RELOADED = START + 178;
 
   @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = RELOADED + 5)
   public void aReloadTakesOneBallAndOneShotOfCharge(final TestContext context) {
@@ -37,6 +48,13 @@ public final class WheellockGameTest implements FabricGameTest {
           GunKit.press(player, Hand.MAIN_HAND);
           context.assertTrue(GunItem.reloading(player), "holding use starts the reload");
         });
+    context.runAtTick(
+        RELOADED - 6,
+        () ->
+            context.assertEquals(
+                GunComponents.state(player.getMainHandStack()).progress(),
+                2,
+                "the steps done just before 6.5 seconds"));
     context.runAtTick(
         RELOADED,
         () -> {
@@ -100,6 +118,13 @@ public final class WheellockGameTest implements FabricGameTest {
           player.getInventory().insertStack(new ItemStack(GunFixtures.IRON_BALL));
           GunKit.press(player, Hand.MAIN_HAND);
         });
+    context.runAtTick(
+        DRY_RELOADED - 7,
+        () ->
+            context.assertEquals(
+                GunComponents.state(player.getMainHandStack()).progress(),
+                2,
+                "the steps done just before a fourth step as long as the others ends"));
     context.runAtTick(
         DRY_RELOADED,
         () -> {
@@ -210,6 +235,236 @@ public final class WheellockGameTest implements FabricGameTest {
               GunComponents.state(zombie.getMainHandStack()).chambered(),
               "the mob's gun is still loaded after the shot");
           context.complete();
+        });
+  }
+
+  @BeforeBatch(batchId = STRAIGHT_BATCH)
+  public void flyStraight(final ServerWorld world) {
+    GunOverrides straight =
+        GunKit.override(GunOverrides.NONE, GunFixtures.WHEELLOCK_PISTOL, GunStat.STEADY_SPREAD, 0);
+    straight = GunKit.override(straight, GunFixtures.WHEELLOCK_PISTOL, GunStat.MOVING_SPREAD, 0);
+    GunDefinitions.overrides(straight);
+  }
+
+  @BeforeBatch(batchId = MISFIRE_BATCH)
+  public void alwaysMisfire(final ServerWorld world) {
+    GunOverrides misfiring =
+        GunKit.override(
+            GunOverrides.NONE, GunFixtures.WHEELLOCK_PISTOL, GunStat.FAILURE_START, 100);
+    misfiring = GunKit.override(misfiring, GunFixtures.WHEELLOCK_PISTOL, GunStat.FAILURE_MAX, 100);
+    GunDefinitions.overrides(misfiring);
+  }
+
+  @AfterBatch(batchId = STRAIGHT_BATCH)
+  public void spreadAgain(final ServerWorld world) {
+    GunDefinitions.overrides(GunOverrides.NONE);
+  }
+
+  @AfterBatch(batchId = MISFIRE_BATCH)
+  public void misfireAgain(final ServerWorld world) {
+    GunDefinitions.overrides(GunOverrides.NONE);
+  }
+
+  @GameTest(templateName = GunKit.LANE, batchId = STRAIGHT_BATCH, tickLimit = START + 45)
+  public void aBallDeals9To16BlocksThenFallsAwayToNothingAt32(final TestContext context) {
+    final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 1));
+    final int[] ranges = {8, 16, 24, 33};
+    final float[] dealt =
+        GunKit.dealtAtRanges(
+            context,
+            shooter,
+            START,
+            ranges,
+            () -> GunKit.muzzleLoaded(GunFixtures.WHEELLOCK_PISTOL, 19, GunFixtures.IRON_BALL));
+    context.runAtTick(
+        START + ranges.length * GunKit.FLIGHT_TICKS,
+        () -> {
+          context.assertEquals(dealt[0], 9.0F, "the damage of a ball at 8 blocks");
+          context.assertEquals(dealt[1], 9.0F, "the damage of a ball at 16 blocks");
+          context.assertTrue(
+              dealt[2] > 0.0F && dealt[2] < 9.0F,
+              "a ball at 24 blocks has fallen off: " + dealt[2]);
+          context.assertEquals(dealt[3], 0.0F, "the damage of a ball past 32 blocks");
+          TestPlayers.finish(context, shooter);
+        });
+  }
+
+  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + GunKit.SPREAD_TICKS)
+  public void spreadIsOneDegreeStillAndSixOnTheMove(final TestContext context) {
+    GunKit.checkSpread(
+        context,
+        START,
+        GunKit.muzzleLoaded(GunFixtures.WHEELLOCK_PISTOL, 19, GunFixtures.IRON_BALL),
+        1.0F,
+        6.0F,
+        6.0F);
+  }
+
+  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = FOULED_RELOADED + 5)
+  public void aFullyFouledGunReloadsAThirdSlower(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(
+              Hand.MAIN_HAND,
+              GunKit.gun(GunFixtures.WHEELLOCK_PISTOL, GunState.EMPTY.withCharge(20).withWear(18)));
+          player.getInventory().insertStack(new ItemStack(GunFixtures.IRON_BALL, 3));
+          GunKit.press(player, Hand.MAIN_HAND);
+        });
+    context.runAtTick(
+        RELOADED + 30,
+        () ->
+            context.assertEquals(
+                GunComponents.state(player.getMainHandStack()).progress(),
+                2,
+                "the steps a fouled gun has done when a clean one would be loaded"));
+    context.runAtTick(
+        FOULED_RELOADED,
+        () -> {
+          final GunState state = GunComponents.state(player.getMainHandStack());
+          context.assertTrue(state.chambered(), "a fouled gun is loaded after 8.7 seconds");
+          context.assertEquals(state.progress(), 0, "the steps left after 8.7 seconds");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 160)
+  public void aBrokenOffReloadKeepsItsStepsAndTheReloaderCannotSprint(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(
+              Hand.MAIN_HAND,
+              GunKit.gun(GunFixtures.WHEELLOCK_PISTOL, GunState.EMPTY.withCharge(20)));
+          player.getInventory().insertStack(new ItemStack(GunFixtures.IRON_BALL, 3));
+          GunKit.press(player, Hand.MAIN_HAND);
+        });
+    context.runAtTick(START + 10, () -> player.setSprinting(true));
+    context.runAtTick(
+        START + 12,
+        () -> context.assertFalse(player.isSprinting(), "the reloader stops sprinting"));
+    context.runAtTick(
+        START + 50,
+        () -> {
+          player.stopUsingItem();
+          final GunState state = GunComponents.state(player.getMainHandStack());
+          context.assertEquals(state.progress(), 1, "the steps done when the reload is broken off");
+          context.assertEquals(state.charge(), 19, "the charge after the prime step");
+        });
+    context.runAtTick(START + 55, () -> GunKit.press(player, Hand.MAIN_HAND));
+    context.runAtTick(
+        START + 150,
+        () -> {
+          final GunState state = GunComponents.state(player.getMainHandStack());
+          context.assertTrue(state.chambered(), "the reload carries on to a loaded gun");
+          context.assertEquals(state.progress(), 0, "the steps left after the resumed reload");
+          context.assertEquals(state.charge(), 19, "the charge after the whole reload");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 70)
+  public void aBlowWithTheOtherHandPausesTheReload(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    final IronGolemEntity target = GunKit.golem(context, new BlockPos(2, 2, 3));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(
+              Hand.OFF_HAND,
+              GunKit.gun(GunFixtures.WHEELLOCK_PISTOL, GunState.EMPTY.withCharge(20)));
+          player.getInventory().insertStack(new ItemStack(GunFixtures.IRON_BALL, 3));
+          GunKit.press(player, Hand.OFF_HAND);
+        });
+    context.runAtTick(START + 50, () -> player.attack(target));
+    context.runAtTick(
+        START + 65,
+        () -> {
+          context.assertFalse(player.isUsingItem(), "the blow pauses the reload");
+          context.assertEquals(
+              GunComponents.state(player.getOffHandStack()).progress(),
+              1,
+              "the steps kept through the pause");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  public void gunpowderInTheOtherHandFillsTheChargeFor20Shots(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(
+              Hand.MAIN_HAND, GunKit.gun(GunFixtures.WHEELLOCK_PISTOL, GunState.EMPTY));
+          player.setStackInHand(Hand.OFF_HAND, new ItemStack(Items.GUNPOWDER, 2));
+          GunKit.press(player, Hand.OFF_HAND);
+          context.assertEquals(
+              GunComponents.state(player.getMainHandStack()).charge(), 20, "the charge filled");
+          context.assertEquals(player.getOffHandStack().getCount(), 1, "the gunpowder left");
+          GunKit.press(player, Hand.OFF_HAND);
+          context.assertEquals(
+              player.getOffHandStack().getCount(), 1, "a charged gun takes no more gunpowder");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = GunKit.ARENA, batchId = MISFIRE_BATCH, tickLimit = START + 5)
+  public void aMisfireKeepsTheBallAndNeverHarmsTheGun(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    final IronGolemEntity target = GunKit.golem(context, new BlockPos(4, 2, 6));
+    context.runAtTick(
+        START,
+        () -> {
+          final ItemStack gun =
+              GunKit.gun(
+                  GunFixtures.WHEELLOCK_PISTOL,
+                  GunState.EMPTY
+                      .withCharge(19)
+                      .withChamber(new ItemStack(GunFixtures.IRON_BALL))
+                      .withWear(30));
+          player.setStackInHand(Hand.MAIN_HAND, gun);
+          for (int attempt = 1; attempt <= 2; attempt++) {
+            context.assertEquals(
+                Gunfire.fire(context.getWorld(), player, Hand.MAIN_HAND, gun, 0.0F, target),
+                Gunfire.Outcome.MISFIRE,
+                "the outcome of a fully choked shot");
+            context.assertTrue(
+                GunComponents.state(gun).chamber().isOf(GunFixtures.IRON_BALL),
+                "the ball stays after a misfire");
+            context.assertEquals(gun.getDamage(), 0, "the gun's damage after a misfire");
+          }
+          context.assertEquals(GunKit.bullets(context), 0, "the balls in the air");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  public void foulingFollowsNightbornsStages(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(
+              Hand.MAIN_HAND, GunKit.gun(GunFixtures.WHEELLOCK_PISTOL, GunState.EMPTY));
+          final GunStats stats = GunKit.stats(player, Hand.MAIN_HAND);
+          final Wear wear = Wear.of(stats);
+          context.assertEquals(stats.integer(GunStat.CHARGE_SHOTS), 20, "the shots a powder gives");
+          context.assertEquals(wear.stage(10), Wear.Stage.CLEAN, "the stage after 10 shots");
+          context.assertEquals(wear.stage(11), Wear.Stage.FOULED, "the stage after 11 shots");
+          context.assertEquals(wear.stage(18), Wear.Stage.FOULED, "the stage after 18 shots");
+          context.assertEquals(wear.reloadStretch(10), 1.0, "the reload stretch when clean");
+          context.assertTrue(
+              Math.abs(wear.reloadStretch(18) - 1.33) < 1.0E-9,
+              "a fully fouled reload is a third longer: " + wear.reloadStretch(18));
+          context.assertEquals(wear.failureChance(18), 0.0, "the misfire chance of shot 18");
+          context.assertEquals(wear.failureChance(19), 0.1, "the misfire chance of shot 19");
+          context.assertEquals(wear.failureChance(20), 0.2, "the misfire chance of shot 20");
+          context.assertEquals(wear.failureChance(24), 0.6, "the misfire chance of shot 24");
+          context.assertEquals(wear.failureChance(40), 0.6, "the misfire chance of shot 40");
+          TestPlayers.finish(context, player);
         });
   }
 }

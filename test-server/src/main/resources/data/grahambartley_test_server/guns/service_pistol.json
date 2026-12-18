@@ -33,11 +33,12 @@
     "fouled_shots": 0,
     "failure_start": 2,
     "failure_step": 1,
-    "failure_ramp_shots": 14,
+    "failure_max": 15,
     "clear_ticks": 20,
     "cleaning_ticks": 60
   },
   "mod_slots": {
-    "muzzle": ["grahambartley_test_server:suppressor"]
+    "muzzle": ["grahambartley_test_server:suppressor"],
+    "magazine": ["grahambartley_test_server:extended_magazine"]
   }
 }

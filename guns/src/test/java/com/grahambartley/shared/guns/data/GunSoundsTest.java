@@ -23,7 +23,8 @@ class GunSoundsTest {
   @DisplayName("each sound reads from its own key")
   void keys() {
     final String json =
-        "{\"shot\": \"a:shot\", \"click\": \"a:click\", \"misfire\": \"a:misfire\","
+        "{\"shot\": \"a:shot\", \"far_shot\": \"a:far_shot\","
+            + " \"suppressed_shot\": \"a:suppressed_shot\", \"click\": \"a:click\", \"misfire\": \"a:misfire\","
             + " \"jam\": \"a:jam\", \"unjam\": \"a:unjam\", \"cycle\": \"a:cycle\","
             + " \"charge\": \"a:charge\", \"clean\": \"a:clean\", \"interrupt\": \"a:interrupt\"}";
     final GunSounds sounds =
@@ -31,6 +32,8 @@ class GunSoundsTest {
     assertEquals(
         new GunSounds(
             sound("shot"),
+            sound("far_shot"),
+            sound("suppressed_shot"),
             sound("click"),
             sound("misfire"),
             sound("jam"),

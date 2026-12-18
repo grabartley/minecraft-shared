@@ -1,10 +1,12 @@
 package com.grahambartley.shared.guns.settings;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.data.GunData;
+import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.LegacySettings;
@@ -16,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.util.Identifier;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -32,6 +35,29 @@ class GunSettingsStoreTest {
           Map.of("pistolDamage", List.of(LegacySettings.Target.of(PISTOL, GunStat.DAMAGE))));
 
   @TempDir Path world;
+
+  @AfterEach
+  void clear() {
+    GunDefinitions.overrides(GunOverrides.NONE);
+  }
+
+  @Test
+  @DisplayName("opening a world reads its settings before the server starts")
+  void openReads() {
+    final GunOverrides saved = GunOverrides.NONE.with(PISTOL, GunStat.DAMAGE, 7.0);
+    GunSettingsStore.write(GunSettingsStore.file(world), saved);
+    GunSettingsStore.open(world);
+    assertEquals(saved, GunDefinitions.overrides());
+  }
+
+  @Test
+  @DisplayName("opening a world with no settings file drops the last world's overrides")
+  void openWithoutFile() {
+    GunDefinitions.overrides(GunOverrides.NONE.with(PISTOL, GunStat.DAMAGE, 7.0));
+    GunSettingsStore.open(world);
+    assertEquals(GunOverrides.NONE, GunDefinitions.overrides());
+    assertFalse(Files.exists(GunSettingsStore.file(world)));
+  }
 
   @Test
   @DisplayName("the settings file lives in the module's own folder in the world")

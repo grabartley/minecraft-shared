@@ -16,6 +16,7 @@ import com.grahambartley.shared.guns.rule.ReloadPlan;
 import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.guns.state.MagazineContents;
 import com.grahambartley.shared.guns.state.Stacks;
 import java.util.List;
 import java.util.Optional;
@@ -51,7 +52,8 @@ public final class Reloader {
     }
     final List<ReloadStep> pass = ReloadPlan.pass(resolved.get().spec(), state);
     return !pass.isEmpty()
-        && available(pass.getFirst(), resolved.get().spec(), state, supply.get());
+        && available(
+            pass.getFirst(), resolved.get().spec(), resolved.get().stats(), state, supply.get());
   }
 
   public static int stepTicks(
@@ -59,7 +61,7 @@ public final class Reloader {
     final GunState state = GunComponents.state(gun);
     final float seconds =
         EnchantmentHelper.getCrossbowChargeTime(
-            gun, holder, ReloadPlan.seconds(ReloadPlan.totalTicks(stats, !state.chambered())));
+            gun, holder, ReloadPlan.seconds(totalTicks(holder, spec, stats, state)));
     return ReloadPlan.stepTicks(
         seconds,
         Wear.of(stats).reloadStretch(state.wear()),
@@ -104,7 +106,7 @@ public final class Reloader {
       return false;
     }
     GunEvents.CUE.invoker().cued(holder, hand, left.getFirst().name());
-    return available(left.getFirst(), spec, next.get(), supply.get());
+    return available(left.getFirst(), spec, stats, next.get(), supply.get());
   }
 
   static Optional<GunState> step(
@@ -123,13 +125,50 @@ public final class Reloader {
           case SPEND_CHARGE -> Optional.of(state.withCharge(state.charge() - 1));
           case SEAT_ROUND ->
               take(supply, rounds(spec), Optional.of(spec.ammo())).map(state::withChamber);
-          case SWAP_MAGAZINE -> swapped(spec, state, supply);
+          case SWAP_MAGAZINE -> swapped(spec, stats, state, supply);
           case CHAMBER -> Optional.of(Feeds.chamberNext(spec, state));
-          case INSERT_ROUND ->
-              take(supply, rounds(spec), Optional.of(spec.ammo()))
-                  .map(round -> state.withFeed(Stacks.pushed(state.feed(), round)));
+          case INSERT_ROUND -> inserted(spec, stats, state, supply);
         };
     return acted.map(next -> advanced(step, spec, stats, next, supply));
+  }
+
+  static boolean speedloads(final GunSpec spec, final GunStats stats, final GunSupply supply) {
+    return stats.integer(GunStat.SPEEDLOADER_RELOAD_TICKS) > 0
+        && spec.speedloader()
+            .map(match -> supply.free() || supply.has(match::matches))
+            .orElse(false);
+  }
+
+  private static int totalTicks(
+      final LivingEntity holder, final GunSpec spec, final GunStats stats, final GunState state) {
+    return supply(holder).filter(supply -> speedloads(spec, stats, supply)).isPresent()
+        ? stats.integer(GunStat.SPEEDLOADER_RELOAD_TICKS)
+        : ReloadPlan.totalTicks(stats, !state.chambered());
+  }
+
+  private static Optional<GunState> inserted(
+      final GunSpec spec, final GunStats stats, final GunState state, final GunSupply supply) {
+    final int empty = insertable(spec, stats, state);
+    if (empty == 0) {
+      return Optional.of(state);
+    }
+    final int most = speedloads(spec, stats, supply) ? empty : 1;
+    GunState next = state;
+    for (int round = 0; round < most; round++) {
+      final Optional<ItemStack> taken = take(supply, rounds(spec), Optional.of(spec.ammo()));
+      if (taken.isEmpty()) {
+        break;
+      }
+      next =
+          ReloadPlan.loadsChamber(spec, next)
+              ? next.withChamber(taken.get())
+              : next.withFeed(Stacks.pushed(next.feed(), taken.get()));
+    }
+    return next == state ? Optional.empty() : Optional.of(next);
+  }
+
+  static int insertable(final GunSpec spec, final GunStats stats, final GunState state) {
+    return ReloadPlan.room(stats, state) + (ReloadPlan.loadsChamber(spec, state) ? 1 : 0);
   }
 
   static GunState advanced(
@@ -139,7 +178,7 @@ public final class Reloader {
       final GunState state,
       final GunSupply supply) {
     if (step.action() == StepAction.INSERT_ROUND
-        && ReloadPlan.room(stats, state) > 0
+        && insertable(spec, stats, state) > 0
         && (supply.has(rounds(spec)) || supply.free())) {
       return state;
     }
@@ -148,7 +187,11 @@ public final class Reloader {
   }
 
   static boolean available(
-      final ReloadStep step, final GunSpec spec, final GunState state, final GunSupply supply) {
+      final ReloadStep step,
+      final GunSpec spec,
+      final GunStats stats,
+      final GunState state,
+      final GunSupply supply) {
     if (supply.free()) {
       return true;
     }
@@ -156,23 +199,59 @@ public final class Reloader {
       return supply.has(charge(spec));
     }
     return switch (step.action()) {
-      case SEAT_ROUND, INSERT_ROUND -> supply.has(rounds(spec));
-      case SWAP_MAGAZINE -> supply.has(fuller(spec, state));
+      case SEAT_ROUND -> supply.has(rounds(spec));
+      case INSERT_ROUND -> insertable(spec, stats, state) == 0 || supply.has(rounds(spec));
+      case SWAP_MAGAZINE ->
+          supply.has(fuller(spec, state))
+              || Feeds.scalesMagazines(stats)
+                  && supply.has(rounds(spec))
+                  && supply.has(magazine(spec));
       case NONE, SPEND_CHARGE, CHAMBER -> true;
     };
   }
 
   private static Optional<GunState> swapped(
-      final GunSpec spec, final GunState state, final GunSupply supply) {
+      final GunSpec spec, final GunStats stats, final GunState state, final GunSupply supply) {
     final Optional<ItemStack> magazine =
-        supply.takeFullest(fuller(spec, state), Feeds::magazineRounds);
+        supply.takeFullest(
+            Feeds.scalesMagazines(stats) ? magazine(spec) : fuller(spec, state),
+            Feeds::magazineRounds);
     final Optional<ItemStack> inserted =
         magazine.or(() -> supply.free() ? freeMagazine(spec) : Optional.empty());
     if (inserted.isEmpty()) {
       return Optional.empty();
     }
-    supply.give(state.magazine());
+    toppedUp(spec, stats, inserted.get(), supply);
+    giveBack(state.magazine(), supply);
     return Optional.of(state.withMagazine(inserted.get()));
+  }
+
+  private static void toppedUp(
+      final GunSpec spec, final GunStats stats, final ItemStack magazine, final GunSupply supply) {
+    while (Feeds.magazineRounds(magazine) < Feeds.magazineCapacity(stats, magazine)) {
+      final Optional<ItemStack> round = take(supply, rounds(spec), Optional.of(spec.ammo()));
+      if (round.isEmpty()) {
+        return;
+      }
+      GunComponents.setMagazine(magazine, GunComponents.magazine(magazine).pushed(round.get()));
+    }
+  }
+
+  private static void giveBack(final ItemStack magazine, final GunSupply supply) {
+    if (magazine.isEmpty()) {
+      return;
+    }
+    MagazineContents contents = GunComponents.magazine(magazine);
+    while (contents.count() > MagazineItem.capacity(magazine)) {
+      supply.give(contents.top().copyWithCount(1));
+      contents = contents.popped();
+    }
+    GunComponents.setMagazine(magazine, contents);
+    supply.give(magazine);
+  }
+
+  private static Predicate<ItemStack> magazine(final GunSpec spec) {
+    return stack -> spec.magazines().map(match -> match.matches(stack)).orElse(false);
   }
 
   private static Predicate<ItemStack> fuller(final GunSpec spec, final GunState state) {

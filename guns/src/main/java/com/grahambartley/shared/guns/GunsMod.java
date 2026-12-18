@@ -7,12 +7,16 @@ import com.grahambartley.shared.guns.fire.Bursts;
 import com.grahambartley.shared.guns.fire.GunBlocks;
 import com.grahambartley.shared.guns.fire.GunEntities;
 import com.grahambartley.shared.guns.network.GunNetworking;
+import com.grahambartley.shared.guns.reload.Charging;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
+import com.grahambartley.shared.guns.settings.GunSettingsCommand;
 import com.grahambartley.shared.guns.settings.GunSettingsStore;
 import com.grahambartley.shared.guns.state.GunComponents;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.resource.ResourceType;
@@ -25,6 +29,9 @@ public final class GunsMod implements ModInitializer {
     GunBlocks.register();
     GunEntities.register();
     GunNetworking.register();
+    UseItemCallback.EVENT.register(Charging::use);
+    CommandRegistrationCallback.EVENT.register(
+        (dispatcher, registries, environment) -> GunSettingsCommand.register(dispatcher));
     ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new GunDataLoader());
     ServerLifecycleEvents.SERVER_STARTING.register(GunSettingsStore::load);
     ServerLifecycleEvents.END_DATA_PACK_RELOAD.register(
