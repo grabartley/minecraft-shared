@@ -27,8 +27,8 @@ public final class GoreCrawlGameTest implements FabricGameTest {
   static final BlockPos CEILING = GoreKit.VICTIM.up();
   static final BlockPos HORSE = new BlockPos(2, 2, 4);
   static final BlockPos BOAT = new BlockPos(6, 2, 4);
-  static final BlockPos BABY = new BlockPos(2, 2, 4);
-  static final float SIZE_MARGIN = 1.0E-4F;
+  private static final BlockPos BABY = new BlockPos(2, 2, 2);
+  private static final float SHARE_MARGIN = 0.01F;
 
   private static void legless(final TestContext context, final LivingEntity body) {
     GoreKit.cut(context, body, "left_leg");
@@ -108,9 +108,11 @@ public final class GoreCrawlGameTest implements FabricGameTest {
         CUT + 2,
         () -> {
           context.assertTrue(babyShare < 0.75F, "a baby husk stands shorter than a grown one");
+          context.assertEquals(grown.getPose(), EntityPose.SWIMMING, "a legless husk lies low");
           context.assertEquals(baby.getPose(), EntityPose.SWIMMING, "a legless baby lies low");
+          final float crawlShare = baby.getHeight() / grown.getHeight();
           context.assertTrue(
-              baby.getHeight() <= grown.getHeight() * babyShare + SIZE_MARGIN,
+              Math.abs(crawlShare - babyShare) <= SHARE_MARGIN,
               "a baby crawler is as much smaller than a grown crawler as it stands, not "
                   + baby.getHeight()
                   + " beside "

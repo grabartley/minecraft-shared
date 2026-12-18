@@ -7,6 +7,7 @@ import com.grahambartley.shared.gore.client.body.LostLimbs;
 import com.grahambartley.shared.gore.client.body.ModelSkins;
 import com.grahambartley.shared.gore.client.body.PartChanges;
 import com.grahambartley.shared.gore.client.wound.VanillaBody;
+import com.grahambartley.shared.gore.limb.CrawlRules;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -62,14 +63,16 @@ abstract class LivingEntityRendererMixin<T extends LivingEntity, M extends Entit
       final float tickDelta,
       final float scale,
       final CallbackInfo ci) {
-    final float leaning = entity.getLeaningPitch(tickDelta);
-    if (CrawlTilt.tilts(entity instanceof PlayerEntity, entity.hasAttached(Bodies.TYPE), leaning)) {
+    if (CrawlTilt.tilts(
+        entity instanceof PlayerEntity,
+        CrawlRules.legless(Bodies.state(entity)),
+        entity.getPose(),
+        entity.isSwimming())) {
+      final float size = entity.getScaleFactor();
       matrices.multiply(
           RotationAxis.POSITIVE_X.rotationDegrees(
-              CrawlTilt.degrees(leaning, entity.isTouchingWater(), entity.getPitch(tickDelta))));
-      if (entity.isInSwimmingPose()) {
-        matrices.translate(0.0F, CrawlTilt.LOW_Y, CrawlTilt.LOW_Z);
-      }
+              CrawlTilt.degrees(entity.isTouchingWater(), entity.getPitch(tickDelta))));
+      matrices.translate(0.0F, CrawlTilt.lowY(size), CrawlTilt.lowZ(size));
     }
   }
 

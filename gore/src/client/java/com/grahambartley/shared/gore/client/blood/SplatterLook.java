@@ -26,7 +26,7 @@ public enum SplatterLook {
   }
 
   public static boolean redrawNeeded(final GoreLevel before, final GoreLevel after) {
-    return of(before) != of(after);
+    return !of(before).current(after);
   }
 
   public boolean current(final GoreLevel gore) {
