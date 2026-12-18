@@ -80,6 +80,26 @@ class UnmappedNamesTest {
   }
 
   @Test
+  void aJarBuiltWithRefmapRemappingIsFound() throws IOException {
+    byte[] nested =
+        jar(Map.of("META-INF/MANIFEST.MF", text("Fabric-Loom-Mixin-Remap-Type: mixin\r\n")));
+    byte[] jar = jar(Map.of("META-INF/jars/old.jar", nested));
+
+    List<String> found = UnmappedNames.find(new ByteArrayInputStream(jar));
+
+    assertEquals(1, found.size());
+    assertTrue(found.get(0).startsWith("META-INF/jars/old.jar!/META-INF/MANIFEST.MF -> "));
+  }
+
+  @Test
+  void aJarBuiltWithStaticRemappingPasses() throws IOException {
+    byte[] jar =
+        jar(Map.of("META-INF/MANIFEST.MF", text("Fabric-Loom-Mixin-Remap-Type: static\r\n")));
+
+    assertEquals(List.of(), UnmappedNames.find(new ByteArrayInputStream(jar)));
+  }
+
+  @Test
   void namesOutsideClassFilesAreIgnored() throws IOException {
     byte[] jar = jar(Map.of("assets/example/notes.txt", text("net/minecraft/entity/Entity")));
 

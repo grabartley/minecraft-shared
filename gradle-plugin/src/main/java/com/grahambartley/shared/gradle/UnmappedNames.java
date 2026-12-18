@@ -36,6 +36,8 @@ public final class UnmappedNames {
           "net/minecraft/util/profiling/jfr/event/ServerTickTimeEvent",
           "net/minecraft/util/profiling/jfr/event/WorldLoadFinishedEvent");
   private static final String NESTED_JARS = "META-INF/jars/";
+  private static final String MANIFEST = "META-INF/MANIFEST.MF";
+  private static final String REFMAP_REMAPPING = "Fabric-Loom-Mixin-Remap-Type: mixin";
 
   private UnmappedNames() {}
 
@@ -68,7 +70,14 @@ public final class UnmappedNames {
     ZipEntry entry;
     while ((entry = zip.getNextEntry()) != null) {
       String name = entry.getName();
-      if (name.endsWith(".class")) {
+      if (name.equals(MANIFEST)
+          && new String(zip.readAllBytes(), StandardCharsets.UTF_8).contains(REFMAP_REMAPPING)) {
+        found.add(
+            location
+                + MANIFEST
+                + " -> built with refmap mixin remapping, which cannot be checked; build with"
+                + " Loom's static mixin remapping");
+      } else if (name.endsWith(".class")) {
         for (String reference : references(zip.readAllBytes())) {
           found.add(location + name + " -> " + reference);
         }
