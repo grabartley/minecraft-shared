@@ -3,14 +3,31 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-modules=$(sed -n "s/^include '\([^']*\)'.*/\1/p" settings.gradle)
+modules=$(grep -E "^\s*include" settings.gradle | grep -oE "['\"][^'\"]+['\"]" | tr -d "'\"" | sed "s/^://")
+
+is_module() {
+	case $'\n'"$modules"$'\n' in
+	*$'\n'"$1"$'\n'*) return 0 ;;
+	*) return 1 ;;
+	esac
+}
+
+if [ -z "$modules" ]; then
+	echo "::error::No modules found in settings.gradle." >&2
+	exit 1
+fi
+
+for build_file in */build.gradle; do
+	folder="${build_file%/build.gradle}"
+	if ! is_module "$folder"; then
+		echo "::error::$folder has a build.gradle but is not included in settings.gradle." >&2
+		exit 1
+	fi
+done
+
 affected=""
 all=false
 root_format=false
-
-is_module() {
-	printf '%s\n' "$modules" | grep -qxF "$1"
-}
 
 if [ "${1:-}" = "--all" ]; then
 	all=true

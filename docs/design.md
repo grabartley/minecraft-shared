@@ -50,6 +50,8 @@ CI runs only what a change can affect. `.github/scripts/affected-modules.sh` lis
 - `docs/`, the root `README.md`, `LICENSE`, the root `.gitignore`, `.claude/`, `.github/CODEOWNERS` and `.github/FUNDING.yml` affect no module.
 - Any other file, such as a root Gradle file, the wrapper or a workflow, affects every module.
 
+This works because no module depends on another today; only `test-server` loads the runtime modules. When a module starts to depend on another, the script must also select the modules that depend on a changed one. `.github/scripts/affected-modules-test.sh` checks the script against a small fixture repo, and the `affected` job runs it first.
+
 The jobs that then run:
 
 | Job | Runs when |
@@ -58,10 +60,9 @@ The jobs that then run:
 | `root-format` | A Gradle file, Markdown file or `.gitignore` changed: `./gradlew :spotlessCheck` |
 | `publish-check` | A published module is affected: publishes every module to a local Maven repository and resolves it |
 | `gametests` and `server-smoke` | A runtime module or `test-server` is affected |
-| `ci` | Always. It passes only when every job that ran passed |
+| `ci` | Every run that is not cancelled. It passes only when every job that ran passed |
 
-A push to `main` is compared with the commit before it. A release runs every job. `ci` is the only check required to merge into `main`, beside one approval from a code owner.
-
+A push to `main` is compared with the commit before it. A release runs every job, because the CI workflow it calls has an `all` input that is on by default. `ci` is the only check required to merge into `main`, beside one approval from a code owner.
 
 ## Versions
 
