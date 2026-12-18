@@ -8,6 +8,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.renderer.GeoRenderer;
 
 public record RigSource(Identifier geo, Identifier texture, PieceScale scale) {
 
@@ -25,12 +26,20 @@ public record RigSource(Identifier geo, Identifier texture, PieceScale scale) {
         && MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(entity)
             instanceof GeoEntityRenderer renderer) {
       return Optional.of(
-          new RigSource(
-              renderer.getGeoModel().getModelResource(animatable),
-              renderer.getTextureLocation(animatable),
+          geo(
+              renderer,
+              animatable,
               (renderer instanceof DrawScale scaled ? scaled.drawScale(entity) : PieceScale.ONE)
                   .times(entity.getScale())));
     }
     return Optional.empty();
+  }
+
+  static <T extends GeoAnimatable> RigSource geo(
+      final GeoRenderer<T> renderer, final T animatable, final PieceScale scale) {
+    return new RigSource(
+        renderer.getGeoModel().getModelResource(animatable, renderer),
+        renderer.getTextureLocation(animatable),
+        scale);
   }
 }

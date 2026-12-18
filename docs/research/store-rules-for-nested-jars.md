@@ -24,7 +24,7 @@ Neither Modrinth nor CurseForge has a written rule about a mod nesting its own l
 
 Fabric API is hosted on both sites and nests its own modules the same way we plan to.
 
-- [fabric-api 0.116.12+1.21.1](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.116.12+1.21.1/fabric-api-0.116.12+1.21.1.jar), the version this repo uses, has 48 entries in its `fabric.mod.json` `jars` list and 48 jars in `META-INF/jars`.
+- [fabric-api 0.116.12+1.21.1](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.116.12+1.21.1/fabric-api-0.116.12+1.21.1.jar), the version this repo used when this was checked, has 48 entries in its `fabric.mod.json` `jars` list and 48 jars in `META-INF/jars`.
 - The newest 1.21.1 build, 0.116.19+1.21.1, nests 49. The extra one is `fabric-tag-api-v1`.
 
 ## Not Checked

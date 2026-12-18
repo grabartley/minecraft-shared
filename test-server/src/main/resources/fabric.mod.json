@@ -41,10 +41,10 @@
     "grahambartley_test_server.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.5",
+    "fabricloader": ">=${loaderVersion}",
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "fabric-api": "*",
+    "fabric-api": ">=${fabricVersion}",
     "grahambartley_guns": "*",
     "grahambartley_gore": "*"
   }
