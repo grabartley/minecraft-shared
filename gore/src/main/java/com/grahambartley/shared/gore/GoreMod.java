@@ -11,7 +11,7 @@ import com.grahambartley.shared.gore.particle.GoreParticles;
 import com.grahambartley.shared.gore.settings.GoreSettingsStore;
 import com.grahambartley.shared.gore.sever.BodyRuleData;
 import com.grahambartley.shared.gore.sever.BodyZoneData;
-import com.grahambartley.shared.gore.sever.Severing;
+import com.grahambartley.shared.gore.sever.Hits;
 import com.grahambartley.shared.gore.spray.Sprays;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -29,8 +29,8 @@ public final class GoreMod implements ModInitializer {
     BodyZoneData.register();
     BodyRuleData.register();
     LimbCostData.register();
-    Severing.register();
     Sprays.register();
+    Hits.register();
     WoundSearing.register();
     HandLimits.register();
     ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> BodyAdoption.onLoad(entity));

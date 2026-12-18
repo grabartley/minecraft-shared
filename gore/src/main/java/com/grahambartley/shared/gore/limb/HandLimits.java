@@ -47,6 +47,11 @@ public final class HandLimits {
     return HandRules.wields(Bodies.state(entity), item.getRegistryEntry().isIn(TWO_HANDED));
   }
 
+  public static boolean aims(final LivingEntity entity, final boolean holding, final Item weapon) {
+    return HandRules.aims(
+        holding, Bodies.state(entity), weapon.getRegistryEntry().isIn(TWO_HANDED));
+  }
+
   public static boolean armless(final LivingEntity entity) {
     return !HandRules.anyArm(Bodies.state(entity));
   }

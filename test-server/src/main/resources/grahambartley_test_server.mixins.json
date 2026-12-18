@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.grahambartley.shared.testserver.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MobGoalsAccessor",
+    "PiglinBrainInvoker"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

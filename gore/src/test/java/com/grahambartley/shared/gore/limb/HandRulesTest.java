@@ -60,6 +60,8 @@ class HandRulesTest {
     "'', true, BOW, true, true",
     "RIGHT_ARM, true, BOW, false, false",
     "RIGHT_ARM, true, CROSSBOW, false, false",
+    "LEFT_ARM, true, BOW, false, false",
+    "LEFT_ARM, true, CROSSBOW, false, false",
     "LEFT_ARM, false, BLOCK, true, true",
     "RIGHT_ARM LEFT_ARM, false, NONE, false, false",
     "RIGHT_ARM LEFT_ARM, false, EAT, false, true",
@@ -79,6 +81,31 @@ class HandRulesTest {
       final boolean uses) {
     assertEquals(wields, HandRules.wields(TestBodies.lost(lost), twoHanded));
     assertEquals(uses, HandRules.mayUse(TestBodies.lost(lost), twoHanded, action));
+  }
+
+  @ParameterizedTest(name = "lost {0}, holding {1}, two-handed {2}: aims {3}")
+  @CsvSource({
+    "'', true, true, true",
+    "'', false, true, false",
+    "LEFT_ARM, true, true, false",
+    "RIGHT_ARM, true, true, false",
+    "LEFT_ARM, true, false, true",
+    "RIGHT_ARM LEFT_ARM, true, false, false",
+    "RIGHT_LEG, true, true, true",
+    "RIGHT_LEG LEFT_LEG, true, true, false",
+    "RIGHT_LEG LEFT_LEG*, true, true, true",
+    "RIGHT_ARM*, true, true, true"
+  })
+  @DisplayName("a mob aims a held weapon only with the arms and footing to wield it")
+  void aims(final String lost, final boolean holding, final boolean twoHanded, final boolean aims) {
+    assertEquals(aims, HandRules.aims(holding, TestBodies.lost(lost), twoHanded));
+  }
+
+  @ParameterizedTest(name = "aimed {0}, aims now {1}: changes stance {2}")
+  @CsvSource({"true, true, false", "false, false, false", "true, false, true", "false, true, true"})
+  @DisplayName("a mob switches between shooting and melee only when what it can aim changes")
+  void changesStance(final boolean aimed, final boolean aims, final boolean changes) {
+    assertEquals(changes, HandRules.changesStance(aimed, aims));
   }
 
   @ParameterizedTest(name = "lost {0}, bites without arms {1}: strikes {2}")
