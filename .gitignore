@@ -33,8 +33,7 @@ replay_pid*
 .vscode/
 .gradle/
 run/
-/build/
-/tools/*/build/
+build/
 AGENTS.md
 CLAUDE.md
 TODO.md

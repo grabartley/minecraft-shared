@@ -1,0 +1,133 @@
+plugins {
+	id 'fabric-loom' version "${loom_version}" apply false
+	id 'com.diffplug.spotless' version '6.25.0'
+}
+
+def runtimeModules = ['guns', 'gore', 'config']
+def libraryVersion = gradle.startParameter.projectProperties.getOrDefault('version', "${library_version}+${minecraft_version}")
+
+ext.modIdOf = { String moduleName -> "grahambartley_${moduleName.replace('-', '_')}" }
+ext.runtimeModules = runtimeModules
+
+allprojects {
+	version = libraryVersion
+	group = maven_group
+}
+
+subprojects {
+	apply plugin: 'java'
+	apply plugin: 'checkstyle'
+	apply plugin: 'jacoco'
+	apply plugin: 'com.diffplug.spotless'
+
+	repositories {
+		mavenCentral()
+	}
+
+	java {
+		withSourcesJar()
+		toolchain {
+			languageVersion = JavaLanguageVersion.of(21)
+		}
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		it.options.release = 21
+	}
+
+	dependencies {
+		testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+		testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	}
+
+	test {
+		useJUnitPlatform()
+		testLogging {
+			events 'passed', 'skipped', 'failed'
+			exceptionFormat = 'full'
+		}
+		finalizedBy jacocoTestReport
+	}
+
+	jacoco {
+		toolVersion = '0.8.12'
+	}
+
+	jacocoTestReport {
+		dependsOn test
+		reports {
+			xml.required = true
+			html.required = true
+			csv.required = false
+		}
+	}
+
+	checkstyle {
+		toolVersion = checkstyle_version
+		configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+		maxWarnings = 0
+		maxErrors = 0
+	}
+
+	spotless {
+		java {
+			target 'src/**/*.java'
+			googleJavaFormat('1.19.2')
+			removeUnusedImports()
+			trimTrailingWhitespace()
+			endWithNewline()
+		}
+	}
+
+	tasks.named('check') {
+		dependsOn 'spotlessCheck'
+	}
+}
+
+configure(runtimeModules.collect { project(":${it}") } + project(':test-server')) {
+	apply plugin: 'fabric-loom'
+
+	def modId = modIdOf(name)
+
+	base {
+		archivesName = modId
+	}
+
+	loom {
+		splitEnvironmentSourceSets()
+
+		mods {
+			"${modId}" {
+				sourceSet sourceSets.main
+				sourceSet sourceSets.client
+			}
+		}
+	}
+
+	dependencies {
+		minecraft "com.mojang:minecraft:${minecraft_version}"
+		mappings "net.fabricmc:yarn:${yarn_mappings}:v2"
+		modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+		testImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
+	}
+
+	processResources {
+		def templateVersion = project.version
+		inputs.property 'version', templateVersion
+		inputs.property 'modId', modId
+
+		filesMatching('fabric.mod.json') {
+			expand 'version': templateVersion, 'modId': modId
+		}
+	}
+}
+
+spotless {
+	format 'misc', {
+		target '*.gradle', '*/*.gradle', '**/*.md', '**/.gitignore'
+		targetExclude '.claude/**', '**/build/**', '.gradle/**'
+		trimTrailingWhitespace()
+		indentWithTabs()
+		endWithNewline()
+	}
+}
