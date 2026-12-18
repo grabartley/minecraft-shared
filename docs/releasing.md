@@ -91,3 +91,5 @@ buildscript {
 `common` is published too, but how it reaches a mod is not decided yet. See [Plain Java Code](design.md#plain-java-code).
 
 Updating a mod to a new library version is a change to `shared_version` in that mod's repo, like any other dependency update.
+
+CI probe.
