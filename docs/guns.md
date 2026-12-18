@@ -132,7 +132,7 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `armour_share` | 1 | Share of the target's armour and toughness that counts against the shot. Armour counts in whole points, rounded down, as it does for every hit |
 | `pierces_shields` | 0 | 1 lets the shot through a raised shield |
 | `limb_chance` | 1 | Multiplier on the chance to hit a limb, passed to the `HIT` event |
-| `head_damage` | 1 | Multiplier on a shot or pellet that lands in the top quarter of the target's body |
+| `head_damage` | 1 | Multiplier on a shot or pellet that enters the target's body in its top quarter, by height. A shot that only clips the edge just above the head is a body hit |
 
 Out of range values are clamped to each stat's bounds.
 

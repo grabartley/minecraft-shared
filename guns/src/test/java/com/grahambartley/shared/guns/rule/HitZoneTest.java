@@ -1,6 +1,8 @@
 package com.grahambartley.shared.guns.rule;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -30,6 +32,32 @@ class HitZoneTest {
   }
 
   @Test
+  @DisplayName("a shot that only grazes the collision margin above the head is not a head shot")
+  void grazeIsNoHeadShot() {
+    assertFalse(HitZone.head(BODY, new Vec3d(-5, 2.2, 0), new Vec3d(5, 2.2, 0)));
+  }
+
+  @ParameterizedTest(name = "a path at height {0}: head {1}")
+  @CsvSource({"1.0, false", "1.49, false", "1.6, true", "1.95, true"})
+  @DisplayName("a path through the body is a head shot where it enters the top quarter")
+  void pathHead(final double height, final boolean head) {
+    assertEquals(head, HitZone.head(BODY, new Vec3d(-5, height, 0), new Vec3d(5, height, 0)));
+  }
+
+  @Test
+  @DisplayName("a path that misses the body is not a head shot")
+  void missIsNoHeadShot() {
+    assertFalse(HitZone.head(BODY, new Vec3d(-5, 1.9, 3), new Vec3d(5, 1.9, 3)));
+  }
+
+  @Test
+  @DisplayName("a shot from inside the body is judged where it starts")
+  void fromInside() {
+    assertTrue(HitZone.head(BODY, new Vec3d(0, 1.8, 0), new Vec3d(0, 1.8, 5)));
+    assertFalse(HitZone.head(BODY, new Vec3d(0, 0.5, 0), new Vec3d(0, 0.5, 5)));
+  }
+
+  @Test
   @DisplayName("a shot that starts inside the body lands where its path is nearest the middle")
   void startsInside() {
     final Vec3d at = HitZone.impact(BODY, new Vec3d(0, 1.8, 0), new Vec3d(0, 1.8, 0));
@@ -46,6 +74,6 @@ class HitZoneTest {
   @Test
   @DisplayName("a body with no height has no head")
   void flatBody() {
-    assertEquals(false, HitZone.head(new Box(0, 1, 0, 1, 1, 1), new Vec3d(0.5, 1, 0.5)));
+    assertFalse(HitZone.head(new Box(0, 1, 0, 1, 1, 1), new Vec3d(0.5, 1, 0.5)));
   }
 }

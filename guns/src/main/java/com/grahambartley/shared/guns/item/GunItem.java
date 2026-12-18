@@ -158,7 +158,11 @@ public class GunItem extends RangedWeaponItem {
 
   @Override
   public boolean canRepair(final ItemStack stack, final ItemStack ingredient) {
-    return shownData().gun(gun).map(spec -> spec.repairedBy(ingredient)).orElse(false);
+    return GunDefinitions.server()
+        .gun(gun)
+        .or(() -> GunDefinitions.client().gun(gun))
+        .map(spec -> spec.repairedBy(ingredient))
+        .orElse(false);
   }
 
   @Override

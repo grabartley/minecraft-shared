@@ -7,15 +7,22 @@ import net.minecraft.util.math.Vec3d;
 public final class HitZone {
 
   public static final double HEAD_SHARE = 0.25;
-  public static final double MARGIN = 0.3;
+  public static final double PROJECTILE_ENTITY_MARGIN = 0.3;
 
   private HitZone() {}
 
   public static Vec3d impact(final Box body, final Vec3d from, final Vec3d to) {
-    return body.expand(MARGIN)
+    return body.expand(PROJECTILE_ENTITY_MARGIN)
         .raycast(from, to)
         .map(point -> clamped(body, point))
         .orElseGet(() -> clamped(body, nearest(body, from, to)));
+  }
+
+  public static boolean head(final Box body, final Vec3d from, final Vec3d to) {
+    if (body.contains(from)) {
+      return head(body, from);
+    }
+    return body.raycast(from, to).map(point -> head(body, point)).orElse(false);
   }
 
   public static boolean head(final Box body, final Vec3d at) {

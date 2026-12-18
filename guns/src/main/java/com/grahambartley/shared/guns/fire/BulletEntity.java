@@ -150,17 +150,20 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
 
   @Override
   protected void onEntityHit(final EntityHitResult hit) {
-    final double travelled = hit.getPos().distanceTo(origin);
+    final Entity target = hit.getEntity();
+    final Vec3d at = volley() ? hit.getPos() : impact(target);
+    final double travelled = at.distanceTo(origin);
     if (blow < 0.0 && flight.spent(travelled)) {
       discard();
       return;
     }
-    final Entity target = hit.getEntity();
-    final Vec3d at = volley() ? hit.getPos() : impact(target);
     double damage = volley() ? blow : flight.blow(travelled);
     if (target instanceof LivingEntity living) {
       if (!volley()) {
-        damage = flight.onPart(damage, HitZone.head(living.getBoundingBox(), at));
+        damage =
+            flight.onPart(
+                damage,
+                HitZone.head(living.getBoundingBox(), getPos(), getPos().add(getVelocity())));
       }
       damage =
           ArmourRule.typed(damage, living.getArmor() > 0, flight.unarmoured(), flight.armoured());
