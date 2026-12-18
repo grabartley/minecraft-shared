@@ -7,9 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.modrinth.minotaur.ModrinthExtension;
 import com.modrinth.minotaur.dependencies.ModDependency;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import net.darkhax.curseforgegradle.TaskPublishCurseForge;
+import net.darkhax.curseforgegradle.UploadArtifact;
 import org.gradle.api.GradleException;
 import org.gradle.api.Project;
 import org.gradle.api.publish.PublishingExtension;
@@ -82,6 +86,49 @@ class StoreConventionsTest {
         curseforge.getTaskDependencies().getDependencies(curseforge).stream()
             .anyMatch(task -> task.getName().equals("remapJar")));
     assertFalse(curseforge.debugMode);
+  }
+
+  @Test
+  void theCurseforgeUploadIsDescribedFromTheMod() throws IOException {
+    Files.writeString(folder.resolve(StoreConventions.RELEASE_NOTES), "Fixed the vault door.");
+    Project project = ModProjects.applied(folder, "curseforge_project_id=123\n");
+    project.setVersion("1.2.3");
+    ModProjects.mod(project).geckolib();
+    TaskPublishCurseForge curseforge =
+        project.getTasks().named("curseforge", TaskPublishCurseForge.class).get();
+
+    curseforge.getActions().get(0).execute(curseforge);
+
+    UploadArtifact upload = curseforge.getUploadArtifacts().get(0);
+    assertEquals("Sample Mod v1.2.3", upload.displayName);
+    assertEquals(StoreConventions.DEFAULT_RELEASE_TYPE, upload.releaseType);
+    assertEquals("markdown", upload.changelogType);
+    assertEquals("Fixed the vault door.", upload.changelog);
+    assertTrue(
+        upload.gameVersions.containsAll(
+            Set.of(ModProjects.mod(project).getVersions().minecraft(), "Fabric", "Java 21")),
+        upload.gameVersions.toString());
+  }
+
+  @Test
+  void theCurseforgeUploadNeedsAProjectId() {
+    Project project = ModProjects.applied(folder);
+    TaskPublishCurseForge curseforge =
+        project.getTasks().named("curseforge", TaskPublishCurseForge.class).get();
+
+    GradleException error =
+        assertThrows(
+            GradleException.class, () -> curseforge.getActions().get(0).execute(curseforge));
+    assertTrue(error.getMessage().contains("curseforge_project_id"), error.getMessage());
+  }
+
+  @Test
+  void theStoreProjectsTaskShowsWhatTheUploadsUse() {
+    Project project = ModProjects.applied(folder, "curseforge_project_id=123\n");
+    ShowStoreProjects show =
+        project.getTasks().named("showStoreProjects", ShowStoreProjects.class).get();
+
+    assertEquals(List.of("modrinth=sample_mod", "curseforge=123"), show.lines());
   }
 
   @Test

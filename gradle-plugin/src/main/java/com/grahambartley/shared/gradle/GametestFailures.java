@@ -24,6 +24,9 @@ public final class GametestFailures {
   private GametestFailures() {}
 
   public static void main(String[] args) {
+    if (args.length != 1) {
+      throw new IllegalArgumentException("Usage: GametestFailures <gametest report>");
+    }
     lines(Path.of(args[0])).forEach(System.out::println);
   }
 

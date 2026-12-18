@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gradle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -90,5 +91,13 @@ class GametestFailuresTest {
   @DisplayName("a message is folded onto one line with percent signs escaped for Actions")
   void foldsTheMessage(final String message, final String line) {
     assertEquals(line, GametestFailures.oneLine(message));
+  }
+
+  @Test
+  @DisplayName("run with no report path, it says how to call it")
+  void mainNeedsTheReportPath() {
+    IllegalArgumentException error =
+        assertThrows(IllegalArgumentException.class, () -> GametestFailures.main(new String[0]));
+    assertTrue(error.getMessage().startsWith("Usage:"), error.getMessage());
   }
 }

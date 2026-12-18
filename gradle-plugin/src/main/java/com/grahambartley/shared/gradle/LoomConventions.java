@@ -102,7 +102,7 @@ final class LoomConventions {
     Path world = project.file(GAMETEST_DIR).toPath().resolve("world");
     project
         .getTasks()
-        .matching(task -> task.getName().equals("runGametest"))
+        .named(name -> name.equals("runGametest"))
         .configureEach(
             task -> {
               task.getTimeout().set(GAMETEST_TIMEOUT);

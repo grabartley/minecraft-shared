@@ -10,12 +10,16 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.fabricmc.loom.api.LoomGradleExtensionAPI;
 import net.fabricmc.loom.configuration.ide.RunConfigSettings;
 import org.gradle.api.Project;
+import org.gradle.api.Task;
+import org.gradle.api.internal.project.ProjectInternal;
 import org.gradle.api.tasks.SourceSetContainer;
+import org.gradle.language.jvm.tasks.ProcessResources;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -99,6 +103,42 @@ class LoomConventionsTest {
     project.getPluginManager().apply(ModPlugin.class);
 
     assertNotNull(loom(project).getRuns().findByName("datagen"));
+  }
+
+  @Test
+  void runGametestStopsAfterFifteenMinutesAndStartsFromAFreshWorld() throws IOException {
+    Project project = ModProjects.applied(folder);
+    ((ProjectInternal) project).evaluate();
+    Task runGametest = project.getTasks().getByName("runGametest");
+    Path leftover = folder.resolve(LoomConventions.GAMETEST_DIR).resolve("world/region/r.0.0.mca");
+    Files.createDirectories(leftover.getParent());
+    Files.writeString(leftover, "old world");
+
+    runGametest.getActions().get(0).execute(runGametest);
+
+    assertEquals(LoomConventions.GAMETEST_TIMEOUT, runGametest.getTimeout().get());
+    assertFalse(Files.exists(leftover.getParent().getParent()));
+  }
+
+  @Test
+  void fabricModJsonGetsTheVersions() {
+    Project project = ModProjects.applied(folder);
+    project.setVersion("1.2.3");
+    SharedVersions versions = SharedVersions.load();
+
+    Map<String, Object> values =
+        project
+            .getTasks()
+            .named("processResources", ProcessResources.class)
+            .get()
+            .getInputs()
+            .getProperties();
+
+    assertEquals("1.2.3", values.get("version"));
+    assertEquals(versions.minecraft(), values.get("minecraftVersion"));
+    assertEquals(versions.loader(), values.get("loaderVersion"));
+    assertEquals(versions.fabricApi(), values.get("fabricVersion"));
+    assertEquals(versions.geckolib(), values.get("geckolibVersion"));
   }
 
   @Test

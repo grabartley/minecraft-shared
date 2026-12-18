@@ -1,8 +1,11 @@
 package com.grahambartley.shared.gradle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.gradle.api.JavaVersion;
@@ -11,6 +14,7 @@ import org.gradle.api.artifacts.repositories.MavenArtifactRepository;
 import org.gradle.api.plugins.BasePluginExtension;
 import org.gradle.api.plugins.JavaPluginExtension;
 import org.gradle.api.tasks.compile.JavaCompile;
+import org.gradle.jvm.tasks.Jar;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -52,8 +56,7 @@ class ProjectConventionsTest {
         project.getRepositories().withType(MavenArtifactRepository.class).stream()
             .map(MavenArtifactRepository::getUrl)
             .toList();
-    assertEquals(
-        true,
+    assertTrue(
         urls.containsAll(
             List.of(
                 URI.create(ProjectConventions.SHARED_MAVEN),
@@ -83,7 +86,18 @@ class ProjectConventionsTest {
   void aSourcesJarIsBuilt() {
     Project project = ModProjects.applied(folder);
 
-    assertEquals(true, project.getTasks().getNames().contains("sourcesJar"));
+    assertTrue(project.getTasks().getNames().contains("sourcesJar"));
+  }
+
+  @Test
+  void theLicenseShipsInTheJarUnderTheModsName() throws IOException {
+    Files.writeString(folder.resolve("LICENSE"), "MIT License");
+    Project project = ModProjects.applied(folder);
+    Jar jar = project.getTasks().named("jar", Jar.class).get();
+
+    assertTrue(
+        jar.getSource().getFiles().contains(folder.resolve("LICENSE").toRealPath().toFile()));
+    assertEquals("sample_mod", jar.getInputs().getProperties().get("archivesName"));
   }
 
   private static String archivesName(Project project) {

@@ -15,10 +15,6 @@ on:
         description: "The mod id in fabric.mod.json"
         required: true
         type: string
-      modrinth-project:
-        description: "The Modrinth project slug or id, when it is not the mod id"
-        type: string
-        default: ""
       curseforge:
         description: "Also upload to CurseForge, using curseforge_project_id from gradle.properties"
         type: boolean
@@ -46,7 +42,6 @@ on:
 env:
   PROJECT_DIR: ${{ inputs.project-dir }}
   PREPARE: ${{ inputs.prepare }}
-  MODRINTH_PROJECT: ${{ inputs.modrinth-project || inputs.mod-id }}
 
 jobs:
   publishing-settings:
@@ -73,7 +68,7 @@ jobs:
             *) echo "::error::release-type must be alpha, beta or stable, not '${RELEASE_TYPE}'."; exit 1 ;;
           esac
 
-      - name: Check publishing settings
+      - name: Check the store tokens
         if: ${{ !inputs.dry-run }}
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
@@ -91,14 +86,6 @@ jobs:
               echo "::error::Set the CURSEFORGE_TOKEN repo secret."
               exit 1
             fi
-            if ! grep -Eq '^curseforge_project_id=[0-9]+$' "$PROJECT_DIR/gradle.properties"; then
-              echo "::error::Set curseforge_project_id in gradle.properties to the numeric CurseForge project ID."
-              exit 1
-            fi
-          fi
-          if ! curl -fsS -o /dev/null -H "Authorization: $MODRINTH_TOKEN" "https://api.modrinth.com/v2/project/${MODRINTH_PROJECT}"; then
-            echo "::error::The ${MODRINTH_PROJECT} project is not on Modrinth, or MODRINTH_TOKEN cannot read it."
-            exit 1
           fi
 
   release:
@@ -129,6 +116,27 @@ jobs:
       - name: Prepare the build
         if: inputs.prepare != ''
         run: bash -c "$PREPARE"
+
+      - name: Check the store projects
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE: ${{ inputs.curseforge }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          set -euo pipefail
+
+          PROJECTS=$(./gradlew -p "$PROJECT_DIR" -q showStoreProjects)
+          echo "$PROJECTS"
+          MODRINTH_PROJECT=$(echo "$PROJECTS" | sed -n 's/^modrinth=//p')
+          CURSEFORGE_PROJECT=$(echo "$PROJECTS" | sed -n 's/^curseforge=//p')
+          if [ "$CURSEFORGE" = "true" ] && [ -z "$CURSEFORGE_PROJECT" ]; then
+            echo "::error::Set curseforge_project_id in gradle.properties to the numeric CurseForge project ID."
+            exit 1
+          fi
+          if [ "$DRY_RUN" != "true" ] && ! curl -fsS -o /dev/null -H "Authorization: $MODRINTH_TOKEN" "https://api.modrinth.com/v2/project/${MODRINTH_PROJECT}"; then
+            echo "::error::The ${MODRINTH_PROJECT} project is not on Modrinth, or MODRINTH_TOKEN cannot read it."
+            exit 1
+          fi
 
       - name: Compute next version
         id: semver
@@ -228,7 +236,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Publish to Modrinth
-        run: ./gradlew -p "$PROJECT_DIR" modrinth -Pversion=${{ steps.semver.outputs.new_version }} -Pmodrinth_project="$MODRINTH_PROJECT"
+        run: ./gradlew -p "$PROJECT_DIR" modrinth -Pversion=${{ steps.semver.outputs.new_version }}
         env:
           MODRINTH_TOKEN: ${{ inputs.dry-run && 'dry-run' || secrets.MODRINTH_TOKEN }}
           MOD_RELEASE_TYPE: ${{ steps.release_meta.outputs.store_type }}

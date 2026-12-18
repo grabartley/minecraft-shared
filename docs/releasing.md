@@ -136,6 +136,7 @@ The plugin reads the mod id and name from `src/main/resources/fabric.mod.json`, 
 - Spotless, Checkstyle with the no-comments rule, and JaCoCo.
 - `check` runs Spotless, Checkstyle, the unit tests, `clientTest`, `verifyMainSourceSideSafety`, which fails if `main` names a client class, and `verifyNoBundledMods`, which fails if the jar nests Mod Menu, JEI, EMI, REI or GeckoLib. It does not run the gametests.
 - `showGametestFailures` prints each failed gametest as a GitHub annotation.
+- `showStoreProjects` prints the Modrinth and CurseForge projects the uploads use.
 - `modrinth` and `curseforge` upload the remapped jar, with `fabric-api`, GeckoLib when the mod uses `geckolib()`, and any `requiredMods` as required and `optionalMods` as optional. They read `MODRINTH_TOKEN`, `CURSEFORGE_TOKEN`, `MOD_RELEASE_TYPE` and `release-notes.md`. `MOD_PUBLISH_DRY_RUN=true` checks an upload without sending it.
 
 The mod's `gradle.properties` holds `mod_version` and `maven_group`, and can set `archives_base_name` when the jar is not named after the mod id, `modrinth_project` when the Modrinth project is not named after the mod id, and `curseforge_project_id`.
@@ -147,11 +148,12 @@ The `mod` block adds to what the plugin already sets, so a mod lists only its ow
 | `geckolib()` | | GeckoLib as a dependency and a required store dependency. |
 | `requiredMods` | `fabric-api` | Other mods players must install. |
 | `optionalMods` | | Mods that work with this one but are not needed. |
+| `curseforgeSlugs` | `patchouli` is `patchouli-fabric` and `rei` is `roughly-enough-items` | CurseForge names for mods whose Modrinth id differs, as `curseforgeSlugs.put 'modrinth-id', 'curseforge-slug'`. |
 | `clientOnlyReferences` | `net.minecraft.client.` | Its own client packages that `main` must not name. |
 | `neverBundledPackages` | Mod Menu, JEI, EMI, REI and GeckoLib packages | Other packages the jar must not nest. |
 | `neverBundledModIds` | `modmenu`, `jei`, `emi`, `roughlyenoughitems`, `geckolib` | Other mod ids the jar must not nest. |
 
-When `fabric.mod.json` has a `fabric-datagen` entrypoint, the plugin sets up data generation on the server side, writing to `src/main/generated`. Commit that folder and ignore `src/main/generated/.cache/`, which changes on every run. Anything else stays in the mod's own `build.gradle`, such as an extra run.
+When `fabric.mod.json` has a `fabric-datagen` entrypoint, the plugin sets up data generation on the server side, writing to `src/main/generated`. Commit that folder and ignore `src/main/generated/.cache/`, which changes on every run. Anything else stays in the mod's own `build.gradle`. For example, a mod that formats Java outside `src` sets `spotless.java.target` itself, and a mod whose gametests need more memory adds `loom.runs.gametest.jvmArguments.add '-Xmx3g'`.
 
 ## Mod Workflows
 
@@ -170,20 +172,21 @@ A mod's CI and release run the reusable workflows in this repo, so every mod che
 | `gametests` | `true` | Runs `runGametest`. |
 | `server-smoke` | `true` | Boots a dedicated server with the mod. |
 
-[examples/mod-cicd.yml](examples/mod-cicd.yml) is a mod's `.github/workflows/cicd.yml`. It runs `mod-ci.yml` first and releases only when that passes. The calling job must grant `contents`, `issues` and `pull-requests` write, as the example does, because the release tags the commit, creates the GitHub release and fills the milestone.
+[examples/mod-cicd.yml](examples/mod-cicd.yml) is a mod's `.github/workflows/cicd.yml`. It runs `mod-ci.yml` first and releases only when that passes. The calling job must grant `contents` and `issues` write and `pull-requests` read, as the example does, because the release tags the commit, creates the GitHub release, reads the merged pull requests and fills the milestone.
 
-`mod-release.yml` checks the store settings, takes the next `v<major>.<minor>.<patch>` from the GitHub releases, builds the jar, tags the commit, creates the GitHub release, uploads to Modrinth and CurseForge, and puts the closed issues into a milestone. It needs the `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN` secrets. Its inputs:
+`mod-release.yml` checks the store settings, takes the next `v<major>.<minor>.<patch>` from the GitHub releases, builds the jar, tags the commit, creates the GitHub release, uploads to Modrinth and CurseForge, and puts the closed issues into a milestone. It needs the `MODRINTH_TOKEN` secret, and `CURSEFORGE_TOKEN` when `curseforge` is on. It reads both store projects from the plugin with `showStoreProjects`, so they come only from `gradle.properties`. Its inputs:
 
 | Input | Default | What it does |
 | --- | --- | --- |
 | `bump` | | `patch`, `minor` or `major`. |
 | `release-type` | | `alpha`, `beta` or `stable`. |
 | `mod-id` | | The mod id in `fabric.mod.json`. |
-| `modrinth-project` | the mod id | The Modrinth project, when it is not named after the mod id. |
 | `curseforge` | `true` | Set `false` for a mod that is not on CurseForge. |
 | `project-dir` | `.` | As in `mod-ci.yml`. |
 | `prepare` | | As in `mod-ci.yml`. |
 | `dry-run` | `false` | Builds and checks the Modrinth upload, but tags, releases and uploads nothing. CurseForge is skipped, because its dry run still needs a real token. |
+
+Both workflows also take an optional `GRADLE_ENCRYPTION_KEY` secret, which encrypts the Gradle cache that GitHub Actions saves between runs.
 
 The CI of this repo runs both workflows on `gradle-plugin/test-mod`, a small mod that applies only the plugin, whenever the plugin or a workflow changes. To build it by hand, publish the plugin first:
 

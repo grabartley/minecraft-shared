@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.shared.gradle.StoreDependencies.Dependency;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class StoreDependenciesTest {
@@ -48,5 +49,21 @@ class StoreDependenciesTest {
 
     assertEquals(List.of("fabric-api", "trinkets"), StoreDependencies.ids(dependencies, true));
     assertEquals(List.of("modmenu"), StoreDependencies.ids(dependencies, false));
+  }
+
+  @Test
+  void curseforgeUsesItsOwnNameForAModWhereTheStoresDiffer() {
+    assertEquals(
+        List.of("fabric-api", "patchouli-fabric", "roughly-enough-items", "trinkets"),
+        StoreDependencies.onCurseforge(
+            List.of("fabric-api", "patchouli", "rei", "trinkets"), Map.of()));
+  }
+
+  @Test
+  void aModCanNameMoreCurseforgeSlugsAndOverrideTheSharedOnes() {
+    assertEquals(
+        List.of("my-lib-fabric", "rei-custom"),
+        StoreDependencies.onCurseforge(
+            List.of("my-lib", "rei"), Map.of("my-lib", "my-lib-fabric", "rei", "rei-custom")));
   }
 }

@@ -5,10 +5,12 @@ import com.modrinth.minotaur.dependencies.Dependency;
 import com.modrinth.minotaur.dependencies.DependencyType;
 import com.modrinth.minotaur.dependencies.ModDependency;
 import java.util.List;
+import java.util.Map;
 import net.darkhax.curseforgegradle.TaskPublishCurseForge;
 import net.darkhax.curseforgegradle.UploadArtifact;
 import org.gradle.api.GradleException;
 import org.gradle.api.Project;
+import org.gradle.api.file.RegularFile;
 import org.gradle.api.plugins.BasePluginExtension;
 import org.gradle.api.provider.Provider;
 import org.gradle.api.publish.PublishingExtension;
@@ -57,6 +59,8 @@ final class StoreConventions {
                 (lists, usesGeckolib) ->
                     StoreDependencies.of(usesGeckolib, lists.get(0), lists.get(1)));
     Provider<String> curseforgeId = mod.getCurseforgeProject().orElse("");
+    Provider<Map<String, String>> curseforgeSlugs = mod.getCurseforgeSlugs();
+    Provider<RegularFile> jarFile = remapJar.flatMap(AbstractArchiveTask::getArchiveFile);
     String minecraft = mod.getVersions().minecraft();
     String name = mod.getName();
     Provider<String> displayName = project.provider(() -> name + " v" + project.getVersion());
@@ -89,6 +93,26 @@ final class StoreConventions {
     modrinth.getChangelog().set(changelog);
     modrinth.getDebugMode().set(dryRun);
     modrinth.getDependencies().addAll(dependencies.map(StoreConventions::modrinthDependencies));
+    project
+        .getTasks()
+        .named("modrinth")
+        .configure(
+            task ->
+                task.notCompatibleWithConfigurationCache(
+                    "Minotaur reads Task.project while it uploads"));
+
+    project
+        .getTasks()
+        .register(
+            "showStoreProjects",
+            ShowStoreProjects.class,
+            task -> {
+              task.setGroup("publishing");
+              task.setDescription(
+                  "Prints the Modrinth and CurseForge projects the mod uploads to.");
+              task.getModrinthProject().set(mod.getModrinthProject());
+              task.getCurseforgeProject().set(curseforgeId);
+            });
 
     project
         .getTasks()
@@ -103,9 +127,10 @@ final class StoreConventions {
                   project.getProviders().environmentVariable("CURSEFORGE_TOKEN").getOrNull();
               task.debugMode = dryRun.get();
               task.doFirst(
-                  unused -> {
+                  action -> {
                     UploadArtifact file =
-                        task.upload(curseforgeProject(curseforgeId.get()), remapJar);
+                        ((TaskPublishCurseForge) action)
+                            .upload(curseforgeProject(curseforgeId.get()), jarFile);
                     file.displayName = displayName.get();
                     file.releaseType = releaseType.get();
                     file.changelogType = "markdown";
@@ -114,8 +139,13 @@ final class StoreConventions {
                     file.addModLoader("Fabric");
                     file.addJavaVersion("Java " + ProjectConventions.JAVA_RELEASE);
                     file.addEnvironment("Client", "Server");
-                    List<String> required = StoreDependencies.ids(dependencies.get(), true);
-                    List<String> optional = StoreDependencies.ids(dependencies.get(), false);
+                    List<String> required =
+                        StoreDependencies.onCurseforge(
+                            StoreDependencies.ids(dependencies.get(), true), curseforgeSlugs.get());
+                    List<String> optional =
+                        StoreDependencies.onCurseforge(
+                            StoreDependencies.ids(dependencies.get(), false),
+                            curseforgeSlugs.get());
                     file.addRequirement(required.toArray());
                     if (!optional.isEmpty()) {
                       file.addOptional(optional.toArray());

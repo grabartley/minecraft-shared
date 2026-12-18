@@ -1,14 +1,18 @@
 package com.grahambartley.shared.gradle;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 final class StoreDependencies {
 
   static final String FABRIC_API = "fabric-api";
   static final String GECKOLIB = "geckolib";
+  static final Map<String, String> CURSEFORGE_SLUGS =
+      Map.of("patchouli", "patchouli-fabric", "rei", "roughly-enough-items");
 
   record Dependency(String id, boolean required) {}
 
@@ -35,5 +39,11 @@ final class StoreDependencies {
         .filter(dependency -> dependency.required() == required)
         .map(Dependency::id)
         .toList();
+  }
+
+  static List<String> onCurseforge(List<String> ids, Map<String, String> extraSlugs) {
+    Map<String, String> slugs = new HashMap<>(CURSEFORGE_SLUGS);
+    slugs.putAll(extraSlugs);
+    return ids.stream().map(id -> slugs.getOrDefault(id, id)).toList();
   }
 }

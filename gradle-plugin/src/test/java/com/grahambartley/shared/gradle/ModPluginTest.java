@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import org.gradle.api.Project;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -48,6 +49,7 @@ class ModPluginTest {
     assertFalse(mod.getUsesGeckolib().get());
     assertEquals(List.of(), mod.getRequiredMods().get());
     assertEquals(List.of(), mod.getOptionalMods().get());
+    assertEquals(Map.of(), mod.getCurseforgeSlugs().get());
     assertEquals(List.of(), mod.getClientOnlyReferences().get());
     assertEquals(List.of(), mod.getNeverBundledPackages().get());
     assertEquals(List.of(), mod.getNeverBundledModIds().get());

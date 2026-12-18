@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gradle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
@@ -33,7 +34,7 @@ class CheckConventionsTest {
                 "verifyNoBundledMods",
                 "clientTest")),
         dependencies.toString());
-    assertTrue(!dependencies.contains("runGametest"), dependencies.toString());
+    assertFalse(dependencies.contains("runGametest"), dependencies.toString());
   }
 
   @Test

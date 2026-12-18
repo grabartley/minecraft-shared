@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gradle;
 
 import java.util.List;
+import java.util.Map;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 
@@ -14,13 +15,10 @@ public class ModPlugin implements Plugin<Project> {
     SharedVersions versions = SharedVersions.load();
     ModExtension mod =
         project.getExtensions().create(ModExtension.NAME, ModExtension.class, modJson, versions);
-    mod.getModrinthProject()
-        .convention(project.getProviders().gradleProperty("modrinth_project").orElse(modJson.id()));
-    mod.getCurseforgeProject()
-        .convention(project.getProviders().gradleProperty("curseforge_project_id"));
     mod.getUsesGeckolib().convention(false);
     mod.getRequiredMods().convention(List.of());
     mod.getOptionalMods().convention(List.of());
+    mod.getCurseforgeSlugs().convention(Map.of());
     mod.getClientOnlyReferences().convention(List.of());
     mod.getNeverBundledPackages().convention(List.of());
     mod.getNeverBundledModIds().convention(List.of());

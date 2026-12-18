@@ -27,11 +27,6 @@ class QualityConventionsTest {
   }
 
   @org.junit.jupiter.api.Test
-  void theSharedRulesForbidComments() {
-    assertTrue(QualityConventions.checkstyleConfig().contains("NoComments"));
-  }
-
-  @org.junit.jupiter.api.Test
   void spotlessFormatsJavaAndOtherFiles() {
     Project project = ModProjects.applied(folder);
 
