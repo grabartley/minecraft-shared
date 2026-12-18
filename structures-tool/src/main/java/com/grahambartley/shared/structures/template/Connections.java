@@ -35,6 +35,9 @@ public final class Connections {
   }
 
   public static Connections withPartialBlocks(final String... nameParts) {
+    if (Arrays.stream(nameParts).anyMatch(String::isBlank)) {
+      throw new IllegalArgumentException("A partial block name part cannot be blank");
+    }
     final String extra =
         Arrays.stream(nameParts)
             .map(part -> "|" + Pattern.quote(part))
@@ -69,7 +72,7 @@ public final class Connections {
     }
   }
 
-  public boolean connects(final String block, final String neighbour) {
+  boolean connects(final String block, final String neighbour) {
     if (neighbour == null || neighbour.equals(AIR)) {
       return false;
     }
@@ -86,7 +89,7 @@ public final class Connections {
     return CONNECTS.matcher(other).find() && !other.endsWith("_fence") || solidFull(neighbour);
   }
 
-  public boolean solidFull(final String state) {
+  boolean solidFull(final String state) {
     if (state == null) {
       return false;
     }

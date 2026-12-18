@@ -152,8 +152,11 @@ public final class Template {
   }
 
   public void embed(final Template inner, final int dx, final int dy, final int dz) {
-    inner.cells.forEach((pos, state) -> cells.put(pos.offset(dx, dy, dz), state));
-    inner.blockData.forEach((pos, data) -> blockData.put(pos.offset(dx, dy, dz), data));
+    inner.cells.forEach(
+        (pos, state) -> {
+          final Pos to = pos.offset(dx, dy, dz);
+          set(to.x(), to.y(), to.z(), state, inner.blockData.get(pos));
+        });
     inner.fixtures.forEach(f -> fixtures.add(f.moved(f.pos().offset(dx, dy, dz))));
     inner.exemptions.forEach(e -> exemptions.add(e.moved(dx, dy, dz)));
     translationKeys.addAll(inner.translationKeys);

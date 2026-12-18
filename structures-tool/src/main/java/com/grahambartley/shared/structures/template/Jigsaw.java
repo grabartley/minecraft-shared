@@ -11,6 +11,13 @@ public record Jigsaw(
     String joint,
     int priority) {
 
+  public Jigsaw {
+    if (!Facing.STEP.containsKey(facing) || !Facing.STEP.containsKey(top)) {
+      throw new IllegalArgumentException(
+          "Jigsaw " + name + " faces " + facing + " with top " + top + ", not a direction");
+    }
+  }
+
   public String orientation() {
     return facing.equals("up") || facing.equals("down") ? facing + "_" + top : facing + "_up";
   }

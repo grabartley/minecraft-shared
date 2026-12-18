@@ -49,7 +49,7 @@ public final class TemplateSaver {
     }
   }
 
-  public static Map<String, Object> rootTag(final Template template) {
+  static Map<String, Object> rootTag(final Template template) {
     final List<Map<String, Object>> palette = new ArrayList<>();
     final Map<String, Integer> ids = new HashMap<>();
     final List<Map<String, Object>> blocks = new ArrayList<>();

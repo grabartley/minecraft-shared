@@ -1,6 +1,7 @@
 package com.grahambartley.shared.structures.template;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -48,5 +49,23 @@ class JigsawTest {
     assertEquals(
         orientation,
         new Jigsaw(new Pos(0, 0, 0), facing, top, "a", "b", "p", "f", "aligned", 0).orientation());
+  }
+
+  @ParameterizedTest(name = "facing {0}, top {1}")
+  @CsvSource({"up_north, north", "north, sideways", "'', north"})
+  void facesAndTopsMustBeDirections(final String facing, final String top) {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new Jigsaw(
+                new Pos(0, 0, 0),
+                facing,
+                top,
+                "md:a",
+                "md:b",
+                "md:p",
+                "minecraft:air",
+                "aligned",
+                0));
   }
 }

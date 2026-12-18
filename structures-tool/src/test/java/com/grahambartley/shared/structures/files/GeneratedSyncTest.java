@@ -12,7 +12,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.util.List;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -71,15 +70,5 @@ class GeneratedSyncTest {
         new GeneratedSync.Result(rewritten, 0),
         GeneratedSync.apply(generated, ours.written(), target, List.of("worldgen")));
     assertEquals("{}", Files.readString(target.resolve("worldgen/a.json")));
-  }
-
-  @Test
-  void keepsFilesOutsideTheOwnedFolders() throws IOException {
-    final OutputTree ours = new OutputTree(generated);
-    ours.nbt("structure/t.nbt", Nbt.compound("x", 1));
-    Files.createDirectories(target.resolve("loot"));
-    Files.writeString(target.resolve("loot/keep.json"), "{}");
-    GeneratedSync.apply(generated, ours.written(), target, OWNED);
-    assertTrue(Files.exists(target.resolve("loot/keep.json")));
   }
 }

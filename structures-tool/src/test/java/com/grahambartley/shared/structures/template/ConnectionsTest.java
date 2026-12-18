@@ -1,10 +1,13 @@
 package com.grahambartley.shared.structures.template;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ConnectionsTest {
 
@@ -134,7 +137,7 @@ class ConnectionsTest {
 
   @Test
   void nothingIsAFullCubeWhenThereIsNoState() {
-    assertEquals(false, VANILLA.solidFull(null));
+    assertFalse(VANILLA.solidFull(null));
   }
 
   @ParameterizedTest
@@ -155,6 +158,13 @@ class ConnectionsTest {
 
   @Test
   void nothingConnectsToAMissingNeighbour() {
-    assertEquals(false, VANILLA.connects("minecraft:oak_fence", null));
+    assertFalse(VANILLA.connects("minecraft:oak_fence", null));
+  }
+
+  @ParameterizedTest(name = "part \"{0}\"")
+  @ValueSource(strings = {"", " "})
+  void refusesABlankPartialBlockName(final String part) {
+    assertThrows(
+        IllegalArgumentException.class, () -> Connections.withPartialBlocks("coffin", part));
   }
 }

@@ -109,10 +109,13 @@ class GeneratedFilesTest {
   }
 
   @ParameterizedTest(name = "{0} generated, {1} rewritten, {2} deleted")
-  @CsvSource({"0, 0, 0", "12, 3, 1"})
-  void summarySaysWhatChanged(final int generated, final int rewritten, final int deleted) {
+  @CsvSource({
+    "0, 0, 0, 'Generated 0 files, rewrote 0 and deleted 0.'",
+    "12, 3, 1, 'Generated 12 files, rewrote 3 and deleted 1.'"
+  })
+  void summarySaysWhatChanged(
+      final int generated, final int rewritten, final int deleted, final String summary) {
     assertEquals(
-        "Generated " + generated + " files, rewrote " + rewritten + " and deleted " + deleted + ".",
-        GeneratedFiles.summary(generated, new GeneratedSync.Result(rewritten, deleted)));
+        summary, GeneratedFiles.summary(generated, new GeneratedSync.Result(rewritten, deleted)));
   }
 }

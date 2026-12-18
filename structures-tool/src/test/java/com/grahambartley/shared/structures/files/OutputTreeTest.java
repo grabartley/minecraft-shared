@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -74,5 +75,13 @@ class OutputTreeTest {
     tree.json(files[0], "{}");
     tree.nbt(files[1], Nbt.compound());
     assertEquals(Set.of(files), tree.written());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(strings = {"b.nbt a.nbt", "z/y.json a/b.nbt m.json"})
+  void listsWhatItWroteInPathOrder(final String paths) {
+    final OutputTree tree = new OutputTree(root);
+    Arrays.stream(paths.split(" ")).forEach(path -> tree.json(path, "{}"));
+    assertEquals(Arrays.stream(paths.split(" ")).sorted().toList(), List.copyOf(tree.written()));
   }
 }

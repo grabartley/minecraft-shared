@@ -62,4 +62,10 @@ class BlockStateTest {
   void fullAddsANamespaceOnlyWhenMissing(final String state, final String full) {
     assertEquals(full, BlockState.full(state));
   }
+
+  @Test
+  void withPropsNeedsAValueForEveryProperty() {
+    assertThrows(
+        IllegalArgumentException.class, () -> BlockState.withProps("minecraft:oak_door", "half"));
+  }
 }

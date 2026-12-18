@@ -6,15 +6,28 @@ It is a build module. It runs only in the mod's generator, never in the game, an
 
 ## Adding It To A Mod
 
-The mod's generator lives in its own Gradle project, such as `tools/structures`. That project, not the mod, depends on the module:
+The mod's generator lives in its own Gradle project, such as `tools/structures`. That project, not the mod, depends on the module. The plugin adds the Minecraft Shared repository only to the mod's own project, so the generator's project adds it too:
 
 ```groovy
+repositories {
+	maven {
+		name = 'Minecraft Shared'
+		url = 'https://grabartley.github.io/minecraft-shared'
+		content {
+			includeGroup 'com.grahambartley.shared'
+		}
+	}
+	mavenCentral()
+}
+
 dependencies {
 	implementation "com.grahambartley.shared:structures-tool:${shared_version}"
 }
 ```
 
-The module brings Gson with it. Nothing else in the mod changes.
+The module brings Gson with it from Maven Central. The mod's own build and jar do not change.
+
+The JSON and NBT classes use no Minecraft classes, but they live here rather than in `common` because only build tools use them, and nothing in this module ends up in a jar.
 
 ## What Is In It
 
@@ -31,7 +44,7 @@ A `Template` is a box of block states with a namespace and a path, for example `
 
 Block states are strings, such as `minecraft:oak_stairs[facing=north]`. `BlockState.full` adds the `minecraft:` namespace when a state has none.
 
-`set`, `fill`, `replace`, `air`, `carve`, `shell` and `clearFrom` change blocks. `embed` copies another template in at an offset, with its block data, fixtures, exemptions and translation keys, but not its jigsaws or entities.
+`set`, `fill`, `replace`, `air`, `carve`, `shell` and `clearFrom` change blocks. `embed` copies another template in at an offset, with its fixtures, exemptions and translation keys, but not its jigsaws or entities. Each cell goes in as `set` places it, so a cell outside the template fails, and a cell keeps no block data the inner template does not give it.
 
 ### Jigsaws
 
@@ -74,12 +87,19 @@ NBT files count as the same when their contents match after unzipping, so a diff
 
 HeistCraft and Nightborn each have their own copy of this code under `tools/`. Moving one onto the module is separate work in that mod's repo:
 
-1. Add the dependency above to the generator's project and delete the mod's copies of the classes in [What Is In It](#what-is-in-it).
-2. Create templates with the mod's namespace, and create one `TemplateSaver` with the mod's partial blocks.
-3. Give each fixture the block text it must keep. The mod's map from fixture kind to block stays in the mod.
-4. Replace the mod's write and check runner with `GeneratedFiles`.
-5. Run the generator's write task and commit what changes.
+1. Add the repository and dependency above to the generator's project and delete the mod's copies of the classes in [What Is In It](#what-is-in-it). HeistCraft's `tools/door-model` also uses the JSON classes from `tools/common`, so it moves to the module in the same change, or `tools/common` stays until it does.
+2. Make the code changes in the table below.
+3. Replace the mod's write and check runner with `GeneratedFiles`.
+4. Run the generator's write task and commit what changes.
 
-For HeistCraft, step 5 rewrites 4 files, the `hall_a` and `hall_b` templates of the customs house in `cold` and `temperate`. Their jigsaws' final states gain the `minecraft:` namespace. Nothing changes in game. Nightborn's files do not change.
+| Mod code | Module code |
+| --- | --- |
+| `new Template(path, x, y, z)` | `new Template(namespace, path, x, y, z)` |
+| HeistCraft's `Template.EMPTY_POOL` | `Template.EMPTY` |
+| HeistCraft's `loreKeys()` and `addLoreKeys(...)` | `translationKeys()` and `addTranslationKeys(...)` |
+| HeistCraft's `Fixture.at(kind, pos)` and `Fixture(kind, pos, facing, metal, width, height)` | `Fixture.at(kind, pos, block)` and `Fixture(kind, pos, block, facing, material, width, height)`. The mod's map from fixture kind to block stays in the mod |
+| Static `Connections.connect(t)` | `connections.connect(t)` on the mod's own `Connections.withPartialBlocks(...)` |
+| Static `TemplateSaver.save(t, out)` | `saver.save(t, out)` on one `new TemplateSaver(connections)` |
+| Nightborn's `jigsaw(x, y, z, orientation, name, target, pool, finalState, joint)` | `jigsaw(x, y, z, facing, name, target, pool, finalState, joint, top, 0)`. Nightborn's `up_north` is facing `up` with top `north`, and `east_up` is facing `east` |
 
-Nightborn's jigsaws took an orientation string. Here a jigsaw takes a facing and a top instead: Nightborn's `up_north` is facing `up` with top `north`.
+For HeistCraft, step 4 rewrites 4 files, the `hall_a` and `hall_b` templates of the customs house in `cold` and `temperate`. Their jigsaws' final states gain the `minecraft:` namespace. Nothing changes in game. Nightborn's files do not change.

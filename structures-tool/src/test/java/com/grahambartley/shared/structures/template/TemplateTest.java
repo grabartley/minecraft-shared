@@ -188,14 +188,15 @@ class TemplateTest {
 
   @ParameterizedTest(name = "facing {0}, top {1}, joint {3}, pool {2}")
   @CsvSource({
-    "east, north, md:pool_a, rollable, 2, east_up",
-    "up, north, other:pool_b, aligned, 0, up_north",
-    "down, west, pool_c, aligned, 1, down_west"
+    "east, north, md:pool_a, md:pool_a, rollable, 2, east_up",
+    "up, north, other:pool_b, other:pool_b, aligned, 0, up_north",
+    "down, west, pool_c, md:pool_c, aligned, 1, down_west"
   })
   void aJigsawCarriesItsWholeConnection(
       final String facing,
       final String top,
       final String pool,
+      final String savedPool,
       final String joint,
       final int priority,
       final String orientation) {
@@ -204,37 +205,41 @@ class TemplateTest {
     final Map<String, Object> data = t.blockData().get(new Pos(0, 0, 0));
     assertEquals("md:here", data.get("name"));
     assertEquals("other:there", data.get("target"));
-    assertEquals(t.qualify(pool), data.get("pool"));
+    assertEquals(savedPool, data.get("pool"));
     assertEquals(joint, data.get("joint"));
     assertEquals("minecraft:stone", data.get("final_state"));
     assertEquals(priority, data.get("placement_priority"));
     assertEquals(priority, data.get("selection_priority"));
   }
 
-  @ParameterizedTest(name = "anchor {0} leaves {1}")
-  @CsvSource({"md:camp_heart, dirt_path", "other, minecraft:stone"})
+  @ParameterizedTest(name = "anchor {0} leaves {2}")
+  @CsvSource({
+    "md:camp_heart, md:camp_heart, dirt_path, minecraft:dirt_path",
+    "other, md:other, minecraft:stone, minecraft:stone"
+  })
   void anAnchorIsAnUpwardRollableJigsawThatLeavesItsFinalState(
-      final String name, final String below) {
+      final String name, final String savedName, final String below, final String savedBelow) {
     t.anchor(2, 0, 3, name, below);
     assertEquals("minecraft:jigsaw[orientation=up_north]", t.get(2, 0, 3));
     final Map<String, Object> data = t.blockData().get(new Pos(2, 0, 3));
-    assertEquals(t.qualify(name), data.get("name"));
+    assertEquals(savedName, data.get("name"));
     assertEquals("minecraft:empty", data.get("target"));
     assertEquals("minecraft:empty", data.get("pool"));
     assertEquals("rollable", data.get("joint"));
-    assertEquals(BlockState.full(below), data.get("final_state"));
+    assertEquals(savedBelow, data.get("final_state"));
   }
 
   @ParameterizedTest(name = "an entrance facing {0} keeps the {1} floor it stands in")
-  @CsvSource({"south, dirt_path", "west, minecraft:stone"})
-  void anEntranceFacesOutAndLeavesTheFloorItReplaced(final String outward, final String floor) {
+  @CsvSource({"south, dirt_path, minecraft:dirt_path", "west, minecraft:stone, minecraft:stone"})
+  void anEntranceFacesOutAndLeavesTheFloorItReplaced(
+      final String outward, final String floor, final String savedFloor) {
     t.set(2, 0, 3, floor);
     t.entrance(2, 0, 3, "md:way_in", outward);
     assertEquals("minecraft:jigsaw[orientation=" + outward + "_up]", t.get(2, 0, 3));
     final Map<String, Object> data = t.blockData().get(new Pos(2, 0, 3));
     assertEquals("md:way_in", data.get("name"));
     assertEquals("aligned", data.get("joint"));
-    assertEquals(BlockState.full(floor), data.get("final_state"));
+    assertEquals(savedFloor, data.get("final_state"));
     assertEquals("minecraft:empty", data.get("pool"));
   }
 
@@ -312,13 +317,20 @@ class TemplateTest {
   }
 
   @Test
-  void embedKeepsDataTheInnerCellDoesNotReplace() {
+  void embedDropsDataTheInnerCellDoesNotCarry() {
     t.set(1, 1, 1, "barrel", Nbt.compound("id", "minecraft:barrel"));
     final Template inner = new Template("md", "i", 1, 1, 1);
     inner.set(0, 0, 0, "stone");
     t.embed(inner, 1, 1, 1);
     assertEquals("minecraft:stone", t.get(1, 1, 1));
-    assertEquals(Nbt.compound("id", "minecraft:barrel"), t.blockData().get(new Pos(1, 1, 1)));
+    assertNull(t.blockData().get(new Pos(1, 1, 1)));
+  }
+
+  @Test
+  void embedRefusesACellOutsideTheTemplate() {
+    final Template inner = new Template("md", "i", 2, 1, 1);
+    inner.set(1, 0, 0, "stone");
+    assertThrows(IllegalArgumentException.class, () -> t.embed(inner, t.sizeX() - 1, 0, 0));
   }
 
   @Test

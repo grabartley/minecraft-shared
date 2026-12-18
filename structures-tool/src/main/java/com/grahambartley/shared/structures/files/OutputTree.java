@@ -7,21 +7,22 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.Map;
-import java.util.Set;
+import java.util.SortedSet;
 import java.util.TreeSet;
 
 public final class OutputTree {
 
   private final Path root;
-  private final Set<String> written = new TreeSet<>();
+  private final SortedSet<String> written = new TreeSet<>();
 
   public OutputTree(final Path root) {
     this.root = root;
   }
 
-  public Set<String> written() {
-    return Set.copyOf(written);
+  public SortedSet<String> written() {
+    return Collections.unmodifiableSortedSet(written);
   }
 
   public void json(final String relative, final String text) {
