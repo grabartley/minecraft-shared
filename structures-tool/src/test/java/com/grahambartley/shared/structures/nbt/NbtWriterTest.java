@@ -3,6 +3,7 @@ package com.grahambartley.shared.structures.nbt;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -45,5 +46,18 @@ class NbtWriterTest {
   void rejectsAValueThatIsNotNbt() {
     assertThrows(
         IllegalArgumentException.class, () -> NbtWriter.bytes(Nbt.compound("x", new Object())));
+  }
+
+  @Test
+  void writesStringsInModifiedUtf8() {
+    assertArrayEquals(
+        new byte[] {10, 0, 0, 8, 0, 1, 116, 0, 2, (byte) 0xC0, (byte) 0x80, 0},
+        NbtWriter.bytes(Nbt.compound("t", "\0")));
+  }
+
+  @Test
+  void refusesAStringTooLongForNbt() {
+    assertThrows(
+        UncheckedIOException.class, () -> NbtWriter.bytes(Nbt.compound("t", "a".repeat(65536))));
   }
 }

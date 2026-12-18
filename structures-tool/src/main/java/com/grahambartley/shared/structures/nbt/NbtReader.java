@@ -4,7 +4,6 @@ import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,24 +19,18 @@ public final class NbtReader {
       if (type != Nbt.COMPOUND) {
         throw new IllegalArgumentException("The root tag is not a compound but tag " + type);
       }
-      name(in);
+      in.readUTF();
       return compound(in);
     } catch (final IOException e) {
       throw new UncheckedIOException(e);
     }
   }
 
-  private static String name(final DataInputStream in) throws IOException {
-    final byte[] utf8 = new byte[in.readUnsignedShort()];
-    in.readFully(utf8);
-    return new String(utf8, StandardCharsets.UTF_8);
-  }
-
   private static Map<String, Object> compound(final DataInputStream in) throws IOException {
     final Map<String, Object> tag = new LinkedHashMap<>();
     int type = in.readUnsignedByte();
     while (type != Nbt.END) {
-      final String key = name(in);
+      final String key = in.readUTF();
       tag.put(key, payload(in, type));
       type = in.readUnsignedByte();
     }
@@ -57,7 +50,7 @@ public final class NbtReader {
         in.readFully(array);
         yield array;
       }
-      case Nbt.STRING -> name(in);
+      case Nbt.STRING -> in.readUTF();
       case Nbt.LIST -> {
         final int kind = in.readUnsignedByte();
         final int size = in.readInt();

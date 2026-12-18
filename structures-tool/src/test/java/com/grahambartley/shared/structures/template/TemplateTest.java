@@ -19,8 +19,7 @@ class TemplateTest {
   private final Template t = new Template("md", "vault/test/piece", 6, 6, 6);
 
   @Test
-  void knowsItsNamespacePathAndId() {
-    assertEquals("md", t.namespace());
+  void knowsItsPathAndId() {
     assertEquals("vault/test/piece", t.path());
     assertEquals("md:vault/test/piece", t.id());
   }
@@ -83,15 +82,6 @@ class TemplateTest {
     t.fill(2, 0, 2, 0, 1, 0, "stone");
     assertEquals(18, t.cells().size());
     assertEquals("minecraft:stone", t.get(0, 1, 2));
-  }
-
-  @Test
-  void replaceOnlyChangesMatchingCells() {
-    t.set(0, 0, 0, "stone");
-    t.set(1, 0, 0, "dirt");
-    t.replace(0, 0, 0, 1, 0, 0, "minecraft:stone", "minecraft:gold_block");
-    assertEquals("minecraft:gold_block", t.get(0, 0, 0));
-    assertEquals("minecraft:dirt", t.get(1, 0, 0));
   }
 
   @Test
@@ -358,5 +348,34 @@ class TemplateTest {
     t.projection("terrain_matching");
     assertEquals("md:weathered", t.processors());
     assertEquals("terrain_matching", t.projection());
+  }
+
+  @Test
+  void keepsItsOwnCopyOfBlockData() {
+    final Map<String, Object> items = Nbt.compound("count", 1);
+    final Map<String, Object> data = Nbt.compound("id", "minecraft:barrel", "items", items);
+    t.set(1, 1, 1, "barrel", data);
+    data.put("id", "changed");
+    items.put("count", 2);
+    assertEquals(
+        Nbt.compound("id", "minecraft:barrel", "items", Nbt.compound("count", 1)),
+        t.blockData().get(new Pos(1, 1, 1)));
+  }
+
+  @Test
+  void anEmbeddedCellDoesNotShareBlockDataWithTheInnerTemplate() {
+    final Template inner = new Template("md", "i", 1, 1, 1);
+    inner.set(0, 0, 0, "barrel", Nbt.compound("id", "minecraft:barrel"));
+    t.embed(inner, 1, 1, 1);
+    inner.blockData().get(new Pos(0, 0, 0)).put("id", "changed");
+    assertEquals(Nbt.compound("id", "minecraft:barrel"), t.blockData().get(new Pos(1, 1, 1)));
+  }
+
+  @Test
+  void keepsItsOwnCopyOfEntityData() {
+    final Map<String, Object> data = Nbt.compound("id", "minecraft:armor_stand");
+    t.entity(1, 1, 1, data);
+    data.put("id", "changed");
+    assertEquals(Nbt.compound("id", "minecraft:armor_stand"), t.entities().get(0).get("nbt"));
   }
 }

@@ -10,10 +10,6 @@ public record NbtList(int kind, List<Object> items) {
     items = List.copyOf(items);
   }
 
-  public static NbtList of(final int kind, final List<?> items) {
-    return new NbtList(kind, List.copyOf(items));
-  }
-
   public static NbtList ints(final int... values) {
     return new NbtList(Nbt.INT, Arrays.stream(values).boxed().map(Object.class::cast).toList());
   }

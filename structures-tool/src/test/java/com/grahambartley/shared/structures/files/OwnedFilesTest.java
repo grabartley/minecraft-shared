@@ -35,7 +35,9 @@ class OwnedFilesTest {
     "structure missing, structure/b.nbt structure/x/a.nbt",
     "loot, loot/c.json",
     "missing, ''",
-    "structure/x, structure/x/a.nbt"
+    "structure/x, structure/x/a.nbt",
+    "structure structure/x, structure/b.nbt structure/x/a.nbt",
+    "structure/x loot, loot/c.json structure/x/a.nbt"
   })
   void listsEveryFileUnderTheOwnedFoldersSorted(final String folders, final String files) {
     assertEquals(split(files), OwnedFiles.list(root, split(folders)));

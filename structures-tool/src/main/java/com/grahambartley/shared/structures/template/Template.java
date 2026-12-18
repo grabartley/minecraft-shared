@@ -3,6 +3,7 @@ package com.grahambartley.shared.structures.template;
 import static com.grahambartley.shared.structures.template.BlockState.AIR;
 import static com.grahambartley.shared.structures.template.BlockState.MC;
 
+import com.grahambartley.shared.structures.json.JsonCopy;
 import com.grahambartley.shared.structures.nbt.Nbt;
 import com.grahambartley.shared.structures.nbt.NbtList;
 import java.util.ArrayList;
@@ -47,10 +48,6 @@ public final class Template {
     this.sizeX = sizeX;
     this.sizeY = sizeY;
     this.sizeZ = sizeZ;
-  }
-
-  public String namespace() {
-    return namespace;
   }
 
   public String path() {
@@ -192,7 +189,7 @@ public final class Template {
     final Pos pos = new Pos(x, y, z);
     cells.put(pos, BlockState.full(state));
     if (data != null && !data.isEmpty()) {
-      blockData.put(pos, data);
+      blockData.put(pos, JsonCopy.deep(data));
     } else {
       blockData.remove(pos);
     }
@@ -214,26 +211,6 @@ public final class Template {
       for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) {
         for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) {
           set(x, y, z, state);
-        }
-      }
-    }
-  }
-
-  public void replace(
-      final int x0,
-      final int y0,
-      final int z0,
-      final int x1,
-      final int y1,
-      final int z1,
-      final String old,
-      final String state) {
-    for (int x = x0; x <= x1; x++) {
-      for (int y = y0; y <= y1; y++) {
-        for (int z = z0; z <= z1; z++) {
-          if (old.equals(get(x, y, z))) {
-            set(x, y, z, state);
-          }
         }
       }
     }
@@ -333,7 +310,7 @@ public final class Template {
             qualify(name),
             qualify(target),
             qualify(pool),
-            BlockState.full(finalState),
+            finalState,
             joint,
             priority);
     set(
@@ -366,7 +343,7 @@ public final class Template {
         Nbt.compound(
             "pos", NbtList.doubles(x + 0.5, y, z + 0.5),
             "blockPos", NbtList.ints(x, y, z),
-            "nbt", data));
+            "nbt", JsonCopy.deep(data)));
   }
 
   public void exempt(

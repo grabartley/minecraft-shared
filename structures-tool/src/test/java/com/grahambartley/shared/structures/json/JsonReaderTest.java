@@ -16,10 +16,9 @@ class JsonReaderTest {
 
   @Test
   void keepsWholeNumbersWholeAndDecimalsDecimal() {
-    final Object read = JsonReader.parse("{\"x\":1,\"y\":1.0,\"z\":1e2,\"w\":-0,\"v\":[3,-2.5]}");
     assertEquals(
-        "{\"x\": 1, \"y\": 1.0, \"z\": 100.0, \"w\": 0, \"v\": [3, -2.5]}",
-        JsonWriter.spaced(read));
+        Map.of("x", 1L, "y", 1.0, "z", 100.0, "w", 0L, "v", List.of(3L, -2.5)),
+        JsonReader.parse("{\"x\":1,\"y\":1.0,\"z\":1e2,\"w\":-0,\"v\":[3,-2.5]}"));
   }
 
   @Test

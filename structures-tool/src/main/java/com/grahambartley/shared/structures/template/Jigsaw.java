@@ -12,14 +12,21 @@ public record Jigsaw(
     int priority) {
 
   public Jigsaw {
-    if (!Facing.STEP.containsKey(facing) || !Facing.STEP.containsKey(top)) {
+    if (!Facing.STEP.containsKey(facing)
+        || !Facing.STEP.containsKey(top)
+        || vertical(facing) && !Facing.CLOCKWISE.containsKey(top)) {
       throw new IllegalArgumentException(
-          "Jigsaw " + name + " faces " + facing + " with top " + top + ", not a direction");
+          "Jigsaw " + name + " faces " + facing + " with top " + top + ", not an orientation");
     }
+    finalState = BlockState.full(finalState);
+  }
+
+  private static boolean vertical(final String facing) {
+    return facing.equals("up") || facing.equals("down");
   }
 
   public String orientation() {
-    return facing.equals("up") || facing.equals("down") ? facing + "_" + top : facing + "_up";
+    return vertical(facing) ? facing + "_" + top : facing + "_up";
   }
 
   public Jigsaw moved(final Pos to, final String newFinalState) {

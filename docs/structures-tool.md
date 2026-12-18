@@ -44,7 +44,7 @@ A `Template` is a box of block states with a namespace and a path, for example `
 
 Block states are strings, such as `minecraft:oak_stairs[facing=north]`. `BlockState.full` adds the `minecraft:` namespace when a state has none.
 
-`set`, `fill`, `replace`, `air`, `carve`, `shell` and `clearFrom` change blocks. `embed` copies another template in at an offset, with its fixtures, exemptions and translation keys, but not its jigsaws or entities. Each cell goes in as `set` places it, so a cell outside the template fails, and a cell keeps no block data the inner template does not give it.
+`set`, `fill`, `air`, `carve`, `shell` and `clearFrom` change blocks. A template keeps its own copy of any block or entity data it is given. `embed` copies another template in at an offset, with its fixtures, exemptions and translation keys, but not its jigsaws or entities. Each cell goes in as `set` places it, so a cell outside the template fails, and a cell keeps no block data the inner template does not give it.
 
 ### Jigsaws
 
@@ -96,6 +96,7 @@ HeistCraft and Nightborn each have their own copy of this code under `tools/`. M
 | --- | --- |
 | `new Template(path, x, y, z)` | `new Template(namespace, path, x, y, z)` |
 | HeistCraft's `Template.EMPTY_POOL` | `Template.EMPTY` |
+| HeistCraft's `BlockState.NAMESPACE` | A `heistcraft:` constant kept in the mod, or `template.qualify(id)` for an id |
 | HeistCraft's `loreKeys()` and `addLoreKeys(...)` | `translationKeys()` and `addTranslationKeys(...)` |
 | HeistCraft's `Fixture.at(kind, pos)` and `Fixture(kind, pos, facing, metal, width, height)` | `Fixture.at(kind, pos, block)` and `Fixture(kind, pos, block, facing, material, width, height)`. The mod's map from fixture kind to block stays in the mod |
 | Static `Connections.connect(t)` | `connections.connect(t)` on the mod's own `Connections.withPartialBlocks(...)` |

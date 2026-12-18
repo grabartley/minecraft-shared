@@ -19,7 +19,9 @@ public final class BlockState {
   public record Parsed(String block, Map<String, String> properties) {}
 
   public static String of(final String block, final Object... keysAndValues) {
-    requirePairs(keysAndValues);
+    if (keysAndValues.length % 2 != 0) {
+      throw new IllegalArgumentException("A block state needs a value for every property");
+    }
     final Map<String, String> properties = new LinkedHashMap<>();
     for (int i = 0; i < keysAndValues.length; i += 2) {
       properties.put((String) keysAndValues[i], text(keysAndValues[i + 1]));
@@ -62,24 +64,8 @@ public final class BlockState {
     return new Parsed(match.group(1), properties);
   }
 
-  public static String withProps(final String state, final Object... keysAndValues) {
-    requirePairs(keysAndValues);
-    final Parsed parsed = parse(state);
-    final Map<String, String> properties = new LinkedHashMap<>(parsed.properties());
-    for (int i = 0; i < keysAndValues.length; i += 2) {
-      properties.put((String) keysAndValues[i], text(keysAndValues[i + 1]));
-    }
-    return of(parsed.block(), properties);
-  }
-
   public static String full(final String state) {
     return state.contains(":") ? state : MC + state;
-  }
-
-  private static void requirePairs(final Object[] keysAndValues) {
-    if (keysAndValues.length % 2 != 0) {
-      throw new IllegalArgumentException("A block state needs a value for every property");
-    }
   }
 
   private static String text(final Object value) {

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -50,5 +51,26 @@ class NbtReaderTest {
   @ValueSource(bytes = {1, 3, 8, 9})
   void rejectsARootThatIsNotACompound(final byte tag) {
     assertThrows(IllegalArgumentException.class, () -> NbtReader.read(new byte[] {tag, 0, 0}));
+  }
+
+  static Stream<Arguments> texts() {
+    return Stream.of(
+        Arguments.of("null character", "\0"),
+        Arguments.of("emoji", "\uD83D\uDE00"),
+        Arguments.of("plain", "plain"));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("texts")
+  void readsStringsInModifiedUtf8(final String kind, final String text) {
+    assertEquals(text, NbtReader.read(NbtWriter.bytes(Nbt.compound("t", text))).get("t"));
+  }
+
+  @Test
+  void readsModifiedUtf8Bytes() {
+    assertEquals(
+        "\0",
+        NbtReader.read(new byte[] {10, 0, 0, 8, 0, 1, 116, 0, 2, (byte) 0xC0, (byte) 0x80, 0})
+            .get("t"));
   }
 }

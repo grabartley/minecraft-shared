@@ -4,9 +4,10 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 public final class OwnedFiles {
@@ -14,7 +15,7 @@ public final class OwnedFiles {
   private OwnedFiles() {}
 
   public static List<String> list(final Path root, final Collection<String> folders) {
-    final List<String> found = new ArrayList<>();
+    final SortedSet<String> found = new TreeSet<>();
     for (final String folder : folders) {
       final Path dir = root.resolve(folder);
       if (!Files.isDirectory(dir)) {
@@ -23,13 +24,12 @@ public final class OwnedFiles {
       try (Stream<Path> walk = Files.walk(dir)) {
         walk.filter(Files::isRegularFile)
             .map(file -> root.relativize(file).toString().replace('\\', '/'))
-            .sorted()
             .forEach(found::add);
       } catch (final IOException e) {
         throw new UncheckedIOException(e);
       }
     }
-    return found;
+    return List.copyOf(found);
   }
 
   public static List<String> stale(

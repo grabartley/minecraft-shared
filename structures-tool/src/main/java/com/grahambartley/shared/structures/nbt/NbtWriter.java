@@ -4,7 +4,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 public final class NbtWriter {
@@ -15,7 +14,7 @@ public final class NbtWriter {
     final ByteArrayOutputStream buffer = new ByteArrayOutputStream();
     try (DataOutputStream out = new DataOutputStream(buffer)) {
       out.writeByte(Nbt.COMPOUND);
-      name(out, "");
+      out.writeUTF("");
       payload(out, root);
     } catch (final IOException e) {
       throw new UncheckedIOException(e);
@@ -23,18 +22,12 @@ public final class NbtWriter {
     return buffer.toByteArray();
   }
 
-  private static void name(final DataOutputStream out, final String name) throws IOException {
-    final byte[] utf8 = name.getBytes(StandardCharsets.UTF_8);
-    out.writeShort(utf8.length);
-    out.write(utf8);
-  }
-
   private static void payload(final DataOutputStream out, final Object value) throws IOException {
     switch (value) {
       case Map<?, ?> compound -> {
         for (final Map.Entry<?, ?> entry : compound.entrySet()) {
           out.writeByte(Nbt.tagId(entry.getValue()));
-          name(out, (String) entry.getKey());
+          out.writeUTF((String) entry.getKey());
           payload(out, entry.getValue());
         }
         out.writeByte(Nbt.END);
@@ -46,7 +39,7 @@ public final class NbtWriter {
           payload(out, item);
         }
       }
-      case String text -> name(out, text);
+      case String text -> out.writeUTF(text);
       case Double number -> out.writeDouble(number);
       case Float number -> out.writeFloat(number);
       case Long number -> out.writeLong(number);

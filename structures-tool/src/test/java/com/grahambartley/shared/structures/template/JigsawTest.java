@@ -52,7 +52,14 @@ class JigsawTest {
   }
 
   @ParameterizedTest(name = "facing {0}, top {1}")
-  @CsvSource({"up_north, north", "north, sideways", "'', north"})
+  @CsvSource({
+    "up_north, north",
+    "north, sideways",
+    "'', north",
+    "up, up",
+    "down, down",
+    "up, down"
+  })
   void facesAndTopsMustBeDirections(final String facing, final String top) {
     assertThrows(
         IllegalArgumentException.class,
@@ -67,5 +74,15 @@ class JigsawTest {
                 "minecraft:air",
                 "aligned",
                 0));
+  }
+
+  @ParameterizedTest(name = "{0} is saved as {1}")
+  @CsvSource({"stone_bricks, minecraft:stone_bricks", "md:seed, md:seed"})
+  void aFinalStateAlwaysHasANamespace(final String finalState, final String saved) {
+    final Jigsaw jigsaw =
+        new Jigsaw(
+            new Pos(0, 0, 0), "up", "north", "md:a", "md:b", "md:p", finalState, "aligned", 0);
+    assertEquals(saved, jigsaw.finalState());
+    assertEquals(saved, jigsaw.moved(new Pos(1, 0, 0), finalState).finalState());
   }
 }
