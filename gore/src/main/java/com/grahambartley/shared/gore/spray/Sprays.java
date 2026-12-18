@@ -2,9 +2,9 @@ package com.grahambartley.shared.gore.spray;
 
 import com.grahambartley.shared.gore.api.GoreEvents;
 import com.grahambartley.shared.gore.bleed.Wounds;
+import com.grahambartley.shared.gore.sever.Blow;
 import com.grahambartley.shared.gore.sever.BlowReading;
 import java.util.Optional;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -19,13 +19,6 @@ public final class Sprays {
 
   public static void register() {
     PayloadTypeRegistry.playS2C().register(SprayPayload.ID, SprayPayload.CODEC);
-    ServerLivingEntityEvents.AFTER_DAMAGE.register(
-        (entity, source, base, taken, blocked) -> {
-          if (!blocked && taken > 0.0F) {
-            onHit(entity, source);
-          }
-        });
-    ServerLivingEntityEvents.AFTER_DEATH.register(Sprays::onHit);
   }
 
   public static void spray(
@@ -54,17 +47,14 @@ public final class Sprays {
         : Float.NaN;
   }
 
-  private static void onHit(final LivingEntity entity, final DamageSource source) {
+  public static void onHit(final LivingEntity entity, final DamageSource source, final Blow blow) {
     if (entity.getWorld().isClient()) {
       return;
     }
     final Optional<Spray> sprayed =
         GoreEvents.SPRAY
             .invoker()
-            .spray(
-                entity,
-                source,
-                SprayRules.onHit(Wounds.bleeds(entity), BlowReading.read(source, entity)));
+            .spray(entity, source, SprayRules.onHit(Wounds.bleeds(entity), blow));
     sprayed.ifPresent(
         spray -> spray(entity, spray, yaw(entity, source), entryShare(entity, source)));
   }

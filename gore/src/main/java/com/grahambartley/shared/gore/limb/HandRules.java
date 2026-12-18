@@ -59,6 +59,14 @@ public final class HandRules {
     return twoHanded ? bothArms(body) && !CrawlRules.legless(body) : anyArm(body);
   }
 
+  public static boolean aims(final boolean holding, final BodyState body, final boolean twoHanded) {
+    return holding && wields(body, twoHanded);
+  }
+
+  public static boolean changesStance(final boolean aimed, final boolean aims) {
+    return aimed != aims;
+  }
+
   public static boolean strikes(final BodyState body, final boolean bitesWithoutArms) {
     return anyArm(body) || bitesWithoutArms && !body.missing(BodyPart.HEAD);
   }

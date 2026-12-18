@@ -5,7 +5,6 @@ import com.grahambartley.shared.gore.body.Bodies;
 import com.grahambartley.shared.gore.body.BodyState;
 import com.grahambartley.shared.gore.settings.GoreSettingsStore;
 import com.grahambartley.shared.gore.spray.Sprays;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -14,15 +13,6 @@ import net.minecraft.registry.DynamicRegistryManager;
 public final class Severing {
 
   private Severing() {}
-
-  public static void register() {
-    ServerLivingEntityEvents.AFTER_DAMAGE.register(
-        (entity, source, base, taken, blocked) -> {
-          if (!blocked && taken > 0.0F) {
-            onHit(entity, source, BlowReading.read(source, entity), taken);
-          }
-        });
-  }
 
   public static SeverRules.Victim victim(final LivingEntity victim) {
     final BodyState body = Bodies.state(victim);

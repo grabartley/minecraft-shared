@@ -200,9 +200,9 @@ public final class MusketoonGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
-      batchId = "MusketoonGameTest.foulingFollowsNightbornsStages",
+      batchId = "MusketoonGameTest.foulingPassesThroughItsStages",
       tickLimit = START + 5)
-  public void foulingFollowsNightbornsStages(final TestContext context) {
+  public void foulingPassesThroughItsStages(final TestContext context) {
     GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(

@@ -12,7 +12,8 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.grahambartley.shared.testserver.guns.GunFixtures"
+      "com.grahambartley.shared.testserver.guns.GunFixtures",
+      "com.grahambartley.shared.testserver.gore.GoreFixtures"
     ],
     "fabric-gametest": [
       "com.grahambartley.shared.testserver.RuntimeModulesGameTest",
@@ -24,14 +25,27 @@
       "com.grahambartley.shared.testserver.guns.GunModsGameTest",
       "com.grahambartley.shared.testserver.guns.RevolverGameTest",
       "com.grahambartley.shared.testserver.guns.GunSettingsGameTest",
-      "com.grahambartley.shared.testserver.guns.GunMigrationGameTest"
+      "com.grahambartley.shared.testserver.guns.GunMigrationGameTest",
+      "com.grahambartley.shared.testserver.gore.GoreSeveringGameTest",
+      "com.grahambartley.shared.testserver.gore.GoreAimGameTest",
+      "com.grahambartley.shared.testserver.gore.GoreHitGameTest",
+      "com.grahambartley.shared.testserver.gore.GoreCutGameTest",
+      "com.grahambartley.shared.testserver.gore.GoreBleedingGameTest",
+      "com.grahambartley.shared.testserver.gore.GoreLimbCostGameTest",
+      "com.grahambartley.shared.testserver.gore.GoreArcherGameTest",
+      "com.grahambartley.shared.testserver.gore.GoreCrawlGameTest",
+      "com.grahambartley.shared.testserver.gore.GoreMigrationGameTest"
     ]
   },
+  "mixins": [
+    "grahambartley_test_server.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.16.5",
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*",
-    "grahambartley_guns": "*"
+    "grahambartley_guns": "*",
+    "grahambartley_gore": "*"
   }
 }
