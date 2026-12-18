@@ -18,7 +18,7 @@ There are three kinds of module.
 
 A runtime module is a small Fabric mod with its own mod id. A mod that uses one nests it inside its own jar with Loom's `include`, so players install the mod and get the module with it.
 
-Runtime modules are never uploaded to Modrinth or CurseForge as projects of their own. Both sites have an "embedded" dependency type, but it can only point at a project hosted on that site. So each mod's store page names the library in words instead.
+Runtime modules are never uploaded to Modrinth or CurseForge as projects of their own. Both sites have an "embedded" dependency type, but it can only point at a project hosted on that site. So each mod's store page names the library in words instead. Neither site has a rule against a mod nesting its own library: see [Store Rules For Nesting Our Own Library Jars](research/store-rules-for-nested-jars.md).
 
 Each runtime module's mod id is `grahambartley_` followed by the module name, for example `grahambartley_guns`, and its code lives under `com.grahambartley.shared.<module>`. The prefix keeps the ids clear of other authors' mods, since a mod id is shared by every mod a player installs. The build sets the id in `fabric.mod.json`, so it is written in one place.
 
@@ -53,13 +53,15 @@ All modules share one version and release together. There is never a `guns` 1.4.
 
 ## Compatibility
 
-Two of our mods can be installed together, each nesting its own copy of the same module. Fabric then loads only one copy: the newest version that both mods accept. The exact rule Fabric uses is being confirmed in issue #2. So a mod must keep working against any newer version of a module within the same major version.
+Two of our mods can be installed together, each nesting its own copy of the same module. Fabric then loads only one copy: the newest version that both mods accept. A copy in a player's `mods` folder beats any nested copy, even an older one. The full rule, with links to Fabric Loader's source and a test on a running server, is in [How Fabric Picks One Nested Copy Of A Module](research/nested-module-loading.md). So a mod must keep working against any newer version of a module within the same major version.
 
 The rules that follow from that:
 
 - A minor or patch release only adds. It never changes or removes anything a mod could use, including saved data and network packets.
 - Each mod states the range it accepts in its `fabric.mod.json`, for example `>=1.4.0 <2.0.0`. A mismatch is then a clear error at launch.
 - A breaking change means a new major version. Every mod that uses that module is rebuilt against it and released at the same time.
+- No mod lists a module's mod id under `provides`, since a provided id takes part in the same choice and could replace the real module.
+- When a mod moves onto a module, its old saved data is moved too, never dropped. What Nightborn already saves is listed in [Nightborn Saved Data That Gore And Guns Would Rename](research/nightborn-saved-data.md).
 
 ## Releases
 
@@ -70,6 +72,8 @@ A mod's Gradle build depends on an exact version, never a branch or a commit. Th
 ## Minecraft Lines
 
 Each Minecraft line has its own branch, for example `mc/1.21.1`, and each branch publishes its own builds. A fix is made once and then copied to the other lines.
+
+Minecraft 26.x ships without obfuscation and has no Yarn mappings, so a 26.x branch uses Mojang's names. See [Minecraft Without Obfuscation, And Yarn](research/unobfuscated-minecraft.md) for what that branch needs.
 
 ## Local Work
 
