@@ -143,6 +143,31 @@ configure(project(':gradle-plugin')) {
 	apply plugin: 'java-gradle-plugin'
 }
 
+configure(runtimeModules.collect { project(":${it}") }) {
+	configurations {
+		remappedNamesCheck {
+			canBeConsumed = false
+			transitive = false
+		}
+	}
+	dependencies {
+		remappedNamesCheck project(':gradle-plugin')
+	}
+
+	def verifyRemappedNames = tasks.register('verifyRemappedNames', JavaExec) {
+		group = 'verification'
+		description = 'Fails if the remapped jar still names a Minecraft class in a string.'
+		def jar = tasks.named('remapJar').flatMap { it.archiveFile }
+		inputs.file(jar)
+		classpath = configurations.remappedNamesCheck
+		mainClass = 'com.grahambartley.shared.gradle.UnmappedNames'
+		argumentProviders.add({ [jar.get().asFile.absolutePath] } as CommandLineArgumentProvider)
+	}
+	tasks.named('check') {
+		dependsOn verifyRemappedNames
+	}
+}
+
 configure(publishedModules) {
 	apply plugin: 'maven-publish'
 
