@@ -33,6 +33,6 @@
     "fabricloader": ">=${loaderVersion}",
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "fabric-api": "*"
+    "fabric-api": ">=${fabricVersion}"
   }
 }

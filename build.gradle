@@ -122,9 +122,10 @@ configure(runtimeModules.collect { project(":${it}") } + project(':test-server')
 		inputs.property 'modId', modId
 		inputs.property 'loaderVersion', loader_version
 		inputs.property 'geckolibVersion', geckolib_version
+		inputs.property 'fabricVersion', fabric_version
 
 		filesMatching('fabric.mod.json') {
-			expand 'version': templateVersion, 'modId': modId, 'loaderVersion': loader_version, 'geckolibVersion': geckolib_version
+			expand 'version': templateVersion, 'modId': modId, 'loaderVersion': loader_version, 'geckolibVersion': geckolib_version, 'fabricVersion': fabric_version
 		}
 	}
 }

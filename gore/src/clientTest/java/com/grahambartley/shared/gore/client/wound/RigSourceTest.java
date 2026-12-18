@@ -76,18 +76,17 @@ class RigSourceTest {
     }
 
     @Override
-    public Identifier getTextureResource(
-        final Animatable animatable, final GeoRenderer<Animatable> renderer) {
-      return RENDERER_TEXTURE;
-    }
-
-    @Override
     public Identifier getAnimationResource(final Animatable animatable) {
       throw new UnsupportedOperationException();
     }
   }
 
   private record Renderer(GeoModel<Animatable> getGeoModel) implements GeoRenderer<Animatable> {
+
+    @Override
+    public Identifier getTextureLocation(final Animatable animatable) {
+      return RENDERER_TEXTURE;
+    }
 
     @Override
     public Animatable getAnimatable() {
