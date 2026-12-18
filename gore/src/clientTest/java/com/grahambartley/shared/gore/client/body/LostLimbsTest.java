@@ -25,7 +25,7 @@ class LostLimbsTest {
   void hidesPlayerModel(final BodyPart lost) {
     final PlayerEntityModel<LivingEntity> model = TestModels.player();
     model.setVisible(true);
-    LostLimbs.hide(model, BodyState.WHOLE.cut(lost, 0L, 0));
+    LostLimbs.hide(HumanoidParts.biped(model), BodyState.WHOLE.cut(lost, 0L, 0), new PartChanges());
     assertEquals(lost != BodyPart.HEAD, model.head.visible, "head");
     assertEquals(lost != BodyPart.HEAD, model.hat.visible, "hat");
     assertEquals(lost != BodyPart.RIGHT_ARM, model.rightArm.visible, "right arm");
@@ -48,16 +48,20 @@ class LostLimbsTest {
   void replacedHidesOnlyThePlayerLimb(final BodyPart part) {
     final PlayerEntityModel<LivingEntity> hidden = TestModels.player();
     hidden.setVisible(true);
-    LostLimbs.hideNotWhole(hidden, BodyState.WHOLE.fit(part, 0L));
+    final PartChanges changes = new PartChanges();
+    LostLimbs.hideNotWhole(HumanoidParts.biped(hidden), BodyState.WHOLE.fit(part, 0L), changes);
     assertEquals(part != BodyPart.RIGHT_ARM, hidden.rightArm.visible, "right arm");
     assertEquals(part != BodyPart.LEFT_ARM, hidden.leftArm.visible, "left arm");
     assertEquals(part != BodyPart.RIGHT_LEG, hidden.rightLeg.visible, "right leg");
     assertEquals(part != BodyPart.LEFT_LEG, hidden.leftLeg.visible, "left leg");
     final PlayerEntityModel<LivingEntity> armour = TestModels.player();
     armour.setVisible(true);
-    LostLimbs.hide(armour, BodyState.WHOLE.fit(part, 0L));
+    LostLimbs.hide(HumanoidParts.biped(armour), BodyState.WHOLE.fit(part, 0L), new PartChanges());
     assertTrue(armour.rightArm.visible && armour.leftArm.visible);
     assertTrue(armour.rightLeg.visible && armour.leftLeg.visible);
+    changes.restore();
+    assertTrue(hidden.rightArm.visible && hidden.leftArm.visible);
+    assertTrue(hidden.rightLeg.visible && hidden.leftLeg.visible);
   }
 
   @Test

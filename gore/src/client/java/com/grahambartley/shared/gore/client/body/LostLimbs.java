@@ -4,27 +4,19 @@ import com.grahambartley.shared.gore.body.BodyPart;
 import com.grahambartley.shared.gore.body.BodyState;
 import com.grahambartley.shared.gore.body.LimbCondition;
 import java.util.function.Predicate;
-import net.minecraft.client.render.entity.model.BipedEntityModel;
 
 public final class LostLimbs {
 
   private LostLimbs() {}
 
-  public static void hide(final BipedEntityModel<?> model, final BodyState body) {
-    hide(HumanoidParts.biped(model), body, new PartChanges());
-  }
-
-  public static void hideNotWhole(final BipedEntityModel<?> model, final BodyState body) {
-    hideWhere(
-        HumanoidParts.biped(model),
-        body,
-        part -> body.condition(part) != LimbCondition.WHOLE,
-        new PartChanges());
-  }
-
   public static void hide(
       final HumanoidParts parts, final BodyState body, final PartChanges changes) {
     hideWhere(parts, body, body::missing, changes);
+  }
+
+  public static void hideNotWhole(
+      final HumanoidParts parts, final BodyState body, final PartChanges changes) {
+    hideWhere(parts, body, part -> body.condition(part) != LimbCondition.WHOLE, changes);
   }
 
   private static void hideWhere(

@@ -3,10 +3,9 @@ package com.grahambartley.shared.gore.client.wound;
 import com.grahambartley.shared.gore.body.BodyPart;
 import com.grahambartley.shared.gore.client.body.ModelSkins;
 import com.grahambartley.shared.gore.client.mixin.LivingEntityRendererInvoker;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
@@ -21,14 +20,14 @@ public final class PieceModels {
 
   public static Optional<PieceModel> of(final LivingEntity entity, final BodyPart part) {
     final Optional<RigSource> source = RigSource.of(entity);
-    if (source.isPresent()) {
-      return geo(source.get(), part);
-    }
-    if (MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(entity)
-        instanceof LivingEntityRenderer<?, ?> renderer) {
-      return vanilla(entity, renderer, part);
-    }
-    return Optional.empty();
+    final EntityRenderer<?> renderer =
+        MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(entity);
+    return switch (PieceSource.of(
+        source.isPresent(), renderer instanceof LivingEntityRenderer<?, ?>)) {
+      case RIG -> geo(source.get(), part);
+      case VANILLA -> vanilla(entity, (LivingEntityRenderer<?, ?>) renderer, part);
+      case NONE -> Optional.empty();
+    };
   }
 
   private static Optional<PieceModel> geo(final RigSource source, final BodyPart part) {
@@ -67,16 +66,16 @@ public final class PieceModels {
     final LimbMesh mesh = body.piece(part);
     final MatrixStack drawn = new MatrixStack();
     ((LivingEntityRendererInvoker) renderer).grahambartleyGore$scale(entity, drawn, 1.0F);
-    final Vector3f scale = drawn.peek().getPositionMatrix().getScale(new Vector3f());
-    final List<ModelSkins.Skin> skins = new ArrayList<>();
-    skins.add(new ModelSkins.Skin(renderer.getTexture(entity), -1));
-    skins.addAll(ModelSkins.of(entity));
     return Optional.of(
         new VanillaPiece(
-            skins,
+            ModelSkins.of(entity, renderer.getTexture(entity)),
             mesh,
             PieceShape.of(mesh.bounds()),
-            new PieceScale(scale.x(), scale.y()).times(entity.getScale()),
+            PieceScale.vanilla(
+                drawn.peek().getPositionMatrix().getScale(new Vector3f()),
+                entity.getScale(),
+                body.child(entity.isBaby()),
+                part),
             rigBody,
             rigPart,
             rig.getBone(rigPart.cut()),

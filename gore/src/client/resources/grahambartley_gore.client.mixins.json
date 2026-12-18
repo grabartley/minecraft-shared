@@ -4,6 +4,7 @@
   "package": "com.grahambartley.shared.gore.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AnimalModelAccessor",
     "ArmorFeatureRendererMixin",
     "ClientPlayerEntityMixin",
     "FeatureRendererMixin",

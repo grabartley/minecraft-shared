@@ -53,9 +53,8 @@ abstract class VillagerHeldItemFeatureRendererMixin {
       return;
     }
     final ItemStack stack = entity.getEquippedStack(EquipmentSlot.MAINHAND);
-    final boolean atMouth =
-        (Object) this instanceof WitchHeldItemFeatureRenderer<?> && stack.isOf(Items.POTION);
-    switch (CrossedHold.of(body, atMouth)) {
+    switch (CrossedHold.of(
+        body, (Object) this instanceof WitchHeldItemFeatureRenderer<?>, stack.isOf(Items.POTION))) {
       case CROSSED -> {}
       case NONE -> ci.cancel();
       case RIGHT_HAND -> {

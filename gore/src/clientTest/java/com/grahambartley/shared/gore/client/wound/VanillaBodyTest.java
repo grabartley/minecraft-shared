@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.client.body.HumanoidParts;
 import com.grahambartley.shared.gore.client.body.TestModels;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.entity.LivingEntity;
 import org.junit.jupiter.api.DisplayName;
@@ -56,6 +58,16 @@ class VanillaBodyTest {
     final LimbFit fit = VanillaBody.of(TestModels.skeleton()).orElseThrow().fit(part);
     assertEquals(0.5F, fit.scaleX(), CLOSE, "width");
     assertEquals(0.5F, fit.scaleZ(), CLOSE, "depth");
+  }
+
+  @Test
+  @DisplayName("a body only has a child scale for a baby")
+  void childOnlyForBaby() {
+    final ChildScale scale = ChildScale.of(true, 2.0F, 2.0F, 24.0F);
+    final VanillaBody body =
+        new VanillaBody(HumanoidParts.biped(TestModels.zombie()), Optional.of(scale));
+    assertEquals(Optional.of(scale), body.child(true));
+    assertEquals(Optional.empty(), body.child(false));
   }
 
   @Test

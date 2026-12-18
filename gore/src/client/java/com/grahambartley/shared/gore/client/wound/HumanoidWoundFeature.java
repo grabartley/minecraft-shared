@@ -2,7 +2,6 @@ package com.grahambartley.shared.gore.client.wound;
 
 import com.grahambartley.shared.gore.body.BodyPart;
 import com.grahambartley.shared.gore.client.body.ModelSkins;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.client.render.RenderLayer;
@@ -28,6 +27,14 @@ public final class HumanoidWoundFeature<T extends LivingEntity, M extends Entity
     this.body = body;
   }
 
+  static boolean drawn(final Set<BodyPart> missing, final boolean invisible) {
+    return !missing.isEmpty() && !invisible;
+  }
+
+  static List<BodyPart> stumps(final Set<BodyPart> missing) {
+    return missing.stream().filter(part -> part != BodyPart.HEAD).sorted().toList();
+  }
+
   @Override
   public void render(
       final MatrixStack matrices,
@@ -41,7 +48,7 @@ public final class HumanoidWoundFeature<T extends LivingEntity, M extends Entity
       final float headYaw,
       final float headPitch) {
     final Set<BodyPart> missing = WoundedRigs.missing(entity);
-    if (missing.isEmpty() || entity.isInvisible()) {
+    if (!drawn(missing, entity.isInvisible())) {
       return;
     }
     final Identifier geo = PlayerRig.geo(false);
@@ -51,19 +58,16 @@ public final class HumanoidWoundFeature<T extends LivingEntity, M extends Entity
     }
     final RigBody rigBody = RigBodies.of(geo);
     final int overlay = LivingEntityRenderer.getOverlay(entity, 0.0F);
-    final List<ModelSkins.Skin> skins = new ArrayList<>();
-    skins.add(new ModelSkins.Skin(getTexture(entity), -1));
-    skins.addAll(ModelSkins.of(entity));
-    for (final ModelSkins.Skin skin : skins) {
+    matrices.push();
+    body.child(entity.isBaby()).ifPresent(child -> child.toBody(matrices));
+    for (final ModelSkins.Skin skin : ModelSkins.of(entity, getTexture(entity))) {
       final VertexConsumer buffer =
           vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(skin.texture()));
-      for (final BodyPart part : missing) {
-        if (part != BodyPart.HEAD) {
-          matrices.push();
-          WoundSlabs.inModel(matrices, body.parts(), part);
-          body.stump(part).draw(matrices, buffer, light, overlay, skin.colour());
-          matrices.pop();
-        }
+      for (final BodyPart part : stumps(missing)) {
+        matrices.push();
+        WoundSlabs.inModel(matrices, body.parts(), part);
+        body.stump(part).draw(matrices, buffer, light, overlay, skin.colour());
+        matrices.pop();
       }
     }
     WoundSlabs.draw(
@@ -76,5 +80,6 @@ public final class HumanoidWoundFeature<T extends LivingEntity, M extends Entity
         part -> body.fit(part),
         light,
         overlay);
+    matrices.pop();
   }
 }

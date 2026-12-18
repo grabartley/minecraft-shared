@@ -5,12 +5,18 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.RotationAxis;
+import org.joml.Vector3f;
 import software.bernie.geckolib.animation.state.BoneSnapshot;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.util.RenderUtil;
 
 public record GeoPiece(RigSource source, RigBody body, RigPart part, GeoBone bone, PieceShape shape)
     implements PieceModel {
+
+  @FunctionalInterface
+  interface BoneDraw {
+    void draw(MatrixStack stack, GeoBone bone, boolean cutEnd);
+  }
 
   @Override
   public PieceScale scale() {
@@ -26,28 +32,41 @@ public record GeoPiece(RigSource source, RigBody body, RigPart part, GeoBone bon
       final int colour) {
     walk(
         stack,
-        consumers,
         bone,
         body,
         part,
         false,
-        RenderLayer.getEntityTranslucent(source.texture()),
-        RenderLayer.getEntityTranslucent(look.texture()),
-        light,
-        colour);
+        cubes(
+            consumers,
+            RenderLayer.getEntityTranslucent(source.texture()),
+            RenderLayer.getEntityTranslucent(look.texture()),
+            light,
+            colour));
   }
 
-  static void walk(
-      final MatrixStack stack,
+  static BoneDraw cubes(
       final VertexConsumerProvider consumers,
-      final GeoBone bone,
-      final RigBody body,
-      final RigPart part,
-      final boolean inCut,
       final RenderLayer skin,
       final RenderLayer wound,
       final int light,
       final int colour) {
+    return (stack, bone, cutEnd) ->
+        GeoCubes.draw(
+            stack,
+            bone,
+            consumers.getBuffer(cutEnd ? wound : skin),
+            light,
+            OverlayTexture.DEFAULT_UV,
+            colour);
+  }
+
+  static void walk(
+      final MatrixStack stack,
+      final GeoBone bone,
+      final RigBody body,
+      final RigPart part,
+      final boolean inCut,
+      final BoneDraw draw) {
     if (body.anchor(bone.getName())) {
       return;
     }
@@ -55,32 +74,30 @@ public record GeoPiece(RigSource source, RigBody body, RigPart part, GeoBone bon
     stack.push();
     rest(stack, bone);
     if (!bone.getCubes().isEmpty()) {
-      GeoCubes.draw(
-          stack,
-          bone,
-          consumers.getBuffer(cutEnd ? wound : skin),
-          light,
-          OverlayTexture.DEFAULT_UV,
-          colour);
+      draw.draw(stack, bone, cutEnd);
     }
     for (final GeoBone child : bone.getChildBones()) {
-      walk(stack, consumers, child, body, part, cutEnd, skin, wound, light, colour);
+      walk(stack, child, body, part, cutEnd, draw);
     }
     stack.pop();
   }
 
-  private static void rest(final MatrixStack stack, final GeoBone bone) {
+  static Vector3f restRotation(final GeoBone bone) {
     final BoneSnapshot snapshot = bone.getInitialSnapshot();
-    final float x = snapshot == null ? bone.getRotX() : snapshot.getRotX();
-    final float y = snapshot == null ? bone.getRotY() : snapshot.getRotY();
-    final float z = snapshot == null ? bone.getRotZ() : snapshot.getRotZ();
-    if (x == 0.0F && y == 0.0F && z == 0.0F) {
+    return snapshot == null
+        ? new Vector3f(bone.getRotX(), bone.getRotY(), bone.getRotZ())
+        : new Vector3f(snapshot.getRotX(), snapshot.getRotY(), snapshot.getRotZ());
+  }
+
+  private static void rest(final MatrixStack stack, final GeoBone bone) {
+    final Vector3f rotation = restRotation(bone);
+    if (rotation.x() == 0.0F && rotation.y() == 0.0F && rotation.z() == 0.0F) {
       return;
     }
     RenderUtil.translateToPivotPoint(stack, bone);
-    stack.multiply(RotationAxis.POSITIVE_Z.rotation(z));
-    stack.multiply(RotationAxis.POSITIVE_Y.rotation(y));
-    stack.multiply(RotationAxis.POSITIVE_X.rotation(x));
+    stack.multiply(RotationAxis.POSITIVE_Z.rotation(rotation.z()));
+    stack.multiply(RotationAxis.POSITIVE_Y.rotation(rotation.y()));
+    stack.multiply(RotationAxis.POSITIVE_X.rotation(rotation.x()));
     RenderUtil.translateAwayFromPivotPoint(stack, bone);
   }
 }

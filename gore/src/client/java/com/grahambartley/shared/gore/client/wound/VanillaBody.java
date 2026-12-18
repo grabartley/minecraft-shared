@@ -2,6 +2,7 @@ package com.grahambartley.shared.gore.client.wound;
 
 import com.grahambartley.shared.gore.body.BodyPart;
 import com.grahambartley.shared.gore.client.body.HumanoidParts;
+import com.grahambartley.shared.gore.client.mixin.AnimalModelAccessor;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -21,17 +22,31 @@ public final class VanillaBody {
   private static VanillaBody widePlayer;
 
   private final HumanoidParts parts;
+  private final Optional<ChildScale> child;
   private final Map<BodyPart, LimbMesh> stumps = new EnumMap<>(BodyPart.class);
   private final Map<BodyPart, LimbMesh> pieces = new EnumMap<>(BodyPart.class);
   private final Map<BodyPart, LimbMesh.Bounds> limbs = new EnumMap<>(BodyPart.class);
   private final Map<BodyPart, LimbFit> fits = new EnumMap<>(BodyPart.class);
 
-  VanillaBody(final HumanoidParts parts) {
+  VanillaBody(final HumanoidParts parts, final Optional<ChildScale> child) {
     this.parts = parts;
+    this.child = child;
   }
 
   public static Optional<VanillaBody> of(final EntityModel<?> model) {
-    return BODIES.computeIfAbsent(model, key -> HumanoidParts.of(key).map(VanillaBody::new));
+    return BODIES.computeIfAbsent(
+        model, key -> HumanoidParts.of(key).map(parts -> new VanillaBody(parts, childScale(key))));
+  }
+
+  private static Optional<ChildScale> childScale(final EntityModel<?> model) {
+    return model instanceof AnimalModelAccessor animal
+        ? Optional.of(
+            ChildScale.of(
+                animal.grahambartleyGore$headScaled(),
+                animal.grahambartleyGore$invertedChildHeadScale(),
+                animal.grahambartleyGore$invertedChildBodyScale(),
+                animal.grahambartleyGore$childBodyYOffset()))
+        : Optional.empty();
   }
 
   private static VanillaBody widePlayer() {
@@ -42,13 +57,19 @@ public final class VanillaBody {
                   SKIN_SIZE,
                   SKIN_SIZE)
               .createModel();
-      widePlayer = new VanillaBody(HumanoidParts.biped(new PlayerEntityModel<>(root, false)));
+      widePlayer =
+          new VanillaBody(
+              HumanoidParts.biped(new PlayerEntityModel<>(root, false)), Optional.empty());
     }
     return widePlayer;
   }
 
   public HumanoidParts parts() {
     return parts;
+  }
+
+  public Optional<ChildScale> child(final boolean baby) {
+    return baby ? child : Optional.empty();
   }
 
   public LimbMesh stump(final BodyPart part) {

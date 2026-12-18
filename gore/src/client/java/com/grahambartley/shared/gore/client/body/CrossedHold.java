@@ -9,8 +9,8 @@ public enum CrossedHold {
   LEFT_HAND,
   NONE;
 
-  public static CrossedHold of(final BodyState body, final boolean atMouth) {
-    if (atMouth) {
+  public static CrossedHold of(final BodyState body, final boolean witch, final boolean potion) {
+    if (witch && potion) {
       return body.missing(BodyPart.HEAD) ? NONE : CROSSED;
     }
     final boolean right = !body.missing(BodyPart.RIGHT_ARM);

@@ -10,10 +10,12 @@ import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
 import net.minecraft.client.render.entity.model.IllagerEntityModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import net.minecraft.client.render.entity.model.VillagerResemblingModel;
 import net.minecraft.client.render.entity.model.ZombieEntityModel;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.entity.passive.VillagerEntity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -64,17 +66,16 @@ class HumanoidPartsTest {
   @Test
   @DisplayName("a villager maps its arms apart to the arms and keeps the crossed arms apart")
   void villager() {
-    final ModelPart root = TestModels.villager().getPart();
-    final HumanoidParts parts = HumanoidParts.of(TestModels.villager()).orElseThrow();
-    final HumanoidParts same = HumanoidParts.villager(root);
-    assertSame(root.getChild(EntityModelPartNames.BODY), same.body());
-    assertSame(root.getChild(EntityModelPartNames.HEAD), same.limb(BodyPart.HEAD));
-    assertSame(root.getChild(VillagerArms.RIGHT), same.limb(BodyPart.RIGHT_ARM));
-    assertSame(root.getChild(VillagerArms.LEFT), same.limb(BodyPart.LEFT_ARM));
-    assertSame(root.getChild(EntityModelPartNames.RIGHT_LEG), same.limb(BodyPart.RIGHT_LEG));
-    assertSame(root.getChild(EntityModelPartNames.LEFT_LEG), same.limb(BodyPart.LEFT_LEG));
-    assertSame(root.getChild(EntityModelPartNames.ARMS), same.crossedArms().orElseThrow());
-    assertTrue(parts.crossedArms().isPresent());
+    final VillagerResemblingModel<VillagerEntity> villager = TestModels.villager();
+    final ModelPart root = villager.getPart();
+    final HumanoidParts parts = HumanoidParts.of(villager).orElseThrow();
+    assertSame(root.getChild(EntityModelPartNames.BODY), parts.body());
+    assertSame(root.getChild(EntityModelPartNames.HEAD), parts.limb(BodyPart.HEAD));
+    assertSame(root.getChild(VillagerArms.RIGHT), parts.limb(BodyPart.RIGHT_ARM));
+    assertSame(root.getChild(VillagerArms.LEFT), parts.limb(BodyPart.LEFT_ARM));
+    assertSame(root.getChild(EntityModelPartNames.RIGHT_LEG), parts.limb(BodyPart.RIGHT_LEG));
+    assertSame(root.getChild(EntityModelPartNames.LEFT_LEG), parts.limb(BodyPart.LEFT_LEG));
+    assertSame(root.getChild(EntityModelPartNames.ARMS), parts.crossedArms().orElseThrow());
   }
 
   @Test

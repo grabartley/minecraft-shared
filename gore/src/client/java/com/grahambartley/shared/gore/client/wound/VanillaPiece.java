@@ -40,22 +40,22 @@ public record VanillaPiece(
           OverlayTexture.DEFAULT_UV,
           ColorHelper.Argb.mixColor(colour, layer.colour()));
     }
-    final RenderLayer skin = RenderLayer.getEntityTranslucent(skins.getFirst().texture());
     cut.ifPresent(
         bone -> {
           stack.push();
           fit.apply(stack);
           GeoPiece.walk(
               stack,
-              consumers,
               bone,
               rig,
               rigPart,
               true,
-              skin,
-              RenderLayer.getEntityTranslucent(look.texture()),
-              light,
-              colour);
+              GeoPiece.cubes(
+                  consumers,
+                  RenderLayer.getEntityTranslucent(skins.getFirst().texture()),
+                  RenderLayer.getEntityTranslucent(look.texture()),
+                  light,
+                  colour));
           stack.pop();
         });
   }

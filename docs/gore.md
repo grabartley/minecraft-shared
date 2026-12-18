@@ -184,9 +184,9 @@ These parts of the module are public for a mod's own code:
 
 ## Drawing Lost Parts On A Mod's Own Models
 
-The module draws lost parts itself on players and on vanilla mobs built on the biped or illager model, such as zombies, husks, drowned, skeletons, piglins, vindicators, pillagers and evokers. It hides the lost part with its outer layer, its armour, what its hand holds and what its head wears, draws the stump with its wound, and throws the piece. Stumps and pieces are drawn with every texture the mob's layers draw on its body, so a villager's stump shows its robe and profession clothes.
+The module draws lost parts itself on players and on vanilla mobs built on the biped or illager model, such as zombies, husks, drowned, skeletons, piglins, vindicators, pillagers and evokers. It hides the lost part with its outer layer, its armour, what its hand holds and what its head wears, draws the stump with its wound, and throws the piece. Stumps and pieces are drawn with the mob's own texture and then each layer texture drawn with the mob's own model, so a villager's stump shows its robe and profession clothes. A layer drawn with a model of its own, such as the drowned's outer layer, the stray's overlay or a mod's layer with its own model, is left out, because its larger shell would not fit a stump. A baby biped, such as a baby zombie or baby piglin, gets stumps and pieces at its own size, shrunk the way the vanilla model shrinks a baby's head and body.
 
-Mobs built on the villager model, such as villagers, witches and wandering traders, hold their arms crossed as one part. The module adds a separate right and left arm to that model, hidden while both arms are whole. When an arm is lost, the crossed arms are hidden and the other arm hangs and swings on its own. The item the mob held moves into the remaining hand, or drops with the arm as for any mob. A witch's potion at its mouth stays there while it has a head. A lost head also hides the villager's hat and nose and the witch's hat. A lost leg hides the leg under the robe, but the robe covers the stump, so the wound shows only as blood below it. A mod's renderer that builds `VillagerResemblingModel` from the vanilla villager layer gets the same arms.
+Mobs built on the villager model, such as villagers, witches and wandering traders, hold their arms crossed as one part. The module adds a separate right and left arm to that model, hidden while both arms are whole. When an arm is lost, the crossed arms are hidden and the other arm hangs and swings on its own. The item the mob held moves into the remaining hand, or drops with the arm as for any mob. A witch drinks with the potion at its mouth, and vanilla places it from the head and nose, not a hand, so the potion stays at its mouth while it has a head, even with both arms gone. Anything else a witch holds goes by its arms. A lost head also hides the villager's hat and nose and the witch's hat. A lost leg hides the leg under the robe, but the robe covers the stump, so the wound shows only as blood below it. A mod's renderer that builds `VillagerResemblingModel` from the vanilla villager layer gets the same arms.
 
 A mod draws lost parts on its own GeckoLib model in four steps.
 
@@ -197,22 +197,22 @@ A mod draws lost parts on its own GeckoLib model in four steps.
 
 ```json
 {
-"anchors": ["armor_head", "armor_right_arm"],
-"parts": {
-"right_arm": {
-"bone": "right_arm",
-"stump": "right_arm_stump",
-"wound": "right_arm_wound",
-"cut": "right_arm_cut"
-},
-"right_leg": {
-"bone": "right_leg",
-"stump": "right_leg_stump",
-"wound": "right_leg_wound",
-"cut": "right_leg_cut",
-"joints": ["right_shin"]
-}
-}
+	"anchors": ["armor_head", "armor_right_arm"],
+	"parts": {
+		"right_arm": {
+			"bone": "right_arm",
+			"stump": "right_arm_stump",
+			"wound": "right_arm_wound",
+			"cut": "right_arm_cut"
+		},
+		"right_leg": {
+			"bone": "right_leg",
+			"stump": "right_leg_stump",
+			"wound": "right_leg_wound",
+			"cut": "right_leg_cut",
+			"joints": ["right_shin"]
+		}
+	}
 }
 ```
 
