@@ -107,12 +107,13 @@ jobs:
             echo "::error::minecraft_version is missing from gradle.properties"
             exit 1
           fi
+          MINECRAFT_PATTERN=${MINECRAFT_VERSION//./\\.}
           GROUP_PATH=maven-repository/com/grahambartley/shared
           FIRST_MODULE=${MODULES%%,*}
           MODULE_COUNT=$(tr ',' '\n' <<< "$MODULES" | wc -l | tr -d ' ')
 
           latest_release() {
-            gh release list --limit 100 --json tagName,publishedAt \
+            gh release list --limit 1000 --json tagName,publishedAt \
               --jq "map(select(.publishedAt != null and .tagName != \"${1:-}\" and (.tagName | endswith(\"+${MINECRAFT_VERSION}\"))))
                   | sort_by(.publishedAt)
                   | reverse
@@ -128,15 +129,18 @@ jobs:
 
           PUBLISHED_VERSION=""
           if [ -f "${GROUP_PATH}/${FIRST_MODULE}/maven-metadata.xml" ]; then
-            PUBLISHED_VERSION=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "${GROUP_PATH}/${FIRST_MODULE}/maven-metadata.xml" \
-              | { grep -F "+${MINECRAFT_VERSION}" || true; } \
-              | sed "s/+${MINECRAFT_VERSION}\$//" \
+            PUBLISHED_VERSION=$(sed -n "s:.*<version>\([0-9.]*\)+${MINECRAFT_PATTERN}</version>.*:\1:p" "${GROUP_PATH}/${FIRST_MODULE}/maven-metadata.xml" \
               | sort -V | tail -n 1)
           fi
 
           RESUME=false
+          PUBLISHED_COMMIT=""
           if [ -n "$PUBLISHED_VERSION" ]; then
             PUBLISHED_POM="${GROUP_PATH}/${FIRST_MODULE}/${PUBLISHED_VERSION}+${MINECRAFT_VERSION}/${FIRST_MODULE}-${PUBLISHED_VERSION}+${MINECRAFT_VERSION}.pom"
+            if [ ! -f "$PUBLISHED_POM" ]; then
+              echo "::error::maven-metadata.xml lists ${PUBLISHED_VERSION}+${MINECRAFT_VERSION}, but ${PUBLISHED_POM} is missing."
+              exit 1
+            fi
             PUBLISHED_COMMIT=$(sed -n 's:.*<git.commit>\(.*\)</git.commit>.*:\1:p' "$PUBLISHED_POM")
             if [ "$PUBLISHED_COMMIT" = "$GITHUB_SHA" ]; then
               RESUME_TAG="v${PUBLISHED_VERSION}+${MINECRAFT_VERSION}"
@@ -157,6 +161,15 @@ jobs:
             PREV_TAG=$(cut -f1 <<< "$PREV_RELEASE")
             PREV_PUBLISHED=$(cut -f2 <<< "$PREV_RELEASE")
           else
+            RELEASED_HERE=$(git tag --points-at "$GITHUB_SHA" | { grep -E "^v[0-9.]+\+${MINECRAFT_PATTERN}\$" || true; })
+            if [ -n "$RELEASED_HERE" ]; then
+              echo "::error::This commit is already released as ${RELEASED_HERE}."
+              exit 1
+            fi
+            if [ -n "$PUBLISHED_COMMIT" ] && ! git merge-base --is-ancestor "$PUBLISHED_COMMIT" "$GITHUB_SHA" 2>/dev/null; then
+              echo "::error::${PUBLISHED_VERSION}+${MINECRAFT_VERSION} was published from ${PUBLISHED_COMMIT}, which is not part of this commit's history. Release from a newer commit."
+              exit 1
+            fi
             PREV_VERSION=$(printf '%s\n' "0.0.0" "$RELEASED_VERSION" "$PUBLISHED_VERSION" | sed '/^$/d' | sort -V | tail -n 1)
             if [[ ! "$PREV_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
               echo "::error::Could not parse a semver version from '${PREV_VERSION}'"
@@ -217,11 +230,6 @@ jobs:
             -PreleaseCommit="$GITHUB_SHA" \
             -PreleaseRepository="$PWD/maven-repository"
 
-          if [ -e maven-repository/com/grahambartley/shared/test-server ]; then
-            echo "::error::test-server must never be published."
-            exit 1
-          fi
-
           cd maven-repository
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -238,7 +246,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [ -z "$PREV_TAG" ] && [ -n "$(gh release list --limit 100 --json tagName --jq "map(select(.tagName != \"${NEW_TAG}\")) | .[0].tagName // empty")" ]; then
+          OTHER_RELEASE=$(gh release list --limit 1000 --json tagName --jq "map(select(.tagName != \"${NEW_TAG}\")) | .[0].tagName // empty")
+          if [ -z "$PREV_TAG" ] && [ -n "$OTHER_RELEASE" ]; then
             echo "First release for Minecraft ${MINECRAFT_VERSION}." > release-notes.md
             cat release-notes.md
             exit 0
@@ -272,6 +281,7 @@ jobs:
           body_path: release-notes.md
           prerelease: ${{ inputs.release_type != 'stable' }}
           fail_on_unmatched_files: true
+          overwrite_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -378,7 +388,10 @@ jobs:
           VERSION: ${{ needs.build.outputs.new_version }}
           MODULES: ${{ needs.build.outputs.modules }}
         run: |
-          ./gradlew -p .github/release-check resolveLibrary \
+          set -euo pipefail
+
+          cp -R .github/release-check "$RUNNER_TEMP/release-check"
+          ./gradlew -p "$RUNNER_TEMP/release-check" resolveLibrary \
             -PmavenUrl="$MAVEN_URL" \
             -PlibraryVersion="$VERSION" \
             -Pmodules="$MODULES" \

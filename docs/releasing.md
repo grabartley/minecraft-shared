@@ -19,8 +19,9 @@ The workflow then:
 
 A published version is never replaced. Each published POM records the commit it was built from, which decides what a later run does:
 
-- A run on the same commit finishes that version: it skips publishing and creates or completes the tag and release. This covers a run that failed while making the changelog, the tag or the release, or while uploading jars.
-- A run on a commit that is already fully released stops with an error, so the same code is never released twice.
+- If a run fails after publishing, choose **Re-run failed jobs** on that run. It keeps the same commit, so it skips publishing and creates or completes the tag and release. This covers a failure while making the changelog, the tag or the release, or while uploading jars. A fresh **Run workflow** takes the newest commit on the branch instead, which may have moved on.
+- If only the `verify` job fails, for example because Pages was slow, the release is already complete. Choose **Re-run failed jobs** so only the check runs again.
+- A run on a commit that already has a release tag for this Minecraft version stops with an error, so the same code is never released twice. So does a run on a commit older than the newest published version.
 - A run on a new commit releases the next version. If an earlier run published a version but never made its release, that version stays in the Maven repository with no tag. No mod should use it.
 
 ## The Maven Repository
