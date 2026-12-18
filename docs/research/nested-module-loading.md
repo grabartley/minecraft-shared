@@ -26,7 +26,7 @@ All links point at Fabric Loader's `0.16.5` tag.
 - The sorted position becomes each candidate's priority, and a pseudo-boolean optimiser does the choosing: [ModSolver.java L55-L69](https://github.com/FabricMC/fabric-loader/blob/0.16.5/src/main/java/net/fabricmc/loader/impl/discovery/ModSolver.java#L55-L69).
 - A `depends` entry is a hard clause: the mod can only load if a candidate in the range loads: [ModSolver.java L739-L751](https://github.com/FabricMC/fabric-loader/blob/0.16.5/src/main/java/net/fabricmc/loader/impl/discovery/ModSolver.java#L739-L751).
 - A nested copy can only load if its parent loads: [ModSolver.java L790-L814](https://github.com/FabricMC/fabric-loader/blob/0.16.5/src/main/java/net/fabricmc/loader/impl/discovery/ModSolver.java#L790-L814).
-- Each "load if possible" candidate gets a weight of minus two to the power of its rank, so the optimiser always prefers the highest priority copy it can load: [ModSolver.java L816-L829](https://github.com/FabricMC/fabric-loader/blob/0.16.5/src/main/java/net/fabricmc/loader/impl/discovery/ModSolver.java#L816-L829).
+- Each "load if possible" candidate gets a weight of minus two to the power of the number of candidates less its rank. A higher placed copy counts for more than every lower one together, so the optimiser always prefers the highest priority copy it can load: [ModSolver.java L816-L829](https://github.com/FabricMC/fabric-loader/blob/0.16.5/src/main/java/net/fabricmc/loader/impl/discovery/ModSolver.java#L816-L829).
 - At most one candidate per id loads: [ModSolver.java L875-L893](https://github.com/FabricMC/fabric-loader/blob/0.16.5/src/main/java/net/fabricmc/loader/impl/discovery/ModSolver.java#L875-L893).
 - Versions compare by number and pre-release only, never by the part after `+`: [SemanticVersionImpl.java L253-L314](https://github.com/FabricMC/fabric-loader/blob/0.16.5/src/main/java/net/fabricmc/loader/impl/util/version/SemanticVersionImpl.java#L253-L314).
 
@@ -41,7 +41,7 @@ The source reading was checked by booting this repo's `test-server` dedicated se
 | Parent nesting 1.0.0 with `>=1.0.0 <1.1.0`, parent nesting 1.1.0 with `>=1.1.0` | Launch error | "Some of your mods are incompatible with the game or each other!", naming the capped parent and its range |
 | `nestprobe 1.0.0` in the `mods` folder, parent nesting 1.1.0 | 1.0.0 | `nestprobe 1.0.0+1.21.1`, as a top-level mod |
 
-To repeat it, build the jars with `jar --create` so each has a manifest. Loom's dev launch reads the manifest of every jar in `mods` and fails without one. Put them in `test-server/build/server-smoke/mods`, run `./gradlew :test-server:runServerSmoke` without an `eula.txt`, and read the `Loading N mods` list. The server stops by itself at the EULA check, after mods are resolved.
+To repeat it, build the jars with `jar --create` so each has a manifest. Loom's dev launch reads the manifest of every jar in `mods` and fails without one. Put them in `test-server/build/server-smoke/mods` and delete `test-server/build/server-smoke/eula.txt`, which the smoke boot script writes. Run `./gradlew :test-server:runServerSmoke` and read the `Loading N mods` list. The server stops by itself at the EULA check, after mods are resolved. Remove the probe jars afterwards, or the next smoke boot loads them too.
 
 ## What This Means For The Library
 
