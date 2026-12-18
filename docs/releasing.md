@@ -134,7 +134,7 @@ The plugin reads the mod id and name from `src/main/resources/fabric.mod.json`, 
 - Minecraft, Yarn, Fabric Loader and Fabric API at the versions this library builds with, so the mod does not repeat them. `mod { geckolib() }` adds GeckoLib the same way. `fabric.mod.json` can use `${version}`, `${minecraftVersion}`, `${loaderVersion}`, `${fabricVersion}` and `${geckolibVersion}`.
 - JUnit, Mockito and Fabric Loader JUnit for `test`, and a `clientTest` source set and task for tests of client code.
 - Spotless, Checkstyle with the no-comments rule, and JaCoCo.
-- `check` runs Spotless, Checkstyle, the unit tests, `clientTest`, `verifyMainSourceSideSafety`, which fails if `main` names a client class, and `verifyNoBundledMods`, which fails if the jar nests Mod Menu, JEI, EMI, REI or GeckoLib. It does not run the gametests.
+- `check` runs Spotless, Checkstyle, the unit tests, `clientTest`, `verifyMainSourceSideSafety`, which fails if `main` names a client class, `verifyNoBundledMods`, which fails if the jar nests Mod Menu, JEI, EMI, REI or GeckoLib, and `verifyRemappedNames`, which fails if the remapped jar or a jar it nests still names a Minecraft class in a string. It does not run the gametests.
 - `showGametestFailures` prints each failed gametest as a GitHub annotation.
 - `showStoreProjects` prints the Modrinth and CurseForge projects the uploads use.
 - `modrinth` and `curseforge` upload the remapped jar, with `fabric-api`, GeckoLib when the mod uses `geckolib()`, and any `requiredMods` as required and `optionalMods` as optional. They read `MODRINTH_TOKEN`, `CURSEFORGE_TOKEN`, `MOD_RELEASE_TYPE` and `release-notes.md`. `MOD_PUBLISH_DRY_RUN=true` checks an upload without sending it.

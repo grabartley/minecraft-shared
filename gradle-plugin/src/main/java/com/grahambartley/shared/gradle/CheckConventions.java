@@ -67,6 +67,23 @@ final class CheckConventions {
     project
         .getTasks()
         .register(
+            "verifyRemappedNames",
+            VerifyRemappedNames.class,
+            task -> {
+              task.setGroup("verification");
+              task.setDescription(
+                  "Fails if the remapped jar still names a Minecraft class in a string.");
+              task.getJar()
+                  .set(
+                      project
+                          .getTasks()
+                          .named("remapJar", AbstractArchiveTask.class)
+                          .flatMap(AbstractArchiveTask::getArchiveFile));
+            });
+
+    project
+        .getTasks()
+        .register(
             "showGametestFailures",
             ShowGametestFailures.class,
             task -> {
@@ -91,6 +108,7 @@ final class CheckConventions {
                     "spotlessCheck",
                     "verifyMainSourceSideSafety",
                     "verifyNoBundledMods",
+                    "verifyRemappedNames",
                     "clientTest"));
   }
 

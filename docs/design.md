@@ -75,6 +75,14 @@ A push to `main` is compared with the commit before it. A release runs every job
 
 Maven Central sometimes turns CI away with `429 Too Many Requests`. Gradle tries a download up to 3 times, waiting 1 and then 2 seconds, which is not long enough. Every workflow, the reusable mod workflows included, sets `GRADLE_OPTS` to `-Dorg.gradle.internal.repository.max.tentatives=8`, so a download is tried 8 times and the waits double from 1 second to 64, about 2 minutes in all. This reaches builds run with `-p` too, so a mod gets it without a change of its own. The property is internal to Gradle and not documented, so on each upgrade of the Gradle version this library and the mods share, check that Gradle still reads it.
 
+### Names Must Survive Remapping
+
+Dev runs, unit tests, gametests and the server smoke boot all use Yarn names. A player's game uses intermediary names, and Loom renames the jar to match when it builds it. Loom renames class references, mixin targets (`method`, `@At(target = ...)`) and descriptors, so Yarn names there are fine. It does not rename a Minecraft name in any other string, such as `@At(value = "CONSTANT", args = "classValue=net/minecraft/...")`. Such a name passes every test and then crashes a real game at startup, as `guns` 0.5.0 to 0.7.0 did.
+
+The rule: outside mixin targets and descriptors, never write a Minecraft class name in a string. Name the class with a class literal, for example through a MixinExtras `@Definition(type = ...)` and `@Expression`, which Loom does rename.
+
+`verifyRemappedNames` enforces it. It reads every class in the remapped jar, nested jars included, and fails on any `net/minecraft/` or `net.minecraft.` name that is not an intermediary name. The 14 classes that the Minecraft 1.21.1 jar ships unobfuscated, such as `net/minecraft/server/MinecraftServer`, keep their names and are allowed. The list is in `UnmappedNames` and must be checked against the game jar on each Minecraft update. Every runtime module's `check` runs it, through a `JavaExec` task in the root build since the root build cannot apply the plugin, and the plugin adds it to every mod's `check`, where it also reads the shared modules the mod nests.
+
 ## Versions
 
 Every version string is `<library version>+<Minecraft version>`, for example `1.4.0+1.21.1`. The library version follows semantic versioning. The part after `+` says which Minecraft line the build is for. Fabric ignores that part when it compares versions. Fabric API versions use the same shape, for example `0.116.12+1.21.1`.
