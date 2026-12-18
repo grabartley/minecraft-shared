@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-modules=$(grep -E "^\s*include" settings.gradle | grep -oE "['\"][^'\"]+['\"]" | tr -d "'\"" | sed "s/^://")
+modules=$(grep -E "^\s*include[[:space:](]" settings.gradle | grep -oE "['\"][^'\"]+['\"]" | tr -d "'\"" | sed "s/^://")
 
 is_module() {
 	case $'\n'"$modules"$'\n' in
@@ -17,8 +17,9 @@ if [ -z "$modules" ]; then
 	exit 1
 fi
 
-for build_file in */build.gradle; do
-	folder="${build_file%/build.gradle}"
+for build_file in */build.gradle */build.gradle.kts; do
+	[ -e "$build_file" ] || continue
+	folder="${build_file%%/*}"
 	if ! is_module "$folder"; then
 		echo "::error::$folder has a build.gradle but is not included in settings.gradle." >&2
 		exit 1

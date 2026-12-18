@@ -16,15 +16,16 @@ new_repo() {
 	cat >settings.gradle <<-'EOF'
 		rootProject.name = 'fixture'
 
-		include 'common'
+		include 'common', 'config'
+		includeBuild 'build-logic'
 		include "guns", ':gore'
 		include('test-server')
 	EOF
-	for module in common guns gore test-server; do
+	for module in common config guns gore test-server; do
 		mkdir -p "$module/src/main/resources"
 		echo "" >"$module/build.gradle"
 	done
-	for module in guns gore test-server; do
+	for module in config guns gore test-server; do
 		echo "{}" >"$module/src/main/resources/fabric.mod.json"
 	done
 	mkdir -p docs config/checkstyle
@@ -58,7 +59,7 @@ expect() {
 
 none='modules=[] root-format=false publish=false runtime=false '
 docs='modules=[] root-format=true publish=false runtime=false '
-everything='modules=["common","guns","gore","test-server"] root-format=false publish=true runtime=true '
+everything='modules=["common","config","guns","gore","test-server"] root-format=false publish=true runtime=true '
 
 new_repo
 expect "no change" "$none"
@@ -71,9 +72,10 @@ expect "two modules" 'modules=["common","guns"] root-format=false publish=true r
 expect "test-server" 'modules=["test-server"] root-format=false publish=false runtime=true ' test-server/src/main/A.java
 expect "module readme" 'modules=["guns"] root-format=true publish=true runtime=true ' guns/README.md
 expect "checkstyle rules" "$everything" config/checkstyle/checkstyle.xml
+expect "config module" 'modules=["config"] root-format=false publish=true runtime=true ' config/src/main/java/A.java
 expect "workflow" "$everything" .github/workflows/ci.yml
 expect "unknown folder" "$everything" tools/a
-expect "root gradle file" 'modules=["common","guns","gore","test-server"] root-format=true publish=true runtime=true ' build.gradle
+expect "root gradle file" 'modules=["common","config","guns","gore","test-server"] root-format=true publish=true runtime=true ' build.gradle
 
 git checkout -q -B change main
 git mv gore/build.gradle guns/moved.gradle
@@ -87,7 +89,7 @@ else
 fi
 
 actual=$(GITHUB_OUTPUT= bash "$script" --all | tr '\n' ' ')
-if [ "$actual" = 'modules=["common","guns","gore","test-server"] root-format=true publish=true runtime=true ' ]; then
+if [ "$actual" = 'modules=["common","config","guns","gore","test-server"] root-format=true publish=true runtime=true ' ]; then
 	echo "ok   --all"
 else
 	echo "FAIL --all: $actual"
@@ -96,7 +98,7 @@ fi
 
 new_repo
 mkdir -p orphan
-echo "" >orphan/build.gradle
+echo "" >orphan/build.gradle.kts
 if GITHUB_OUTPUT= bash "$script" --all >/dev/null 2>&1; then
 	echo "FAIL a module missing from settings.gradle was not caught"
 	failures=$((failures + 1))
@@ -106,7 +108,7 @@ fi
 
 new_repo
 echo "rootProject.name = 'fixture'" >settings.gradle
-rm -rf common guns gore test-server
+rm -rf common config guns gore test-server
 if GITHUB_OUTPUT= bash "$script" --all >/dev/null 2>&1; then
 	echo "FAIL an empty module list was not caught"
 	failures=$((failures + 1))

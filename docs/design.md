@@ -43,7 +43,7 @@ The `build` module from the first plan is named `gradle-plugin`. Gradle writes t
 
 A runtime module's gametests live in its own `main` source set and are listed under the `fabric-gametest` entrypoint in its `fabric.mod.json`, as in our mods. `test-server` loads the module, so `runGametest` there runs them beside every other module's. A runtime module is any subproject with a `src/main/resources/fabric.mod.json`, so adding one needs no other list to be edited.
 
-CI runs only what a change can affect. `.github/scripts/affected-modules.sh` lists the files a pull request changed and works out the affected modules:
+CI runs only what a change can affect. `.github/scripts/affected-modules.sh` lists the files a pull request or push changed and works out the affected modules:
 
 - A file inside a module's folder affects that module.
 - `config/checkstyle/` affects every module, because every module uses it.
