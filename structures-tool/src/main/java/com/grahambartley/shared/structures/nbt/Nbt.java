@@ -32,6 +32,25 @@ public final class Nbt {
     return tag;
   }
 
+  @SuppressWarnings("unchecked")
+  public static <T> T copy(final T value) {
+    final Object copied =
+        switch (value) {
+          case Map<?, ?> compound -> {
+            final Map<Object, Object> tag = new LinkedHashMap<>();
+            compound.forEach((key, item) -> tag.put(key, copy(item)));
+            yield tag;
+          }
+          case NbtList list ->
+              new NbtList(list.kind(), list.items().stream().map(Nbt::copy).toList());
+          case byte[] bytes -> bytes.clone();
+          case int[] ints -> ints.clone();
+          case long[] longs -> longs.clone();
+          case null, default -> value;
+        };
+    return (T) copied;
+  }
+
   public static byte flag(final boolean on) {
     return on ? (byte) 1 : (byte) 0;
   }

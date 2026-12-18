@@ -353,12 +353,17 @@ class TemplateTest {
   @Test
   void keepsItsOwnCopyOfBlockData() {
     final Map<String, Object> items = Nbt.compound("count", 1);
-    final Map<String, Object> data = Nbt.compound("id", "minecraft:barrel", "items", items);
+    final Map<String, Object> data =
+        Nbt.compound("id", "minecraft:barrel", "items", NbtList.compounds(List.of(items)));
     t.set(1, 1, 1, "barrel", data);
     data.put("id", "changed");
     items.put("count", 2);
     assertEquals(
-        Nbt.compound("id", "minecraft:barrel", "items", Nbt.compound("count", 1)),
+        Nbt.compound(
+            "id",
+            "minecraft:barrel",
+            "items",
+            NbtList.compounds(List.of(Nbt.compound("count", 1)))),
         t.blockData().get(new Pos(1, 1, 1)));
   }
 

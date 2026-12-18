@@ -27,6 +27,7 @@ public final class GeneratedFiles {
       final List<String> ownedFolders,
       final Generator generator,
       final Consumer<String> report) {
+    apart(scratch, root);
     final OutputTree out = fresh(scratch);
     final List<String> problems = generator.generate(out, root);
     if (!problems.isEmpty()) {
@@ -44,6 +45,7 @@ public final class GeneratedFiles {
       final List<String> ownedFolders,
       final Generator generator,
       final Consumer<String> report) {
+    apart(scratch, shipped);
     final OutputTree out = fresh(scratch);
     final List<String> generatorProblems = generator.generate(out, shipped);
     final List<String> problems =
@@ -63,6 +65,15 @@ public final class GeneratedFiles {
         + " and deleted "
         + result.deleted()
         + ".";
+  }
+
+  private static void apart(final Path scratch, final Path target) {
+    final Path a = scratch.toAbsolutePath().normalize();
+    final Path b = target.toAbsolutePath().normalize();
+    if (a.startsWith(b) || b.startsWith(a)) {
+      throw new IllegalArgumentException(
+          "The scratch folder " + scratch + " must sit apart from " + target);
+    }
   }
 
   private static OutputTree fresh(final Path scratch) {

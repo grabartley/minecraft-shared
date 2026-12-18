@@ -1,9 +1,12 @@
 package com.grahambartley.shared.structures.nbt;
 
+import static com.grahambartley.shared.structures.nbt.Nbt.compound;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -49,5 +52,30 @@ class NbtTest {
   void flagIsAByte() {
     assertEquals((byte) 1, Nbt.flag(true));
     assertEquals((byte) 0, Nbt.flag(false));
+  }
+
+  @Test
+  void copyGoesIntoListsAndArrays() {
+    final Map<String, Object> item = compound("id", "minecraft:apple");
+    final byte[] bytes = {1};
+    final int[] ints = {2};
+    final long[] longs = {3L};
+    final Map<String, Object> original =
+        compound("Items", NbtList.compounds(List.of(item)), "b", bytes, "i", ints, "l", longs);
+    final Map<String, Object> copy = Nbt.copy(original);
+    item.put("id", "changed");
+    bytes[0] = 9;
+    ints[0] = 9;
+    longs[0] = 9L;
+    assertEquals(compound("id", "minecraft:apple"), ((NbtList) copy.get("Items")).items().get(0));
+    assertArrayEquals(new byte[] {1}, (byte[]) copy.get("b"));
+    assertArrayEquals(new int[] {2}, (int[]) copy.get("i"));
+    assertArrayEquals(new long[] {3L}, (long[]) copy.get("l"));
+  }
+
+  @Test
+  void copyKeepsValuesThatCannotChange() {
+    assertEquals("text", Nbt.copy("text"));
+    assertEquals(4, Nbt.copy(4));
   }
 }

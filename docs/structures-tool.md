@@ -44,7 +44,7 @@ A `Template` is a box of block states with a namespace and a path, for example `
 
 Block states are strings, such as `minecraft:oak_stairs[facing=north]`. `BlockState.full` adds the `minecraft:` namespace when a state has none.
 
-`set`, `fill`, `air`, `carve`, `shell` and `clearFrom` change blocks. A template keeps its own copy of any block or entity data it is given. `embed` copies another template in at an offset, with its fixtures, exemptions and translation keys, but not its jigsaws or entities. Each cell goes in as `set` places it, so a cell outside the template fails, and a cell keeps no block data the inner template does not give it.
+`set`, `fill`, `air`, `carve`, `shell` and `clearFrom` change blocks. A template keeps its own copy of any block or entity data it is given. `place`, `placeIfEmpty` and `clearData` write or clear one raw cell, without the bounds check, the namespace or the data handling that `set` does. Saving still fails if any block ends up outside the template. `embed` copies another template in at an offset, with its fixtures, exemptions and translation keys, but not its jigsaws or entities. Each cell goes in as `set` places it, so a cell outside the template fails, and a cell keeps no block data the inner template does not give it.
 
 ### Jigsaws
 
@@ -64,7 +64,7 @@ Translation keys are the text keys a template's blocks or entities use, so the m
 
 ### Saving
 
-`TemplateSaver` saves a template to an `OutputTree`. Before it saves, it connects every fence, wall, pane and iron bars to its neighbours, then checks that every fixture and jigsaw is still where it was placed. If one was overwritten, it fails with the template's path and the cell.
+`TemplateSaver` saves a template to an `OutputTree`. Before it saves, it connects every fence, wall, pane and iron bars to its neighbours, then checks that every block is inside the template and every fixture and jigsaw is still where it was placed. A jigsaw counts as kept only if its cell still holds the same jigsaw with its data. If a check fails, the save fails with the template's path and the cell.
 
 Which blocks a fence or pane connects to depends on which blocks are full. `Connections.vanilla()` knows the vanilla blocks that are not full. A mod with its own partial blocks names them:
 
@@ -81,7 +81,9 @@ Each name is matched anywhere in a block's id.
 - `write` writes into a scratch folder, then copies each changed file into the mod's resources and deletes files the run no longer writes. It only touches the folders the mod says it owns. If the generator returns problems, nothing is copied.
 - `check` writes into a scratch folder and lists every file that differs from what ships, followed by the generator's problems. A mod's build runs it so a template edited by hand, or not regenerated, fails the build.
 
-NBT files count as the same when their contents match after unzipping, so a different gzip header is not a difference. Every other file must match byte for byte.
+Both refuse a scratch folder that is the same as, inside or above the folder they write to or check, because each run deletes the scratch folder first.
+
+NBT files count as the same when their contents match after unzipping, so a different gzip header is not a difference. A shipped NBT file that cannot be unzipped counts as different. Every other file must match byte for byte.
 
 ## Moving A Mod Onto The Module
 
@@ -102,5 +104,6 @@ HeistCraft and Nightborn each have their own copy of this code under `tools/`. M
 | Static `Connections.connect(t)` | `connections.connect(t)` on the mod's own `Connections.withPartialBlocks(...)` |
 | Static `TemplateSaver.save(t, out)` | `saver.save(t, out)` on one `new TemplateSaver(connections)` |
 | Nightborn's `jigsaw(x, y, z, orientation, name, target, pool, finalState, joint)` | `jigsaw(x, y, z, facing, name, target, pool, finalState, joint, top, 0)`. Nightborn's `up_north` is facing `up` with top `north`, and `east_up` is facing `east` |
+| `Template.replace`, `BlockState.withProps` and `NbtList.of` | Not carried over. Only the mods' own tests used them |
 
 For HeistCraft, step 4 rewrites 4 files, the `hall_a` and `hall_b` templates of the customs house in `cold` and `temperate`. Their jigsaws' final states gain the `minecraft:` namespace. Nothing changes in game. Nightborn's files do not change.

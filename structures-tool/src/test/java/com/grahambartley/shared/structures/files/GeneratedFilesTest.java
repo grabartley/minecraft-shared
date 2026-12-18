@@ -3,6 +3,7 @@ package com.grahambartley.shared.structures.files;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.structures.nbt.Nbt;
@@ -117,5 +118,23 @@ class GeneratedFilesTest {
       final int generated, final int rewritten, final int deleted, final String summary) {
     assertEquals(
         summary, GeneratedFiles.summary(generated, new GeneratedSync.Result(rewritten, deleted)));
+  }
+
+  @ParameterizedTest(name = "scratch {0}")
+  @CsvSource({"inside", "same", "above"})
+  void refusesAScratchFolderThatOverlapsTheTarget(final String where) {
+    final Path target = root.resolve("data");
+    final Path place =
+        switch (where) {
+          case "inside" -> target.resolve("scratch");
+          case "same" -> target;
+          default -> root;
+        };
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> GeneratedFiles.write(target, place, OWNED, template(1), reports::add));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> GeneratedFiles.check(target, place, OWNED, template(1), reports::add));
   }
 }

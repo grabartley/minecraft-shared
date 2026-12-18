@@ -150,4 +150,28 @@ class TemplateSaverTest {
     final Map<?, ?> fence = (Map<?, ?>) ((NbtList) read.get("palette")).items().get(0);
     assertEquals(east, ((Map<?, ?>) fence.get("Properties")).get("east"));
   }
+
+  @Test
+  void refusesAJigsawReplacedByOneFacingAnotherWay() {
+    final Template t = new Template("md", "p", 1, 1, 1);
+    t.jigsaw(0, 0, 0, "up", "a", "b");
+    t.set(0, 0, 0, "jigsaw[orientation=east_up]", Nbt.compound("id", "minecraft:jigsaw"));
+    assertThrows(IllegalStateException.class, () -> TemplateSaver.checkKept(t));
+  }
+
+  @Test
+  void refusesAJigsawThatLostItsBlockData() {
+    final Template t = new Template("md", "p", 1, 1, 1);
+    t.jigsaw(0, 0, 0, "up", "a", "b");
+    t.set(0, 0, 0, "jigsaw[orientation=up_north]");
+    assertThrows(IllegalStateException.class, () -> TemplateSaver.checkKept(t));
+  }
+
+  @Test
+  void refusesABlockOutsideTheTemplate() {
+    final Template t = new Template("md", "p", 2, 1, 1);
+    t.set(1, 0, 0, "stone");
+    t.resize(1, 1, 1);
+    assertThrows(IllegalStateException.class, () -> TemplateSaver.checkKept(t));
+  }
 }

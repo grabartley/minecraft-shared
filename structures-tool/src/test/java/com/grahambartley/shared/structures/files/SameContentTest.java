@@ -1,6 +1,7 @@
 package com.grahambartley.shared.structures.files;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.grahambartley.shared.structures.nbt.Nbt;
 import com.grahambartley.shared.structures.nbt.NbtWriter;
@@ -9,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.zip.GZIPOutputStream;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -53,5 +55,14 @@ class SameContentTest {
     Files.writeString(folder.resolve("a.json"), ours);
     Files.writeString(folder.resolve("b.json"), theirs);
     assertEquals(same, SameContent.of(folder.resolve("a.json"), folder.resolve("b.json")));
+  }
+
+  @Test
+  void aShippedTemplateThatIsNotGzippedIsDifferent() throws IOException {
+    final Path ours = folder.resolve("a.nbt");
+    final Path theirs = folder.resolve("b.nbt");
+    Files.write(ours, gzip(NbtWriter.bytes(Nbt.compound("x", 1)), 6));
+    Files.write(theirs, NbtWriter.bytes(Nbt.compound("x", 1)));
+    assertFalse(SameContent.of(ours, theirs));
   }
 }

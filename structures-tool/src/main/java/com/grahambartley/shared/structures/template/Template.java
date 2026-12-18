@@ -3,7 +3,6 @@ package com.grahambartley.shared.structures.template;
 import static com.grahambartley.shared.structures.template.BlockState.AIR;
 import static com.grahambartley.shared.structures.template.BlockState.MC;
 
-import com.grahambartley.shared.structures.json.JsonCopy;
 import com.grahambartley.shared.structures.nbt.Nbt;
 import com.grahambartley.shared.structures.nbt.NbtList;
 import java.util.ArrayList;
@@ -189,7 +188,7 @@ public final class Template {
     final Pos pos = new Pos(x, y, z);
     cells.put(pos, BlockState.full(state));
     if (data != null && !data.isEmpty()) {
-      blockData.put(pos, JsonCopy.deep(data));
+      blockData.put(pos, Nbt.copy(data));
     } else {
       blockData.remove(pos);
     }
@@ -343,7 +342,7 @@ public final class Template {
         Nbt.compound(
             "pos", NbtList.doubles(x + 0.5, y, z + 0.5),
             "blockPos", NbtList.ints(x, y, z),
-            "nbt", JsonCopy.deep(data)));
+            "nbt", Nbt.copy(data)));
   }
 
   public void exempt(

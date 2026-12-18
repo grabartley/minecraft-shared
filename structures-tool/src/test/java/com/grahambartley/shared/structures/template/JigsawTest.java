@@ -85,4 +85,13 @@ class JigsawTest {
     assertEquals(saved, jigsaw.finalState());
     assertEquals(saved, jigsaw.moved(new Pos(1, 0, 0), finalState).finalState());
   }
+
+  @ParameterizedTest(name = "facing {0}")
+  @CsvSource({"east, north", "west, down", "south, up"})
+  void aSidewaysJigsawAlwaysHasTopUp(final String facing, final String top) {
+    assertEquals(
+        "up",
+        new Jigsaw(new Pos(0, 0, 0), facing, top, "md:a", "md:b", "md:p", "air", "aligned", 0)
+            .top());
+  }
 }

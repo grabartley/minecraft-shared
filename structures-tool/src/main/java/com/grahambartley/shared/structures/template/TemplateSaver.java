@@ -27,6 +27,21 @@ public final class TemplateSaver {
   }
 
   static void checkKept(final Template template) {
+    for (final Pos pos : template.cells().keySet()) {
+      if (!template.inside(pos.x(), pos.y(), pos.z())) {
+        throw new IllegalStateException(
+            template.path()
+                + ": block at "
+                + pos
+                + " is outside ("
+                + template.sizeX()
+                + ", "
+                + template.sizeY()
+                + ", "
+                + template.sizeZ()
+                + ")");
+      }
+    }
     for (final Fixture fixture : template.fixtures()) {
       final String cell = template.cells().getOrDefault(fixture.pos(), "");
       if (!cell.contains(fixture.block())) {
@@ -42,9 +57,18 @@ public final class TemplateSaver {
     }
     for (final Jigsaw jigsaw : template.jigsaws()) {
       final String cell = template.cells().getOrDefault(jigsaw.pos(), "");
-      if (!cell.contains("jigsaw")) {
+      final boolean kept =
+          cell.equals(BlockState.of("jigsaw", "orientation", jigsaw.orientation()))
+              && template.blockData().containsKey(jigsaw.pos());
+      if (!kept) {
         throw new IllegalStateException(
-            template.path() + ": jigsaw " + jigsaw.name() + " overwritten by " + cell);
+            template.path()
+                + ": jigsaw "
+                + jigsaw.name()
+                + " at "
+                + jigsaw.pos()
+                + " overwritten by "
+                + cell);
       }
     }
   }

@@ -19,6 +19,9 @@ public record Jigsaw(
           "Jigsaw " + name + " faces " + facing + " with top " + top + ", not an orientation");
     }
     finalState = BlockState.full(finalState);
+    if (!vertical(facing)) {
+      top = "up";
+    }
   }
 
   private static boolean vertical(final String facing) {
