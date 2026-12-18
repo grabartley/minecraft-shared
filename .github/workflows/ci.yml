@@ -93,7 +93,6 @@ jobs:
   unit-tests:
     needs: affected
     if: needs.affected.outputs.modules != '[]'
-    name: unit-tests (${{ matrix.module }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
