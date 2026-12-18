@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.grahambartley.shared.gore.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntityMixin",
+    "ItemStackMixin",
+    "LevelStorageMixin",
+    "LivingEntityMixin",
+    "MeleeAttackGoalMixin",
+    "MobEntityAccessor",
+    "MobEntityMixin",
+    "PlayerEntityAccessor",
+    "PlayerEntityMixin",
+    "ServerPlayNetworkHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

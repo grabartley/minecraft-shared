@@ -1,0 +1,16 @@
+{
+  "commands.grahambartley_gore.body.unknown_part": "%s 不是可以砍下的肢体",
+  "commands.grahambartley_gore.body.cut": "已为 %s 个身体砍下一个部位",
+  "commands.grahambartley_gore.body.restored": "已让 %s 个身体恢复完整",
+  "commands.grahambartley_gore.body.none": "没有身体被改变",
+  "commands.grahambartley_gore.settings.value": "%s：%s",
+  "commands.grahambartley_gore.settings.set": "已将 %s 设为 %s",
+  "commands.grahambartley_gore.settings.reset": "已将 %s 重置为 %s",
+  "commands.grahambartley_gore.settings.reset_all": "已重置所有血腥设置",
+  "death.attack.grahambartley_gore.bleeding": "%1$s 流血而死",
+  "death.attack.grahambartley_gore.searing": "%1$s 烙合伤口时没能撑住",
+  "subtitles.grahambartley_gore.entity.bleeding.drip": "鲜血滴落",
+  "tag.item.grahambartley_gore.sears_wounds": "可烙合伤口的物品",
+  "tag.item.grahambartley_gore.severing_weapons": "可断肢武器",
+  "tag.item.grahambartley_gore.two_handed": "双手物品"
+}

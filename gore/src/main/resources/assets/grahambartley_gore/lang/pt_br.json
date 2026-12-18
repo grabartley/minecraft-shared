@@ -1,0 +1,16 @@
+{
+  "commands.grahambartley_gore.body.unknown_part": "%s não é um membro que possa ser decepado",
+  "commands.grahambartley_gore.body.cut": "Uma parte decepada de %s corpos",
+  "commands.grahambartley_gore.body.restored": "%s corpos inteiros de novo",
+  "commands.grahambartley_gore.body.none": "Nenhum corpo foi alterado",
+  "commands.grahambartley_gore.settings.value": "%s: %s",
+  "commands.grahambartley_gore.settings.set": "%s definido como %s",
+  "commands.grahambartley_gore.settings.reset": "%s redefinido para %s",
+  "commands.grahambartley_gore.settings.reset_all": "Todas as configurações de gore foram redefinidas",
+  "death.attack.grahambartley_gore.bleeding": "%1$s sangrou até a morte",
+  "death.attack.grahambartley_gore.searing": "%1$s cauterizou uma ferida e não aguentou",
+  "subtitles.grahambartley_gore.entity.bleeding.drip": "Sangue pinga",
+  "tag.item.grahambartley_gore.sears_wounds": "Itens para cauterizar feridas",
+  "tag.item.grahambartley_gore.severing_weapons": "Armas que decepam",
+  "tag.item.grahambartley_gore.two_handed": "Itens de duas mãos"
+}

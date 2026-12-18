@@ -1,1 +1,5 @@
 description = 'Body state, hit zones, severing, bleeding, wounds, crawling and splatter.'
+
+dependencies {
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}
