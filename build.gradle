@@ -117,15 +117,17 @@ configure(runtimeModules.collect { project(":${it}") } + project(':test-server')
 	}
 
 	processResources {
-		def templateVersion = project.version
-		inputs.property 'version', templateVersion
-		inputs.property 'modId', modId
-		inputs.property 'loaderVersion', loader_version
-		inputs.property 'geckolibVersion', geckolib_version
-		inputs.property 'fabricVersion', fabric_version
+		def templateProperties = [
+			version: project.version.toString(),
+			modId: modId,
+			loaderVersion: loader_version,
+			geckolibVersion: geckolib_version,
+			fabricVersion: fabric_version,
+		]
+		inputs.properties templateProperties
 
 		filesMatching('fabric.mod.json') {
-			expand 'version': templateVersion, 'modId': modId, 'loaderVersion': loader_version, 'geckolibVersion': geckolib_version, 'fabricVersion': fabric_version
+			expand templateProperties
 		}
 	}
 }
