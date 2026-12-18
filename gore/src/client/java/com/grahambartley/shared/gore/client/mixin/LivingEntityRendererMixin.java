@@ -2,6 +2,7 @@ package com.grahambartley.shared.gore.client.mixin;
 
 import com.grahambartley.shared.gore.body.Bodies;
 import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.client.body.CrawlTilt;
 import com.grahambartley.shared.gore.client.body.LostLimbs;
 import com.grahambartley.shared.gore.client.body.ModelSkins;
 import com.grahambartley.shared.gore.client.body.PartChanges;
@@ -18,8 +19,12 @@ import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.RotationAxis;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntityRenderer.class)
 abstract class LivingEntityRendererMixin<T extends LivingEntity, M extends EntityModel<T>> {
@@ -41,6 +46,29 @@ abstract class LivingEntityRendererMixin<T extends LivingEntity, M extends Entit
     } finally {
       if (changes.get() != null) {
         changes.get().restore();
+      }
+    }
+  }
+
+  @Inject(
+      method =
+          "setupTransforms(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/client/util/math/MatrixStack;FFFF)V",
+      at = @At("TAIL"))
+  private void grahambartleyGore$layCrawlersFlat(
+      final T entity,
+      final MatrixStack matrices,
+      final float animationProgress,
+      final float bodyYaw,
+      final float tickDelta,
+      final float scale,
+      final CallbackInfo ci) {
+    final float leaning = entity.getLeaningPitch(tickDelta);
+    if (CrawlTilt.tilts(entity instanceof PlayerEntity, entity.hasAttached(Bodies.TYPE), leaning)) {
+      matrices.multiply(
+          RotationAxis.POSITIVE_X.rotationDegrees(
+              CrawlTilt.degrees(leaning, entity.isTouchingWater(), entity.getPitch(tickDelta))));
+      if (entity.isInSwimmingPose()) {
+        matrices.translate(0.0F, CrawlTilt.LOW_Y, CrawlTilt.LOW_Z);
       }
     }
   }

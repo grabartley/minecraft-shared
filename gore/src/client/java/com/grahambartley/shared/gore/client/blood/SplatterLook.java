@@ -29,6 +29,10 @@ public enum SplatterLook {
     return of(before) != of(after);
   }
 
+  public boolean current(final GoreLevel gore) {
+    return this == of(gore);
+  }
+
   public boolean drawn() {
     return this.drawn;
   }

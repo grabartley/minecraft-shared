@@ -1,5 +1,6 @@
 package com.grahambartley.shared.gore.client.blood;
 
+import com.grahambartley.shared.gore.client.option.GoreOptions;
 import com.grahambartley.shared.gore.client.particle.LandingDropParticle;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.particle.SpriteProvider;
@@ -27,6 +28,15 @@ public class BloodDropParticle extends LandingDropParticle {
     final float[] rgb = look.rgb(1.0F);
     setColor(rgb[0], rgb[1], rgb[2]);
     setSprite(sprites.getSprite(random));
+  }
+
+  @Override
+  public void tick() {
+    if (!look.current(GoreOptions.level())) {
+      markDead();
+      return;
+    }
+    super.tick();
   }
 
   @Override

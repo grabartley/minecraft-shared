@@ -62,6 +62,8 @@ A lost arm drops what its hand held. A mob drops it only when it could drop that
 
 A body with no legs crawls: it lies low, at most 0.6 blocks tall, and cannot sprint. It stands again when it is whole and has room. A crawling body cannot ride a living mount. A body that is aloft does not crawl.
 
+A crawling player lies flat the way vanilla draws a crawling player. A crawling mob drawn by a vanilla renderer is laid flat on its belly the same way. A mod that draws its mobs with GeckoLib lays them down with its own animation, as Nightborn's `CrawlAnimator` does.
+
 A body with one leg hobbles. `Hobbling.of(entity, limbSwing)` says which leg it stands on and whether it stands still, walks or flinches from a hit, or nothing when it does not hobble. It does not hobble when it is aloft, riding, or not standing upright. `Gait.of(limbSwing)` says whether a body is still, walking or running, and `HobbleRules` holds the same rule for a mod to test without an entity. The module only says how the body moves. Each mod plays its own GeckoLib animation for it, as Nightborn's `HobbleClip` does, since the clips belong to the mod's models.
 
 ## Data Files
@@ -230,7 +232,7 @@ A mod draws lost parts on its own GeckoLib model in four steps.
 
 ## Gore Level
 
-Each player picks how much gore they see: `full`, `reduced` or `off`. It changes only what that player's own screen draws, never what happens in the world, and it is never sent to the server. Reduced draws half the blood, dried and darker, and dried wounds. Off draws no blood and no severed pieces, and wraps each stump. When the level changes, blood already drawn is taken away if it would now look different, and severed pieces are taken away at off, so nothing drawn at the old level stays.
+Each player picks how much gore they see: `full`, `reduced` or `off`. It changes only what that player's own screen draws, never what happens in the world, and it is never sent to the server. Reduced draws half the blood, dried and darker, and dried wounds. Off draws no blood and no severed pieces, and wraps each stump. When the level changes, blood already drawn is taken away if it would now look different, and severed pieces are taken away at off. Drops still falling when the level changes vanish without leaving a mark, so nothing drawn at the old level stays.
 
 The level is kept in `config/grahambartley_gore/client.json`. A player sets it with the client command `/gorelevel <full|reduced|off>`. A mod's settings screen reads and sets it with `GoreOptions.level()` and `GoreOptions.set(level)`, labelled with the module's `grahambartley_gore.client.gore` keys.
 

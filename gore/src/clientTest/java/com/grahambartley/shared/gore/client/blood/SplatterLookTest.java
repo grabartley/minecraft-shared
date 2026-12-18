@@ -69,4 +69,18 @@ class SplatterLookTest {
     assertEquals(green, rgb[1], 1.0e-4F);
     assertEquals(blue, rgb[2], 1.0e-4F);
   }
+
+  @ParameterizedTest(name = "{0} at {1}: current={2}")
+  @CsvSource({
+    "FRESH, FULL, true",
+    "FRESH, REDUCED, false",
+    "FRESH, OFF, false",
+    "DRIED, REDUCED, true",
+    "DRIED, FULL, false",
+    "HIDDEN, OFF, true"
+  })
+  void bloodBelongsOnlyToItsOwnLevel(
+      final SplatterLook look, final GoreLevel gore, final boolean current) {
+    assertEquals(current, look.current(gore));
+  }
 }
