@@ -180,7 +180,6 @@ A mod's CI and release run the reusable workflows in this repo, so every mod che
 | --- | --- | --- |
 | `bump` | | `patch`, `minor` or `major`. |
 | `release-type` | | `alpha`, `beta` or `stable`. |
-| `mod-id` | | The mod id in `fabric.mod.json`. |
 | `curseforge` | `true` | Set `false` for a mod that is not on CurseForge. |
 | `project-dir` | `.` | As in `mod-ci.yml`. |
 | `prepare` | | As in `mod-ci.yml`. |

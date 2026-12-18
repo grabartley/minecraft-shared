@@ -54,16 +54,20 @@ class StoreDependenciesTest {
   @Test
   void curseforgeUsesItsOwnNameForAModWhereTheStoresDiffer() {
     assertEquals(
-        List.of("fabric-api", "patchouli-fabric", "roughly-enough-items", "trinkets"),
+        List.of(
+            new Dependency("fabric-api", true),
+            new Dependency("patchouli-fabric", true),
+            new Dependency("roughly-enough-items", false)),
         StoreDependencies.onCurseforge(
-            List.of("fabric-api", "patchouli", "rei", "trinkets"), Map.of()));
+            StoreDependencies.of(false, List.of("patchouli"), List.of("rei")), Map.of()));
   }
 
   @Test
   void aModCanNameMoreCurseforgeSlugsAndOverrideTheSharedOnes() {
     assertEquals(
-        List.of("my-lib-fabric", "rei-custom"),
+        List.of(new Dependency("my-lib-fabric", true), new Dependency("rei-custom", false)),
         StoreDependencies.onCurseforge(
-            List.of("my-lib", "rei"), Map.of("my-lib", "my-lib-fabric", "rei", "rei-custom")));
+            List.of(new Dependency("my-lib", true), new Dependency("rei", false)),
+            Map.of("my-lib", "my-lib-fabric", "rei", "rei-custom")));
   }
 }

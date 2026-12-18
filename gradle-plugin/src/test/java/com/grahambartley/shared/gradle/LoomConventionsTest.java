@@ -17,7 +17,6 @@ import net.fabricmc.loom.api.LoomGradleExtensionAPI;
 import net.fabricmc.loom.configuration.ide.RunConfigSettings;
 import org.gradle.api.Project;
 import org.gradle.api.Task;
-import org.gradle.api.internal.project.ProjectInternal;
 import org.gradle.api.tasks.SourceSetContainer;
 import org.gradle.language.jvm.tasks.ProcessResources;
 import org.junit.jupiter.api.Test;
@@ -108,7 +107,6 @@ class LoomConventionsTest {
   @Test
   void runGametestStopsAfterFifteenMinutesAndStartsFromAFreshWorld() throws IOException {
     Project project = ModProjects.applied(folder);
-    ((ProjectInternal) project).evaluate();
     Task runGametest = project.getTasks().getByName("runGametest");
     Path leftover = folder.resolve(LoomConventions.GAMETEST_DIR).resolve("world/region/r.0.0.mca");
     Files.createDirectories(leftover.getParent());

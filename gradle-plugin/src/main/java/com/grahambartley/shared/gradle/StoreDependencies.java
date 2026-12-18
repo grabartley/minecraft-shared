@@ -41,9 +41,15 @@ final class StoreDependencies {
         .toList();
   }
 
-  static List<String> onCurseforge(List<String> ids, Map<String, String> extraSlugs) {
+  static List<Dependency> onCurseforge(
+      List<Dependency> dependencies, Map<String, String> extraSlugs) {
     Map<String, String> slugs = new HashMap<>(CURSEFORGE_SLUGS);
     slugs.putAll(extraSlugs);
-    return ids.stream().map(id -> slugs.getOrDefault(id, id)).toList();
+    return dependencies.stream()
+        .map(
+            dependency ->
+                new Dependency(
+                    slugs.getOrDefault(dependency.id(), dependency.id()), dependency.required()))
+        .toList();
   }
 }

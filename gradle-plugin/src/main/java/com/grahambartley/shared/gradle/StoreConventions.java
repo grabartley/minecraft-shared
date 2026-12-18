@@ -5,7 +5,6 @@ import com.modrinth.minotaur.dependencies.Dependency;
 import com.modrinth.minotaur.dependencies.DependencyType;
 import com.modrinth.minotaur.dependencies.ModDependency;
 import java.util.List;
-import java.util.Map;
 import net.darkhax.curseforgegradle.TaskPublishCurseForge;
 import net.darkhax.curseforgegradle.UploadArtifact;
 import org.gradle.api.GradleException;
@@ -51,15 +50,10 @@ final class StoreConventions {
             .fileContents(project.getLayout().getProjectDirectory().file(RELEASE_NOTES))
             .getAsText()
             .orElse(NO_CHANGELOG);
-    Provider<List<StoreDependencies.Dependency>> dependencies =
-        mod.getRequiredMods()
-            .zip(mod.getOptionalMods(), List::of)
-            .zip(
-                mod.getUsesGeckolib(),
-                (lists, usesGeckolib) ->
-                    StoreDependencies.of(usesGeckolib, lists.get(0), lists.get(1)));
+    Provider<List<StoreDependencies.Dependency>> dependencies = dependencies(mod);
+    Provider<List<StoreDependencies.Dependency>> curseforgeDependencies =
+        curseforgeDependencies(mod);
     Provider<String> curseforgeId = mod.getCurseforgeProject().orElse("");
-    Provider<Map<String, String>> curseforgeSlugs = mod.getCurseforgeSlugs();
     Provider<RegularFile> jarFile = remapJar.flatMap(AbstractArchiveTask::getArchiveFile);
     String minecraft = mod.getVersions().minecraft();
     String name = mod.getName();
@@ -140,18 +134,28 @@ final class StoreConventions {
                     file.addJavaVersion("Java " + ProjectConventions.JAVA_RELEASE);
                     file.addEnvironment("Client", "Server");
                     List<String> required =
-                        StoreDependencies.onCurseforge(
-                            StoreDependencies.ids(dependencies.get(), true), curseforgeSlugs.get());
+                        StoreDependencies.ids(curseforgeDependencies.get(), true);
                     List<String> optional =
-                        StoreDependencies.onCurseforge(
-                            StoreDependencies.ids(dependencies.get(), false),
-                            curseforgeSlugs.get());
+                        StoreDependencies.ids(curseforgeDependencies.get(), false);
                     file.addRequirement(required.toArray());
                     if (!optional.isEmpty()) {
                       file.addOptional(optional.toArray());
                     }
                   });
             });
+  }
+
+  static Provider<List<StoreDependencies.Dependency>> dependencies(ModExtension mod) {
+    return mod.getRequiredMods()
+        .zip(mod.getOptionalMods(), List::of)
+        .zip(
+            mod.getUsesGeckolib(),
+            (lists, usesGeckolib) ->
+                StoreDependencies.of(usesGeckolib, lists.get(0), lists.get(1)));
+  }
+
+  static Provider<List<StoreDependencies.Dependency>> curseforgeDependencies(ModExtension mod) {
+    return dependencies(mod).zip(mod.getCurseforgeSlugs(), StoreDependencies::onCurseforge);
   }
 
   private static List<Dependency> modrinthDependencies(
@@ -169,7 +173,9 @@ final class StoreConventions {
     String id = project.strip();
     if (!id.matches("[0-9]+")) {
       throw new GradleException(
-          "Set curseforge_project_id in gradle.properties to the numeric CurseForge project ID.");
+          "Set "
+              + ModExtension.CURSEFORGE_PROJECT_PROPERTY
+              + " in gradle.properties to the numeric CurseForge project ID.");
     }
     return Long.parseLong(id);
   }

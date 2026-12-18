@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gradle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
@@ -12,6 +13,33 @@ import org.junit.jupiter.api.io.TempDir;
 class ModExtensionTest {
 
   @TempDir Path folder;
+
+  @Test
+  void theModIsReadFromFabricModJson() {
+    ModExtension mod = ModProjects.mod(ModProjects.applied(folder));
+
+    assertEquals("sample_mod", mod.getId());
+    assertEquals("Sample Mod", mod.getName());
+  }
+
+  @Test
+  void theStoreProjectsDefaultToTheModId() {
+    ModExtension mod = ModProjects.mod(ModProjects.applied(folder));
+
+    assertEquals("sample_mod", mod.getModrinthProject().get());
+    assertFalse(mod.getCurseforgeProject().isPresent());
+  }
+
+  @Test
+  void gradlePropertiesNameTheStoreProjects() {
+    ModExtension mod =
+        ModProjects.mod(
+            ModProjects.applied(
+                folder, "modrinth_project=sample\ncurseforge_project_id=1234567\n"));
+
+    assertEquals("sample", mod.getModrinthProject().get());
+    assertEquals("1234567", mod.getCurseforgeProject().get());
+  }
 
   @Test
   void theVersionsAreTheSharedOnes() {

@@ -11,10 +11,6 @@ on:
         description: "Release type: alpha, beta or stable"
         required: true
         type: string
-      mod-id:
-        description: "The mod id in fabric.mod.json"
-        required: true
-        type: string
       curseforge:
         description: "Also upload to CurseForge, using curseforge_project_id from gradle.properties"
         type: boolean

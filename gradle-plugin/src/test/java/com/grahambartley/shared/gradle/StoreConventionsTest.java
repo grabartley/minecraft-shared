@@ -62,6 +62,26 @@ class StoreConventionsTest {
   }
 
   @Test
+  void curseforgeGetsItsOwnNamesForTheModsDependencies() {
+    Project project = ModProjects.applied(folder);
+    ModExtension mod = ModProjects.mod(project);
+    mod.geckolib();
+    mod.getRequiredMods().add("patchouli");
+    mod.getOptionalMods().addAll("rei", "modmenu");
+    mod.getCurseforgeSlugs().put("modmenu", "mod-menu-custom");
+
+    List<StoreDependencies.Dependency> dependencies =
+        StoreConventions.curseforgeDependencies(mod).get();
+
+    assertEquals(
+        List.of("fabric-api", "geckolib", "patchouli-fabric"),
+        StoreDependencies.ids(dependencies, true));
+    assertEquals(
+        List.of("roughly-enough-items", "mod-menu-custom"),
+        StoreDependencies.ids(dependencies, false));
+  }
+
+  @Test
   void theMavenPublicationIsNamedAfterTheArchive() {
     Project project = ModProjects.applied(folder);
     MavenPublication publication =

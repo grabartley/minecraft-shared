@@ -306,7 +306,6 @@ jobs:
     with:
       bump: patch
       release-type: alpha
-      mod-id: shared_test_mod
       curseforge: false
       project-dir: gradle-plugin/test-mod
       prepare: .github/scripts/publish-for-check.sh gradle-plugin

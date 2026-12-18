@@ -37,4 +37,3 @@ jobs:
     with:
       bump: ${{ inputs.bump }}
       release-type: ${{ inputs.release_type }}
-      mod-id: heistcraft
