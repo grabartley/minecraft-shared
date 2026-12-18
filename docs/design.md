@@ -22,6 +22,8 @@ Runtime modules are never uploaded to Modrinth or CurseForge as projects of thei
 
 Each runtime module's mod id is `grahambartley_` followed by the module name, for example `grahambartley_guns`, and its code lives under `com.grahambartley.shared.<module>`. The prefix keeps the ids clear of other authors' mods, since a mod id is shared by every mod a player installs. The build sets the id in `fabric.mod.json`, so it is written in one place.
 
+A runtime module that needs another mod, such as `gore` needing GeckoLib to draw, lists it under `depends` and does not nest it. The mod that uses the module depends on it too.
+
 ### Build Modules
 
 A build module runs only while a mod is built: a Gradle plugin, a check, or a tool that writes files. A mod uses it from its build script, and nothing from it ends up in the mod's jar.
