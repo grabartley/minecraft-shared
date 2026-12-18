@@ -36,6 +36,8 @@ Code that uses no Minecraft classes, such as rules, maths and data formats, live
 
 The Gradle build at the root sets up every module the same way: Java 21, Spotless, Checkstyle with the no-comments rule, JUnit and JaCoCo. The Checkstyle rules live once, in `gradle-plugin/src/main/resources/com/grahambartley/shared/gradle/checkstyle.xml`: this build reads them from there, and the plugin hands the same file to every mod. Runtime modules also get Fabric Loom with split client and server source sets, so code in `main` cannot reach client classes. Versions of Minecraft, Fabric and the tools live in `gradle.properties`, and the Gradle version in `gradle/wrapper/gradle-wrapper.properties`, as set out in [Fabric, Loom And GeckoLib](#fabric-loom-and-geckolib).
 
+Maven Central sometimes turns CI away with `429 Too Many Requests`. Gradle retries a download that fails like this, but by default only 3 times, 1 and 2 seconds apart. `gradle.properties` raises that to 8 tries with `org.gradle.internal.repository.max.tentatives`, so the waits double up to about 2 minutes in all.
+
 The root build cannot apply `gradle-plugin` to its own modules. It builds the plugin, so the plugin does not exist yet when the root build is set up, and the library modules are not mods: they have no `fabric.mod.json`, no store uploads and no runs of their own. The root build sets the same Spotless, Checkstyle, JUnit and JaCoCo rules itself, from the same versions in `gradle.properties` and the same Checkstyle file. `plugin-mod-ci` proves the plugin gives a mod the same checks.
 
 The `build` module from the first plan is named `gradle-plugin`. Gradle writes the root project's own output to `build/`, so a module cannot live in a folder of that name.
