@@ -27,7 +27,7 @@ This checks the formatting of and tests every module. `./gradlew spotlessApply` 
 
 ## Using A Module
 
-Each release is a Git tag, published to this repo's Maven repository with a version such as `1.4.0+1.21.1`. A mod's build depends on an exact version.
+Each release is a Git tag, published to this repo's Maven repository at `https://grabartley.github.io/minecraft-shared` with a version such as `1.4.0+1.21.1`. A mod's build depends on an exact version. [`docs/releasing.md`](docs/releasing.md) says how to cut a release and how a mod adds the repository and a module.
 
 ## Design
 

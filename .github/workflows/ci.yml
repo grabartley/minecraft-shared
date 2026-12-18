@@ -45,6 +45,23 @@ jobs:
       - name: Run tests with coverage
         run: ./gradlew check --configuration-cache --build-cache
 
+      - name: Publish every module to a local Maven repository and resolve it
+        run: |
+          set -euo pipefail
+
+          VERSION="0.0.0-check+$(sed -n 's/^minecraft_version=//p' gradle.properties)"
+          ./gradlew publishAllPublicationsToReleaseRepository -Pversion="$VERSION" --build-cache
+
+          if [ -e build/release-repository/com/grahambartley/shared/test-server ]; then
+            echo "::error::test-server must never be published."
+            exit 1
+          fi
+
+          ./gradlew -p .github/release-check resolveLibrary \
+            -PmavenUrl="file://$PWD/build/release-repository" \
+            -PlibraryVersion="$VERSION" \
+            -Pmodules="$(./gradlew -q publishedModules)"
+
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
         if: success() || failure()

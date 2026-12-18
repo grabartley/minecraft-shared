@@ -1,0 +1,47 @@
+plugins {
+	id 'java'
+}
+
+def libraryVersion = providers.gradleProperty('libraryVersion').get()
+def modules = providers.gradleProperty('modules').get().split(',') as List<String>
+
+repositories {
+	maven {
+		name = 'shared'
+		url = providers.gradleProperty('mavenUrl').get()
+	}
+}
+
+configurations {
+	library {
+		transitive = false
+		canBeConsumed = false
+		extendsFrom implementation
+		attributes {
+			attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+			attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+			attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, LibraryElements.JAR))
+			attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling, Bundling.EXTERNAL))
+		}
+	}
+}
+
+dependencies {
+	modules.each { implementation "com.grahambartley.shared:${it}:${libraryVersion}" }
+}
+
+tasks.register('resolveLibrary') {
+	def artifacts = configurations.library.incoming.artifacts.resolvedArtifacts
+	doLast {
+		def resolved = artifacts.get().collectEntries { [(it.id.componentIdentifier.module): it.file] }
+		def missing = modules.findAll { !resolved.containsKey(it) || resolved[it].length() == 0 }
+		if (!missing.isEmpty()) {
+			throw new GradleException("No jar resolved for ${missing.join(', ')}")
+		}
+		def unexpected = resolved.keySet() - modules
+		if (!unexpected.isEmpty()) {
+			throw new GradleException("Resolved modules that were not asked for: ${unexpected.join(', ')}")
+		}
+		resolved.each { module, jar -> println "${module} ${libraryVersion}: ${jar.name}" }
+	}
+}

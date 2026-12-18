@@ -122,6 +122,68 @@ configure(runtimeModules.collect { project(":${it}") } + project(':test-server')
 	}
 }
 
+def publishedModules = subprojects.findAll { it.name != 'test-server' }
+def releaseRepository = providers.gradleProperty('releaseRepository')
+	.map { file(it) }
+	.orElse(layout.buildDirectory.dir('release-repository').map { it.asFile })
+
+configure(publishedModules) {
+	apply plugin: 'maven-publish'
+
+	publishing {
+		publications {
+			library(MavenPublication) {
+				from components.java
+				pom {
+					name = project.name
+					description = providers.provider { project.description }
+					url = 'https://github.com/grabartley/minecraft-shared'
+					licenses {
+						license {
+							name = 'MIT'
+							url = 'https://github.com/grabartley/minecraft-shared/blob/main/LICENSE'
+						}
+					}
+					scm {
+						url = 'https://github.com/grabartley/minecraft-shared'
+						connection = 'scm:git:https://github.com/grabartley/minecraft-shared.git'
+					}
+					if (providers.gradleProperty('releaseCommit').present) {
+						properties.put('git.commit', providers.gradleProperty('releaseCommit'))
+					}
+				}
+			}
+		}
+
+		repositories {
+			maven {
+				name = 'release'
+				url = releaseRepository
+			}
+		}
+	}
+}
+
+def releaseJar = { Project module ->
+	module.plugins.hasPlugin('fabric-loom') ? module.tasks.named('remapJar') : module.tasks.named('jar')
+}
+
+tasks.register('releaseJars', Sync) {
+	group = 'publishing'
+	description = 'Gathers the jar of every published module for the GitHub release.'
+	publishedModules.each { from releaseJar(it) }
+	into layout.buildDirectory.dir('release-jars')
+}
+
+tasks.register('publishedModules') {
+	group = 'publishing'
+	description = 'Prints the name of every published module, separated by commas.'
+	def names = publishedModules*.name.join(',')
+	doLast {
+		println names
+	}
+}
+
 spotless {
 	format 'misc', {
 		target '*.gradle', '*/*.gradle', '**/*.md', '**/.gitignore'

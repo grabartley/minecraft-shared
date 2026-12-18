@@ -1,0 +1,333 @@
+name: CI/CD
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump"
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+        default: patch
+      release_type:
+        description: "Release type"
+        required: true
+        type: choice
+        options:
+          - alpha
+          - beta
+          - stable
+        default: alpha
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  MAVEN_BRANCH: gh-pages
+  MAVEN_URL: https://grabartley.github.io/minecraft-shared
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+    permissions:
+      contents: read
+
+  build:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Compute next version
+        id: semver
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          MINECRAFT_VERSION=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          if [ -z "$MINECRAFT_VERSION" ]; then
+            echo "::error::minecraft_version is missing from gradle.properties"
+            exit 1
+          fi
+
+          PREV_RELEASE=$(gh release list --limit 100 --json tagName,publishedAt \
+            --jq "map(select(.publishedAt != null and (.tagName | endswith(\"+${MINECRAFT_VERSION}\"))))
+                  | sort_by(.publishedAt)
+                  | reverse
+                  | .[0] // {tagName: \"v0.0.0+${MINECRAFT_VERSION}\", publishedAt: \"\"}
+                  | \"\(.tagName)\t\(.publishedAt)\"")
+
+          PREV_TAG=$(cut -f1 <<< "$PREV_RELEASE")
+          PREV_PUBLISHED=$(cut -f2 <<< "$PREV_RELEASE")
+          PREV_VERSION=${PREV_TAG#v}
+          PREV_VERSION=${PREV_VERSION%+"$MINECRAFT_VERSION"}
+
+          if [[ ! "$PREV_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Could not parse a semver version from previous release tag '${PREV_TAG}'"
+            exit 1
+          fi
+
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$PREV_VERSION"
+          case "${{ inputs.bump }}" in
+            major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+            minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+            patch) PATCH=$((PATCH + 1)) ;;
+          esac
+          NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}+${MINECRAFT_VERSION}"
+          NEW_TAG="v${NEW_VERSION}"
+
+          EXISTING_TAG_COMMIT=$(git rev-parse -q --verify "refs/tags/${NEW_TAG}^{commit}" || true)
+          if [ -n "$EXISTING_TAG_COMMIT" ] && [ "$EXISTING_TAG_COMMIT" != "$GITHUB_SHA" ]; then
+            echo "::error::Tag ${NEW_TAG} already exists on ${EXISTING_TAG_COMMIT}, not on ${GITHUB_SHA}."
+            exit 1
+          fi
+
+          if [ -n "$PREV_PUBLISHED" ]; then
+            echo "Previous: ${PREV_TAG} (published ${PREV_PUBLISHED})"
+          else
+            echo "Previous: none for Minecraft ${MINECRAFT_VERSION}"
+            PREV_TAG=""
+          fi
+          echo "New:      ${NEW_TAG}"
+
+          {
+            echo "new_version=${NEW_VERSION}"
+            echo "new_tag=${NEW_TAG}"
+            echo "prev_tag=${PREV_TAG}"
+            echo "prev_published=${PREV_PUBLISHED}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build every module
+        run: ./gradlew assemble releaseJars -Pversion=${{ steps.semver.outputs.new_version }}
+
+      - name: Check out the Maven repository
+        run: |
+          set -euo pipefail
+
+          if git ls-remote --exit-code --heads origin "$MAVEN_BRANCH" >/dev/null; then
+            git fetch --depth 1 origin "$MAVEN_BRANCH"
+            git worktree add maven-repository FETCH_HEAD
+          else
+            echo "::error::The ${MAVEN_BRANCH} branch that holds the Maven repository does not exist."
+            exit 1
+          fi
+
+      - name: Publish to the Maven repository
+        id: maven
+        env:
+          VERSION: ${{ steps.semver.outputs.new_version }}
+        run: |
+          set -euo pipefail
+
+          MODULES=$(./gradlew -q publishedModules)
+          echo "modules=${MODULES}" >> "$GITHUB_OUTPUT"
+
+          FIRST_MODULE=${MODULES%%,*}
+          PUBLISHED_POM="maven-repository/com/grahambartley/shared/${FIRST_MODULE}/${VERSION}/${FIRST_MODULE}-${VERSION}.pom"
+          if [ -f "$PUBLISHED_POM" ]; then
+            PUBLISHED_COMMIT=$(sed -n 's:.*<git.commit>\(.*\)</git.commit>.*:\1:p' "$PUBLISHED_POM")
+            if [ "$PUBLISHED_COMMIT" != "$GITHUB_SHA" ]; then
+              echo "::error::${VERSION} is already in the Maven repository from commit '${PUBLISHED_COMMIT}'. Published versions are never replaced."
+              exit 1
+            fi
+            echo "${VERSION} is already in the Maven repository from this commit."
+            exit 0
+          fi
+
+          ./gradlew publishAllPublicationsToReleaseRepository \
+            -Pversion="$VERSION" \
+            -PreleaseCommit="$GITHUB_SHA" \
+            -PreleaseRepository="$PWD/maven-repository"
+
+          if [ -e maven-repository/com/grahambartley/shared/test-server ]; then
+            echo "::error::test-server must never be published."
+            exit 1
+          fi
+
+          cd maven-repository
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git commit --quiet -m "Publish ${VERSION}"
+          git push origin "HEAD:refs/heads/${MAVEN_BRANCH}"
+
+      - name: Generate changelog
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEW_TAG: ${{ steps.semver.outputs.new_tag }}
+          PREV_TAG: ${{ steps.semver.outputs.prev_tag }}
+        run: |
+          set -euo pipefail
+
+          ARGS=(-f "tag_name=${NEW_TAG}" -f "target_commitish=${GITHUB_SHA}")
+          if [ -n "$PREV_TAG" ]; then
+            ARGS+=(-f "previous_tag_name=${PREV_TAG}")
+          fi
+
+          gh api \
+            --method POST \
+            "/repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+            "${ARGS[@]}" \
+            --jq .body > release-notes.md
+
+          if [ ! -s release-notes.md ]; then
+            echo "::warning::Generated changelog is empty"
+            echo "No changes recorded for this release." > release-notes.md
+          fi
+
+          echo "--- Changelog ---"
+          cat release-notes.md
+
+      - name: Create tag and GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.semver.outputs.new_tag }}
+          target_commitish: ${{ github.sha }}
+          files: build/release-jars/*.jar
+          body_path: release-notes.md
+          prerelease: ${{ inputs.release_type != 'stable' }}
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create and apply release milestone
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MILESTONE: ${{ steps.semver.outputs.new_tag }}
+          PREV_PUBLISHED: ${{ steps.semver.outputs.prev_published }}
+        run: |
+          set -uo pipefail
+
+          if [ -z "$PREV_PUBLISHED" ]; then
+            echo "No previous release; treating every merged pull request as part of ${MILESTONE}."
+            PREV_PUBLISHED="1970-01-01T00:00:00Z"
+          fi
+
+          ISSUES=$(gh pr list --state merged --base main --limit 300 \
+            --json mergedAt,closingIssuesReferences \
+            --jq "[.[]
+                   | select(.mergedAt != null and .mergedAt > \"${PREV_PUBLISHED}\")
+                   | .closingIssuesReferences[].number]
+                  | unique | .[]")
+
+          if [ -z "$ISSUES" ]; then
+            echo "::warning::No closed issues found since ${PREV_PUBLISHED}; skipping ${MILESTONE} milestone."
+            exit 0
+          fi
+
+          NUMBER=$(gh api "repos/${GITHUB_REPOSITORY}/milestones?state=all&per_page=100" \
+            --jq "map(select(.title == \"${MILESTONE}\")) | .[0].number // empty")
+
+          if [ -z "$NUMBER" ]; then
+            NUMBER=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/milestones" \
+              -f title="${MILESTONE}" \
+              -f description="Shipped in ${MILESTONE}." \
+              --jq .number)
+            echo "Created milestone ${MILESTONE} (#${NUMBER})."
+          else
+            echo "Reusing existing milestone ${MILESTONE} (#${NUMBER})."
+          fi
+
+          for issue in $ISSUES; do
+            if gh issue edit "$issue" --milestone "${MILESTONE}" >/dev/null 2>&1; then
+              echo "  #${issue} -> ${MILESTONE}"
+            else
+              echo "::warning::Could not set ${MILESTONE} on issue #${issue}"
+            fi
+          done
+
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/milestones/${NUMBER}" \
+            -f state=closed --jq '"Closed milestone \(.title)."'
+
+    outputs:
+      new_version: ${{ steps.semver.outputs.new_version }}
+      modules: ${{ steps.maven.outputs.modules }}
+
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Wait for GitHub Pages to serve the new version
+        timeout-minutes: 15
+        env:
+          VERSION: ${{ needs.build.outputs.new_version }}
+          MODULES: ${{ needs.build.outputs.modules }}
+        run: |
+          set -euo pipefail
+
+          IFS=',' read -r -a NAMES <<< "$MODULES"
+          for module in "${NAMES[@]}"; do
+            POM_URL="${MAVEN_URL}/com/grahambartley/shared/${module}/${VERSION}/${module}-${VERSION}.pom"
+            until curl -fs -o /dev/null "$POM_URL"; do
+              echo "Waiting for ${POM_URL}"
+              sleep 15
+            done
+            echo "Served: ${POM_URL}"
+          done
+
+          if curl -fs -o /dev/null "${MAVEN_URL}/com/grahambartley/shared/test-server/maven-metadata.xml"; then
+            echo "::error::test-server is in the Maven repository, but must never be published."
+            exit 1
+          fi
+
+      - name: Resolve every module from the Maven repository with no credentials
+        env:
+          VERSION: ${{ needs.build.outputs.new_version }}
+          MODULES: ${{ needs.build.outputs.modules }}
+        run: |
+          ./gradlew -p .github/release-check resolveLibrary \
+            -PmavenUrl="$MAVEN_URL" \
+            -PlibraryVersion="$VERSION" \
+            -Pmodules="$MODULES" \
+            --refresh-dependencies
