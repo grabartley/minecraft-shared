@@ -1,6 +1,8 @@
 package com.grahambartley.shared.gore.client;
 
+import com.grahambartley.shared.gore.client.api.GoreClientEvents;
 import com.grahambartley.shared.gore.client.blood.BloodFx;
+import com.grahambartley.shared.gore.client.blood.SplatterLook;
 import com.grahambartley.shared.gore.client.hud.GoreSignsHud;
 import com.grahambartley.shared.gore.client.option.GoreLevelCommand;
 import com.grahambartley.shared.gore.client.option.GoreOptions;
@@ -11,6 +13,7 @@ import com.grahambartley.shared.gore.client.wound.PlayerWoundFeature;
 import com.grahambartley.shared.gore.client.wound.RigBodies;
 import com.grahambartley.shared.gore.client.wound.SeveredPieces;
 import com.grahambartley.shared.gore.client.wound.VanillaBody;
+import com.grahambartley.shared.gore.client.wound.WoundLook;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -33,6 +36,15 @@ public final class GoreClient implements ClientModInitializer {
     RigBodies.register();
     SeveredPieces.register();
     GoreSignsHud.register();
+    GoreClientEvents.LEVEL_CHANGED.register(
+        (before, after) -> {
+          if (SplatterLook.redrawNeeded(before, after)) {
+            FlatDecalParticle.dropAll();
+          }
+          if (WoundLook.ofPiece(after).isEmpty()) {
+            SeveredPieces.dropPieces();
+          }
+        });
     LivingEntityFeatureRendererRegistrationCallback.EVENT.register(
         (entityType, renderer, helper, context) -> {
           if (renderer instanceof PlayerEntityRenderer players) {

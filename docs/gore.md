@@ -169,6 +169,7 @@ A mod also calls the module directly:
 | `WOUND_LOOK` | Draw another texture on a lost part's stump. Nightborn's regrowing bone and flesh |
 | `LIMBS` | Draw extra limb models on a body, through `LimbPass`. Nightborn's silver and regrowing limbs |
 | `SIGN_TEXT` | Change the text on a lost part's sign. Nightborn's time left to regrow |
+| `LEVEL_CHANGED` | Hear the player change their gore level, with the level before and after. Nightborn redraws its placed blood decor |
 
 The module draws a column of signs on the HUD for bleeding and each lost part. A mod that draws its own sign column calls `GoreSigns.handOver()` and reads `GoreSigns.of(player)` instead.
 
@@ -229,7 +230,7 @@ A mod draws lost parts on its own GeckoLib model in four steps.
 
 ## Gore Level
 
-Each player picks how much gore they see: `full`, `reduced` or `off`. It changes only what that player's own screen draws, never what happens in the world, and it is never sent to the server. Reduced draws half the blood, dried and darker, and dried wounds. Off draws no blood and no severed pieces, and wraps each stump.
+Each player picks how much gore they see: `full`, `reduced` or `off`. It changes only what that player's own screen draws, never what happens in the world, and it is never sent to the server. Reduced draws half the blood, dried and darker, and dried wounds. Off draws no blood and no severed pieces, and wraps each stump. When the level changes, blood already drawn is taken away if it would now look different, and severed pieces are taken away at off, so nothing drawn at the old level stays.
 
 The level is kept in `config/grahambartley_gore/client.json`. A player sets it with the client command `/gorelevel <full|reduced|off>`. A mod's settings screen reads and sets it with `GoreOptions.level()` and `GoreOptions.set(level)`, labelled with the module's `grahambartley_gore.client.gore` keys.
 

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -103,6 +104,17 @@ class LiveDecalsTest {
       }
     }
     return String.join(" ", indexes);
+  }
+
+  @Test
+  @DisplayName("dropping all takes every decal off at once and forgets them")
+  void dropsAll() {
+    final LiveDecals<Fake> live = new LiveDecals<>(3, 100);
+    final List<Fake> decals = List.of(new Fake(0), new Fake(10), new Fake(20));
+    decals.forEach(live::place);
+    live.dropAll();
+    assertEquals(0, live.size());
+    assertEquals(List.of(true, true, true), decals.stream().map(decal -> decal.dropped).toList());
   }
 
   private static final class Fake implements PlacedDecal<Fake> {

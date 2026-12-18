@@ -60,6 +60,10 @@ public final class SeveredPieces {
     return PIECES;
   }
 
+  public static void dropPieces() {
+    PIECES.clear();
+  }
+
   private static void clear() {
     PIECES.clear();
     SEEN.clear();

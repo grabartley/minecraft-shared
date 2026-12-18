@@ -45,6 +45,11 @@ public final class GoreClientEvents {
   }
 
   @FunctionalInterface
+  public interface LevelChanged {
+    void changed(GoreLevel before, GoreLevel after);
+  }
+
+  @FunctionalInterface
   public interface SignText {
     Text text(PlayerEntity player, BodyPart part, LostPart lost, Text text);
   }
@@ -118,6 +123,16 @@ public final class GoreClientEvents {
                   chosen = listener.text(player, part, lost, chosen);
                 }
                 return chosen;
+              });
+
+  public static final Event<LevelChanged> LEVEL_CHANGED =
+      EventFactory.createArrayBacked(
+          LevelChanged.class,
+          listeners ->
+              (before, after) -> {
+                for (final LevelChanged listener : listeners) {
+                  listener.changed(before, after);
+                }
               });
 
   private GoreClientEvents() {}

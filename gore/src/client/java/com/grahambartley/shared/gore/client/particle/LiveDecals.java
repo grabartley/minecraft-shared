@@ -39,6 +39,11 @@ public final class LiveDecals<D extends PlacedDecal<D>> {
     oldestFirst.clear();
   }
 
+  public void dropAll() {
+    oldestFirst.forEach(PlacedDecal::dropNow);
+    oldestFirst.clear();
+  }
+
   public int size() {
     return oldestFirst.size();
   }

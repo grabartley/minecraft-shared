@@ -1,5 +1,6 @@
 package com.grahambartley.shared.gore.client.option;
 
+import com.grahambartley.shared.gore.client.api.GoreClientEvents;
 import com.grahambartley.shared.gore.migration.GoreMigration;
 import java.nio.file.Path;
 
@@ -20,9 +21,13 @@ public final class GoreOptions {
   }
 
   public static void set(final GoreLevel next) {
+    final GoreLevel before = level;
     level = next;
     if (file != null) {
       GoreOptionsFile.write(file, next);
+    }
+    if (before != next) {
+      GoreClientEvents.LEVEL_CHANGED.invoker().changed(before, next);
     }
   }
 }

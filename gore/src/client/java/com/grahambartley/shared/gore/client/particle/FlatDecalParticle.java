@@ -24,6 +24,10 @@ public abstract class FlatDecalParticle extends SpriteBillboardParticle
   private static final LiveDecals<FlatDecalParticle> LIVE =
       new LiveDecals<>(DecalTiming.LIMIT, DecalTiming.CEILING);
 
+  public static void dropAll() {
+    LIVE.dropAll();
+  }
+
   private final Vec3d contact;
   private final Direction face;
   private final float spin;
