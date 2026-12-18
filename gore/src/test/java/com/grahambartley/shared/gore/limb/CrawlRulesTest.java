@@ -83,11 +83,23 @@ class CrawlRulesTest {
     assertEquals(next, CrawlRules.pose(low, current, room));
   }
 
-  @ParameterizedTest(name = "{0} x {1}: {2} tall, eyes at {3}")
-  @CsvSource({"0.6, 1.95, 0.6, 0.4", "0.6, 1.8, 0.6, 0.4", "0.4, 0.5, 0.5, 0.3333333"})
-  @DisplayName("a crawling body is no taller than a swimming player and keeps its width")
-  void low(final float width, final float height, final float lowHeight, final float eyes) {
-    final EntityDimensions low = CrawlRules.low(EntityDimensions.changing(width, height));
+  @ParameterizedTest(name = "{0} x {1} at scale {2}: {3} tall, eyes at {4}")
+  @CsvSource({
+    "0.6, 1.95, 1.0, 0.6, 0.4",
+    "0.6, 1.8, 1.0, 0.6, 0.4",
+    "0.4, 0.5, 1.0, 0.5, 0.3333333",
+    "0.3, 0.975, 0.5, 0.3, 0.2",
+    "1.2, 3.9, 2.0, 1.2, 0.8"
+  })
+  @DisplayName(
+      "a crawling body is no taller than a swimming player of its scale and keeps its width")
+  void low(
+      final float width,
+      final float height,
+      final float scale,
+      final float lowHeight,
+      final float eyes) {
+    final EntityDimensions low = CrawlRules.low(EntityDimensions.changing(width, height), scale);
     assertEquals(width, low.width(), 1.0E-5F);
     assertEquals(lowHeight, low.height(), 1.0E-5F);
     assertEquals(eyes, low.eyeHeight(), 1.0E-5F);

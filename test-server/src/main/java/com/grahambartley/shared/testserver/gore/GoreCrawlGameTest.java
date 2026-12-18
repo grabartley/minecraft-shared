@@ -27,6 +27,8 @@ public final class GoreCrawlGameTest implements FabricGameTest {
   static final BlockPos CEILING = GoreKit.VICTIM.up();
   static final BlockPos HORSE = new BlockPos(2, 2, 4);
   static final BlockPos BOAT = new BlockPos(6, 2, 4);
+  static final BlockPos BABY = new BlockPos(2, 2, 4);
+  static final float SIZE_MARGIN = 1.0E-4F;
 
   private static void legless(final TestContext context, final LivingEntity body) {
     GoreKit.cut(context, body, "left_leg");
@@ -82,6 +84,37 @@ public final class GoreCrawlGameTest implements FabricGameTest {
               "a crawler cannot jump");
           husk.setSprinting(true);
           context.assertFalse(husk.isSprinting(), "a crawler cannot sprint");
+          GoreKit.finish(context);
+        });
+  }
+
+  @GameTest(
+      templateName = GoreKit.ARENA,
+      batchId = "GoreCrawlGameTest.aLeglessBabyCrawlsAsLowAsASwimmingPlayerOfItsSize",
+      tickLimit = 10)
+  public void aLeglessBabyCrawlsAsLowAsASwimmingPlayerOfItsSize(final TestContext context) {
+    GoreKit.settings(context, GoreKit.CERTAIN);
+    final HuskEntity grown = GoreKit.husk(context, 20.0F);
+    final HuskEntity baby = GoreKit.mob(context, EntityType.HUSK, BABY);
+    baby.setBaby(true);
+    final float babyShare = baby.getHeight() / grown.getHeight();
+    context.runAtTick(
+        CUT,
+        () -> {
+          legless(context, grown);
+          legless(context, baby);
+        });
+    context.runAtTick(
+        CUT + 2,
+        () -> {
+          context.assertTrue(babyShare < 0.75F, "a baby husk stands shorter than a grown one");
+          context.assertEquals(baby.getPose(), EntityPose.SWIMMING, "a legless baby lies low");
+          context.assertTrue(
+              baby.getHeight() <= grown.getHeight() * babyShare + SIZE_MARGIN,
+              "a baby crawler is as much smaller than a grown crawler as it stands, not "
+                  + baby.getHeight()
+                  + " beside "
+                  + grown.getHeight());
           GoreKit.finish(context);
         });
   }

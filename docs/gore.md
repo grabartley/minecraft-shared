@@ -60,7 +60,7 @@ A lost arm drops what its hand held. A mob drops it only when it could drop that
 
 ### Crawling
 
-A body with no legs crawls: it lies low, at most 0.6 blocks tall, and cannot sprint. It stands again when it is whole and has room. A crawling body cannot ride a living mount. A body that is aloft does not crawl.
+A body with no legs crawls: it lies low, at most 0.6 blocks tall at normal size like a swimming player, scaled with the body so a baby is at most 0.3, and cannot sprint. It stands again when it is whole and has room. A crawling body cannot ride a living mount. A body that is aloft does not crawl.
 
 A crawling player lies flat the way vanilla draws a crawling player. A crawling mob drawn by a vanilla renderer is laid flat on its belly the same way. A mod that draws its mobs with GeckoLib lays them down with its own animation, as Nightborn's `CrawlAnimator` does.
 

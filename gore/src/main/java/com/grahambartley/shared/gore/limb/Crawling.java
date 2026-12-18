@@ -41,7 +41,7 @@ public final class Crawling {
   public static EntityDimensions dimensions(
       final LivingEntity entity, final EntityPose pose, final EntityDimensions dimensions) {
     return CrawlRules.lowShape(pose, entity instanceof PlayerEntity)
-        ? CrawlRules.low(dimensions)
+        ? CrawlRules.low(dimensions, entity.getScaleFactor() * entity.getScale())
         : dimensions;
   }
 

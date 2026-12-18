@@ -42,8 +42,8 @@ public final class CrawlRules {
     return current == EntityPose.SWIMMING && roomToStand ? EntityPose.STANDING : current;
   }
 
-  public static EntityDimensions low(final EntityDimensions standing) {
-    final float height = Math.min(standing.height(), HEIGHT);
+  public static EntityDimensions low(final EntityDimensions standing, final float scale) {
+    final float height = Math.min(standing.height(), HEIGHT * scale);
     return EntityDimensions.changing(standing.width(), height)
         .withEyeHeight(height * EYE_HEIGHT / HEIGHT);
   }
