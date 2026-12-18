@@ -11,7 +11,7 @@ Shared code and build tooling for the Fabric mods Dogs Unleashed, Hardwired, Hei
 | `config` | Runtime | The per-world server config and its operator commands |
 | `common` | Plain Java | Code with no Minecraft classes: rules, maths and data formats, built the same for every Minecraft line |
 | `gradle-plugin` | Build | The Gradle plugin every mod builds with, including the no-comments check, and the reusable mod CI and release workflows. See [docs/releasing.md](docs/releasing.md#building-a-mod-with-the-plugin) |
-| `structures-tool` | Build | The structure template tools used while a mod is built |
+| `structures-tool` | Build | The structure template tools a mod uses to write its structure files at build time: NBT, JSON, templates, jigsaws and the write and check runs. See [docs/structures-tool.md](docs/structures-tool.md) |
 
 A runtime module is a small Fabric mod that a mod nests in its own jar with Loom's `include`. A build module runs only while a mod is built and never ships in a jar.
 

@@ -1,1 +1,7 @@
 description = 'The structure template tools used while a mod is built.'
+
+apply plugin: 'java-library'
+
+dependencies {
+	api "com.google.code.gson:gson:${gson_version}"
+}

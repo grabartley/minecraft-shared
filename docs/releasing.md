@@ -77,7 +77,7 @@ Then the mod states the range of the module it accepts in its `fabric.mod.json`,
 }
 ```
 
-A build module runs in the mod's build, so nothing from it reaches the mod's jar. `gradle-plugin` is applied as a plugin, as [Building A Mod With The Plugin](#building-a-mod-with-the-plugin) shows.
+A build module runs in the mod's build, so nothing from it reaches the mod's jar. `gradle-plugin` is applied as a plugin, as [Building A Mod With The Plugin](#building-a-mod-with-the-plugin) shows. `structures-tool` is a plain dependency of the mod's own structure generator project, such as `tools/structures`, never of the mod itself, as [Structures Tool](structures-tool.md#adding-it-to-a-mod) shows.
 
 `common` is published too, but how it reaches a mod is not decided yet. See [Plain Java Code](design.md#plain-java-code).
 

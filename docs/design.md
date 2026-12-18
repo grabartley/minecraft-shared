@@ -30,7 +30,7 @@ A build module runs only while a mod is built: a Gradle plugin, a check, or a to
 
 ### Plain Java Code
 
-Code that uses no Minecraft classes, such as rules, maths and data formats, lives in a plain Java module. The source is the same on every Minecraft line branch, and a fix to it is copied between lines like any other fix. How it reaches a mod's jar is not decided yet.
+Code that uses no Minecraft classes, such as rules, maths and data formats, lives in a plain Java module. The source is the same on every Minecraft line branch, and a fix to it is copied between lines like any other fix. How it reaches a mod's jar is not decided yet. The one exception is code that only build tools use, such as the NBT and JSON classes in [`structures-tool`](structures-tool.md), which stays in that build module.
 
 ## Building And Checks
 
