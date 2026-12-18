@@ -14,9 +14,25 @@
   },
   "license": "MIT",
   "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.grahambartley.shared.guns.GunsMod"
+    ],
+    "client": [
+      "com.grahambartley.shared.guns.client.GunsClient"
+    ]
+  },
+  "mixins": [
+    "grahambartley_guns.mixins.json",
+    {
+      "config": "grahambartley_guns.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.16.5",
     "minecraft": "~1.21.1",
-    "java": ">=21"
+    "java": ">=21",
+    "fabric-api": "*"
   }
 }

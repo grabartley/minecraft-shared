@@ -1,0 +1,7 @@
+{
+  "items": "grahambartley_test_server:subsonic_round",
+  "changes": {
+    "damage": {"multiply": 0.8},
+    "heard_at": {"multiply": 0.5}
+  }
+}

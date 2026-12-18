@@ -6,7 +6,7 @@ Shared code and build tooling for the Fabric mods Dogs Unleashed, Hardwired, Hei
 
 | Module | Kind | Scope |
 | --- | --- | --- |
-| `guns` | Runtime | Gun shots, aiming, recoil, ammo, reloading, wear and the gun data format |
+| `guns` | Runtime | Gun shots, falloff, spread, recoil, aiming, ammo and wear on the item, reloading, jams, cleaning, mod slots and the gun data format. See [docs/guns.md](docs/guns.md) |
 | `gore` | Runtime | Body state, hit zones, severing, bleeding, wounds, crawling and splatter |
 | `config` | Runtime | The per-world server config and its operator commands |
 | `common` | Plain Java | Code with no Minecraft classes: rules, maths and data formats, built the same for every Minecraft line |
@@ -27,6 +27,7 @@ The build needs JDK 21. The smoke boot script also needs `jq`.
 | `./gradlew spotlessApply` | Fixes formatting |
 | `./gradlew :test-server:runGametest` | Runs every gametest with all runtime modules loaded |
 | `.github/scripts/server-smoke-boot.sh` | Boots a dedicated server with every runtime module and fails on a crash or a module that did not load |
+| `.github/scripts/gametest-failures.sh [report]` | Prints each failed gametest and why, from `test-server/build/gametest-results.xml` by default |
 | `.github/scripts/affected-modules.sh <base> <head>` | Prints which modules a change between two commits affects, and which CI jobs it needs. `--all` selects everything |
 | `.github/scripts/affected-modules-test.sh` | Tests that script against a small fixture repo |
 

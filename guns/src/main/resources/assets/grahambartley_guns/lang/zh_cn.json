@@ -1,0 +1,17 @@
+{
+  "block.grahambartley_guns.muzzle_flash": "枪口焰",
+  "entity.grahambartley_guns.bullet": "子弹",
+  "item.grahambartley_guns.rounds": "弹药：%s / %s",
+  "item.grahambartley_guns.ammo": "已上膛：%s",
+  "item.grahambartley_guns.no_magazine": "无弹匣",
+  "item.grahambartley_guns.charge": "火药：%s / %s 发",
+  "item.grahambartley_guns.jammed": "卡壳",
+  "item.grahambartley_guns.mod": "%s：%s",
+  "commands.grahambartley_guns.unknown_gun": "没有名为 %s 的枪",
+  "commands.grahambartley_guns.unknown_stat": "没有名为 %s 的枪械数值",
+  "commands.grahambartley_guns.none": "%s 没有已更改的设置",
+  "commands.grahambartley_guns.value": "%s %s：%s",
+  "commands.grahambartley_guns.set": "已将 %s %s 设为 %s",
+  "commands.grahambartley_guns.reset": "已将 %s %s 重置为 %s",
+  "commands.grahambartley_guns.reset_gun": "已重置 %s 的所有设置"
+}

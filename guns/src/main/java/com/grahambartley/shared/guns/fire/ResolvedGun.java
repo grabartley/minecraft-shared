@@ -1,0 +1,71 @@
+package com.grahambartley.shared.guns.fire;
+
+import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.data.AmmoSpec;
+import com.grahambartley.shared.guns.data.GunData;
+import com.grahambartley.shared.guns.data.GunDefinitions;
+import com.grahambartley.shared.guns.data.GunSpec;
+import com.grahambartley.shared.guns.data.GunStats;
+import com.grahambartley.shared.guns.data.ModSpec;
+import com.grahambartley.shared.guns.data.StatChanges;
+import com.grahambartley.shared.guns.item.GunItem;
+import com.grahambartley.shared.guns.state.GunComponents;
+import com.grahambartley.shared.guns.state.GunState;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
+
+public record ResolvedGun(Identifier id, GunSpec spec, GunStats stats, boolean crowded) {
+
+  public static Optional<ResolvedGun> of(
+      final LivingEntity holder, final Hand hand, final ItemStack gun) {
+    return of(holder, gun, !holder.getStackInHand(other(hand)).isEmpty());
+  }
+
+  public static Optional<ResolvedGun> of(
+      final LivingEntity holder, final ItemStack gun, final boolean crowded) {
+    if (!(gun.getItem() instanceof GunItem item)) {
+      return Optional.empty();
+    }
+    final GunData data = GunDefinitions.of(holder.getWorld());
+    return data.gun(item.gun())
+        .map(
+            spec -> {
+              final GunStats stats =
+                  GunEvents.STATS
+                      .invoker()
+                      .modify(
+                          holder,
+                          gun,
+                          spec,
+                          spec.stats()
+                              .apply(changes(data, spec, GunComponents.state(gun), crowded)));
+              return new ResolvedGun(item.gun(), spec, stats, crowded);
+            });
+  }
+
+  public static Hand other(final Hand hand) {
+    return hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
+  }
+
+  public static List<StatChanges> changes(
+      final GunData data, final GunSpec spec, final GunState state, final boolean crowded) {
+    final List<StatChanges> changes = new ArrayList<>();
+    data.ammoFor(state.chamber()).map(AmmoSpec::changes).ifPresent(changes::add);
+    for (final ItemStack mod : state.mods().values()) {
+      data.modFor(mod).map(ModSpec::changes).ifPresent(changes::add);
+    }
+    if (crowded) {
+      changes.add(spec.crowded());
+    }
+    return changes;
+  }
+
+  public boolean blocked() {
+    return spec.twoHanded() && crowded;
+  }
+}

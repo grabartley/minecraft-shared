@@ -1,0 +1,268 @@
+package com.grahambartley.shared.guns.fire;
+
+import com.grahambartley.shared.guns.Guns;
+import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.rule.ArmourRule;
+import com.grahambartley.shared.guns.rule.Falloff;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.FlyingItemEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.projectile.PersistentProjectileEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.particle.BlockStateParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+
+public class BulletEntity extends PersistentProjectileEntity implements FlyingItemEntity {
+
+  static final String ORIGIN_KEY = "Origin";
+  static final String FLIGHT_KEY = "Flight";
+  static final int CHIPS = 6;
+  static final double CHIP_SPREAD = 0.05;
+  static final double CHIP_SPEED = 0.1;
+
+  static final Identifier ARMOUR_SHARE = Guns.id("armour_share");
+
+  private static final TrackedData<ItemStack> SHOWN =
+      DataTracker.registerData(BulletEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
+
+  private Vec3d origin = Vec3d.ZERO;
+  private Flight flight = Flight.NONE;
+  private double blow = -1.0;
+  private int pellets = 1;
+  private boolean knocked;
+
+  public BulletEntity(final EntityType<? extends BulletEntity> type, final World world) {
+    super(type, world);
+  }
+
+  public BulletEntity(
+      final World world,
+      final LivingEntity shooter,
+      final ItemStack round,
+      final ItemStack gun,
+      final Flight flight) {
+    super(GunEntities.BULLET, shooter, world, round.copyWithCount(1), gun);
+    this.flight = flight;
+    origin = getPos();
+    pickupType = PickupPermission.DISALLOWED;
+    dataTracker.set(SHOWN, round.copyWithCount(1));
+  }
+
+  @Override
+  protected void initDataTracker(final DataTracker.Builder builder) {
+    super.initDataTracker(builder);
+    builder.add(SHOWN, ItemStack.EMPTY);
+  }
+
+  @Override
+  public ItemStack getStack() {
+    final ItemStack shown = dataTracker.get(SHOWN);
+    return shown.isEmpty() ? getDefaultItemStack() : shown;
+  }
+
+  @Override
+  protected ItemStack getDefaultItemStack() {
+    return new ItemStack(Items.IRON_NUGGET);
+  }
+
+  @Override
+  protected double getGravity() {
+    return flight.gravity();
+  }
+
+  @Override
+  protected SoundEvent getHitSound() {
+    return SoundEvents.ENTITY_ARROW_HIT;
+  }
+
+  public Flight flight() {
+    return flight;
+  }
+
+  public Vec3d origin() {
+    return origin;
+  }
+
+  public static boolean piercesShields(final DamageSource source) {
+    return source.getSource() instanceof BulletEntity bullet && bullet.flight().piercesShields();
+  }
+
+  public int pellets() {
+    return pellets;
+  }
+
+  public boolean volley() {
+    return blow >= 0.0;
+  }
+
+  public void from(final Vec3d at, final Vec3d velocity) {
+    setPosition(at);
+    origin = at;
+    setVelocity(velocity);
+  }
+
+  @Override
+  public void tick() {
+    super.tick();
+    if (!getWorld().isClient() && flight.spent(getPos().distanceTo(origin))) {
+      discard();
+    }
+  }
+
+  public void strike(
+      final Entity target,
+      final Vec3d at,
+      final double damage,
+      final int struckPellets,
+      final boolean knocks) {
+    blow = damage;
+    pellets = struckPellets;
+    knocked = knocks;
+    onEntityHit(new EntityHitResult(target, at));
+  }
+
+  @Override
+  protected void onEntityHit(final EntityHitResult hit) {
+    final double travelled = hit.getPos().distanceTo(origin);
+    if (blow < 0.0 && flight.spent(travelled)) {
+      discard();
+      return;
+    }
+    final Entity target = hit.getEntity();
+    double damage = blow >= 0.0 ? blow : flight.blow(travelled);
+    if (target instanceof LivingEntity living) {
+      damage =
+          ArmourRule.typed(damage, living.getArmor() > 0, flight.unarmoured(), flight.armoured());
+    }
+    if (getOwner() instanceof LivingEntity shooter) {
+      damage =
+          GunEvents.HIT
+              .invoker()
+              .damage(
+                  new GunEvents.Hit(
+                      shooter,
+                      target,
+                      this,
+                      hit.getPos(),
+                      weaponOrEmpty(),
+                      getItemStack(),
+                      pellets,
+                      knocked,
+                      flight.limbChance()),
+                  damage);
+    }
+    if (target instanceof LivingEntity living) {
+      living.timeUntilRegen = 0;
+    }
+    setDamage(Falloff.perSpeed(damage, getVelocity().length()));
+    final int stuck = target instanceof LivingEntity living ? living.getStuckArrowCount() : 0;
+    final List<EntityAttributeInstance> shared =
+        target instanceof LivingEntity living ? sharedArmour(living) : List.of();
+    try {
+      super.onEntityHit(hit);
+    } finally {
+      shared.forEach(instance -> instance.removeModifier(ARMOUR_SHARE));
+    }
+    if (target instanceof LivingEntity living) {
+      living.setStuckArrowCount(stuck);
+    }
+    if (!isRemoved() && !getWorld().isClient() && getPierceLevel() <= 0) {
+      discard();
+    }
+  }
+
+  private List<EntityAttributeInstance> sharedArmour(final LivingEntity target) {
+    final Optional<Double> change = ArmourRule.shareChange(flight.armourShare());
+    if (change.isEmpty()) {
+      return List.of();
+    }
+    final List<EntityAttributeInstance> shared = new ArrayList<>();
+    for (final RegistryEntry<EntityAttribute> attribute :
+        List.of(EntityAttributes.GENERIC_ARMOR, EntityAttributes.GENERIC_ARMOR_TOUGHNESS)) {
+      final EntityAttributeInstance instance = target.getAttributeInstance(attribute);
+      if (instance != null && !instance.hasModifier(ARMOUR_SHARE)) {
+        instance.addTemporaryModifier(
+            new EntityAttributeModifier(
+                ARMOUR_SHARE,
+                change.get(),
+                EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        shared.add(instance);
+      }
+    }
+    return shared;
+  }
+
+  private ItemStack weaponOrEmpty() {
+    final ItemStack weapon = getWeaponStack();
+    return weapon == null ? ItemStack.EMPTY : weapon;
+  }
+
+  @Override
+  protected void onBlockHit(final BlockHitResult hit) {
+    super.onBlockHit(hit);
+    if (getWorld() instanceof ServerWorld world) {
+      final Vec3d at = hit.getPos();
+      world.spawnParticles(
+          new BlockStateParticleEffect(ParticleTypes.BLOCK, world.getBlockState(hit.getBlockPos())),
+          at.x,
+          at.y,
+          at.z,
+          CHIPS,
+          CHIP_SPREAD,
+          CHIP_SPREAD,
+          CHIP_SPREAD,
+          CHIP_SPEED);
+      discard();
+    }
+  }
+
+  @Override
+  public void writeCustomDataToNbt(final NbtCompound nbt) {
+    super.writeCustomDataToNbt(nbt);
+    final NbtCompound at = new NbtCompound();
+    at.putDouble("x", origin.x);
+    at.putDouble("y", origin.y);
+    at.putDouble("z", origin.z);
+    nbt.put(ORIGIN_KEY, at);
+    Flight.CODEC
+        .encodeStart(NbtOps.INSTANCE, flight)
+        .result()
+        .ifPresent(tag -> nbt.put(FLIGHT_KEY, tag));
+  }
+
+  @Override
+  public void readCustomDataFromNbt(final NbtCompound nbt) {
+    super.readCustomDataFromNbt(nbt);
+    final NbtCompound at = nbt.getCompound(ORIGIN_KEY);
+    origin = new Vec3d(at.getDouble("x"), at.getDouble("y"), at.getDouble("z"));
+    flight =
+        nbt.contains(FLIGHT_KEY)
+            ? Flight.CODEC.parse(NbtOps.INSTANCE, nbt.get(FLIGHT_KEY)).result().orElse(Flight.NONE)
+            : Flight.NONE;
+    dataTracker.set(SHOWN, getItemStack().copyWithCount(1));
+  }
+}

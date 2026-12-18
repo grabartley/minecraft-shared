@@ -1,0 +1,98 @@
+package com.grahambartley.shared.guns.data;
+
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+public enum GunStat {
+  DAMAGE("damage", 1.0, 0.0, 1000.0),
+  PELLETS("pellets", 1.0, 1.0, 64.0),
+  SPEED("speed", 5.0, 0.1, 20.0),
+  GRAVITY("gravity", 0.0, 0.0, 1.0),
+  TRUE_RANGE("true_range", 16.0, 0.0, 512.0),
+  QUARTER_RANGE("quarter_range", 0.0, 0.0, 512.0),
+  SPENT_RANGE("spent_range", 32.0, 1.0, 1024.0),
+  CONE("cone", 0.0, 0.0, 90.0),
+  STEADY_SPREAD("steady_spread", 0.0, 0.0, 90.0),
+  MOVING_SPREAD("moving_spread", 0.0, 0.0, 90.0),
+  SETTLE_TICKS("settle_ticks", 10.0, 0.0, 200.0),
+  SHAKEN_TICKS("shaken_ticks", 20.0, 0.0, 200.0),
+  ZOOM("zoom", 1.0, 1.0, 16.0),
+  RECOIL("recoil", 0.0, 0.0, 90.0),
+  RECOIL_SETTLE_TICKS("recoil_settle_ticks", 6.0, 0.0, 100.0),
+  PUSH_BACK("push_back", 0.0, 0.0, 10.0),
+  KNOCKBACK("knockback", 0.0, 0.0, 10.0),
+  KNOCKBACK_PELLETS("knockback_pellets", 1.0, 1.0, 64.0),
+  FIRE_INTERVAL("fire_interval", 10.0, 1.0, 1200.0),
+  BURST_SHOTS("burst_shots", 1.0, 1.0, 20.0),
+  BURST_GAP("burst_gap", 2.0, 1.0, 100.0),
+  CAPACITY("capacity", 1.0, 1.0, 1000.0),
+  MAGAZINE_SCALE("magazine_scale", 1.0, 0.1, 10.0),
+  RELOAD_TICKS("reload_ticks", 20.0, 1.0, 2400.0),
+  EMPTY_RELOAD_TICKS("empty_reload_ticks", 0.0, 0.0, 2400.0),
+  SPEEDLOADER_RELOAD_TICKS("speedloader_reload_ticks", 0.0, 0.0, 2400.0),
+  KEY_RELOADS("key_reloads", 1.0, 0.0, 1.0),
+  HOLDER_SPEED("holder_speed", 1.0, 0.1, 2.0),
+  CHARGE_SHOTS("charge_shots", 1.0, 1.0, 1000.0),
+  HEARD_AT("heard_at", 16.0, 0.0, 256.0),
+  SUPPRESSED("suppressed", 0.0, 0.0, 1.0),
+  FLASH("flash", 1.0, 0.0, 1.0),
+  SMOKE("smoke", 4.0, 0.0, 64.0),
+  SPARKS("sparks", 4.0, 0.0, 64.0),
+  FLASH_WIDTH("flash_width", 0.05, 0.0, 1.0),
+  CLEAN_SHOTS("clean_shots", 0.0, 0.0, 10000.0),
+  FOULED_SHOTS("fouled_shots", 0.0, 0.0, 10000.0),
+  FOULED_RELOAD_PERCENT("fouled_reload_percent", 0.0, 0.0, 1000.0),
+  FAILURES("failures", 1.0, 0.0, 1.0),
+  FAILURE_START("failure_start", 0.0, 0.0, 100.0),
+  FAILURE_STEP("failure_step", 0.0, 0.0, 100.0),
+  FAILURE_MAX("failure_max", 100.0, 0.0, 100.0),
+  CLEAR_TICKS("clear_ticks", 20.0, 1.0, 1200.0),
+  CLEANING_TICKS("cleaning_ticks", 60.0, 1.0, 1200.0),
+  UNARMOURED_DAMAGE("unarmoured_damage", 1.0, 0.0, 10.0),
+  ARMOURED_DAMAGE("armoured_damage", 1.0, 0.0, 10.0),
+  ARMOUR_SHARE("armour_share", 1.0, 0.0, 1.0),
+  PIERCES_SHIELDS("pierces_shields", 0.0, 0.0, 1.0),
+  LIMB_CHANCE("limb_chance", 1.0, 0.0, 10.0);
+
+  private static final Map<String, GunStat> BY_NAME =
+      Arrays.stream(values()).collect(Collectors.toMap(GunStat::key, Function.identity()));
+
+  private final String key;
+  private final double defaultValue;
+  private final double min;
+  private final double max;
+
+  GunStat(final String key, final double defaultValue, final double min, final double max) {
+    this.key = key;
+    this.defaultValue = defaultValue;
+    this.min = min;
+    this.max = max;
+  }
+
+  public static Optional<GunStat> byKey(final String key) {
+    return Optional.ofNullable(BY_NAME.get(key));
+  }
+
+  public String key() {
+    return key;
+  }
+
+  public double defaultValue() {
+    return defaultValue;
+  }
+
+  public double min() {
+    return min;
+  }
+
+  public double max() {
+    return max;
+  }
+
+  public double clamp(final double value) {
+    return Double.isNaN(value) ? defaultValue : Math.clamp(value, min, max);
+  }
+}

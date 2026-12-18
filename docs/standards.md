@@ -43,8 +43,10 @@ The canonical implementations are **Loot Lock** and **Dogs Unleashed**. Follow t
 
 ## Testing
 
-- Any new behavioural code ships with unit tests in the same pull request. Documentation-only and configuration-only changes are exempt.
+- Any new behavioural code ships with unit tests in the same pull request. Documentation-only and configuration-only changes are exempt. Wiring classes (entrypoints, registration, networking, mixins and client renderers) and classes that only work on a live entity in a world have no unit test of their own. Their rules live in small pure classes that do, and gametests run the wiring.
 - Gametests cover behaviour that only exists in a running world: block interactions, networking, persistence across reload, and anything involving more than one player.
+- Gametests share nothing. Each one runs in its own batch, since the tests of one batch run at the same time in one world, and sets any shared state it needs, such as gun overrides, when it starts. A target that takes damage from the world, such as a zombie burning in daylight, is not a fair measure: use one that cannot, such as a husk or an iron golem.
+- A test never schedules two tasks that depend on each other for the same tick. Minecraft keeps a test's timed tasks in a hash map, so tasks on one tick run in no fixed order.
 - Gametests do not use `maxAttempts` or `requiredSuccesses`. On Minecraft 1.21.1 the headless server that `runGametest` and CI use counts a failed first attempt as a failed run, even when a retry is queued, so these settings protect nothing. A test that flakes gets fixed, or tracked in its own issue.
 - Anything that moves items or grants rewards gets a test asserting **conservation**: the total in the world before equals the total after. Absence of an exception is not evidence of correctness.
 

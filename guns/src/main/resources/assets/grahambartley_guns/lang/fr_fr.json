@@ -1,0 +1,17 @@
+{
+  "block.grahambartley_guns.muzzle_flash": "Flamme de bouche",
+  "entity.grahambartley_guns.bullet": "Balle",
+  "item.grahambartley_guns.rounds": "Cartouches : %s / %s",
+  "item.grahambartley_guns.ammo": "Chambrée : %s",
+  "item.grahambartley_guns.no_magazine": "Pas de chargeur",
+  "item.grahambartley_guns.charge": "Charge : %s sur %s tirs",
+  "item.grahambartley_guns.jammed": "Enrayée",
+  "item.grahambartley_guns.mod": "%s : %s",
+  "commands.grahambartley_guns.unknown_gun": "Aucune arme nommée %s",
+  "commands.grahambartley_guns.unknown_stat": "Aucune valeur d'arme nommée %s",
+  "commands.grahambartley_guns.none": "%s n'a aucun réglage modifié",
+  "commands.grahambartley_guns.value": "%s %s : %s",
+  "commands.grahambartley_guns.set": "%s %s réglé sur %s",
+  "commands.grahambartley_guns.reset": "%s %s remis à %s",
+  "commands.grahambartley_guns.reset_gun": "Tous les réglages de %s ont été remis à zéro"
+}
