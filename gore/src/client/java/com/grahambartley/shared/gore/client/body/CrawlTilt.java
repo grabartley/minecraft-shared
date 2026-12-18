@@ -11,9 +11,8 @@ public final class CrawlTilt {
 
   private CrawlTilt() {}
 
-  public static boolean tilts(
-      final boolean player, final boolean legless, final EntityPose pose, final boolean swimming) {
-    return !player && legless && pose == EntityPose.SWIMMING && !swimming;
+  public static boolean tilts(final boolean player, final boolean legless, final EntityPose pose) {
+    return !player && legless && pose == EntityPose.SWIMMING;
   }
 
   public static float degrees(final boolean inWater, final float pitch) {

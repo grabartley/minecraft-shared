@@ -8,22 +8,16 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class CrawlTiltTest {
 
-  @ParameterizedTest(name = "player={0} legless={1} pose={2} swimming={3} -> {4}")
+  @ParameterizedTest(name = "player={0} legless={1} pose={2} -> {3}")
   @CsvSource({
-    "false, true, SWIMMING, false, true",
-    "false, false, SWIMMING, false, false",
-    "false, true, STANDING, false, false",
-    "false, true, SWIMMING, true, false",
-    "false, false, SWIMMING, true, false",
-    "true, true, SWIMMING, false, false"
+    "false, true, SWIMMING, true",
+    "false, false, SWIMMING, false",
+    "false, true, STANDING, false",
+    "true, true, SWIMMING, false"
   })
-  void tiltsOnlyALeglessMobLyingLowThatIsNotSwimmingOnItsOwn(
-      final boolean player,
-      final boolean legless,
-      final EntityPose pose,
-      final boolean swimming,
-      final boolean tilts) {
-    assertEquals(tilts, CrawlTilt.tilts(player, legless, pose, swimming));
+  void tiltsOnlyALeglessMobLyingLow(
+      final boolean player, final boolean legless, final EntityPose pose, final boolean tilts) {
+    assertEquals(tilts, CrawlTilt.tilts(player, legless, pose));
   }
 
   @ParameterizedTest(name = "water={0} pitch={1} -> {2}")

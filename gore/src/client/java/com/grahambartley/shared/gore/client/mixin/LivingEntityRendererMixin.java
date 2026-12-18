@@ -66,8 +66,7 @@ abstract class LivingEntityRendererMixin<T extends LivingEntity, M extends Entit
     if (CrawlTilt.tilts(
         entity instanceof PlayerEntity,
         CrawlRules.legless(Bodies.state(entity)),
-        entity.getPose(),
-        entity.isSwimming())) {
+        entity.getPose())) {
       final float size = entity.getScaleFactor();
       matrices.multiply(
           RotationAxis.POSITIVE_X.rotationDegrees(
