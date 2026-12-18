@@ -1,0 +1,24 @@
+package com.grahambartley.shared.structures.template;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+class FixtureTest {
+
+  @Test
+  void atHasOnlyAKindAPositionAndItsBlock() {
+    assertEquals(
+        new Fixture("lamp", new Pos(1, 2, 3), "vault_lamp", null, null, 0, 0),
+        Fixture.at("lamp", new Pos(1, 2, 3), "vault_lamp"));
+  }
+
+  @Test
+  void movedKeepsEverythingButThePosition() {
+    final Fixture seed =
+        new Fixture("door_seed", new Pos(0, 0, 0), "sealed_door_seed", "east", "iron", 3, 4);
+    assertEquals(
+        new Fixture("door_seed", new Pos(1, 1, 1), "sealed_door_seed", "east", "iron", 3, 4),
+        seed.moved(new Pos(1, 1, 1)));
+  }
+}
