@@ -23,7 +23,7 @@ Runtime modules are small Fabric mods that a mod nests inside its own jar with L
 ./gradlew build
 ```
 
-This formats, checks and tests every module. A comment in any Java source fails the build, as in our mods. Gametests and the dedicated server boot are described in [`docs/design.md`](docs/design.md#building-and-checks).
+This checks the formatting of and tests every module. `./gradlew spotlessApply` fixes the formatting. A comment in any Java source fails the build, as in our mods. Gametests and the dedicated server boot are described in [`docs/design.md`](docs/design.md#building-and-checks).
 
 ## Using A Module
 

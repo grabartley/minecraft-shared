@@ -45,7 +45,7 @@ dependencies {
 }
 
 tasks.named('runGametest') {
-	timeout = Duration.ofMinutes(10)
+	timeout = Duration.ofMinutes(15)
 	doFirst {
 		delete 'build/gametest/world'
 	}

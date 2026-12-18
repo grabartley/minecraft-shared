@@ -1,73 +1,128 @@
 #!/usr/bin/env bash
-set -uo pipefail
-trap "" PIPE
+set -euo pipefail
 
-RUN_DIR="test-server/build/server-smoke"
-BOOT_TIMEOUT_SECONDS="${BOOT_TIMEOUT_SECONDS:-300}"
+cd "$(dirname "$0")/../.."
+
+RUN_DIR=test-server/build/server-smoke
+BOOT_TIMEOUT="${BOOT_TIMEOUT:-300}"
+STOP_TIMEOUT="${STOP_TIMEOUT:-60}"
 SETTLE_SECONDS="${SETTLE_SECONDS:-10}"
-STOP_TIMEOUT_SECONDS="${STOP_TIMEOUT_SECONDS:-60}"
 FAILURE_PATTERN='Crash Report|Exception in thread|Encountered an unexpected exception|^[[:space:]]+at [A-Za-z0-9_.$]+\('
-
-./gradlew processResources --no-daemon --quiet || { echo "::error::Could not build the runtime modules' resources."; exit 1; }
-
-rm -rf "$RUN_DIR"
-mkdir -p "$RUN_DIR"
-echo "eula=true" > "$RUN_DIR/eula.txt"
-touch "$RUN_DIR/server.properties"
-log="$RUN_DIR/smoke.log"
-console="$RUN_DIR/console"
-mkfifo "$console"
-
-./gradlew :test-server:runServerSmoke --no-daemon --stacktrace < "$console" > "$log" 2>&1 &
-server_pid=$!
-exec 3> "$console"
+FIFO="$(mktemp -u)"
+OUT_FIFO="$(mktemp -u)"
+SERVER_PID=
+TEE_PID=
 
 kill_tree() {
   local child
-  for child in $(pgrep -P "$1"); do
+  for child in $(pgrep -P "$1" 2>/dev/null); do
     kill_tree "$child"
   done
-  kill "$1" 2> /dev/null
+  kill "$1" 2>/dev/null || true
 }
 
-fail() {
-  echo "::error::$1"
-  cat "$log"
-  echo "stop" 2> /dev/null >&3
-  sleep 5
-  kill_tree "$server_pid"
-  exit 1
+cleanup() {
+  if [[ -n "$SERVER_PID" ]] && kill -0 "$SERVER_PID" 2>/dev/null; then
+    kill_tree "$SERVER_PID"
+  fi
+  if [[ -n "$TEE_PID" ]]; then
+    kill "$TEE_PID" 2>/dev/null || true
+  fi
+  rm -f "$FIFO" "$OUT_FIFO"
+}
+trap cleanup EXIT
+
+drain_log() {
+  local deadline=$((SECONDS + STOP_TIMEOUT))
+  while kill -0 "$TEE_PID" 2>/dev/null; do
+    if (( SECONDS >= deadline )); then
+      echo "::error::Server output was still open ${STOP_TIMEOUT}s after the server exited"
+      exit 1
+    fi
+    sleep 1
+  done
+  TEE_PID=
 }
 
-deadline=$((SECONDS + BOOT_TIMEOUT_SECONDS))
-until grep -q 'Done (' "$log"; do
-  kill -0 "$server_pid" 2> /dev/null || fail "The server exited before it finished starting."
-  [ "$SECONDS" -lt "$deadline" ] || fail "The server did not finish starting within ${BOOT_TIMEOUT_SECONDS}s."
+./gradlew processResources --no-daemon --quiet
+
+rm -rf "$RUN_DIR"
+mkdir -p "$RUN_DIR"
+LOG="$RUN_DIR/smoke.log"
+echo "eula=true" > "$RUN_DIR/eula.txt"
+touch "$RUN_DIR/server.properties"
+
+mkfifo "$FIFO" "$OUT_FIFO"
+tee "$LOG" < "$OUT_FIFO" &
+TEE_PID=$!
+./gradlew :test-server:runServerSmoke --no-daemon --stacktrace < "$FIFO" > "$OUT_FIFO" 2>&1 &
+SERVER_PID=$!
+exec 3> "$FIFO"
+
+deadline=$((SECONDS + BOOT_TIMEOUT))
+until grep -q 'Done (' "$LOG"; do
+  if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+    drain_log
+    if grep -q 'Done (' "$LOG"; then
+      echo "::error::Server exited on its own right after reaching Done"
+    else
+      echo "::error::Server exited before reaching Done"
+    fi
+    exit 1
+  fi
+  if (( SECONDS >= deadline )); then
+    echo "::error::Server did not reach Done within ${BOOT_TIMEOUT}s"
+    exit 1
+  fi
   sleep 1
 done
 
 sleep "$SETTLE_SECONDS"
-kill -0 "$server_pid" 2> /dev/null || fail "The server exited while it should have been running."
-echo "stop" >&3
+if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+  drain_log
+  echo "::error::Server exited on its own right after reaching Done"
+  exit 1
+fi
 
-deadline=$((SECONDS + STOP_TIMEOUT_SECONDS))
-while kill -0 "$server_pid" 2> /dev/null; do
-  [ "$SECONDS" -lt "$deadline" ] || fail "The server did not stop within ${STOP_TIMEOUT_SECONDS}s."
-  sleep 1
-done
-wait "$server_pid"
-exit_code=$?
+echo "stop" >&3
 exec 3>&-
 
-[ "$exit_code" -eq 0 ] || fail "The server exited with code ${exit_code}."
-for mod_json in */build/resources/main/fabric.mod.json; do
-  case "$mod_json" in test-server/*) continue ;; esac
-  mod_id=$(sed -n 's/^  "id": "\(.*\)",$/\1/p' "$mod_json")
-  [ -n "$mod_id" ] || fail "Could not read the mod id from $mod_json."
-  grep -qE "^[[:space:]]+- $mod_id " "$log" || fail "The runtime module $mod_id did not load on the server."
+deadline=$((SECONDS + STOP_TIMEOUT))
+while kill -0 "$SERVER_PID" 2>/dev/null; do
+  if (( SECONDS >= deadline )); then
+    echo "::error::Server did not exit within ${STOP_TIMEOUT}s after stop"
+    exit 1
+  fi
+  sleep 1
 done
-grep -q 'Stopping server' "$log" || fail "The server never shut down cleanly."
-if grep -E "$FAILURE_PATTERN" "$log"; then
-  fail "The server log shows an error or crash."
+
+status=0
+wait "$SERVER_PID" || status=$?
+if (( status != 0 )); then
+  echo "::error::Server exited with status ${status} after stop"
+  exit "$status"
 fi
-echo "Dedicated server started with every runtime module loaded, ticked for ${SETTLE_SECONDS}s, and stopped cleanly."
+
+drain_log
+
+if ! grep -qF 'All dimensions are saved' "$LOG"; then
+  echo "::error::Server log is missing 'All dimensions are saved'"
+  exit 1
+fi
+
+for source_mod_json in */src/main/resources/fabric.mod.json; do
+  module="${source_mod_json%%/*}"
+  [[ "$module" == test-server ]] && continue
+  mod_id="$(jq -r .id "$module/build/resources/main/fabric.mod.json")"
+  if ! grep -qE "^[[:space:]]+- ${mod_id} " "$LOG"; then
+    echo "::error::Runtime module ${mod_id} did not load on the server"
+    exit 1
+  fi
+done
+
+if grep -E "$FAILURE_PATTERN" "$LOG"; then
+  echo "::error::Server log shows an error or crash"
+  exit 1
+fi
+
+echo "Server reached Done with every runtime module loaded, ticked for ${SETTLE_SECONDS}s, and stopped cleanly"

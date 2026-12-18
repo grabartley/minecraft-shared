@@ -36,10 +36,12 @@ The Gradle build at the root sets up every module the same way: Java 21, Spotles
 
 The `build` module from the first plan is named `gradle-plugin`. Gradle writes the root project's own output to `build/`, so a module cannot live in a folder of that name.
 
-`test-server` is not a module and is never published. It is a Fabric project that loads every runtime module together, and it runs two checks:
+`test-server` is a subproject but not a published module. It is a Fabric project that loads every runtime module together, and it runs two checks:
 
 - `./gradlew :test-server:runGametest` runs every gametest with all runtime modules loaded, and fails if any runtime module is missing or loaded at a version other than the library's.
 - `.github/scripts/server-smoke-boot.sh` starts a dedicated server with every runtime module, lets it tick, stops it, and fails on a crash, an error in the log or a runtime module that did not load.
+
+A runtime module's gametests live in its own `main` source set and are listed under the `fabric-gametest` entrypoint in its `fabric.mod.json`, as in our mods. `test-server` loads the module, so `runGametest` there runs them beside every other module's. A runtime module is any subproject with a `src/main/resources/fabric.mod.json`, so adding one needs no other list to be edited.
 
 CI runs these as the `gametests` and `server-smoke` jobs, beside `unit-tests`, which runs Spotless and `./gradlew check` for every module. All three are required to merge into `main`.
 

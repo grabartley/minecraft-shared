@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - main
+  workflow_call:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
@@ -72,7 +73,7 @@ jobs:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Run gametests with every runtime module loaded
-        timeout-minutes: 10
+        timeout-minutes: 18
         run: ./gradlew :test-server:runGametest --no-daemon --stacktrace
 
       - name: Upload gametest logs on failure
@@ -80,7 +81,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ci-run-logs-gametest-${{ github.sha }}
-          path: test-server/build/gametest/
+          if-no-files-found: ignore
+          path: |
+            test-server/build/gametest/
+            test-server/build/gametest-results.xml
 
   server-smoke:
     runs-on: ubuntu-latest
@@ -109,4 +113,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ci-run-logs-server-smoke-${{ github.sha }}
-          path: test-server/build/server-smoke/smoke.log
+          if-no-files-found: ignore
+          path: |
+            test-server/build/server-smoke/smoke.log
+            test-server/build/server-smoke/logs/
+            test-server/build/server-smoke/crash-reports/

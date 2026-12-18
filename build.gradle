@@ -3,7 +3,7 @@ plugins {
 	id 'com.diffplug.spotless' version '6.25.0'
 }
 
-def runtimeModules = ['guns', 'gore', 'config']
+def runtimeModules = subprojects.findAll { it.name != 'test-server' && it.file('src/main/resources/fabric.mod.json').exists() }*.name
 def libraryVersion = gradle.startParameter.projectProperties.getOrDefault('version', "${library_version}+${minecraft_version}")
 
 ext.modIdOf = { String moduleName -> "grahambartley_${moduleName.replace('-', '_')}" }
