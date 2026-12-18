@@ -68,9 +68,7 @@ abstract class LivingEntityRendererMixin<T extends LivingEntity, M extends Entit
         CrawlRules.legless(Bodies.state(entity)),
         entity.getPose())) {
       final float size = entity.getScaleFactor();
-      matrices.multiply(
-          RotationAxis.POSITIVE_X.rotationDegrees(
-              CrawlTilt.degrees(entity.isTouchingWater(), entity.getPitch(tickDelta))));
+      matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(CrawlTilt.FLAT));
       matrices.translate(0.0F, CrawlTilt.lowY(size), CrawlTilt.lowZ(size));
     }
   }
