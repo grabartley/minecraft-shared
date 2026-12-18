@@ -83,7 +83,7 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | Stat | Default | Meaning |
 | --- | --- | --- |
 | `damage` | 1 | Damage of each shot or pellet |
-| `pellets` | 1 | Pellets in each shot. Pellets that hit one target land as one blow |
+| `pellets` | 1 | Pellets in each shot. Pellets that hit one target land as one blow. A gun with more than one pellet spreads only by its `cone`: steady and moving spread do not apply |
 | `speed` | 5 | Blocks a tick the shot flies |
 | `gravity` | 0 | Blocks a tick the shot drops each tick |
 | `true_range` | 16 | Blocks the shot keeps its full damage |
@@ -159,7 +159,7 @@ A `gun_ammo` file has `items` and `changes`. A `gun_mods` file has `items`, `slo
 
 | Event | Use |
 | --- | --- |
-| `FIRED` | Hear every shot, for example to raise a heist's heat |
+| `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile |
 | `HIT` | Change the damage of a hit, for headshots, silver against vampires or a server wide damage scale |
 | `CUE` | Play an animation for a shot, a misfire, a jam, a clear, a cleaning or a reload step |
 | `STATS` | Change a gun's stats for one holder |
@@ -176,6 +176,8 @@ A mod that already saved guns in its own item component names that component onc
 ```java
 GunMigration.adoptComponent(Identifier.of("nightborn", "gun"));
 ```
+
+The mod stops registering that component itself in the same change, since adopting an id that is already registered fails at start up.
 
 The module registers it with the old codec for good, so stacks in chests and unvisited chunks still load. A gun reads either component, and the old one moves into the module's component the first time the gun is used or ticks in an inventory.
 

@@ -1,6 +1,5 @@
 package com.grahambartley.shared.testserver.guns;
 
-import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.fire.Gunfire;
@@ -13,9 +12,6 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.test.AfterBatch;
-import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -23,36 +19,27 @@ import net.minecraft.util.math.BlockPos;
 
 public final class ServicePistolGameTest implements FabricGameTest {
 
-  static final String BATCH = "service-pistol";
-  static final String STRAIGHT_BATCH = "service-pistol-straight";
   static final int START = TestPlayers.READY;
   static final int FIRE_INTERVAL = 4;
   static final int CLEAN_SHOTS = 60;
 
-  @BeforeBatch(batchId = BATCH)
-  public void clearReloads(final ServerWorld world) {
-    KeyedReloads.clear();
-  }
-
-  @BeforeBatch(batchId = STRAIGHT_BATCH)
-  public void flyStraight(final ServerWorld world) {
+  private static GunOverrides straight() {
     GunOverrides straight =
         GunKit.override(GunOverrides.NONE, GunFixtures.SERVICE_PISTOL, GunStat.STEADY_SPREAD, 0.0);
     straight = GunKit.override(straight, GunFixtures.SERVICE_PISTOL, GunStat.MOVING_SPREAD, 0.0);
-    GunDefinitions.overrides(straight);
-  }
-
-  @AfterBatch(batchId = STRAIGHT_BATCH)
-  public void spreadAgain(final ServerWorld world) {
-    GunDefinitions.overrides(GunOverrides.NONE);
+    return straight;
   }
 
   private static ItemStack loaded(final int inMagazine) {
     return GunKit.magazineFed(GunFixtures.SERVICE_PISTOL, GunFixtures.SERVICE_MAGAZINE, inMagazine);
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 25)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "ServicePistolGameTest.pressesFireNoFasterThanTheFireInterval",
+      tickLimit = START + 25)
   public void pressesFireNoFasterThanTheFireInterval(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START - 1,
@@ -75,8 +62,12 @@ public final class ServicePistolGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 20)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "ServicePistolGameTest.holdingTheTriggerFiresOnlyOnce",
+      tickLimit = START + 20)
   public void holdingTheTriggerFiresOnlyOnce(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -95,8 +86,12 @@ public final class ServicePistolGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 30)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "ServicePistolGameTest.aReloadWithARoundChamberedTakes24Ticks",
+      tickLimit = START + 30)
   public void aReloadWithARoundChamberedTakes24Ticks(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -126,8 +121,12 @@ public final class ServicePistolGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 40)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "ServicePistolGameTest.aReloadFromEmptyTakes32TicksAndRacksARound",
+      tickLimit = START + 40)
   public void aReloadFromEmptyTakes32TicksAndRacksARound(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -157,8 +156,12 @@ public final class ServicePistolGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 10)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "ServicePistolGameTest.attackingWithTheOtherHandStopsAReload",
+      tickLimit = START + 10)
   public void attackingWithTheOtherHandStopsAReload(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     final IronGolemEntity target = GunKit.golem(context, new BlockPos(2, 2, 4));
     context.runAtTick(
@@ -179,8 +182,12 @@ public final class ServicePistolGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "ServicePistolGameTest.aCleanPistolNeverJamsInItsFirst60Shots",
+      tickLimit = START + 5)
   public void aCleanPistolNeverJamsInItsFirst60Shots(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -202,8 +209,12 @@ public final class ServicePistolGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 20)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "ServicePistolGameTest.aSoakedPistolJamsOnItsNextShot",
+      tickLimit = START + 20)
   public void aSoakedPistolJamsOnItsNextShot(final TestContext context) {
+    GunKit.isolate();
     final BlockPos feet = new BlockPos(4, 2, 4);
     GunKit.well(context, feet);
     final ServerPlayerEntity player = TestPlayers.join(context, feet);
@@ -223,8 +234,12 @@ public final class ServicePistolGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 30)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "ServicePistolGameTest.holdingUseClearsAJamIn20TicksAndChambersTheNextRound",
+      tickLimit = START + 30)
   public void holdingUseClearsAJamIn20TicksAndChambersTheNextRound(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -254,13 +269,21 @@ public final class ServicePistolGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + GunKit.SPREAD_TICKS)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "ServicePistolGameTest.spreadIsOneDegreeAtRestAndFiveOnTheMove",
+      tickLimit = START + GunKit.SPREAD_TICKS)
   public void spreadIsOneDegreeAtRestAndFiveOnTheMove(final TestContext context) {
+    GunKit.isolate();
     GunKit.checkSpread(context, START, loaded(11), 1.0F, 5.0F, 1.0F);
   }
 
-  @GameTest(templateName = GunKit.LANE, batchId = STRAIGHT_BATCH, tickLimit = START + 40)
+  @GameTest(
+      templateName = GunKit.LANE,
+      batchId = "ServicePistolGameTest.damageHoldsToTrueRangeThenFallsAwayToNothing",
+      tickLimit = START + 40)
   public void damageHoldsToTrueRangeThenFallsAwayToNothing(final TestContext context) {
+    GunKit.isolate(straight());
     final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 1));
     final int[] ranges = {10, 40, 49};
     final float[] dealt = GunKit.dealtAtRanges(context, shooter, START, ranges, () -> loaded(0));
@@ -276,8 +299,12 @@ public final class ServicePistolGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "ServicePistolGameTest.jamsStartAfter60CleanShotsAndRiseTo15Percent",
+      tickLimit = START + 5)
   public void jamsStartAfter60CleanShotsAndRiseTo15Percent(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,

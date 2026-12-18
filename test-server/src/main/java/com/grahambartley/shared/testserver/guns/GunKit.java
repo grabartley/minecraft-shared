@@ -1,5 +1,6 @@
 package com.grahambartley.shared.testserver.guns;
 
+import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
@@ -8,6 +9,7 @@ import com.grahambartley.shared.guns.fire.Gunfire;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Unsteadiness;
 import com.grahambartley.shared.guns.item.MagazineItem;
+import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
@@ -157,6 +159,15 @@ final class GunKit {
       }
       context.setBlockState(level, Blocks.WATER);
     }
+  }
+
+  static void isolate() {
+    isolate(GunOverrides.NONE);
+  }
+
+  static void isolate(final GunOverrides overrides) {
+    KeyedReloads.clear();
+    GunDefinitions.overrides(overrides);
   }
 
   static GunOverrides override(

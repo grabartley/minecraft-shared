@@ -1,6 +1,5 @@
 package com.grahambartley.shared.testserver.guns;
 
-import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
@@ -18,9 +17,6 @@ import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.test.AfterBatch;
-import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -29,29 +25,25 @@ import net.minecraft.util.math.Vec3d;
 
 public final class MusketoonGameTest implements FabricGameTest {
 
-  static final String BATCH = "musketoon";
-  static final String STRAIGHT_BATCH = "musketoon-straight";
   static final int START = TestPlayers.READY;
   static final int RELOADED = START + 244;
   static final double GOLEM_HALF_WIDTH = 0.7;
   static final double SHOOTER_Z = 1.5;
 
-  @BeforeBatch(batchId = STRAIGHT_BATCH)
-  public void flyStraight(final ServerWorld world) {
+  private static GunOverrides straight() {
     GunOverrides straight =
         GunKit.override(GunOverrides.NONE, GunFixtures.MUSKETOON, GunStat.CONE, 0.0);
     straight = GunKit.override(straight, GunFixtures.MUSKETOON, GunStat.KNOCKBACK, 0.0);
     straight = GunKit.override(straight, GunFixtures.MUSKETOON, GunStat.PUSH_BACK, 0.0);
-    GunDefinitions.overrides(straight);
+    return straight;
   }
 
-  @AfterBatch(batchId = STRAIGHT_BATCH)
-  public void spreadAgain(final ServerWorld world) {
-    GunDefinitions.overrides(GunOverrides.NONE);
-  }
-
-  @GameTest(templateName = GunKit.LANE, batchId = STRAIGHT_BATCH, tickLimit = START + 10)
+  @GameTest(
+      templateName = GunKit.LANE,
+      batchId = "MusketoonGameTest.tenPelletsLandAsOneBlowThatFallsAwayWithRange",
+      tickLimit = START + 10)
   public void tenPelletsLandAsOneBlowThatFallsAwayWithRange(final TestContext context) {
+    GunKit.isolate(straight());
     final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 1));
     final double[] travels = {2, 6, 10};
     final float[] dealt = new float[travels.length];
@@ -78,8 +70,12 @@ public final class MusketoonGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "MusketoonGameTest.aShotKicksTheShooterBackFromTheAim",
+      tickLimit = START + 5)
   public void aShotKicksTheShooterBackFromTheAim(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     final double[] before = new double[1];
     context.runAtTick(
@@ -103,8 +99,12 @@ public final class MusketoonGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "MusketoonGameTest.aFullOtherHandWidensTheConeAndDoublesTheKick",
+      tickLimit = START + 5)
   public void aFullOtherHandWidensTheConeAndDoublesTheKick(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -121,8 +121,12 @@ public final class MusketoonGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "MusketoonGameTest.aCreatureHitByFourPelletsOrMoreIsKnockedBack",
+      tickLimit = START + 5)
   public void aCreatureHitByFourPelletsOrMoreIsKnockedBack(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     final PigEntity target = context.spawnEntity(EntityType.PIG, new BlockPos(2, 2, 4));
     target.setAiDisabled(true);
@@ -140,8 +144,12 @@ public final class MusketoonGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = RELOADED + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "MusketoonGameTest.aReloadTakes12Seconds",
+      tickLimit = RELOADED + 5)
   public void aReloadTakes12Seconds(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -170,8 +178,12 @@ public final class MusketoonGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "MusketoonGameTest.gunpowderFillsTheChargeFor10Shots",
+      tickLimit = START + 5)
   public void gunpowderFillsTheChargeFor10Shots(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -186,8 +198,12 @@ public final class MusketoonGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "MusketoonGameTest.foulingFollowsNightbornsStages",
+      tickLimit = START + 5)
   public void foulingFollowsNightbornsStages(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,

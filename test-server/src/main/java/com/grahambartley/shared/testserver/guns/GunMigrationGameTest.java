@@ -15,7 +15,6 @@ import net.minecraft.util.math.BlockPos;
 
 public final class GunMigrationGameTest implements FabricGameTest {
 
-  static final String BATCH = "gun-migration";
   static final int START = TestPlayers.READY;
 
   static final String SAVED_LOADED_GUN =
@@ -40,8 +39,12 @@ public final class GunMigrationGameTest implements FabricGameTest {
     }
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 10)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunMigrationGameTest.aSavedGunCarriedInTheBagMovesItsStateOver",
+      tickLimit = START + 10)
   public void aSavedGunCarriedInTheBagMovesItsStateOver(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     final ItemStack gun = saved(context, SAVED_LOADED_GUN);
     context.assertTrue(gun.contains(GunFixtures.LEGACY_GUN), "the saved stack loads its state");
@@ -65,8 +68,12 @@ public final class GunMigrationGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunMigrationGameTest.aSavedLoadedGunFiresOnFirstUse",
+      tickLimit = START + 5)
   public void aSavedLoadedGunFiresOnFirstUse(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -82,8 +89,12 @@ public final class GunMigrationGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 10)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunMigrationGameTest.aSavedHalfLoadedGunKeepsTheStepsItFinished",
+      tickLimit = START + 10)
   public void aSavedHalfLoadedGunKeepsTheStepsItFinished(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START, () -> player.getInventory().insertStack(saved(context, SAVED_HALF_LOADED_GUN)));

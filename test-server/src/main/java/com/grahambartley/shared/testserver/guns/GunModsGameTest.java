@@ -14,7 +14,7 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -26,7 +26,6 @@ import net.minecraft.util.math.BlockPos;
 
 public final class GunModsGameTest implements FabricGameTest {
 
-  static final String BATCH = "gun-mods";
   static final int START = TestPlayers.READY;
   static final int SUPPRESSOR_SHOTS = 150;
   static final int FLIGHT_TICKS = GunKit.FLIGHT_TICKS;
@@ -35,7 +34,7 @@ public final class GunModsGameTest implements FabricGameTest {
   static final float FACING_SHOOTER = 180.0F;
   static final double THROUGH_FULL_ARMOUR = 4.176;
   static final double THROUGH_QUARTER_ARMOUR = 5.904;
-  static final double THROUGH_ZOMBIE_SKIN = 6.0;
+  static final double THROUGH_NATURAL_ARMOUR = 6.0;
 
   private static ItemStack suppressed() {
     return fitted(
@@ -63,21 +62,25 @@ public final class GunModsGameTest implements FabricGameTest {
         GunKit.magazineFed(GunFixtures.SERVICE_PISTOL, GunFixtures.SERVICE_MAGAZINE, 0), round);
   }
 
-  private static ZombieEntity zombie(final TestContext context) {
-    final ZombieEntity zombie = context.spawnEntity(EntityType.ZOMBIE, new BlockPos(2, 2, 5));
-    zombie.setAiDisabled(true);
-    zombie.setYaw(FACING_SHOOTER);
-    zombie.setHeadYaw(FACING_SHOOTER);
-    zombie.setBodyYaw(FACING_SHOOTER);
-    return zombie;
+  private static HuskEntity husk(final TestContext context) {
+    final HuskEntity husk = context.spawnEntity(EntityType.HUSK, new BlockPos(2, 2, 5));
+    husk.setAiDisabled(true);
+    husk.setYaw(FACING_SHOOTER);
+    husk.setHeadYaw(FACING_SHOOTER);
+    husk.setBodyYaw(FACING_SHOOTER);
+    return husk;
   }
 
   private static double speed(final ServerPlayerEntity player) {
     return player.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunModsGameTest.subsonicRoundsThroughASuppressorAreHeardAtFourBlocks",
+      tickLimit = START + 5)
   public void subsonicRoundsThroughASuppressorAreHeardAtFourBlocks(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -100,8 +103,12 @@ public final class GunModsGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunModsGameTest.aSuppressorWearsOutAfter150Shots",
+      tickLimit = START + 5)
   public void aSuppressorWearsOutAfter150Shots(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -136,8 +143,12 @@ public final class GunModsGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 30)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunModsGameTest.anExtendedMagazineHolds18RoundsToppedUpFromLooseRounds",
+      tickLimit = START + 30)
   public void anExtendedMagazineHolds18RoundsToppedUpFromLooseRounds(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -169,8 +180,12 @@ public final class GunModsGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 60)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunModsGameTest.aDrumHolds60RoundsAndReloadsHalfAgainAsLong",
+      tickLimit = START + 60)
   public void aDrumHolds60RoundsAndReloadsHalfAgainAsLong(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -200,8 +215,12 @@ public final class GunModsGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 10)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunModsGameTest.aDrumSlowsItsHolderTo90PercentWhileHeld",
+      tickLimit = START + 10)
   public void aDrumSlowsItsHolderTo90PercentWhileHeld(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     final double base =
         player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).getBaseValue();
@@ -230,54 +249,61 @@ public final class GunModsGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 2 * FLIGHT_TICKS)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunModsGameTest.armourPiercingRoundsCountArmourAsAQuarter",
+      tickLimit = START + 2 * FLIGHT_TICKS)
   public void armourPiercingRoundsCountArmourAsAQuarter(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 2));
-    final float[] dealt = new float[2];
     final Item[] rounds = {GunFixtures.PISTOL_ROUND, GunFixtures.ARMOUR_PIERCING_ROUND};
+    final double[] expected = {THROUGH_FULL_ARMOUR, THROUGH_QUARTER_ARMOUR};
+    final String[] reasons = {
+      "6 through 10 armour and 2 toughness leaves 4.176: ",
+      "6 through a quarter of 10 armour, counted as 2, leaves 5.904: "
+    };
     for (int shot = 0; shot < rounds.length; shot++) {
       final int index = shot;
       final long firedAt = START + (long) index * FLIGHT_TICKS;
-      final ZombieEntity[] target = new ZombieEntity[1];
+      final HuskEntity[] target = new HuskEntity[1];
+      final float[] before = new float[1];
       context.runAtTick(
           firedAt,
           () -> {
-            target[0] = zombie(context);
+            target[0] = husk(context);
             target[0].equipStack(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
-            dealt[index] = target[0].getHealth();
+            before[0] = target[0].getHealth();
             GunKit.fire(context, shooter, pistolWith(rounds[index]), target[0]);
           });
       context.runAtTick(
           firedAt + FLIGHT_TICKS - 1,
           () -> {
-            dealt[index] -= target[0].getHealth();
+            final float dealt = before[0] - target[0].getHealth();
             target[0].discard();
+            context.assertTrue(
+                Math.abs(dealt - expected[index]) < FLOAT_ROUNDING, reasons[index] + dealt);
+            if (index == rounds.length - 1) {
+              TestPlayers.finish(context, shooter);
+            }
           });
     }
-    context.runAtTick(
-        START + 2 * FLIGHT_TICKS - 1,
-        () -> {
-          context.assertTrue(
-              Math.abs(dealt[0] - THROUGH_FULL_ARMOUR) < FLOAT_ROUNDING,
-              "6 through 10 armour and 2 toughness leaves 4.176: " + dealt[0]);
-          context.assertTrue(
-              Math.abs(dealt[1] - THROUGH_QUARTER_ARMOUR) < FLOAT_ROUNDING,
-              "6 through a quarter of 10 armour, counted as 2, leaves 5.904: " + dealt[1]);
-          TestPlayers.finish(context, shooter);
-        });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 2 * FLIGHT_TICKS)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunModsGameTest.aShieldStopsARoundButNotAnArmourPiercingOne",
+      tickLimit = START + 2 * FLIGHT_TICKS)
   public void aShieldStopsARoundButNotAnArmourPiercingOne(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 2));
-    final ZombieEntity target = zombie(context);
+    final HuskEntity target = husk(context);
     target.setStackInHand(Hand.OFF_HAND, new ItemStack(Items.SHIELD));
     target.setCurrentHand(Hand.OFF_HAND);
     final float[] health = new float[3];
     context.runAtTick(
         START,
         () -> {
-          context.assertTrue(target.isBlocking(), "the zombie holds its shield up");
+          context.assertTrue(target.isBlocking(), "the husk holds its shield up");
           health[0] = target.getHealth();
           GunKit.fire(context, shooter, pistolWith(GunFixtures.PISTOL_ROUND), target);
         });
@@ -293,7 +319,7 @@ public final class GunModsGameTest implements FabricGameTest {
           health[2] = target.getHealth();
           context.assertEquals(health[1], health[0], "the health after the shield stops a round");
           context.assertTrue(
-              Math.abs(health[1] - health[2] - THROUGH_ZOMBIE_SKIN) < FLOAT_ROUNDING,
+              Math.abs(health[1] - health[2] - THROUGH_NATURAL_ARMOUR) < FLOAT_ROUNDING,
               "an armour-piercing round goes through the shield: " + (health[1] - health[2]));
           TestPlayers.finish(context, shooter);
         });

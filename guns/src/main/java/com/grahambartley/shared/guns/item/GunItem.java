@@ -134,8 +134,9 @@ public class GunItem extends RangedWeaponItem {
     final int shots = action == FireAction.BURST ? stats.integer(GunStat.BURST_SHOTS) : 1;
     final int gap = stats.integer(GunStat.BURST_GAP);
     if (world instanceof ServerWorld server) {
-      Gunfire.fire(server, user, hand, stack, 0.0F, null);
-      Bursts.start(server, user, hand, stack, shots - 1, gap);
+      if (Gunfire.fire(server, user, hand, stack, 0.0F, null) == Gunfire.Outcome.FIRED) {
+        Bursts.start(server, user, hand, stack, shots - 1, gap);
+      }
     }
     user.getItemCooldownManager()
         .set(this, (shots - 1) * gap + stats.integer(GunStat.FIRE_INTERVAL));
@@ -281,7 +282,7 @@ public class GunItem extends RangedWeaponItem {
     if (click != ClickType.RIGHT || cursor.isEmpty() || !slot.canTakePartial(player)) {
       return false;
     }
-    return Charging.fill(player, Hand.MAIN_HAND, stack, cursor);
+    return Charging.fill(player, stack, cursor);
   }
 
   @Override

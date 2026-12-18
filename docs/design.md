@@ -40,6 +40,7 @@ The `build` module from the first plan is named `gradle-plugin`. Gradle writes t
 
 - `./gradlew :test-server:runGametest` runs every gametest with all runtime modules loaded, and fails if any runtime module is missing or loaded at a version other than the library's.
 - `.github/scripts/server-smoke-boot.sh` starts a dedicated server with every runtime module, lets it tick, stops it, and fails on a crash, an error in the log or a runtime module that did not load.
+- `.github/scripts/gametest-failures.sh` prints each failed gametest and its reason from the gametest report, so a red run says why in the CI log.
 
 A runtime module's gametests live in its own `main` source set and are listed under the `fabric-gametest` entrypoint in its `fabric.mod.json`, as in our mods. `test-server` loads the module, so `runGametest` there runs them beside every other module's. A gametest that needs items or data of a mod, such as a gun and its data file, lives in `test-server` instead, with those fixtures registered under the `grahambartley_test_server` namespace, so no module ships test content. A runtime module is any subproject with a `src/main/resources/fabric.mod.json`, so adding one needs no other list to be edited.
 

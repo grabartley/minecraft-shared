@@ -146,6 +146,7 @@ public final class Gunfire {
         : target.getBoundingBox().getCenter().subtract(shooter.getEyePos());
   }
 
+  @Nullable
   private static ProjectileEntity discharge(
       final ServerWorld world,
       final LivingEntity shooter,

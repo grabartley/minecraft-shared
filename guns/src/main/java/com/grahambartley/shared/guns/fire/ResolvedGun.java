@@ -23,6 +23,11 @@ public record ResolvedGun(Identifier id, GunSpec spec, GunStats stats, boolean c
 
   public static Optional<ResolvedGun> of(
       final LivingEntity holder, final Hand hand, final ItemStack gun) {
+    return of(holder, gun, !holder.getStackInHand(other(hand)).isEmpty());
+  }
+
+  public static Optional<ResolvedGun> of(
+      final LivingEntity holder, final ItemStack gun, final boolean crowded) {
     if (!(gun.getItem() instanceof GunItem item)) {
       return Optional.empty();
     }
@@ -30,7 +35,6 @@ public record ResolvedGun(Identifier id, GunSpec spec, GunStats stats, boolean c
     return data.gun(item.gun())
         .map(
             spec -> {
-              final boolean crowded = !holder.getStackInHand(other(hand)).isEmpty();
               final GunStats stats =
                   GunEvents.STATS
                       .invoker()

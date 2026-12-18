@@ -19,6 +19,7 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
+import org.jetbrains.annotations.Nullable;
 
 public final class Volley {
 
@@ -29,6 +30,7 @@ public final class Volley {
 
   private Volley() {}
 
+  @Nullable
   public static BulletEntity fire(
       final ServerWorld world,
       final LivingEntity shooter,
@@ -66,12 +68,7 @@ public final class Volley {
         knock(living, struck.first().subtract(eye), stats.get(GunStat.KNOCKBACK));
       }
     }
-    if (first != null) {
-      return first;
-    }
-    final BulletEntity missed = new BulletEntity(world, shooter, round, gun, flight);
-    missed.from(eye, aim.normalize().multiply(speed));
-    return missed;
+    return first;
   }
 
   private static void fly(

@@ -1,6 +1,5 @@
 package com.grahambartley.shared.testserver.guns;
 
-import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
@@ -17,9 +16,6 @@ import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.test.AfterBatch;
-import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -27,16 +23,17 @@ import net.minecraft.util.math.BlockPos;
 
 public final class WheellockGameTest implements FabricGameTest {
 
-  static final String BATCH = "wheellock";
-  static final String STRAIGHT_BATCH = "wheellock-straight";
-  static final String MISFIRE_BATCH = "wheellock-misfire";
   static final int START = TestPlayers.READY;
   static final int RELOADED = START + 132;
   static final int DRY_RELOADED = START + 176;
   static final int FOULED_RELOADED = START + 178;
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = RELOADED + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "WheellockGameTest.aReloadTakesOneBallAndOneShotOfCharge",
+      tickLimit = RELOADED + 5)
   public void aReloadTakesOneBallAndOneShotOfCharge(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -73,8 +70,12 @@ public final class WheellockGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "WheellockGameTest.aShotSpendsTheBallAndOnePointOfTheGun",
+      tickLimit = START + 5)
   public void aShotSpendsTheBallAndOnePointOfTheGun(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -99,8 +100,12 @@ public final class WheellockGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = DRY_RELOADED + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "WheellockGameTest.aDryGunDrawsPowderAndBallFromTheBoxFirst",
+      tickLimit = DRY_RELOADED + 5)
   public void aDryGunDrawsPowderAndBallFromTheBoxFirst(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -147,8 +152,12 @@ public final class WheellockGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 100)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "WheellockGameTest.aCleaningTakesOneUseAndClearsOnlyTheFouling",
+      tickLimit = START + 100)
   public void aCleaningTakesOneUseAndClearsOnlyTheFouling(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     final GunState fouled =
         GunState.EMPTY
@@ -186,8 +195,12 @@ public final class WheellockGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 20)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "WheellockGameTest.aLoadedGunLosesItsBallFullyUnderWater",
+      tickLimit = START + 20)
   public void aLoadedGunLosesItsBallFullyUnderWater(final TestContext context) {
+    GunKit.isolate();
     final BlockPos feet = new BlockPos(4, 2, 4);
     GunKit.well(context, feet);
     final ServerPlayerEntity player = TestPlayers.join(context, feet);
@@ -208,8 +221,12 @@ public final class WheellockGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 10)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "WheellockGameTest.aMobFiresALoadedWheellock",
+      tickLimit = START + 10)
   public void aMobFiresALoadedWheellock(final TestContext context) {
+    GunKit.isolate();
     final ZombieEntity zombie = context.spawnEntity(EntityType.ZOMBIE, new BlockPos(4, 2, 1));
     zombie.setAiDisabled(true);
     final IronGolemEntity target = GunKit.golem(context, new BlockPos(4, 2, 6));
@@ -233,40 +250,32 @@ public final class WheellockGameTest implements FabricGameTest {
               before[0] - target.getHealth(), 9.0F, "the damage of the mob's shot");
           context.assertFalse(
               GunComponents.state(zombie.getMainHandStack()).chambered(),
-              "the mob's gun is still loaded after the shot");
+              "the mob's gun is empty after the shot");
           context.complete();
         });
   }
 
-  @BeforeBatch(batchId = STRAIGHT_BATCH)
-  public void flyStraight(final ServerWorld world) {
+  private static GunOverrides straight() {
     GunOverrides straight =
         GunKit.override(GunOverrides.NONE, GunFixtures.WHEELLOCK_PISTOL, GunStat.STEADY_SPREAD, 0);
     straight = GunKit.override(straight, GunFixtures.WHEELLOCK_PISTOL, GunStat.MOVING_SPREAD, 0);
-    GunDefinitions.overrides(straight);
+    return straight;
   }
 
-  @BeforeBatch(batchId = MISFIRE_BATCH)
-  public void alwaysMisfire(final ServerWorld world) {
+  private static GunOverrides misfiring() {
     GunOverrides misfiring =
         GunKit.override(
             GunOverrides.NONE, GunFixtures.WHEELLOCK_PISTOL, GunStat.FAILURE_START, 100);
     misfiring = GunKit.override(misfiring, GunFixtures.WHEELLOCK_PISTOL, GunStat.FAILURE_MAX, 100);
-    GunDefinitions.overrides(misfiring);
+    return misfiring;
   }
 
-  @AfterBatch(batchId = STRAIGHT_BATCH)
-  public void spreadAgain(final ServerWorld world) {
-    GunDefinitions.overrides(GunOverrides.NONE);
-  }
-
-  @AfterBatch(batchId = MISFIRE_BATCH)
-  public void misfireAgain(final ServerWorld world) {
-    GunDefinitions.overrides(GunOverrides.NONE);
-  }
-
-  @GameTest(templateName = GunKit.LANE, batchId = STRAIGHT_BATCH, tickLimit = START + 45)
+  @GameTest(
+      templateName = GunKit.LANE,
+      batchId = "WheellockGameTest.aBallDeals9To16BlocksThenFallsAwayToNothingAt32",
+      tickLimit = START + 45)
   public void aBallDeals9To16BlocksThenFallsAwayToNothingAt32(final TestContext context) {
+    GunKit.isolate(straight());
     final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 1));
     final int[] ranges = {8, 16, 24, 33};
     final float[] dealt =
@@ -289,8 +298,12 @@ public final class WheellockGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + GunKit.SPREAD_TICKS)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "WheellockGameTest.spreadIsOneDegreeStillAndSixOnTheMove",
+      tickLimit = START + GunKit.SPREAD_TICKS)
   public void spreadIsOneDegreeStillAndSixOnTheMove(final TestContext context) {
+    GunKit.isolate();
     GunKit.checkSpread(
         context,
         START,
@@ -300,8 +313,12 @@ public final class WheellockGameTest implements FabricGameTest {
         6.0F);
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = FOULED_RELOADED + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "WheellockGameTest.aFullyFouledGunReloadsAThirdSlower",
+      tickLimit = FOULED_RELOADED + 5)
   public void aFullyFouledGunReloadsAThirdSlower(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -329,8 +346,12 @@ public final class WheellockGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 160)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "WheellockGameTest.aBrokenOffReloadKeepsItsStepsAndTheReloaderCannotSprint",
+      tickLimit = START + 160)
   public void aBrokenOffReloadKeepsItsStepsAndTheReloaderCannotSprint(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -365,8 +386,12 @@ public final class WheellockGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 70)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "WheellockGameTest.aBlowWithTheOtherHandPausesTheReload",
+      tickLimit = START + 70)
   public void aBlowWithTheOtherHandPausesTheReload(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     final IronGolemEntity target = GunKit.golem(context, new BlockPos(2, 2, 3));
     context.runAtTick(
@@ -391,8 +416,12 @@ public final class WheellockGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "WheellockGameTest.gunpowderInTheOtherHandFillsTheChargeFor20Shots",
+      tickLimit = START + 5)
   public void gunpowderInTheOtherHandFillsTheChargeFor20Shots(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -411,8 +440,12 @@ public final class WheellockGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = MISFIRE_BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "WheellockGameTest.aMisfireKeepsTheBallAndNeverHarmsTheGun",
+      tickLimit = START + 5)
   public void aMisfireKeepsTheBallAndNeverHarmsTheGun(final TestContext context) {
+    GunKit.isolate(misfiring());
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     final IronGolemEntity target = GunKit.golem(context, new BlockPos(4, 2, 6));
     context.runAtTick(
@@ -441,8 +474,12 @@ public final class WheellockGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "WheellockGameTest.foulingFollowsNightbornsStages",
+      tickLimit = START + 5)
   public void foulingFollowsNightbornsStages(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,

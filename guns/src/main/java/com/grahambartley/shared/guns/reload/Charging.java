@@ -26,7 +26,7 @@ public final class Charging {
   }
 
   public static boolean fill(
-      final PlayerEntity player, final Hand gunHand, final ItemStack gun, final ItemStack powder) {
+      final PlayerEntity player, final ItemStack gun, final ItemStack powder) {
     if (!(gun.getItem() instanceof GunItem item)) {
       return false;
     }
@@ -36,7 +36,7 @@ public final class Charging {
       return false;
     }
     final int shots =
-        ResolvedGun.of(player, gunHand, gun)
+        ResolvedGun.of(player, gun, false)
             .map(resolved -> resolved.stats().integer(GunStat.CHARGE_SHOTS))
             .orElse(spec.get().stats().integer(GunStat.CHARGE_SHOTS));
     GunComponents.set(gun, state.withCharge(shots));
@@ -50,7 +50,7 @@ public final class Charging {
     final ItemStack held = player.getStackInHand(hand);
     final Hand gunHand = hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
     if (!(held.getItem() instanceof GunItem)
-        && fill(player, gunHand, player.getStackInHand(gunHand), held)) {
+        && fill(player, player.getStackInHand(gunHand), held)) {
       return TypedActionResult.success(held, world.isClient());
     }
     return TypedActionResult.pass(held);

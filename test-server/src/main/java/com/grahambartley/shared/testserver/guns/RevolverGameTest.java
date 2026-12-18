@@ -9,8 +9,6 @@ import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -18,24 +16,22 @@ import net.minecraft.util.math.BlockPos;
 
 public final class RevolverGameTest implements FabricGameTest {
 
-  static final String BATCH = "revolver";
   static final int START = TestPlayers.READY;
   static final int ROUND_TICKS = 12;
   static final int SPEEDLOADER_TICKS = 30;
   static final int CYLINDER = 6;
-
-  @BeforeBatch(batchId = BATCH)
-  public void clearReloads(final ServerWorld world) {
-    KeyedReloads.clear();
-  }
 
   private static int loaded(final ServerPlayerEntity player) {
     final GunState state = GunComponents.state(player.getMainHandStack());
     return (state.chambered() ? 1 : 0) + state.feed().stream().mapToInt(ItemStack::getCount).sum();
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 80)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "RevolverGameTest.loadingByHandTakes12TicksARound",
+      tickLimit = START + 80)
   public void loadingByHandTakes12TicksARound(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     final int full = CYLINDER * ROUND_TICKS;
     context.runAtTick(
@@ -65,8 +61,12 @@ public final class RevolverGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 40)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "RevolverGameTest.aSpeedloaderFillsTheCylinderIn30Ticks",
+      tickLimit = START + 40)
   public void aSpeedloaderFillsTheCylinderIn30Ticks(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,
@@ -92,8 +92,12 @@ public final class RevolverGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 5)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "RevolverGameTest.aShotTurnsTheCylinderToTheNextRound",
+      tickLimit = START + 5)
   public void aShotTurnsTheCylinderToTheNextRound(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START,

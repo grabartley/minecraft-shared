@@ -11,13 +11,16 @@ import net.minecraft.util.math.BlockPos;
 
 public final class BurstRifleGameTest implements FabricGameTest {
 
-  static final String BATCH = "burst-rifle";
   static final int START = TestPlayers.READY;
   static final int BURST_SHOTS = 3;
   static final int BURST_GAP = 2;
 
-  @GameTest(templateName = GunKit.ARENA, batchId = BATCH, tickLimit = START + 25)
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "BurstRifleGameTest.onePressFiresAWholeBurstThenStops",
+      tickLimit = START + 25)
   public void onePressFiresAWholeBurstThenStops(final TestContext context) {
+    GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
         START - 1,
