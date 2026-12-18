@@ -35,6 +35,11 @@ subprojects {
 		it.options.release = 21
 	}
 
+	tasks.withType(AbstractArchiveTask).configureEach {
+		preserveFileTimestamps = false
+		reproducibleFileOrder = true
+	}
+
 	dependencies {
 		testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
 		testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

@@ -78,8 +78,7 @@ jobs:
             echo "::error::The ${MAVEN_BRANCH} branch that holds the Maven repository does not exist."
             exit 1
           fi
-          git fetch --depth 1 origin "$MAVEN_BRANCH"
-          git worktree add maven-repository FETCH_HEAD
+          git worktree add --detach maven-repository "origin/${MAVEN_BRANCH}"
 
       - name: List published modules
         id: modules
@@ -109,7 +108,6 @@ jobs:
           fi
           MINECRAFT_PATTERN=${MINECRAFT_VERSION//./\\.}
           GROUP_PATH=maven-repository/com/grahambartley/shared
-          FIRST_MODULE=${MODULES%%,*}
           MODULE_COUNT=$(tr ',' '\n' <<< "$MODULES" | wc -l | tr -d ' ')
 
           latest_release() {
@@ -127,21 +125,28 @@ jobs:
           RELEASED_VERSION=${PREV_TAG#v}
           RELEASED_VERSION=${RELEASED_VERSION%+"$MINECRAFT_VERSION"}
 
+          shopt -s nullglob
           PUBLISHED_VERSION=""
-          if [ -f "${GROUP_PATH}/${FIRST_MODULE}/maven-metadata.xml" ]; then
-            PUBLISHED_VERSION=$(sed -n "s:.*<version>\([0-9.]*\)+${MINECRAFT_PATTERN}</version>.*:\1:p" "${GROUP_PATH}/${FIRST_MODULE}/maven-metadata.xml" \
+          METADATA=("$GROUP_PATH"/*/maven-metadata.xml)
+          if [ "${#METADATA[@]}" -gt 0 ]; then
+            PUBLISHED_VERSION=$(sed -n "s:.*<version>\([0-9.]*\)+${MINECRAFT_PATTERN}</version>.*:\1:p" "${METADATA[@]}" \
               | sort -V | tail -n 1)
           fi
 
           RESUME=false
           PUBLISHED_COMMIT=""
           if [ -n "$PUBLISHED_VERSION" ]; then
-            PUBLISHED_POM="${GROUP_PATH}/${FIRST_MODULE}/${PUBLISHED_VERSION}+${MINECRAFT_VERSION}/${FIRST_MODULE}-${PUBLISHED_VERSION}+${MINECRAFT_VERSION}.pom"
-            if [ ! -f "$PUBLISHED_POM" ]; then
-              echo "::error::maven-metadata.xml lists ${PUBLISHED_VERSION}+${MINECRAFT_VERSION}, but ${PUBLISHED_POM} is missing."
+            PUBLISHED_FULL="${PUBLISHED_VERSION}+${MINECRAFT_VERSION}"
+            PUBLISHED_POMS=("$GROUP_PATH"/*/"$PUBLISHED_FULL"/*-"$PUBLISHED_FULL".pom)
+            if [ "${#PUBLISHED_POMS[@]}" -eq 0 ]; then
+              echo "::error::maven-metadata.xml lists ${PUBLISHED_FULL}, but no POM for it is in the Maven repository."
               exit 1
             fi
-            PUBLISHED_COMMIT=$(sed -n 's:.*<git.commit>\(.*\)</git.commit>.*:\1:p' "$PUBLISHED_POM")
+            PUBLISHED_COMMIT=$(sed -n 's:.*<git.commit>\(.*\)</git.commit>.*:\1:p' "${PUBLISHED_POMS[@]}" | sort -u)
+            if [ "$(wc -l <<< "$PUBLISHED_COMMIT" | tr -d ' ')" -ne 1 ] || [ -z "$PUBLISHED_COMMIT" ]; then
+              echo "::error::The modules of ${PUBLISHED_FULL} do not all record one commit: '${PUBLISHED_COMMIT//$'\n'/ }'"
+              exit 1
+            fi
             if [ "$PUBLISHED_COMMIT" = "$GITHUB_SHA" ]; then
               RESUME_TAG="v${PUBLISHED_VERSION}+${MINECRAFT_VERSION}"
               RELEASED_ASSETS=$(gh release view "$RESUME_TAG" --json isDraft,assets \
@@ -213,12 +218,21 @@ jobs:
         run: |
           set -euo pipefail
 
-          FIRST_MODULE=${MODULES%%,*}
-          PUBLISHED_POM="maven-repository/com/grahambartley/shared/${FIRST_MODULE}/${VERSION}/${FIRST_MODULE}-${VERSION}.pom"
-          if [ -f "$PUBLISHED_POM" ]; then
-            PUBLISHED_COMMIT=$(sed -n 's:.*<git.commit>\(.*\)</git.commit>.*:\1:p' "$PUBLISHED_POM")
-            if [ "$PUBLISHED_COMMIT" != "$GITHUB_SHA" ]; then
-              echo "::error::${VERSION} is already in the Maven repository from commit '${PUBLISHED_COMMIT}'. Published versions are never replaced."
+          SAME=0
+          for module in ${MODULES//,/ }; do
+            POM="maven-repository/com/grahambartley/shared/${module}/${VERSION}/${module}-${VERSION}.pom"
+            if [ -f "$POM" ]; then
+              PUBLISHED_COMMIT=$(sed -n 's:.*<git.commit>\(.*\)</git.commit>.*:\1:p' "$POM")
+              if [ "$PUBLISHED_COMMIT" != "$GITHUB_SHA" ]; then
+                echo "::error::${module} ${VERSION} is already in the Maven repository from commit '${PUBLISHED_COMMIT}'. Published versions are never replaced."
+                exit 1
+              fi
+              SAME=$((SAME + 1))
+            fi
+          done
+          if [ "$SAME" -gt 0 ]; then
+            if [ "$SAME" -ne "$(tr ',' '\n' <<< "$MODULES" | wc -l | tr -d ' ')" ]; then
+              echo "::error::Only some modules of ${VERSION} are in the Maven repository."
               exit 1
             fi
             echo "${VERSION} is already in the Maven repository from this commit."
