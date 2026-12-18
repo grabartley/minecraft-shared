@@ -5,7 +5,7 @@
 
 ## Context
 
-Our mods share systems. HeistCraft and Nightborn both need guns and gore, several mods have the same per-world config and operator commands, and every mod has a near-identical build script and checks. Each mod kept its own copy, so the copies drifted apart and a fix in one never reached the others.
+Our mods share systems. HeistCraft and Nightborn both need guns and gore, several mods have the same per-world config and operator commands, and every mod has a near-identical build script and checks. Each mod kept its own copy, so the copies drifted apart and a fix in one did not reach the others.
 
 The shared code needs one home, a way into each mod's jar, and a release process that does not break a player who has two of our mods installed at once.
 
@@ -32,7 +32,7 @@ A mod nests the runtime modules it uses inside its own jar with Loom's `include`
 
 ### Compatibility
 
-Modules are backward compatible within a major version. When two of our mods are installed, Fabric loads one copy of each module, the newest both accept. So a minor release only adds and never changes or removes anything.
+Modules are backward compatible within a major version. When two of our mods are installed, Fabric loads one copy of each module, the newest both accept. The exact rule Fabric uses is being confirmed in issue #2. So a minor release only adds and never changes or removes anything.
 
 Each mod states a range in `fabric.mod.json`, for example `>=1.4.0 <2.0.0`, so a mismatch is a clear error at launch. A breaking change means a new major version, and every mod using that module is rebuilt and released together.
 
@@ -51,9 +51,9 @@ Pulling the library from a Git link, with JitPack or Gradle Git source dependenc
 ## Alternatives Considered
 
 - **One repo per module.** Each module would need its own build, CI, release job and version, and a change that touches two modules would need two releases in the right order. One repo keeps one build and one version.
-- **Separate store projects for each module.** Players would have to find and install the library themselves, and a missing or wrong version would fail at launch in a way that is hard to explain. Nesting means installing the mod is enough. Fabric API already nests its own modules the same way.
+- **Separate store projects for each module.** Players would have to find and install the library themselves. Nesting means installing the mod is enough. Fabric API already nests its own modules the same way.
 - **A separate version for each module.** Mods would have to track several versions that must work together. One shared version means one number to update and one set of release notes.
-- **Depending on a branch or commit, or a Git link.** The same build could produce a different jar on a different day, and JitPack builds on its own servers with its own setup. A tag published to our own Maven repository gives every mod the exact bytes CI tested.
+- **Depending on a branch or commit, or a Git link.** A branch moves, so the same build could produce a different jar on a different day. A commit or Git link is built by JitPack or Gradle on another machine, not by our CI. A tag published to our own Maven repository gives every mod the exact bytes CI tested.
 
 ## Consequences
 

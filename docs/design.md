@@ -12,7 +12,7 @@ There are three kinds of module.
 | --- | --- | --- |
 | Runtime | `guns`, `gore`, `config` | In the game, nested inside each mod that uses it |
 | Build | `build`, `structures-tool` | Only while a mod is built. Never ships in a jar |
-| Plain Java | `common` | Wherever the code that uses it runs |
+| Plain Java | `common` | Anywhere, since it uses no Minecraft classes |
 
 ### Runtime Modules
 
@@ -26,29 +26,29 @@ A build module runs only while a mod is built: a Gradle plugin, a check, or a to
 
 ### Plain Java Code
 
-Code that uses no Minecraft classes, such as rules, maths and data formats, lives in a plain Java module. Every Minecraft line builds it from the same source, so it never has to be copied between lines. Keep as much logic here as possible. It is also where unit tests are cheapest.
+Code that uses no Minecraft classes, such as rules, maths and data formats, lives in a plain Java module. The source is the same on every Minecraft line branch, and a fix to it is copied between lines like any other fix. How it reaches a mod's jar is not decided yet.
 
 ## Versions
 
-Every version string is `<library version>+<Minecraft version>`, for example `1.4.0+1.21.1`. The library version follows semantic versioning. The part after `+` says which Minecraft line the build is for. Fabric ignores that part when it compares versions, which is why Fabric API uses the same shape.
+Every version string is `<library version>+<Minecraft version>`, for example `1.4.0+1.21.1`. The library version follows semantic versioning. The part after `+` says which Minecraft line the build is for. Fabric ignores that part when it compares versions. Fabric API versions use the same shape, for example `0.116.12+1.21.1`.
 
 All modules share one version and release together. There is never a `guns` 1.4.0 next to a `gore` 1.3.2.
 
 ## Compatibility
 
-Two of our mods can be installed together, each nesting its own copy of the same module. Fabric then loads only one copy: the newest version that both mods accept. So a mod must keep working against any newer version of a module within the same major version.
+Two of our mods can be installed together, each nesting its own copy of the same module. Fabric then loads only one copy: the newest version that both mods accept. The exact rule Fabric uses is being confirmed in issue #2. So a mod must keep working against any newer version of a module within the same major version.
 
 The rules that follow from that:
 
 - A minor or patch release only adds. It never changes or removes anything a mod could use, including saved data and network packets.
-- Each mod states the range it accepts in its `fabric.mod.json`, for example `>=1.4.0 <2.0.0`. A mismatch is then a clear error when the game starts, not a crash later.
+- Each mod states the range it accepts in its `fabric.mod.json`, for example `>=1.4.0 <2.0.0`. A mismatch is then a clear error at launch.
 - A breaking change means a new major version. Every mod that uses that module is rebuilt against it and released at the same time.
 
 ## Releases
 
 Every release is a Git tag. CI builds the tag and publishes every module to this repo's Maven repository.
 
-A mod depends on an exact version, never a branch or a commit. Updating a mod to a new library version is a change in that mod's repo, like any other dependency update.
+A mod's Gradle build depends on an exact version, never a branch or a commit. The range in `fabric.mod.json` is a separate check, made when the game starts. Updating a mod to a new library version is a change in that mod's repo, like any other dependency update.
 
 ## Minecraft Lines
 
