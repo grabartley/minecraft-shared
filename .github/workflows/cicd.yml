@@ -30,6 +30,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8
   MAVEN_BRANCH: gh-pages
   MAVEN_URL: https://grabartley.github.io/minecraft-shared
 
