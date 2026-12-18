@@ -73,8 +73,7 @@ The jobs that then run:
 
 A push to `main` is compared with the commit before it. A release runs every job, because the CI workflow it calls has an `all` input that is on by default. `ci` is the only check required to merge into `main`, beside one approval from a code owner.
 
-Maven Central sometimes turns CI away with `429 Too Many Requests`. Gradle tries a download up to 3 times, waiting 1 and then 2 seconds, which is not long enough. Every workflow, the reusable mod workflows included, sets `GRADLE_OPTS` to `-Dorg.gradle.internal.repository.max.tentatives=8`, so a download is tried 8 times and the waits double from 1 second to 64, about 2 minutes in all. This reaches builds run with `-p` too, so a mod gets it without a change of its own. The property is internal to Gradle and not documented, so check on each Gradle upgrade that Gradle still reads it.
-
+Maven Central sometimes turns CI away with `429 Too Many Requests`. Gradle tries a download up to 3 times, waiting 1 and then 2 seconds, which is not long enough. Every workflow, the reusable mod workflows included, sets `GRADLE_OPTS` to `-Dorg.gradle.internal.repository.max.tentatives=8`, so a download is tried 8 times and the waits double from 1 second to 64, about 2 minutes in all. This reaches builds run with `-p` too, so a mod gets it without a change of its own. The property is internal to Gradle and not documented, so on each upgrade of the Gradle version this library and the mods share, check that Gradle still reads it.
 
 ## Versions
 
