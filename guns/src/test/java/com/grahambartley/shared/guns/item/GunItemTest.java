@@ -51,6 +51,32 @@ class GunItemTest {
   }
 
   @Test
+  @DisplayName("a gun is mended by the item its data names and by nothing else")
+  void canRepair() {
+    GunDefinitions.loaded(
+        new GunData(
+            Map.of(
+                TestItems.PISTOL_ID,
+                TestGuns.mendedWith(TestGuns.wheellock(), TestItems.match(Items.IRON_INGOT))),
+            Map.of(),
+            Map.of()));
+    final ItemStack gun = new ItemStack(TestItems.PISTOL);
+    assertTrue(TestItems.PISTOL.canRepair(gun, new ItemStack(Items.IRON_INGOT)));
+    assertFalse(TestItems.PISTOL.canRepair(gun, new ItemStack(Items.GOLD_INGOT)));
+    assertFalse(TestItems.PISTOL.canRepair(gun, ItemStack.EMPTY));
+  }
+
+  @Test
+  @DisplayName("a gun whose data names no repair item cannot be mended with one")
+  void cannotRepairWithoutData() {
+    GunDefinitions.loaded(
+        new GunData(Map.of(TestItems.PISTOL_ID, TestGuns.wheellock()), Map.of(), Map.of()));
+    assertFalse(
+        TestItems.PISTOL.canRepair(
+            new ItemStack(TestItems.PISTOL), new ItemStack(Items.IRON_INGOT)));
+  }
+
+  @Test
   @DisplayName("a gun takes the rounds its data names and reaches its true range")
   void projectilesAndRange() {
     GunDefinitions.loaded(

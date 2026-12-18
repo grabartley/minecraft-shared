@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
 import com.mojang.serialization.JsonOps;
@@ -28,7 +29,7 @@ class FlightTest {
   @Test
   @DisplayName("a flight keeps the gun's numbers from the moment it fired")
   void of() {
-    assertEquals(new Flight(9, 16, 0, 32, 0.01, 1, 1, 0.5, 1, false), PISTOL);
+    assertEquals(new Flight(9, 16, 0, 32, 0.01, 1, 1, 0.5, 1, 1, false), PISTOL);
   }
 
   @ParameterizedTest(name = "{0} blocks: {1}")
@@ -54,6 +55,23 @@ class FlightTest {
             .parse(
                 JsonOps.INSTANCE, Flight.CODEC.encodeStart(JsonOps.INSTANCE, PISTOL).getOrThrow())
             .getOrThrow());
+  }
+
+  @ParameterizedTest(name = "head {0}, head damage {1}: {2}")
+  @CsvSource({"false, 1.5, 6", "true, 1.5, 9", "true, 2, 12", "true, 1, 6", "false, 2, 6"})
+  @DisplayName("a blow on the head is multiplied by the gun's head damage")
+  void onPart(final boolean head, final double headDamage, final double dealt) {
+    final Flight flight = Flight.of(new GunStats(Map.of(GunStat.HEAD_DAMAGE, headDamage)));
+    assertEquals(dealt, flight.onPart(6.0, head), 1.0E-9);
+  }
+
+  @Test
+  @DisplayName("a bullet saved before head damage existed loads with no head bonus")
+  void olderSave() {
+    final JsonObject json =
+        Flight.CODEC.encodeStart(JsonOps.INSTANCE, PISTOL).getOrThrow().getAsJsonObject();
+    json.remove("head_damage");
+    assertEquals(1.0, Flight.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().headDamage());
   }
 
   @Test

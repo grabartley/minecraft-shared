@@ -52,7 +52,8 @@ class ResolvedGunTest {
         base.sounds(),
         base.stats(),
         CROWDED,
-        base.modSlots());
+        base.modSlots(),
+        base.repair());
   }
 
   private static GunData data() {

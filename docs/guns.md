@@ -62,6 +62,7 @@ An item field takes an item id, or a tag id starting with `#`.
 | `stats` | defaults | The gun's numbers, by the stat names below |
 | `crowded` | none | Stat changes while the other hand holds anything |
 | `mod_slots` | none | Each slot name and the mod items that fit it |
+| `repair` | none | The item that mends the gun in an anvil, such as `minecraft:iron_ingot`. Two of the same gun always combine |
 
 Each reload step has a `name`, an `action`, an optional `sound` and `fouled_sound`, and `only_when_chamber_empty`, which skips the step when a round is already chambered.
 
@@ -83,7 +84,7 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | Stat | Default | Meaning |
 | --- | --- | --- |
 | `damage` | 1 | Damage of each shot or pellet |
-| `pellets` | 1 | Pellets in each shot. Pellets that hit one target land as one blow. A gun with more than one pellet spreads only by its `cone`: steady and moving spread do not apply |
+| `pellets` | 1 | Pellets in each shot. Pellets that hit one target land as one blow. A gun with more than one pellet spreads by its `cone`, widened by its steady or moving spread, so a cone of 8 with a moving spread of 4 is 12 on the move |
 | `speed` | 5 | Blocks a tick the shot flies |
 | `gravity` | 0 | Blocks a tick the shot drops each tick |
 | `true_range` | 16 | Blocks the shot keeps its full damage |
@@ -131,10 +132,13 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `armour_share` | 1 | Share of the target's armour and toughness that counts against the shot. Armour counts in whole points, rounded down, as it does for every hit |
 | `pierces_shields` | 0 | 1 lets the shot through a raised shield |
 | `limb_chance` | 1 | Multiplier on the chance to hit a limb, passed to the `HIT` event |
+| `head_damage` | 1 | Multiplier on a shot or pellet that lands in the top quarter of the target's body |
 
 Out of range values are clamped to each stat's bounds.
 
 Every hit lands even when the target was just hurt, so pellets and fast shots are never lost to hurt immunity. Like an arrow's, each blow is rounded up to a whole point before armour.
+
+A shot hits every living target. Unlike an arrow, it is not dodged by an enderman, turned aside by a breeze, stopped by a closed shulker or an armoured Wither, or shrugged off by a sitting Ender Dragon.
 
 ### Stat Changes
 
@@ -165,7 +169,7 @@ A `gun_ammo` file has `items` and `changes`. A `gun_mods` file has `items`, `slo
 | `STATS` | Change a gun's stats for one holder |
 | `WORN_SUPPLIES` | Add worn items, such as a bandolier, to the ammo carriers searched first |
 
-A `HIT` listener gets the shooter, the target, the bullet, where it hit, the gun, the round, how many pellets landed, whether the blow knocked the target back, and the limb chance.
+A `HIT` listener gets the shooter, the target, the bullet, the point on the target's body where it hit, the gun, the round, how many pellets landed, whether the blow knocked the target back, and the limb chance.
 
 A mob reloads only when it implements `GunHolder`, which gives the module a `GunSupply` to take rounds and magazines from. A supply that says it is `free` never runs out.
 

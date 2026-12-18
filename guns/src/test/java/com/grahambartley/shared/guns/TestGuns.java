@@ -100,7 +100,8 @@ public final class TestGuns {
         base.sounds(),
         base.stats(),
         base.crowded(),
-        base.modSlots());
+        base.modSlots(),
+        base.repair());
   }
 
   public static GunSpec reshaped(
@@ -123,7 +124,28 @@ public final class TestGuns {
         base.sounds(),
         base.stats(),
         base.crowded(),
-        modSlots);
+        modSlots,
+        base.repair());
+  }
+
+  public static GunSpec mendedWith(final GunSpec base, final ItemMatch repair) {
+    return new GunSpec(
+        base.hands(),
+        base.action(),
+        base.feed(),
+        base.ammo(),
+        base.magazines(),
+        base.charge(),
+        base.speedloader(),
+        base.aims(),
+        base.water(),
+        base.failure(),
+        base.steps(),
+        base.sounds(),
+        base.stats(),
+        base.crowded(),
+        base.modSlots(),
+        Optional.of(repair));
   }
 
   public static GunSpec spec(
@@ -147,6 +169,7 @@ public final class TestGuns {
         GunSounds.NONE,
         stats,
         StatChanges.NONE,
-        Map.of());
+        Map.of(),
+        Optional.empty());
   }
 }

@@ -4,11 +4,15 @@
   "package": "com.grahambartley.shared.guns.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractSittingPhaseMixin",
+    "EndermanEntityMixin",
     "ItemStackMixin",
     "LevelStorageMixin",
     "LivingEntityMixin",
     "MobEntityMixin",
-    "PlayerEntityMixin"
+    "PlayerEntityMixin",
+    "ShulkerEntityMixin",
+    "WitherEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

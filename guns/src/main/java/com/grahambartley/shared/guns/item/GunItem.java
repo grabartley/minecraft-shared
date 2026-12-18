@@ -157,6 +157,11 @@ public class GunItem extends RangedWeaponItem {
   }
 
   @Override
+  public boolean canRepair(final ItemStack stack, final ItemStack ingredient) {
+    return shownData().gun(gun).map(spec -> spec.repairedBy(ingredient)).orElse(false);
+  }
+
+  @Override
   public int getMaxUseTime(final ItemStack stack, final LivingEntity user) {
     return USE_TICKS;
   }
@@ -291,10 +296,7 @@ public class GunItem extends RangedWeaponItem {
       final TooltipContext context,
       final List<Text> tooltip,
       final TooltipType type) {
-    final GunData data =
-        GunDefinitions.client().gun(gun).isPresent()
-            ? GunDefinitions.client()
-            : GunDefinitions.server();
+    final GunData data = shownData();
     final GunState state = GunComponents.state(stack);
     data.gun(gun)
         .ifPresent(
@@ -304,6 +306,12 @@ public class GunItem extends RangedWeaponItem {
                         spec,
                         spec.stats().apply(ResolvedGun.changes(data, spec, state, false)),
                         state)));
+  }
+
+  private GunData shownData() {
+    return GunDefinitions.client().gun(gun).isPresent()
+        ? GunDefinitions.client()
+        : GunDefinitions.server();
   }
 
   @Override

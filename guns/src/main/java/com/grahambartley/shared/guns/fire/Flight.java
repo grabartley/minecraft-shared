@@ -16,6 +16,7 @@ public record Flight(
     double armoured,
     double armourShare,
     double limbChance,
+    double headDamage,
     boolean piercesShields) {
 
   public static final Flight NONE = of(GunStats.DEFAULTS);
@@ -34,6 +35,9 @@ public record Flight(
                       Codec.DOUBLE.fieldOf("armoured").forGetter(Flight::armoured),
                       Codec.DOUBLE.fieldOf("armour_share").forGetter(Flight::armourShare),
                       Codec.DOUBLE.fieldOf("limb_chance").forGetter(Flight::limbChance),
+                      Codec.DOUBLE
+                          .optionalFieldOf("head_damage", 1.0)
+                          .forGetter(Flight::headDamage),
                       Codec.BOOL
                           .optionalFieldOf("pierces_shields", false)
                           .forGetter(Flight::piercesShields))
@@ -50,11 +54,16 @@ public record Flight(
         stats.get(GunStat.ARMOURED_DAMAGE),
         stats.get(GunStat.ARMOUR_SHARE),
         stats.get(GunStat.LIMB_CHANCE),
+        stats.get(GunStat.HEAD_DAMAGE),
         stats.flag(GunStat.PIERCES_SHIELDS));
   }
 
   public double blow(final double travelled) {
     return damage * share(travelled);
+  }
+
+  public double onPart(final double damage, final boolean head) {
+    return head ? damage * headDamage : damage;
   }
 
   public double share(final double travelled) {
