@@ -32,7 +32,7 @@ A mod nests the runtime modules it uses inside its own jar with Loom's `include`
 
 ### Compatibility
 
-Modules are backward compatible within a major version. When two of our mods are installed, Fabric loads one copy of each module, the newest both accept. The exact rule Fabric uses is being confirmed in issue #2. So a minor release only adds and never changes or removes anything.
+Modules are backward compatible within a major version. When two of our mods are installed, Fabric loads one copy of each module, the newest both accept. The rule is confirmed in [How Fabric Picks One Nested Copy Of A Module](../research/nested-module-loading.md). So a minor release only adds and never changes or removes anything.
 
 Each mod states a range in `fabric.mod.json`, for example `>=1.4.0 <2.0.0`, so a mismatch is a clear error at launch. A breaking change means a new major version, and every mod using that module is rebuilt and released together.
 
