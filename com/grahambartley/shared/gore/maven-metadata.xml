@@ -3,15 +3,16 @@
   <groupId>com.grahambartley.shared</groupId>
   <artifactId>gore</artifactId>
   <versioning>
-    <latest>0.5.0+1.21.1</latest>
-    <release>0.5.0+1.21.1</release>
+    <latest>0.6.0+1.21.1</latest>
+    <release>0.6.0+1.21.1</release>
     <versions>
       <version>0.1.0+1.21.1</version>
       <version>0.2.0+1.21.1</version>
       <version>0.3.0+1.21.1</version>
       <version>0.4.0+1.21.1</version>
       <version>0.5.0+1.21.1</version>
+      <version>0.6.0+1.21.1</version>
     </versions>
-    <lastUpdated>20261218194102</lastUpdated>
+    <lastUpdated>20261218210100</lastUpdated>
   </versioning>
 </metadata>
