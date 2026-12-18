@@ -35,6 +35,7 @@ public final class GunTargetsGameTest implements FabricGameTest {
   static final double PELLET_GOLEM_Z = 4.2;
   static final double MOVING_SPREAD = 60.0;
   static final long PELLET_SEED = 290L;
+  static final float MUSKETOON_VOLLEY = 10 * 2.0F;
 
   private static GunOverrides straight() {
     GunOverrides straight =
@@ -249,7 +250,7 @@ public final class GunTargetsGameTest implements FabricGameTest {
           final float hurt = golem.getHealth();
           fireAt(context, shooter, golem, 0.9, GunTargetsGameTest::musketoon);
           final float head = hurt - golem.getHealth();
-          context.assertEquals(body, 20.0F, "ten pellets on the body");
+          context.assertEquals(body, MUSKETOON_VOLLEY, "ten pellets on the body");
           context.assertEquals(head, body * (float) HEAD_DAMAGE, "ten pellets on the head");
           TestPlayers.finish(context, shooter);
         });
@@ -280,7 +281,7 @@ public final class GunTargetsGameTest implements FabricGameTest {
           final IronGolemEntity golem = GunKit.golemAt(context, new Vec3d(2.5, 2, PELLET_GOLEM_Z));
           shooter.getRandom().setSeed(PELLET_SEED);
           final float moving = GunKit.fire(context, shooter, musketoon(), golem);
-          context.assertEquals(still[0], 20.0F, "every pellet of a settled shot lands");
+          context.assertEquals(still[0], MUSKETOON_VOLLEY, "every pellet of a settled shot lands");
           context.assertTrue(
               moving < still[0], "pellets fired on the move spread off the golem: " + moving);
           TestPlayers.finish(context, shooter);
