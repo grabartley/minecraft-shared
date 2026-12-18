@@ -4,7 +4,7 @@ The `gore` module (mod id `grahambartley_gore`) runs lost limbs, bleeding, wound
 
 Which mobs can lose parts is each mod's data. The module ships none, so a mod that adds no body rules only maims players.
 
-The test server's fixtures are worked examples: body rules for zombies, husks, skeletons, pillagers and other mobs in `test-server/src/main/resources/data/minecraft/grahambartley_gore/body_rule/`, and a migration fixture in the test server's own namespace.
+The test server's fixtures are worked examples: body rules for zombies, husks, zombie villagers, vindicators, evokers and piglin brutes in `test-server/src/main/resources/data/minecraft/grahambartley_gore/body_rule/`, and a migration fixture in the test server's own namespace.
 
 ## Adding Gore To A Mod
 
