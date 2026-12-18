@@ -21,14 +21,20 @@ public final class UnmappedNames {
       Pattern.compile("net[/.]minecraft[/.](?!class_\\d)[A-Za-z_$][A-Za-z0-9_$/.]*");
   private static final Set<String> KEPT_BY_INTERMEDIARY =
       Set.of(
-          "net/minecraft/client/main/Main",
-          "net/minecraft/server/Main",
-          "net/minecraft/data/Main",
           "net/minecraft/client/ClientBrandRetriever",
+          "net/minecraft/client/main/Main",
+          "net/minecraft/data/Main",
+          "net/minecraft/obfuscate/DontObfuscate",
+          "net/minecraft/server/Main",
           "net/minecraft/server/MinecraftServer",
           "net/minecraft/util/profiling/jfr/event/ChunkGenerationEvent",
+          "net/minecraft/util/profiling/jfr/event/ChunkRegionReadEvent",
+          "net/minecraft/util/profiling/jfr/event/ChunkRegionWriteEvent",
           "net/minecraft/util/profiling/jfr/event/NetworkSummaryEvent",
-          "net/minecraft/util/profiling/jfr/event/ServerTickTimeEvent");
+          "net/minecraft/util/profiling/jfr/event/PacketReceivedEvent",
+          "net/minecraft/util/profiling/jfr/event/PacketSentEvent",
+          "net/minecraft/util/profiling/jfr/event/ServerTickTimeEvent",
+          "net/minecraft/util/profiling/jfr/event/WorldLoadFinishedEvent");
   private static final String NESTED_JARS = "META-INF/jars/";
 
   private UnmappedNames() {}

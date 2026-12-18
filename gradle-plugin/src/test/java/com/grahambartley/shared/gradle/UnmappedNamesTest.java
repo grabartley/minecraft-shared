@@ -61,6 +61,15 @@ class UnmappedNamesTest {
   }
 
   @Test
+  void anInnerClassOfANamedClassIsFound() throws IOException {
+    byte[] jar = jar(Map.of(MIXIN, text("Lnet/minecraft/entity/Entity$RemovalReason;")));
+
+    assertEquals(
+        List.of(MIXIN + " -> net/minecraft/entity/Entity$RemovalReason"),
+        UnmappedNames.find(new ByteArrayInputStream(jar)));
+  }
+
+  @Test
   void aNamedClassInANestedJarIsFound() throws IOException {
     byte[] nested = jar(Map.of(MIXIN, text("Lnet/minecraft/entity/boss/WitherEntity;")));
     byte[] jar = jar(Map.of("META-INF/jars/guns.jar", nested));

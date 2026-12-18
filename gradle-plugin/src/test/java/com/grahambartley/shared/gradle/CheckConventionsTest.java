@@ -32,6 +32,7 @@ class CheckConventionsTest {
                 "spotlessCheck",
                 "verifyMainSourceSideSafety",
                 "verifyNoBundledMods",
+                "verifyRemappedNames",
                 "clientTest")),
         dependencies.toString());
     assertFalse(dependencies.contains("runGametest"), dependencies.toString());

@@ -77,11 +77,11 @@ Maven Central sometimes turns CI away with `429 Too Many Requests`. Gradle tries
 
 ### Names Must Survive Remapping
 
-Dev runs, unit tests, gametests and the server smoke boot all use Yarn names. A player's game uses intermediary names, and Loom renames the jar to match when it builds it. Loom renames class references, method names and descriptors, but not a Minecraft name written inside a string that is not a mixin target, such as `@At(value = "CONSTANT", args = "classValue=net/minecraft/...")`. Such a name passes every test and then crashes a real game at startup, as `guns` 0.5.0 to 0.7.0 did.
+Dev runs, unit tests, gametests and the server smoke boot all use Yarn names. A player's game uses intermediary names, and Loom renames the jar to match when it builds it. Loom renames class references, mixin targets (`method`, `@At(target = ...)`) and descriptors, so Yarn names there are fine. It does not rename a Minecraft name in any other string, such as `@At(value = "CONSTANT", args = "classValue=net/minecraft/...")`. Such a name passes every test and then crashes a real game at startup, as `guns` 0.5.0 to 0.7.0 did.
 
-The rule: never write a Minecraft class name in a string. Name the class with a class literal, for example through a MixinExtras `@Definition(type = ...)` and `@Expression`, which Loom does rename.
+The rule: outside mixin targets and descriptors, never write a Minecraft class name in a string. Name the class with a class literal, for example through a MixinExtras `@Definition(type = ...)` and `@Expression`, which Loom does rename.
 
-`verifyRemappedNames` enforces it. It reads every class in the remapped jar, nested jars included, and fails on any `net/minecraft/` or `net.minecraft.` name that is not an intermediary name. The few classes that keep their names in intermediary, such as `net/minecraft/server/MinecraftServer`, are allowed, taken from the intermediary mappings. Every runtime module's `check` runs it, and the plugin adds it to every mod's `check`, where it also reads the shared modules the mod nests.
+`verifyRemappedNames` enforces it. It reads every class in the remapped jar, nested jars included, and fails on any `net/minecraft/` or `net.minecraft.` name that is not an intermediary name. The 14 classes that the Minecraft 1.21.1 jar ships unobfuscated, such as `net/minecraft/server/MinecraftServer`, keep their names and are allowed. The list is in `UnmappedNames` and must be checked against the game jar on each Minecraft update. Every runtime module's `check` runs it, through a `JavaExec` task in the root build since the root build cannot apply the plugin, and the plugin adds it to every mod's `check`, where it also reads the shared modules the mod nests.
 
 ## Versions
 
