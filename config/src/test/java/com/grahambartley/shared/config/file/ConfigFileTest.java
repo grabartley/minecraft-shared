@@ -83,7 +83,8 @@ class ConfigFileTest {
     final LoadResult result = file().load();
     assertEquals(defaults(), result.values());
     assertTrue(result.needsWrite());
-    assertTrue(Files.exists(dir.resolve("test_mod/server-config.broken.20260304-050607.json")));
+    assertTrue(
+        Files.exists(dir.resolve("test_mod/server-config.broken.2026-03-04T05-06-07Z.json")));
     assertEquals(1, result.warnings().size());
   }
 
@@ -94,7 +95,8 @@ class ConfigFileTest {
     file().load();
     write("[");
     file().load();
-    assertTrue(Files.exists(dir.resolve("test_mod/server-config.broken.20260304-050607-1.json")));
+    assertTrue(
+        Files.exists(dir.resolve("test_mod/server-config.broken.2026-03-04T05-06-07Z-1.json")));
   }
 
   @Test

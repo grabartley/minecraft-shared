@@ -33,10 +33,6 @@ public final class ConfigDraft {
     this.worldEditable = worldEditable;
   }
 
-  public ConfigSpec spec() {
-    return spec;
-  }
-
   public boolean editable(final Setting<?> setting) {
     return !setting.isHidden() && (setting.client() || worldEditable);
   }
@@ -105,7 +101,7 @@ public final class ConfigDraft {
     }
   }
 
-  public boolean edited(final Setting<?> setting) {
+  boolean edited(final Setting<?> setting) {
     return edits.containsKey(setting) || unreadable.containsKey(setting);
   }
 
@@ -131,7 +127,7 @@ public final class ConfigDraft {
     return problems;
   }
 
-  public Optional<Problem> problem(final Setting<?> setting) {
+  Optional<Problem> problem(final Setting<?> setting) {
     return problems().stream().filter(problem -> problem.setting() == setting).findFirst();
   }
 

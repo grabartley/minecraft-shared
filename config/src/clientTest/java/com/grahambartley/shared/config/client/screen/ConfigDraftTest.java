@@ -72,8 +72,9 @@ class ConfigDraftTest {
         "Must be a number", draft.problem(specs.radius).orElseThrow().reason().getString());
     assertTrue(draft.edited(specs.radius));
     draft.type(specs.radius, "99999999999");
-    assertTrue(
-        draft.problem(specs.radius).orElseThrow().reason().getString().startsWith("Must be 1 to "));
+    assertEquals(
+        "Must be 1 to 10000 blocks",
+        draft.problem(specs.radius).orElseThrow().reason().getString());
     draft.type(specs.radius, "64");
     assertTrue(draft.problems().isEmpty());
     assertEquals(64, draft.get(specs.radius));

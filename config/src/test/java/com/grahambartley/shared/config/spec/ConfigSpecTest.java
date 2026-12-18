@@ -122,4 +122,36 @@ class ConfigSpecTest {
     assertThrows(IllegalArgumentException.class, () -> Setting.bool("x", true).jsonKey(""));
     assertThrows(IllegalArgumentException.class, () -> Setting.bool("x", true).moved("a..b", "x"));
   }
+
+  @Test
+  @DisplayName("an old place a setting moved from must not overlap a live or another old place")
+  void movedPaths() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            ConfigSpec.builder("m")
+                .section("a", Setting.bool("x", true), Setting.bool("y", true).moved("a", "x"))
+                .build());
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            ConfigSpec.builder("m")
+                .section("a", Setting.bool("x", true).moved("old", "flag"))
+                .section("b", Setting.bool("y", true).moved("old", "flag"))
+                .build());
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            ConfigSpec.builder("m")
+                .section("a", Setting.bool("x", true))
+                .section("b", Setting.bool("y", true).moved("a.x", "y"))
+                .build());
+
+    final Setting<Boolean> moved = Setting.bool("y", true).moved("old", "flag");
+    ConfigSpec.builder("m")
+        .section("a", Setting.bool("x", true), moved)
+        .add(ConfigSection.client("c", Setting.bool("flag", true)).jsonKey("old"))
+        .build();
+    assertEquals("old.flag", moved.movedFrom().orElseThrow().path().toString());
+  }
 }

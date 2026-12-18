@@ -2,7 +2,6 @@ package com.grahambartley.shared.testserver.config;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.network.ConfigEditPayload;
 import com.grahambartley.shared.config.network.ConfigNetworking;
 import com.grahambartley.shared.config.network.ConfigReplyPayload;
@@ -53,14 +52,18 @@ public final class ConfigGameTest implements FabricGameTest {
   private static final String UNUSABLE = "ConfigGameTest.anEditTheServerCannotUseIsRefused";
   private static final BlockPos STAND = new BlockPos(0, 1, 0);
   private static final int REQUEST = 7;
+  private static final String ANNOUNCEMENT =
+      "Changed Shared Test Server settings: Radius to 32 blocks";
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = COMMAND_EDIT)
   public void aCommandEditSavesSyncsAndAnnounces(final TestContext context) {
     final MinecraftServer server = reset(context);
     final ServerPlayerEntity editor = operator(context);
     final ServerPlayerEntity watcher = operator(context);
+    final ServerPlayerEntity bystander = TestPlayers.join(context, STAND);
     TestPlayers.sent(editor);
     TestPlayers.sent(watcher);
+    TestPlayers.sent(bystander);
 
     run(server, editor, "grahambartley_test_server general radius 32");
 
@@ -71,9 +74,19 @@ public final class ConfigGameTest implements FabricGameTest {
         syncedIds(seen), Set.of(ConfigFixtures.RADIUS.id()), "the settings synced to a player");
     context.assertEquals(
         chat(seen).stream().map(Text::getString).toList(),
-        List.of("Changed Shared Test Server settings: Radius to 32 blocks"),
+        List.of(ANNOUNCEMENT),
         "another operator is told about the change");
-    TestPlayers.finish(context, editor, watcher);
+    context.assertFalse(
+        chat(TestPlayers.sent(editor)).stream()
+            .map(Text::getString)
+            .toList()
+            .contains(ANNOUNCEMENT),
+        "the editor is not told about their own change");
+    context.assertEquals(
+        chat(TestPlayers.sent(bystander)),
+        List.of(),
+        "a player who is not an operator is not told");
+    TestPlayers.finish(context, editor, watcher, bystander);
   }
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = SCREEN_EDIT)
@@ -140,8 +153,8 @@ public final class ConfigGameTest implements FabricGameTest {
             .canRead();
 
     context.assertEquals(
-        reply.refusal(),
-        Optional.of(Text.translatable(Config.key("reason.read_only"))),
+        reply.refusal().map(Text::getString),
+        Optional.of("Only operators can change world settings"),
         "the screen edit is refused as read only");
     context.assertFalse(commandParses, "the set command is not available");
     context.assertEquals(

@@ -20,7 +20,7 @@ public final class ClientConfigs {
   private ClientConfigs() {}
 
   public static void loadAll() {
-    ConfigRegistry.specs().forEach(ClientConfigs::store);
+    ConfigRegistry.specs().stream().filter(ClientConfigs::stored).forEach(ClientConfigs::store);
   }
 
   public static ConfigFile file(final ConfigSpec spec, final Path configDir) {
@@ -35,9 +35,7 @@ public final class ClientConfigs {
   }
 
   public static ConfigValues values(final ConfigSpec spec) {
-    return spec.clientSettings().isEmpty()
-        ? ConfigValues.defaults(spec.clientSettings())
-        : store(spec).values();
+    return stored(spec) ? store(spec).values() : ConfigValues.defaults(spec.clientSettings());
   }
 
   public static <T> T value(final Setting<T> setting) {
@@ -50,6 +48,10 @@ public final class ClientConfigs {
 
   public static EditOutcome edit(final ConfigSpec spec, final Map<Setting<?>, Object> edits) {
     return store(spec).edit(spec.clientSettings(), edits, "reason.client_not_saved");
+  }
+
+  private static boolean stored(final ConfigSpec spec) {
+    return !spec.clientSettings().isEmpty();
   }
 
   private static StoredConfig store(final ConfigSpec spec) {

@@ -32,7 +32,7 @@ public final class WorldConfigs {
     world = null;
   }
 
-  public static Optional<Path> world() {
+  static Optional<Path> world() {
     return Optional.ofNullable(world);
   }
 

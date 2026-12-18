@@ -20,7 +20,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Clock;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,8 +28,6 @@ import java.util.Optional;
 public final class ConfigFile {
 
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-  private static final DateTimeFormatter STAMP =
-      DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC);
 
   private final Path file;
   private final List<ConfigSection> sections;
@@ -181,11 +178,9 @@ public final class ConfigFile {
   private Optional<Path> keepBroken() {
     final String name = file.getFileName().toString();
     final String stem = name.endsWith(".json") ? name.substring(0, name.length() - 5) : name;
-    Path broken = file.resolveSibling(stem + ".broken." + STAMP.format(clock.instant()) + ".json");
+    Path broken = file.resolveSibling(stem + ".broken." + stamp() + ".json");
     for (int copy = 1; Files.exists(broken); copy++) {
-      broken =
-          file.resolveSibling(
-              stem + ".broken." + STAMP.format(clock.instant()) + "-" + copy + ".json");
+      broken = file.resolveSibling(stem + ".broken." + stamp() + "-" + copy + ".json");
     }
     try {
       Files.move(file, broken);
@@ -209,5 +204,9 @@ public final class ConfigFile {
     } catch (IOException | RuntimeException error) {
       return Optional.empty();
     }
+  }
+
+  private String stamp() {
+    return DateTimeFormatter.ISO_INSTANT.format(clock.instant()).replace(":", "-");
   }
 }

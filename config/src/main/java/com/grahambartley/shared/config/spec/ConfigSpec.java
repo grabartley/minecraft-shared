@@ -244,6 +244,13 @@ public final class ConfigSpec {
               JsonPath.of(section.jsonKey(), setting.jsonKey()));
         }
       }
+      for (final ConfigSection section : sections) {
+        for (final Setting<?> setting : section.settings()) {
+          setting
+              .movedFrom()
+              .ifPresent(moved -> claim(section.client() ? clientPaths : worldPaths, moved.path()));
+        }
+      }
       if (sections.isEmpty()) {
         throw new IllegalArgumentException("A config spec needs at least one section");
       }

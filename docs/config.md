@@ -78,7 +78,7 @@ World settings live in `<world>/<modid>/server-config.json`. Client settings liv
 }
 ```
 
-- World settings load each time a server starts, before it creates or ticks any world. Client settings load when the client starts.
+- World settings load each time a server starts, before it creates or ticks any world. Data packs and registries load before that, so code that runs while they load sees the defaults. Client settings load when the client starts.
 - Saves are atomic: the module writes a temporary file and moves it over the real one.
 - A missing file is written with the defaults.
 - A file that does not parse, or whose root is not an object, is kept as `<name>.broken.<timestamp>.json`, and the defaults load with a warning.
@@ -86,7 +86,7 @@ World settings live in `<world>/<modid>/server-config.json`. Client settings liv
 - A number out of range is clamped on load, and a decimal off its step is snapped to the nearest step, with a warning. A bad file never stops a world from loading.
 - A file with a newer `schemaVersion` than the mod knows loads the defaults and is never overwritten, so an older mod cannot destroy a newer mod's settings. Edits are refused until the mod is updated.
 - A section's `jsonKey` can change where its settings sit. An empty key puts them at the top of the file, and a dotted key such as `explosive.gunpowder` nests them deeper. Sections can share a key as long as no two settings land on the same path.
-- Unknown keys are dropped on the next save, with one warning.
+- Unknown keys are dropped on the next save, with a warning that names each one.
 - A file the module had to fix on load is saved again straight away.
 
 ## Who Can Edit

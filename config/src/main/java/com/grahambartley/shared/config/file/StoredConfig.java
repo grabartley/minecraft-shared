@@ -43,11 +43,7 @@ public final class StoredConfig {
     return locked;
   }
 
-  public ConfigFile file() {
-    return file;
-  }
-
-  public void commit(final ConfigValues next) throws IOException {
+  void commit(final ConfigValues next) throws IOException {
     if (locked) {
       throw new IOException(file.path() + " is from a newer version and is never overwritten");
     }

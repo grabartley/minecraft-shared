@@ -26,7 +26,7 @@ Every mod builds its settings on the shared `config` module, as [docs/config.md]
 
 - Settings are declared once, in sections, with their defaults and bounds beside each setting.
 - World settings are saved as JSON in the world save directory, so configuration is per world rather than global.
-- They load when the world's save is opened, before the server starts, because some values are needed that early.
+- They load each time a server starts, before it creates or ticks any world. Data packs and registries load before that and see the defaults.
 - A missing file yields defaults and writes them out. A malformed file falls back to defaults, logs clearly, and preserves the broken file rather than overwriting it.
 - Out-of-range values are clamped on load rather than rejected, so a bad edit never prevents a server starting. An edit with an out-of-range value is refused, never clamped.
 - Mutating commands require **OP permission level 2**.

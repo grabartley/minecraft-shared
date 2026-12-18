@@ -40,6 +40,7 @@ public final class ConfigScreen extends Screen {
   private Text failure;
   private int pending = ConfigReplyPayload.UNKNOWN_REQUEST;
   private Runnable unlisten = () -> {};
+  private boolean shownAgain;
   private ConfigListWidget list;
   private ThreePartsLayoutWidget layout;
   private TextWidget message;
@@ -59,26 +60,19 @@ public final class ConfigScreen extends Screen {
     return new ConfigScreen(spec, parent);
   }
 
-  public ConfigDraft draft() {
-    return draft;
-  }
-
-  public ScreenAccess access() {
-    return access;
-  }
-
-  public Optional<Text> failure() {
-    return Optional.ofNullable(failure);
-  }
-
-  public boolean waiting() {
+  private boolean waiting() {
     return pending != ConfigReplyPayload.UNKNOWN_REQUEST;
   }
 
   @Override
-  protected void init() {
+  public void onDisplayed() {
     unlisten.run();
     unlisten = SyncedConfigs.listen(this::synced);
+    shownAgain = layout != null;
+  }
+
+  @Override
+  protected void init() {
     draft.rebase(ClientConfigs.values(spec), SyncedConfigs.values(spec));
     access = ScreenAccess.of(client, spec);
     draft.worldEditable(access == ScreenAccess.EDITABLE);
@@ -106,6 +100,11 @@ public final class ConfigScreen extends Screen {
 
   @Override
   protected void initTabNavigation() {
+    if (shownAgain) {
+      shownAgain = false;
+      clearAndInit();
+      return;
+    }
     if (layout != null) {
       layout.refreshPositions();
       list.position(width, layout);
