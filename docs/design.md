@@ -65,7 +65,7 @@ The rules that follow from that:
 
 ## Releases
 
-Every release is a Git tag. CI builds the tag and publishes every module to this repo's Maven repository.
+Every release is a Git tag. The release workflow builds every module at one version, publishes each to this repo's Maven repository, tags the commit and creates a GitHub release with every module's jar. The Maven repository is the `gh-pages` branch, served by GitHub Pages, so reading it needs no login. A published version is never replaced. How to cut a release and how a mod uses the repository are in [Releasing](releasing.md).
 
 A mod's Gradle build depends on an exact version, never a branch or a commit. The range in `fabric.mod.json` is a separate check, made when the game starts. Updating a mod to a new library version is a change in that mod's repo, like any other dependency update.
 
