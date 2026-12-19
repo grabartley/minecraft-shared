@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "${modId}",
   "version": "${version}",
+  "name": "x",
   "description": "Gun shots, aiming, recoil, ammo, reloading, wear and gun data for Graham Bartley's mods.",
   "authors": [
     "Vit\u00f3ria Vedana",
