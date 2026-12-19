@@ -1,0 +1,20 @@
+{
+  "notice_tick": {
+    "subtitle": "subtitles.gb_awareness.notice_tick",
+    "sounds": [
+      "gb_awareness:notice_tick"
+    ]
+  },
+  "notice_tone": {
+    "subtitle": "subtitles.gb_awareness.notice_tone",
+    "sounds": [
+      "gb_awareness:notice_tone"
+    ]
+  },
+  "notice_sting": {
+    "subtitle": "subtitles.gb_awareness.notice_sting",
+    "sounds": [
+      "gb_awareness:notice_sting"
+    ]
+  }
+}

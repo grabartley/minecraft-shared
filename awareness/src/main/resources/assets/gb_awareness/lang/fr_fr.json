@@ -1,0 +1,12 @@
+{
+  "config.gb_awareness.title": "Vigilance",
+  "config.gb_awareness.hud.title": "Affichage de la vigilance",
+  "config.gb_awareness.hud.description": "Comment vous voyez qui est sur le point de vous remarquer.",
+  "config.gb_awareness.hud.awarenessMarkers": "Marqueurs",
+  "config.gb_awareness.hud.awarenessMarkers.description": "Affiche un marqueur au-dessus de chaque guetteur sur le point de vous remarquer.",
+  "config.gb_awareness.hud.awarenessWedges": "Pointes",
+  "config.gb_awareness.hud.awarenessWedges.description": "Affiche autour du réticule une pointe dirigée vers chaque guetteur sur le point de vous remarquer.",
+  "subtitles.gb_awareness.notice_tick": "Quelqu'un vous remarque",
+  "subtitles.gb_awareness.notice_tone": "Quelqu'un vous observe",
+  "subtitles.gb_awareness.notice_sting": "Vous êtes repéré"
+}

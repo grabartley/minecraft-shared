@@ -9,6 +9,7 @@ Shared code and build tooling for the Fabric mods Dogs Unleashed, Hardwired, Hei
 | `guns` | Runtime | Gun shots, falloff, spread, recoil, aiming, ammo and wear on the item, reloading, jams, cleaning, mod slots and the gun data format. See [docs/guns.md](docs/guns.md) |
 | `gore` | Runtime | Body state, hit zones, lost limbs, bleeding, wounds, crawling, blood, the gore level option and the body data formats. See [docs/gore.md](docs/gore.md) |
 | `config` | Runtime | Settings in sections, their JSON files, operator commands, sync to players and one config screen. See [docs/config.md](docs/config.md) |
+| `awareness` | Runtime | How close each watcher is to noticing each player, its events and sync, and the markers, wedges and sounds that show it. Needs `config`. See [docs/awareness.md](docs/awareness.md) |
 | `gametest` | Test | Players for gametests: connected to the test server, placed, given items, read back and removed when the test ends. See [docs/gametest.md](docs/gametest.md) |
 | `common` | Plain Java | Code with no Minecraft classes: rules, maths and data formats, built the same for every Minecraft line |
 | `gradle-plugin` | Build | The Gradle plugin every mod builds with, including the no-comments check, and the reusable mod CI and release workflows. See [docs/releasing.md](docs/releasing.md#building-a-mod-with-the-plugin) |
@@ -40,3 +41,7 @@ The build needs JDK 21.
 - [`docs/releasing.md`](docs/releasing.md): how to cut a release, and how a mod adds the Maven repository at `https://grabartley.github.io/minecraft-shared` and a module.
 - [`docs/standards.md`](docs/standards.md): engineering standards for the library and every mod.
 - [ADR 0001](docs/adr/0001-one-repo-of-nested-modules-released-by-tag.md): why the library is one repo of nested modules released by tag.
+
+## Credits
+
+The `awareness` sounds (`notice_tick`, `notice_tone` and `notice_sting`) were made for this library from generated sine tones by Graham Bartley. They are released under this repo's MIT licence.

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "${modId}",
+  "version": "${version}",
+  "description": "Awareness of a player by a watcher: the value and its states, the sync to the player, the marker and wedge drawing, their sounds and their client options for Graham Bartley's mods.",
+  "authors": [
+    "Vit\u00f3ria Vedana",
+    "Graham Bartley"
+  ],
+  "contact": {
+    "sources": "https://github.com/grabartley/minecraft-shared",
+    "issues": "https://github.com/grabartley/minecraft-shared/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.grahambartley.shared.awareness.AwarenessMod"
+    ],
+    "client": [
+      "com.grahambartley.shared.awareness.client.AwarenessClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": ">=${fabricVersion}",
+    "gb_config": "${libraryRange}"
+  }
+}

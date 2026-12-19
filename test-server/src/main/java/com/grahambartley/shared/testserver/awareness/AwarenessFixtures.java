@@ -1,0 +1,68 @@
+package com.grahambartley.shared.testserver.awareness;
+
+import com.grahambartley.shared.awareness.api.AwarenessChannel;
+import com.grahambartley.shared.awareness.api.AwarenessEvents;
+import com.grahambartley.shared.awareness.level.Crossing;
+import com.grahambartley.shared.awareness.level.FallRule;
+import com.grahambartley.shared.testserver.config.ConfigFixtures;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.block.Block;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Identifier;
+
+public final class AwarenessFixtures implements ModInitializer {
+
+  public static final FallRule FALL = FallRule.of(40, 10.0);
+  public static final TagKey<Block> SEE_THROUGH =
+      TagKey.of(RegistryKeys.BLOCK, Identifier.of(ConfigFixtures.MOD_ID, "see_through"));
+
+  private static final Map<UUID, List<Crossing>> CROSSINGS = new ConcurrentHashMap<>();
+
+  private static AwarenessChannel shown;
+  private static AwarenessChannel hidden;
+
+  public static AwarenessChannel shown() {
+    return shown;
+  }
+
+  public static AwarenessChannel hidden() {
+    return hidden;
+  }
+
+  public static List<Crossing> crossings(final ServerPlayerEntity player) {
+    return List.copyOf(CROSSINGS.getOrDefault(player.getUuid(), List.of()));
+  }
+
+  @Override
+  public void onInitialize() {
+    shown =
+        AwarenessChannel.builder(Identifier.of(ConfigFixtures.MOD_ID, "watchers"), FALL)
+            .seeThrough(SEE_THROUGH)
+            .register();
+    hidden =
+        AwarenessChannel.builder(Identifier.of(ConfigFixtures.MOD_ID, "hidden_watchers"), FALL)
+            .indicators(server -> false)
+            .register();
+    AwarenessEvents.NOTICED.register(
+        (channel, watcher, player) -> record(player, Crossing.NOTICED));
+    AwarenessEvents.HALF_WAY.register(
+        (channel, watcher, player) -> record(player, Crossing.HALF_WAY));
+    AwarenessEvents.ALERTED.register(
+        (channel, watcher, player) -> record(player, Crossing.ALERTED));
+  }
+
+  private static void record(final ServerPlayerEntity player, final Crossing crossing) {
+    CROSSINGS
+        .computeIfAbsent(
+            player.getUuid(), unused -> Collections.synchronizedList(new ArrayList<>()))
+        .add(crossing);
+  }
+}

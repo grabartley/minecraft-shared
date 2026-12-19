@@ -1,0 +1,12 @@
+{
+  "config.gb_awareness.title": "Бдительность",
+  "config.gb_awareness.hud.title": "Индикаторы бдительности",
+  "config.gb_awareness.hud.description": "Как вы видите, кто вот-вот вас заметит.",
+  "config.gb_awareness.hud.awarenessMarkers": "Метки",
+  "config.gb_awareness.hud.awarenessMarkers.description": "Показывать метку над каждым наблюдателем, который вот-вот вас заметит.",
+  "config.gb_awareness.hud.awarenessWedges": "Клинья",
+  "config.gb_awareness.hud.awarenessWedges.description": "Показывать вокруг прицела клин, указывающий на каждого наблюдателя, который вот-вот вас заметит.",
+  "subtitles.gb_awareness.notice_tick": "Кто-то вас замечает",
+  "subtitles.gb_awareness.notice_tone": "Кто-то за вами следит",
+  "subtitles.gb_awareness.notice_sting": "Вас обнаружили"
+}

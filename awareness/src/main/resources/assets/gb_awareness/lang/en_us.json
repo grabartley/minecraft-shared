@@ -1,0 +1,12 @@
+{
+  "config.gb_awareness.title": "Awareness",
+  "config.gb_awareness.hud.title": "Awareness Display",
+  "config.gb_awareness.hud.description": "How you see who is close to noticing you.",
+  "config.gb_awareness.hud.awarenessMarkers": "Markers",
+  "config.gb_awareness.hud.awarenessMarkers.description": "Show a marker above each watcher who is close to noticing you.",
+  "config.gb_awareness.hud.awarenessWedges": "Wedges",
+  "config.gb_awareness.hud.awarenessWedges.description": "Show a wedge around the crosshair that points to each watcher who is close to noticing you.",
+  "subtitles.gb_awareness.notice_tick": "Someone notices you",
+  "subtitles.gb_awareness.notice_tone": "Someone is watching you",
+  "subtitles.gb_awareness.notice_sting": "You are spotted"
+}

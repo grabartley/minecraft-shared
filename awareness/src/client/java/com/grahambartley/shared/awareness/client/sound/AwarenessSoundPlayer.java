@@ -1,0 +1,66 @@
+package com.grahambartley.shared.awareness.client.sound;
+
+import com.grahambartley.shared.awareness.client.track.Cue;
+import com.grahambartley.shared.awareness.sound.AwarenessSounds;
+import java.util.List;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.client.sound.SoundInstance;
+import net.minecraft.client.sound.SoundManager;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+
+public final class AwarenessSoundPlayer {
+
+  public static final float TICK_VOLUME = 0.6F;
+  public static final float TONE_VOLUME = 0.4F;
+  public static final float STING_VOLUME = 1.0F;
+
+  private ToneSound tone;
+
+  public void play(final List<Cue> cues) {
+    for (final Cue cue : cues) {
+      switch (cue) {
+        case TICK -> play(AwarenessSounds.NOTICE_TICK, TICK_VOLUME);
+        case STING -> play(AwarenessSounds.NOTICE_STING, STING_VOLUME);
+      }
+    }
+  }
+
+  public void tone(final boolean on) {
+    final SoundManager sounds = MinecraftClient.getInstance().getSoundManager();
+    if (on && (tone == null || !sounds.isPlaying(tone))) {
+      stopTone();
+      tone = new ToneSound();
+      sounds.play(tone);
+    } else if (!on) {
+      stopTone();
+    }
+  }
+
+  public void stopTone() {
+    if (tone != null) {
+      tone.stop();
+      tone = null;
+    }
+  }
+
+  private static void play(final SoundEvent sound, final float volume) {
+    MinecraftClient.getInstance()
+        .getSoundManager()
+        .play(
+            new PositionedSoundInstance(
+                sound.getId(),
+                SoundCategory.HOSTILE,
+                volume,
+                1.0F,
+                SoundInstance.createRandom(),
+                false,
+                0,
+                SoundInstance.AttenuationType.NONE,
+                0.0,
+                0.0,
+                0.0,
+                true));
+  }
+}

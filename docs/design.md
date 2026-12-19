@@ -10,7 +10,7 @@ There are four kinds of module.
 
 | Kind | Modules | Where it runs |
 | --- | --- | --- |
-| Runtime | `guns`, `gore`, `config` | In the game, nested inside each mod that uses it |
+| Runtime | `guns`, `gore`, `config`, `awareness` | In the game, nested inside each mod that uses it |
 | Test | `gametest` | Only in a mod's gametests. Never ships in a jar |
 | Build | `gradle-plugin`, `structures-tool` | Only while a mod is built. Never ships in a jar |
 | Plain Java | `common` | Anywhere, since it uses no Minecraft classes |
@@ -25,6 +25,8 @@ Each runtime module's mod id is `gb_` followed by the module name, such as `gb_g
 
 A runtime module that needs another mod, such as `gore` needing GeckoLib to draw, lists it under `depends` and does not nest it. The mod that uses the module depends on it too.
 
+A runtime module can build on another runtime module, as `awareness` builds on `config`. It depends on the other module's project in its `build.gradle` and lists its mod id under `depends` with `${libraryRange}`, which the build fills in with the range from this version up to the next major one. It does not nest the other module. A mod that uses it nests both, at the same version.
+
 ### Test Modules
 
 A test module is a small Fabric mod that only a mod's gametests use, such as `gametest`, which makes the test players. A mod puts it on its compile classpath and its dev runs, never nests it and never lists it under `depends`, as [Gametest](gametest.md#adding-it-to-a-mod) shows. The plugin's `verifyNoBundledMods` fails a mod jar that nests it.
@@ -33,7 +35,7 @@ The build sets up a test module exactly as it sets up a runtime module, with the
 
 ### Names And Mod Menu
 
-Every module that is a Fabric mod has the id `gb_` followed by its folder name, with dashes turned into underscores, and is named `GB ` followed by its folder name in title case, with dashes turned into spaces: `gb_config` is `GB Config`, `gb_gametest` is `GB Gametest`, `gb_gore` is `GB Gore`, `gb_guns` is `GB Guns` and `gb_test_server` is `GB Test Server`. Players see the name in Fabric's error screens and in Mod Menu. This is a hard rule for every future module too. The id is also the namespace of the module's assets, data, mixin configs and translation keys, so those use `gb_<name>` as well, and mixin methods and duck interface methods start with `gb<Name>$`, such as `gbGore$`.
+Every module that is a Fabric mod has the id `gb_` followed by its folder name, with dashes turned into underscores, and is named `GB ` followed by its folder name in title case, with dashes turned into spaces: `gb_awareness` is `GB Awareness`, `gb_config` is `GB Config`, `gb_gametest` is `GB Gametest`, `gb_gore` is `GB Gore`, `gb_guns` is `GB Guns` and `gb_test_server` is `GB Test Server`. Players see the name in Fabric's error screens and in Mod Menu. This is a hard rule for every future module too. The id is also the namespace of the module's assets, data, mixin configs and translation keys, so those use `gb_<name>` as well, and mixin methods and duck interface methods start with `gb<Name>$`, such as `gbGore$`.
 
 Every module also carries the Mod Menu `library` badge and names the same parent, `gb_library`, called "GB Library". Mod Menu hides library mods unless the player turns on its "Show libraries" setting, and then shows one "GB Library" entry that lists every module inside it. The parent is not a real mod: Mod Menu makes one from the details the modules give. A module cannot name a real mod such as HeistCraft as its parent, since several mods can nest the same module and Fabric loads only one copy.
 
@@ -72,8 +74,9 @@ CI runs only what a change can affect. `.github/scripts/affected-modules.sh` lis
 - The Checkstyle rules in `gradle-plugin` affect every module, because every module uses them.
 - `docs/`, the root `README.md`, `LICENSE`, the root `.gitignore`, `.claude/`, `.github/CODEOWNERS` and `.github/FUNDING.yml` affect no module.
 - Any other file, such as a root Gradle file, the wrapper or a workflow, affects every module.
+- A module whose `build.gradle` names another module's project, such as `awareness` naming `config`, is affected when that module is, and so on down the chain.
 
-This works because no module depends on another today; only `test-server` loads the runtime modules. When a module starts to depend on another, the script must also select the modules that depend on a changed one. `.github/scripts/affected-modules-test.sh` checks the script against a small fixture repo, and the `affected` job runs it first.
+`.github/scripts/affected-modules-test.sh` checks the script against a small fixture repo, and the `affected` job runs it first.
 
 The jobs that then run:
 
