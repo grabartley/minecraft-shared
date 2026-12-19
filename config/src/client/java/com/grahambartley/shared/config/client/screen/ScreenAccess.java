@@ -4,6 +4,7 @@ import com.grahambartley.shared.config.access.ConfigAccess;
 import com.grahambartley.shared.config.client.SyncedConfigs;
 import com.grahambartley.shared.config.spec.ConfigSpec;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.server.integrated.IntegratedServer;
 
 public enum ScreenAccess {
   NO_WORLD,
@@ -18,6 +19,7 @@ public enum ScreenAccess {
   }
 
   public static ScreenAccess of(final MinecraftClient client, final ConfigSpec spec) {
+    final IntegratedServer server = client.getServer();
     final boolean inWorld =
         client.player != null && client.world != null && SyncedConfigs.synced(spec);
     return of(
@@ -25,7 +27,6 @@ public enum ScreenAccess {
         inWorld
             && ConfigAccess.canEdit(
                 client.player.hasPermissionLevel(ConfigAccess.OPERATOR_LEVEL),
-                client.getServer() != null
-                    && client.getServer().isHost(client.player.getGameProfile())));
+                server != null && server.isHost(client.player.getGameProfile())));
   }
 }

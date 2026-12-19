@@ -7,7 +7,7 @@ The test server's `ConfigFixtures` is a worked example. It declares a world sect
 ## Adding Config To A Mod
 
 1. Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says, including the version range in `depends`.
-2. Declare the mod's settings in a [spec](#declaring-settings) and register it in the mod's main entrypoint with `ConfigRegistry.register(SPEC)`. Register it in `onInitialize`, so the file loads when the server starts.
+2. Declare the mod's settings in a [spec](#declaring-settings) and register it in the mod's main entrypoint with `ConfigRegistry.register(SPEC)`. Register it in `onInitialize`, so the spec is known before any world's save is opened and its file loads then.
 3. Add the [lang keys](#lang-keys) for every section and setting, and a unit test that runs `ConfigLangCheck` over them.
 4. Read values where the mod needs them, as [Reading Values](#reading-values) says.
 5. Add the [Mod Menu entry](#mod-menu).

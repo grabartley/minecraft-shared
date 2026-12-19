@@ -105,11 +105,6 @@ public final class IdentifierListScreen extends Screen {
     list.setScrollAmount(scroll);
   }
 
-  @Override
-  protected void initTabNavigation() {
-    clearAndInit();
-  }
-
   private void position() {
     layout.refreshPositions();
     list.position(width, layout);

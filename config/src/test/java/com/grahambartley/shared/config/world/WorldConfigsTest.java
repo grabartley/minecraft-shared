@@ -55,8 +55,13 @@ class WorldConfigsTest {
     WorldConfigs.ensureOpen(world);
     assertEquals(40, WorldConfigs.value(specs.delay));
 
+    Files.createDirectories(other.resolve("world_ensure"));
+    Files.writeString(
+        other.resolve("world_ensure/server-config.json"),
+        "{\"schemaVersion\": 1, \"general\": {\"delay\": 55}}");
     WorldConfigs.ensureOpen(other);
     assertEquals(Optional.of(other.toAbsolutePath().normalize()), WorldConfigs.world());
+    assertEquals(55, WorldConfigs.value(specs.delay));
   }
 
   @Test

@@ -96,11 +96,6 @@ public final class ConfigScreen extends Screen {
     refresh();
   }
 
-  @Override
-  protected void initTabNavigation() {
-    clearAndInit();
-  }
-
   private void position() {
     layout.refreshPositions();
     list.position(width, layout);
