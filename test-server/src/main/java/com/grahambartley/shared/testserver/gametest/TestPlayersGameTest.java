@@ -1,5 +1,6 @@
 package com.grahambartley.shared.testserver.gametest;
 
+import com.grahambartley.shared.gametest.ClientActions;
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
@@ -26,7 +27,10 @@ public final class TestPlayersGameTest implements FabricGameTest {
   private static final String LEAVES_AT_THE_END =
       "TestPlayersGameTest.aPlayerLeavesWhenItsTestEnds";
 
+  private static final String RESPAWNS = "TestPlayersGameTest.aRespawnedPlayerIsStillATestPlayer";
+
   private static UUID leftAtTheEnd;
+  private static UUID respawnedPlayer;
 
   @GameTest(
       templateName = PlayerArena.TEMPLATE,
@@ -229,6 +233,44 @@ public final class TestPlayersGameTest implements FabricGameTest {
     if (world.getServer().getPlayerManager().getPlayer(leftAtTheEnd) != null) {
       throw new IllegalStateException(
           "A test player was still on the server after its test passed without calling leave");
+    }
+  }
+
+  @GameTest(templateName = PlayerArena.TEMPLATE, batchId = RESPAWNS, tickLimit = 20)
+  public void aRespawnedPlayerIsStillATestPlayer(TestContext context) {
+    ServerPlayerEntity joined =
+        TestPlayers.join(context, TestPlayerSpec.at(PlayerArena.STAND).withoutJoinProtection());
+    joined.kill();
+    ServerPlayerEntity respawned = ClientActions.respawn(joined);
+    context.assertTrue(respawned != joined, "the respawn made a new player entity");
+    context.assertTrue(
+        players(context).getPlayer(respawned.getUuid()) == respawned,
+        "the server knows the player by its new entity");
+    respawnedPlayer = respawned.getUuid();
+    AtomicInteger runs = new AtomicInteger();
+    long respawnedAt = context.getWorld().getTime();
+    TestPlayers.beforeEachTick(respawned, runs::incrementAndGet);
+    ReceivedPackets.forget(respawned);
+
+    context.runAtTick(
+        5,
+        () -> {
+          context.assertEquals(
+              (long) runs.get(),
+              context.getWorld().getTime() - respawnedAt,
+              "the respawned player still runs its actions each tick");
+          context.assertFalse(
+              ReceivedPackets.ofType(respawned, HealthUpdateS2CPacket.class).isEmpty(),
+              "the respawned player still ticks and its packets can be read");
+          context.complete();
+        });
+  }
+
+  @AfterBatch(batchId = RESPAWNS)
+  public void theRespawnedPlayerIsGoneAfterItsTest(ServerWorld world) {
+    if (world.getServer().getPlayerManager().getPlayer(respawnedPlayer) != null) {
+      throw new IllegalStateException(
+          "A respawned test player was still on the server after its test passed");
     }
   }
 

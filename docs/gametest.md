@@ -55,9 +55,9 @@ ServerPlayerEntity player =
 
 A player that joins:
 
-- has the same 60 ticks of join protection as a real player. `TestPlayers.READY` is the first tick it can take damage.
+- has the same 60 ticks of join protection as a real player. `TestPlayers.READY` is 60: the player can take damage from 60 ticks after it joins.
 - runs the player tick each game tick, as a connected client does. It runs at the start of the server tick, before the world ticks and before the test's own tasks, so a test always sees the same order. `TestPlayers.beforeEachTick` adds work that runs just before it.
-- leaves when its test passes, fails or is retried, before the next batch starts. Leaving is a real disconnect: Fabric's disconnect event fires and the other players see the left message.
+- leaves when its test passes, fails or is retried, before the next batch starts, even if it respawned. Leaving is a real disconnect: Fabric's disconnect event fires and the other players see the left message.
 
 `TestPlayers.leave` disconnects players early, `TestPlayers.finish` disconnects them and completes the test, and `TestPlayers.leaveAll` disconnects every player this module joined. `TestPlayers.setOperator` adds or removes a player from the operator list after it joined. Leaving removes the player from the operator list.
 
@@ -67,7 +67,7 @@ A player that joins:
 
 ## Items
 
-`TestPlayerItems.hold` puts items in the main hand and the off hand. `give` adds a copy of a stack to the inventory and says whether all of it fit. `fillInventory` fills every main inventory slot with stone.
+`TestPlayerItems.hold` puts items in the main hand and the off hand. `give` adds a copy of a stack to the inventory and returns whether all of it fit. When only part fits, it adds that part and returns false. `fillInventory` fills every main inventory slot with stone.
 
 ## Reading What The Player Was Sent
 
@@ -91,11 +91,12 @@ A player made with Minecraft's own mock player methods is not connected through 
 
 | Method | What it does |
 | --- | --- |
-| `declareChannels` | Declares networking channels after the player joined |
+| `declareChannels` | Declares networking channels after the player joined. It sends the same registration packet as Fabric's client, built with Fabric's internal `RegistrationPayload`, so a Fabric update can break it. The module's gametests check `ServerPlayNetworking.canSend` and catch that |
 | `useOn(context, player, pos, side)` | Uses the main hand on a block face, as a right click does |
 | `command` | Runs a command as the player, with the player's own permissions |
 | `setChatVisibility` | Changes the player's chat setting |
 | `confirmTeleports` | Confirms the server's latest teleport. Joining already confirms the first one |
+| `respawn` | Respawns a dead player as the respawn button does and returns the new player entity. It refuses a living player, as the game does |
 
 ## Advancements
 

@@ -13,7 +13,7 @@ public final class ReceivedPackets {
   private ReceivedPackets() {}
 
   public static List<Object> all(ServerPlayerEntity player) {
-    EmbeddedChannel channel = JoinedPlayers.of(player).channel();
+    EmbeddedChannel channel = JoinedPlayers.of(player.getGameProfile()).channel();
     channel.flushOutbound();
     return List.copyOf(channel.outboundMessages());
   }
@@ -55,7 +55,7 @@ public final class ReceivedPackets {
   }
 
   public static void forget(ServerPlayerEntity player) {
-    EmbeddedChannel channel = JoinedPlayers.of(player).channel();
+    EmbeddedChannel channel = JoinedPlayers.of(player.getGameProfile()).channel();
     channel.flushOutbound();
     channel.outboundMessages().clear();
   }

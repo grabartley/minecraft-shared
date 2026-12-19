@@ -5,28 +5,37 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class JoinedPlayerTest {
 
+  private static final GameProfile PROFILE = new GameProfile(new UUID(0L, 1L), "gb-test-1");
+
   private final EmbeddedChannel channel = new EmbeddedChannel();
-  private final JoinedPlayer joined = new JoinedPlayer(channel, List.of(), true);
+  private final List<String> ran = new ArrayList<>();
+
+  private JoinedPlayer joined(boolean runsPlayerTick) {
+    return new JoinedPlayer(PROFILE, null, channel, List.of(), runsPlayerTick);
+  }
 
   @Test
-  @DisplayName("it keeps the channel and whether the player ticks")
+  @DisplayName("it keeps the profile and the channel")
   void keepsWhatItWasGiven() {
+    JoinedPlayer joined = joined(true);
+    assertSame(PROFILE, joined.profile());
     assertSame(channel, joined.channel());
-    assertTrue(joined.runsPlayerTick());
-    assertFalse(new JoinedPlayer(channel, List.of(), false).runsPlayerTick());
   }
 
   @Test
   @DisplayName("a teleport is confirmed once, and a new teleport can be confirmed after it")
   void teleportsConfirmedOnce() {
+    JoinedPlayer joined = joined(true);
     assertTrue(joined.confirmsTeleport(1));
     assertFalse(joined.confirmsTeleport(1));
     assertTrue(joined.confirmsTeleport(2));
@@ -34,22 +43,33 @@ class JoinedPlayerTest {
   }
 
   @Test
-  @DisplayName("actions run in the order they were added, each time")
-  void actionsRunInOrder() {
-    List<String> ran = new ArrayList<>();
+  @DisplayName("each tick runs the actions in the order they were added, then the player tick")
+  void actionsThenPlayerTick() {
+    JoinedPlayer joined = joined(true);
     joined.beforeEachTick(() -> ran.add("first"));
     joined.beforeEachTick(() -> ran.add("second"));
 
-    joined.runBeforeTick();
-    joined.runBeforeTick();
+    joined.tick(() -> ran.add("player"));
+    joined.tick(() -> ran.add("player"));
 
-    assertEquals(List.of("first", "second", "first", "second"), ran);
+    assertEquals(List.of("first", "second", "player", "first", "second", "player"), ran);
+  }
+
+  @Test
+  @DisplayName("without the player tick, the actions still run")
+  void withoutPlayerTick() {
+    JoinedPlayer joined = joined(false);
+    joined.beforeEachTick(() -> ran.add("action"));
+
+    joined.tick(() -> ran.add("player"));
+
+    assertEquals(List.of("action"), ran);
   }
 
   @Test
   @DisplayName("an action added while actions run waits for the next tick")
   void actionAddedWhileRunning() {
-    List<String> ran = new ArrayList<>();
+    JoinedPlayer joined = joined(false);
     joined.beforeEachTick(
         () -> {
           ran.add("outer");
@@ -58,10 +78,10 @@ class JoinedPlayerTest {
           }
         });
 
-    joined.runBeforeTick();
+    joined.tick(() -> {});
     assertEquals(List.of("outer"), ran);
 
-    joined.runBeforeTick();
+    joined.tick(() -> {});
     assertEquals(List.of("outer", "outer", "inner"), ran);
   }
 }

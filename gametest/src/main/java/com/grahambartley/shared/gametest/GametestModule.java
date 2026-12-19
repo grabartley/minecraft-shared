@@ -10,7 +10,7 @@ public final class GametestModule implements ModInitializer {
   public void onInitialize() {
     ServerPlayConnectionEvents.INIT.register(
         (handler, server) ->
-            JoinedPlayers.find(handler.player)
+            JoinedPlayers.find(handler.player.getUuid())
                 .ifPresent(joined -> joined.declareChannelsAtJoin(handler)));
     ServerTickEvents.START_SERVER_TICK.register(JoinedPlayers::tick);
   }

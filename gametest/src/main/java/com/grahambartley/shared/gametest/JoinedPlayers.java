@@ -1,51 +1,46 @@
 package com.grahambartley.shared.gametest;
 
+import com.mojang.authlib.GameProfile;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
 
 final class JoinedPlayers {
 
-  private static final Map<ServerPlayerEntity, JoinedPlayer> JOINED = new LinkedHashMap<>();
+  private static final Map<UUID, JoinedPlayer> JOINED = new LinkedHashMap<>();
 
   private JoinedPlayers() {}
 
-  static void add(ServerPlayerEntity player, JoinedPlayer joined) {
-    JOINED.put(player, joined);
+  static void add(JoinedPlayer joined) {
+    JOINED.put(joined.profile().getId(), joined);
   }
 
-  static Optional<JoinedPlayer> find(ServerPlayerEntity player) {
-    return Optional.ofNullable(JOINED.get(player));
+  static Optional<JoinedPlayer> find(UUID id) {
+    return Optional.ofNullable(JOINED.get(id));
   }
 
-  static JoinedPlayer of(ServerPlayerEntity player) {
-    return find(player)
+  static JoinedPlayer of(GameProfile profile) {
+    return find(profile.getId())
         .orElseThrow(
             () ->
                 new IllegalArgumentException(
-                    player.getGameProfile().getName() + " did not join through TestPlayers"));
+                    profile.getName() + " did not join through TestPlayers"));
   }
 
-  static List<ServerPlayerEntity> on(MinecraftServer server) {
-    return JOINED.keySet().stream().filter(player -> player.getServer() == server).toList();
+  static List<JoinedPlayer> on(MinecraftServer server) {
+    return JOINED.values().stream().filter(joined -> joined.server() == server).toList();
   }
 
   static void tick(MinecraftServer server) {
-    for (ServerPlayerEntity player : on(server)) {
-      JoinedPlayer joined = JOINED.get(player);
-      if (joined != null && !player.isRemoved()) {
-        joined.runBeforeTick();
-        if (joined.runsPlayerTick()) {
-          player.playerTick();
-        }
-      }
+    for (JoinedPlayer joined : on(server)) {
+      joined.current().ifPresent(player -> joined.tick(player::playerTick));
     }
   }
 
-  static void forget(ServerPlayerEntity player) {
-    JOINED.remove(player);
+  static void forget(UUID id) {
+    JOINED.remove(id);
   }
 }

@@ -5,6 +5,7 @@ import net.fabricmc.fabric.impl.networking.RegistrationPayload;
 import net.minecraft.network.message.ChatVisibility;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.TeleportConfirmC2SPacket;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
@@ -42,9 +43,20 @@ public final class ClientActions {
       return;
     }
     int latest = teleports.getLast().getTeleportId();
-    if (JoinedPlayers.of(player).confirmsTeleport(latest)) {
+    if (JoinedPlayers.of(player.getGameProfile()).confirmsTeleport(latest)) {
       player.networkHandler.onTeleportConfirm(new TeleportConfirmC2SPacket(latest));
     }
+  }
+
+  public static ServerPlayerEntity respawn(ServerPlayerEntity player) {
+    if (player.getHealth() > 0.0F) {
+      throw new IllegalArgumentException(
+          player.getGameProfile().getName() + " is alive, and the game only respawns dead players");
+    }
+    ServerPlayNetworkHandler handler = player.networkHandler;
+    handler.onClientStatus(new ClientStatusC2SPacket(ClientStatusC2SPacket.Mode.PERFORM_RESPAWN));
+    confirmTeleports(handler.player);
+    return handler.player;
   }
 
   public static void useOn(

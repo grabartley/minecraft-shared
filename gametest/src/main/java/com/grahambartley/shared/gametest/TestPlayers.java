@@ -1,6 +1,8 @@
 package com.grahambartley.shared.gametest;
 
+import com.grahambartley.shared.gametest.mixin.GameTestStateAccessor;
 import com.grahambartley.shared.gametest.mixin.ServerPlayerEntityAccessor;
+import com.grahambartley.shared.gametest.mixin.TestContextAccessor;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.UUID;
@@ -18,12 +20,10 @@ import net.minecraft.util.math.Vec3d;
 
 public final class TestPlayers {
 
-  public static final int JOIN_PROTECTION_TICKS = 60;
-  public static final int READY = JOIN_PROTECTION_TICKS;
+  public static final int READY = 60;
   public static final int OPERATOR_LEVEL = 4;
 
-  static final String NAME_PREFIX = "gb-test-";
-
+  private static final String NAME_PREFIX = "gb-test-";
   private static final Text LEFT_REASON = Text.literal("The gametest ended");
   private static int joinedCount;
 
@@ -46,16 +46,28 @@ public final class TestPlayers {
       throw new IllegalArgumentException(
           profile.getName() + " is the host's name, and the server stops when the host leaves");
     }
-    ConnectedClientData data = ConnectedClientData.createDefault(profile, false);
-    ServerPlayerEntity player =
-        new ServerPlayerEntity(server, context.getWorld(), profile, data.syncedOptions());
     ClientConnection connection = new ClientConnection(NetworkSide.SERVERBOUND);
     JoinedPlayer joined =
-        new JoinedPlayer(new EmbeddedChannel(connection), spec.channels(), spec.runsPlayerTick());
-    JoinedPlayers.add(player, joined);
+        new JoinedPlayer(
+            profile,
+            server,
+            new EmbeddedChannel(connection),
+            spec.channels(),
+            spec.runsPlayerTick());
+    JoinedPlayers.add(joined);
+    LeaveWhenTestEnds.attachFirst(
+        ((GameTestStateAccessor) ((TestContextAccessor) context).getRunningGametest())
+            .getTestListeners(),
+        () -> {
+          leave(server.getPlayerManager(), profile);
+          JoinedPlayers.forget(profile.getId());
+        });
     if (spec.isOperator()) {
       TestOperators.add(server.getPlayerManager(), profile);
     }
+    ConnectedClientData data = ConnectedClientData.createDefault(profile, false);
+    ServerPlayerEntity player =
+        new ServerPlayerEntity(server, context.getWorld(), profile, data.syncedOptions());
     server.getPlayerManager().onPlayerConnect(connection, player, data);
     ClientActions.confirmTeleports(player);
     player.changeGameMode(spec.gameMode());
@@ -63,17 +75,11 @@ public final class TestPlayers {
       ((ServerPlayerEntityAccessor) player).setJoinProtectionTicks(0);
     }
     TestPlayerMoves.moveTo(context, player, spec.position(), spec.yaw(), spec.pitch());
-    LeaveWhenTestEnds.attach(context, player);
     return player;
   }
 
-  private static String nextName() {
-    joinedCount++;
-    return NAME_PREFIX + joinedCount;
-  }
-
   public static void beforeEachTick(ServerPlayerEntity player, Runnable action) {
-    JoinedPlayers.of(player).beforeEachTick(action);
+    JoinedPlayers.of(player.getGameProfile()).beforeEachTick(action);
   }
 
   public static void setOperator(ServerPlayerEntity player, boolean operator) {
@@ -88,22 +94,33 @@ public final class TestPlayers {
 
   public static void leave(ServerPlayerEntity... players) {
     for (ServerPlayerEntity player : players) {
-      PlayerManager manager = player.getServer().getPlayerManager();
-      if (manager.isOperator(player.getGameProfile())) {
-        TestOperators.remove(manager, player.getGameProfile());
-      }
-      if (manager.getPlayer(player.getUuid()) == player) {
-        player.networkHandler.onDisconnected(new DisconnectionInfo(LEFT_REASON));
-      }
+      leave(player.getServer().getPlayerManager(), player.getGameProfile());
     }
   }
 
   public static void leaveAll(MinecraftServer server) {
-    JoinedPlayers.on(server).forEach(TestPlayers::leave);
+    for (JoinedPlayer joined : JoinedPlayers.on(server)) {
+      leave(server.getPlayerManager(), joined.profile());
+    }
   }
 
   public static void finish(TestContext context, ServerPlayerEntity... players) {
     leave(players);
     context.complete();
+  }
+
+  private static void leave(PlayerManager players, GameProfile profile) {
+    if (players.isOperator(profile)) {
+      TestOperators.remove(players, profile);
+    }
+    ServerPlayerEntity current = players.getPlayer(profile.getId());
+    if (current != null) {
+      current.networkHandler.onDisconnected(new DisconnectionInfo(LEFT_REASON));
+    }
+  }
+
+  private static String nextName() {
+    joinedCount++;
+    return NAME_PREFIX + joinedCount;
   }
 }

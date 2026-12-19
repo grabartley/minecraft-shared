@@ -59,4 +59,20 @@ public final class TestPlayerItemsGameTest implements FabricGameTest {
     context.assertEquals(player.getInventory().count(Items.ARROW), 0, "no arrow was taken");
     TestPlayers.finish(context, player);
   }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "TestPlayerItemsGameTest.giveAddsWhatFitsWhenNotAllOfItFits")
+  public void giveAddsWhatFitsWhenNotAllOfItFits(TestContext context) {
+    ServerPlayerEntity player = TestPlayers.join(context, PlayerArena.STAND);
+    TestPlayerItems.fillInventory(player);
+    player.getInventory().setStack(0, new ItemStack(Items.STONE, 60));
+    ItemStack stone = new ItemStack(Items.STONE, 10);
+
+    context.assertFalse(TestPlayerItems.give(player, stone), "not all of the stone fits");
+
+    context.assertEquals(player.getInventory().getStack(0).getCount(), 64, "four stone fit");
+    context.assertEquals(stone.getCount(), 10, "the given stack is unchanged");
+    TestPlayers.finish(context, player);
+  }
 }

@@ -1,6 +1,7 @@
 package com.grahambartley.shared.testserver.gametest;
 
 import com.grahambartley.shared.gametest.ClientActions;
+import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayerItems;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
@@ -12,6 +13,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.message.ChatVisibility;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.network.packet.s2c.play.OpenScreenS2CPacket;
+import net.minecraft.screen.GenericContainerScreenHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -127,6 +130,47 @@ public final class ClientActionsGameTest implements FabricGameTest {
         context.getWorld().getServer().getPlayerManager().getPlayer(player.getUuid()) == player,
         "confirming twice does not disconnect the player");
     context.assertEquals(player.getYaw(), TURNED, "the server takes the client turning again");
+    TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "ClientActionsGameTest.useOnOpensAChestScreenAsInARealGame")
+  public void useOnOpensAChestScreenAsInARealGame(TestContext context) {
+    context.setBlockState(LEVER, Blocks.CHEST);
+    ServerPlayerEntity player = TestPlayers.join(context, PlayerArena.STAND);
+    ReceivedPackets.forget(player);
+
+    ClientActions.useOn(context, player, LEVER, Direction.SOUTH);
+
+    context.assertTrue(
+        player.currentScreenHandler instanceof GenericContainerScreenHandler,
+        "the chest screen is open on the server");
+    context.assertEquals(
+        ReceivedPackets.ofType(player, OpenScreenS2CPacket.class).size(),
+        1,
+        "the client is told to open the screen");
+    TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "ClientActionsGameTest.respawnRefusesALivingPlayer")
+  public void respawnRefusesALivingPlayer(TestContext context) {
+    ServerPlayerEntity player = TestPlayers.join(context, PlayerArena.STAND);
+
+    try {
+      ClientActions.respawn(player);
+      context.assertTrue(false, "respawning a living player is refused");
+    } catch (IllegalArgumentException expected) {
+      context.assertEquals(
+          expected.getMessage(),
+          player.getGameProfile().getName() + " is alive, and the game only respawns dead players",
+          "the refusal says why");
+    }
+    context.assertTrue(
+        context.getWorld().getServer().getPlayerManager().getPlayer(player.getUuid()) == player,
+        "the living player was not respawned");
     TestPlayers.finish(context, player);
   }
 }
