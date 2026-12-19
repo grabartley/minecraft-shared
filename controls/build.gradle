@@ -1,0 +1,6 @@
+description = 'Key bindings that share a key, where the binding whose conditions are the most specific gets the press.'
+
+dependencies {
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+	clientTestImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
+}

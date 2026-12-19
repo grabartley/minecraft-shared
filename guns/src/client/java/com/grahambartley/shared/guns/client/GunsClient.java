@@ -30,7 +30,7 @@ public final class GunsClient implements ClientModInitializer {
     ClientTickEvents.END_CLIENT_TICK.register(
         client -> {
           ViewKick.tick(client.player);
-          ReloadKey.tick(client);
+          ReloadKey.tick();
         });
   }
 }

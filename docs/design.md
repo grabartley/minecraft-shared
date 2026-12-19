@@ -10,7 +10,7 @@ There are four kinds of module.
 
 | Kind | Modules | Where it runs |
 | --- | --- | --- |
-| Runtime | `guns`, `gore`, `config`, `awareness` | In the game, nested inside each mod that uses it |
+| Runtime | `guns`, `gore`, `config`, `awareness`, `controls` | In the game, nested inside each mod that uses it |
 | Test | `gametest` | Only in a mod's gametests. Never ships in a jar |
 | Build | `gradle-plugin`, `structures-tool` | Only while a mod is built. Never ships in a jar |
 | Plain Java | `common` | Anywhere, since it uses no Minecraft classes |

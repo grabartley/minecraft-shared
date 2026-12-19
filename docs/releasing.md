@@ -77,6 +77,8 @@ dependencies {
 
 `awareness` builds on `config`. Its jar does not nest `config`, so a mod that uses `awareness` adds and nests `config` too, at the same version.
 
+`guns` builds on `controls` in the same way, so a mod that uses `guns` adds and nests `controls` too, at the same version.
+
 Then the mod states the range of the module it accepts in its `fabric.mod.json`, using the module's mod id:
 
 ```json

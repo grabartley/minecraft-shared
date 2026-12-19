@@ -1,0 +1,31 @@
+package com.grahambartley.shared.controls.client;
+
+import com.grahambartley.shared.controls.Condition;
+import com.grahambartley.shared.controls.impl.HoldingItem;
+import com.grahambartley.shared.controls.impl.HoldingTag;
+import com.grahambartley.shared.controls.impl.InWorld;
+import com.grahambartley.shared.controls.impl.ScreenOpen;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.item.Item;
+import net.minecraft.registry.tag.TagKey;
+
+public final class Conditions {
+
+  private Conditions() {}
+
+  public static Condition inWorld() {
+    return InWorld.INSTANCE;
+  }
+
+  public static Condition screen(final Class<? extends Screen> type) {
+    return new ScreenOpen(type);
+  }
+
+  public static Condition holdingTag(final TagKey<Item> tag) {
+    return new HoldingTag(tag);
+  }
+
+  public static Condition holdingItem(final Class<? extends Item> type) {
+    return new HoldingItem(type);
+  }
+}

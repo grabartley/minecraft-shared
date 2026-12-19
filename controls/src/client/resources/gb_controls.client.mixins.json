@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.grahambartley.shared.controls.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "KeyBindingAccessor",
+    "KeyBindingEntryMixin",
+    "KeyBindingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
