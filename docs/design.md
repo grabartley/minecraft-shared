@@ -80,7 +80,7 @@ The jobs that then run:
 | Job | Runs when |
 | --- | --- |
 | `unit-tests (<module>)` | Once per affected module: `./gradlew :<module>:check`, which runs Spotless, Checkstyle and the tests |
-| `root-format` | A Gradle file, Markdown file or `.gitignore` changed: `./gradlew :spotlessCheck` |
+| `root-format` | A Gradle file, Markdown file or `.gitignore` changed: `./gradlew :spotlessCheck --configure-on-demand`. It configures only the root project, so Loom never sets up Minecraft for this job |
 | `publish-check` | A published module is affected: publishes every module to a local Maven repository and resolves it |
 | `gametests` and `server-smoke` | A runtime module or `test-server` is affected |
 | `plugin-comment-check`, `plugin-mod-ci` and `plugin-mod-release` | `gradle-plugin` is affected: builds `gradle-plugin/test-mod`, a mod that applies only the plugin, through the reusable mod workflows, with the release as a dry run, and checks that a comment in its source fails its build |
