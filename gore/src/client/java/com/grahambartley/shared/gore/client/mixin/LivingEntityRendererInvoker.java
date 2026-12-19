@@ -10,5 +10,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface LivingEntityRendererInvoker {
 
   @Invoker("scale")
-  void grahambartleyGore$scale(LivingEntity entity, MatrixStack matrices, float tickDelta);
+  void gbGore$scale(LivingEntity entity, MatrixStack matrices, float tickDelta);
 }

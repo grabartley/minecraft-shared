@@ -14,7 +14,7 @@ abstract class LevelStorageMixin {
   @Inject(
       method = {"createSession", "createSessionWithoutSymlinkCheck"},
       at = @At("RETURN"))
-  private void grahambartleyGuns$openGunSettings(
+  private void gbGuns$openGunSettings(
       final String directoryName, final CallbackInfoReturnable<LevelStorage.Session> info) {
     GunSettingsStore.open(info.getReturnValue().getDirectory(WorldSavePath.ROOT));
   }

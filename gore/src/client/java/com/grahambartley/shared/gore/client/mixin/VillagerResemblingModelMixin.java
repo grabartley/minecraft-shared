@@ -19,18 +19,18 @@ abstract class VillagerResemblingModelMixin {
   @Shadow @Final private ModelPart root;
 
   @ModifyReturnValue(method = "getModelData", at = @At("RETURN"))
-  private static ModelData grahambartleyGore$addArmsApart(final ModelData data) {
+  private static ModelData gbGore$addArmsApart(final ModelData data) {
     VillagerArms.addTo(data.getRoot());
     return data;
   }
 
   @Inject(method = "<init>", at = @At("TAIL"))
-  private void grahambartleyGore$keepArmsApartHidden(final ModelPart part, final CallbackInfo ci) {
+  private void gbGore$keepArmsApartHidden(final ModelPart part, final CallbackInfo ci) {
     VillagerArms.rest(root);
   }
 
   @Inject(method = "setAngles", at = @At("TAIL"))
-  private void grahambartleyGore$swingArmsApart(
+  private void gbGore$swingArmsApart(
       final Entity entity,
       final float limbAngle,
       final float limbDistance,

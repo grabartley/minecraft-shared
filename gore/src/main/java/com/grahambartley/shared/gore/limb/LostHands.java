@@ -58,7 +58,7 @@ public final class LostHands {
   private static float dropChance(final LivingEntity entity, final Hand hand) {
     return entity instanceof MobEntity mob
         ? ((MobEntityAccessor) mob)
-            .grahambartleyGore$dropChance(
+            .gbGore$dropChance(
                 hand == Hand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND)
         : 1.0F;
   }

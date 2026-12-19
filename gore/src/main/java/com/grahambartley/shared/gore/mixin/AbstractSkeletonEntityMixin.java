@@ -22,9 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(AbstractSkeletonEntity.class)
 abstract class AbstractSkeletonEntityMixin {
 
-  @Unique private boolean grahambartleyGore$aiming;
+  @Unique private boolean gbGore$aiming;
 
-  @Unique private boolean grahambartleyGore$hadBody;
+  @Unique private boolean gbGore$hadBody;
 
   @WrapOperation(
       method = "updateAttackType",
@@ -32,30 +32,29 @@ abstract class AbstractSkeletonEntityMixin {
           @At(
               value = "INVOKE",
               target = "Lnet/minecraft/item/ItemStack;isOf(Lnet/minecraft/item/Item;)Z"))
-  private boolean grahambartleyGore$takeUpTheBowOnlyWithBothArms(
+  private boolean gbGore$takeUpTheBowOnlyWithBothArms(
       final ItemStack held, final Item bow, final Operation<Boolean> isOf) {
-    grahambartleyGore$aiming = HandLimits.aims(self(), isOf.call(held, bow), bow);
-    return grahambartleyGore$aiming;
+    gbGore$aiming = HandLimits.aims(self(), isOf.call(held, bow), bow);
+    return gbGore$aiming;
   }
 
   @Inject(method = "tickMovement", at = @At("HEAD"))
-  private void grahambartleyGore$changeStanceWhenTheBodyChanges(final CallbackInfo ci) {
+  private void gbGore$changeStanceWhenTheBodyChanges(final CallbackInfo ci) {
     final AbstractSkeletonEntity self = self();
-    final boolean hadBody = grahambartleyGore$hadBody;
-    grahambartleyGore$hadBody = self.hasAttached(Bodies.TYPE);
-    if (!grahambartleyGore$hadBody && !hadBody) {
+    final boolean hadBody = gbGore$hadBody;
+    gbGore$hadBody = self.hasAttached(Bodies.TYPE);
+    if (!gbGore$hadBody && !hadBody) {
       return;
     }
     if (!self.getWorld().isClient()
         && HandRules.changesStance(
-            grahambartleyGore$aiming,
-            HandLimits.aims(self, self.isHolding(Items.BOW), Items.BOW))) {
+            gbGore$aiming, HandLimits.aims(self, self.isHolding(Items.BOW), Items.BOW))) {
       self.updateAttackType();
     }
   }
 
   @Inject(method = "shootAt", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGore$shootOnlyWithBothArms(
+  private void gbGore$shootOnlyWithBothArms(
       final LivingEntity target, final float pull, final CallbackInfo ci) {
     if (!HandLimits.wields(self(), Items.BOW)) {
       ci.cancel();
@@ -63,7 +62,7 @@ abstract class AbstractSkeletonEntityMixin {
   }
 
   @ModifyReturnValue(method = "canUseRangedWeapon", at = @At("RETURN"))
-  private boolean grahambartleyGore$aimOnlyWithBothArms(
+  private boolean gbGore$aimOnlyWithBothArms(
       final boolean usable, @Local(argsOnly = true) final RangedWeaponItem weapon) {
     return HandLimits.aims(self(), usable, weapon);
   }

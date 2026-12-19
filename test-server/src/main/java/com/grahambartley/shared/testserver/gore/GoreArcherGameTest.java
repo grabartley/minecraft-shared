@@ -81,7 +81,7 @@ public final class GoreArcherGameTest implements FabricGameTest {
 
   private static boolean has(final MobEntity mob, final Class<? extends Goal> kind) {
     return ((MobGoalsAccessor) mob)
-        .grahambartleyTestServer$goals().getGoals().stream()
+        .gbTestServer$goals().getGoals().stream()
             .map(PrioritizedGoal::getGoal)
             .anyMatch(kind::isInstance);
   }
@@ -238,10 +238,10 @@ public final class GoreArcherGameTest implements FabricGameTest {
           context.assertTrue(task.runs(context, whole), "a whole piglin loads");
           context.assertFalse(task.runs(context, maimed), "a one-armed piglin cannot load");
           context.assertTrue(
-              PiglinBrainInvoker.grahambartleyTestServer$isHoldingCrossbow(whole),
+              PiglinBrainInvoker.gbTestServer$isHoldingCrossbow(whole),
               "a whole piglin keeps back to shoot");
           context.assertFalse(
-              PiglinBrainInvoker.grahambartleyTestServer$isHoldingCrossbow(maimed),
+              PiglinBrainInvoker.gbTestServer$isHoldingCrossbow(maimed),
               "a one-armed piglin does not keep back");
           final RangedWeaponItem crossbow = (RangedWeaponItem) Items.CROSSBOW;
           context.assertTrue(whole.canUseRangedWeapon(crossbow), "a whole piglin aims");

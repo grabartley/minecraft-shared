@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class ItemStackMixin {
 
   @Inject(method = "use", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGuns$clean(
+  private void gbGuns$clean(
       final World world,
       final PlayerEntity user,
       final Hand hand,
@@ -31,7 +31,7 @@ abstract class ItemStackMixin {
   }
 
   @Inject(method = "getMaxUseTime", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGuns$cleaningTime(
+  private void gbGuns$cleaningTime(
       final LivingEntity user, final CallbackInfoReturnable<Integer> info) {
     if (cleaning(user)) {
       info.setReturnValue(GunItem.USE_TICKS);
@@ -39,7 +39,7 @@ abstract class ItemStackMixin {
   }
 
   @Inject(method = "usageTick", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGuns$cleaningTick(
+  private void gbGuns$cleaningTick(
       final World world, final LivingEntity user, final int remaining, final CallbackInfo info) {
     if (cleaning(user)) {
       Cleaning.tick(user, (ItemStack) (Object) this, GunItem.USE_TICKS - remaining);
@@ -48,7 +48,7 @@ abstract class ItemStackMixin {
   }
 
   @Inject(method = "onStoppedUsing", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGuns$stopCleaning(
+  private void gbGuns$stopCleaning(
       final World world, final LivingEntity user, final int remaining, final CallbackInfo info) {
     if (cleaning(user)) {
       GunHolds.release(user);

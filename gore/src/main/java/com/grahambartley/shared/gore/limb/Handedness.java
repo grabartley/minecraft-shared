@@ -12,7 +12,7 @@ public final class Handedness {
 
   public static Arm natural(final LivingEntity entity) {
     if (entity instanceof PlayerEntity player) {
-      return player.getDataTracker().get(PlayerEntityAccessor.grahambartleyGore$mainArm()) == 0
+      return player.getDataTracker().get(PlayerEntityAccessor.gbGore$mainArm()) == 0
           ? Arm.LEFT
           : Arm.RIGHT;
     }

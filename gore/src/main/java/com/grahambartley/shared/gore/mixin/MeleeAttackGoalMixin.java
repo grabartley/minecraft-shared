@@ -18,7 +18,7 @@ abstract class MeleeAttackGoalMixin {
   @Shadow private int cooldown;
 
   @Inject(method = "resetCooldown", at = @At("TAIL"))
-  private void grahambartleyGore$strikeSlowerWithTheOtherArm(final CallbackInfo ci) {
+  private void gbGore$strikeSlowerWithTheOtherArm(final CallbackInfo ci) {
     cooldown = LimbPenalties.meleeCooldown(mob, cooldown);
   }
 }

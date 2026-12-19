@@ -157,7 +157,7 @@ The `mod` block adds to what the plugin already sets, so a mod lists only its ow
 | `curseforgeSlugs` | `patchouli` is `patchouli-fabric` and `rei` is `roughly-enough-items` | CurseForge names for mods whose Modrinth id differs, as `curseforgeSlugs.put 'modrinth-id', 'curseforge-slug'`. |
 | `clientOnlyReferences` | `net.minecraft.client.` | Its own client packages that `main` must not name. |
 | `neverBundledPackages` | Mod Menu, JEI, EMI, REI and GeckoLib packages | Other packages the jar must not nest. |
-| `neverBundledModIds` | `modmenu`, `jei`, `emi`, `roughlyenoughitems`, `geckolib` | Other mod ids the jar must not nest. |
+| `neverBundledModIds` | `modmenu`, `jei`, `emi`, `roughlyenoughitems`, `geckolib`, `gb_gametest` | Other mod ids the jar must not nest. |
 
 When `fabric.mod.json` has a `fabric-datagen` entrypoint, the plugin sets up data generation on the server side, writing to `src/main/generated`. Commit that folder and ignore `src/main/generated/.cache/`, which changes on every run. Anything else stays in the mod's own `build.gradle`. For example, a mod that formats Java outside `src` sets `spotless.java.target` itself, and a mod whose gametests need more memory adds `loom.runs.gametest.jvmArguments.add '-Xmx3g'`.
 

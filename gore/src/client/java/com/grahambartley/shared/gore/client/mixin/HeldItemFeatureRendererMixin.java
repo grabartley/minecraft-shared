@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class HeldItemFeatureRendererMixin {
 
   @Inject(method = "renderItem", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGore$nothingInALostHand(
+  private void gbGore$nothingInALostHand(
       final LivingEntity entity,
       final ItemStack stack,
       final ModelTransformationMode mode,

@@ -9,5 +9,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface MobEntityAccessor {
 
   @Invoker("getDropChance")
-  float grahambartleyGore$dropChance(EquipmentSlot slot);
+  float gbGore$dropChance(EquipmentSlot slot);
 }

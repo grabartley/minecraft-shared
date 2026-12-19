@@ -16,7 +16,7 @@ abstract class DrawContextMixin {
       method =
           "drawItemInSlot(Lnet/minecraft/client/font/TextRenderer;Lnet/minecraft/item/ItemStack;IILjava/lang/String;)V",
       at = @At("TAIL"))
-  private void grahambartleyGuns$drawGunBars(
+  private void gbGuns$drawGunBars(
       final TextRenderer textRenderer,
       final ItemStack stack,
       final int x,

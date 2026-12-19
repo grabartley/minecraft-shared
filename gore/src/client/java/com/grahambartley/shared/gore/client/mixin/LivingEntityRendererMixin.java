@@ -33,7 +33,7 @@ abstract class LivingEntityRendererMixin<T extends LivingEntity, M extends Entit
   @WrapMethod(
       method =
           "render(Lnet/minecraft/entity/LivingEntity;FFLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V")
-  private void grahambartleyGore$showLostLimbsAgainAfterward(
+  private void gbGore$showLostLimbsAgainAfterward(
       final T entity,
       final float yaw,
       final float tickDelta,
@@ -55,7 +55,7 @@ abstract class LivingEntityRendererMixin<T extends LivingEntity, M extends Entit
       method =
           "setupTransforms(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/client/util/math/MatrixStack;FFFF)V",
       at = @At("TAIL"))
-  private void grahambartleyGore$layCrawlersFlat(
+  private void gbGore$layCrawlersFlat(
       final T entity,
       final MatrixStack matrices,
       final float animationProgress,
@@ -81,7 +81,7 @@ abstract class LivingEntityRendererMixin<T extends LivingEntity, M extends Entit
               value = "INVOKE",
               target =
                   "Lnet/minecraft/client/render/entity/model/EntityModel;setAngles(Lnet/minecraft/entity/Entity;FFFFF)V"))
-  private void grahambartleyGore$hideLostLimbs(
+  private void gbGore$hideLostLimbs(
       final EntityModel<Entity> model,
       final Entity posed,
       final float limbAngle,

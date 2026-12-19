@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class PlayerEntityMixin {
 
   @Inject(method = "updatePose", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGore$crawlWithNoLegs(final CallbackInfo ci) {
+  private void gbGore$crawlWithNoLegs(final CallbackInfo ci) {
     final PlayerEntity self = (PlayerEntity) (Object) this;
     if (Crawling.holdsLow(self)) {
       self.setPose(EntityPose.SWIMMING);
@@ -25,7 +25,7 @@ abstract class PlayerEntityMixin {
   }
 
   @ModifyReturnValue(method = "getMainArm", at = @At("RETURN"))
-  private Arm grahambartleyGore$fightWithTheArmLeft(final Arm natural) {
+  private Arm gbGore$fightWithTheArmLeft(final Arm natural) {
     return HandRules.mainArm(natural, Bodies.state((PlayerEntity) (Object) this));
   }
 }

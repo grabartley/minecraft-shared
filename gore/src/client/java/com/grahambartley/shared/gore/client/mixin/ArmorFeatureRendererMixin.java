@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class ArmorFeatureRendererMixin {
 
   @WrapMethod(method = "renderArmor")
-  private void grahambartleyGore$showLostLimbsAgainAfterward(
+  private void gbGore$showLostLimbsAgainAfterward(
       final MatrixStack matrices,
       final VertexConsumerProvider vertexConsumers,
       final LivingEntity entity,
@@ -49,7 +49,7 @@ abstract class ArmorFeatureRendererMixin {
               value = "INVOKE",
               target =
                   "Lnet/minecraft/client/render/entity/feature/ArmorFeatureRenderer;setVisible(Lnet/minecraft/client/render/entity/model/BipedEntityModel;Lnet/minecraft/entity/EquipmentSlot;)V"))
-  private void grahambartleyGore$hideLostLimbs(
+  private void gbGore$hideLostLimbs(
       final ArmorFeatureRenderer<?, ?, ?> renderer,
       final BipedEntityModel<?> model,
       final EquipmentSlot slot,

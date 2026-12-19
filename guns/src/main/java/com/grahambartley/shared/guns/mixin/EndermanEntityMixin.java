@@ -21,7 +21,7 @@ abstract class EndermanEntityMixin {
               value = "INVOKE",
               target =
                   "Lnet/minecraft/entity/damage/DamageSource;isIn(Lnet/minecraft/registry/tag/TagKey;)Z"))
-  private boolean grahambartleyGuns$bulletsLand(
+  private boolean gbGuns$bulletsLand(
       final DamageSource source, final TagKey<DamageType> tag, final Operation<Boolean> original) {
     return original.call(source, tag)
         && !(tag == DamageTypeTags.IS_PROJECTILE && BulletEntity.fired(source));

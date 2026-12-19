@@ -13,8 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class MobEntityMixin {
 
   @Inject(method = "tryAttack", at = @At("HEAD"))
-  private void grahambartleyGuns$pauseReload(
-      final Entity target, final CallbackInfoReturnable<Boolean> info) {
+  private void gbGuns$pauseReload(final Entity target, final CallbackInfoReturnable<Boolean> info) {
     GunItem.attacking((MobEntity) (Object) this, Hand.MAIN_HAND);
   }
 }

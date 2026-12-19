@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class HeldItemRendererMixin {
 
   @Inject(method = "renderFirstPersonItem", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGore$noItemInALostHand(
+  private void gbGore$noItemInALostHand(
       final AbstractClientPlayerEntity player,
       final float tickDelta,
       final float pitch,
@@ -51,7 +51,7 @@ abstract class HeldItemRendererMixin {
   }
 
   @Inject(method = "renderArm", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGore$noLostArm(
+  private void gbGore$noLostArm(
       final MatrixStack matrices,
       final VertexConsumerProvider vertexConsumers,
       final int light,

@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class LivingEntityMixin {
 
   @Inject(method = "blockedByShield", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGuns$pierceShield(
+  private void gbGuns$pierceShield(
       final DamageSource source, final CallbackInfoReturnable<Boolean> info) {
     if (BulletEntity.piercesShields(source)) {
       info.setReturnValue(false);
@@ -22,7 +22,7 @@ abstract class LivingEntityMixin {
   }
 
   @Inject(method = "tick", at = @At("TAIL"))
-  private void grahambartleyGuns$holderSpeed(final CallbackInfo info) {
+  private void gbGuns$holderSpeed(final CallbackInfo info) {
     HolderSpeed.tick((LivingEntity) (Object) this);
   }
 }

@@ -21,7 +21,7 @@ A runtime module is a small Fabric mod with its own mod id. A mod that uses one 
 
 Runtime modules are never uploaded to Modrinth or CurseForge as projects of their own. Both sites have an "embedded" dependency type, but it can only point at a project hosted on that site. So each mod's store page names the library in words instead. Neither site has a rule against a mod nesting its own library: see [Store Rules For Nesting Our Own Library Jars](research/store-rules-for-nested-jars.md).
 
-Each runtime module's mod id is `gb_` followed by the module name, with dashes turned into underscores, for example `gb_guns` and `gb_test_server`, and its code lives under `com.grahambartley.shared.<module>`. Mods by other authors could pick a `gb_` id too, so check Modrinth and CurseForge before naming a new module. The build sets the id in `fabric.mod.json`, so it is written in one place.
+Each runtime module's mod id is `gb_` followed by the module name, such as `gb_guns`, as [Names And Mod Menu](#names-and-mod-menu) sets out, and its code lives under `com.grahambartley.shared.<module>`. Mods by other authors could pick a `gb_` id too, so check Modrinth and CurseForge before naming a new module. The root build writes the id into `fabric.mod.json` from `modIdOf`, and `verifyLibraryMetadata` checks it against `LibraryModMetadata.idOf`, so a slip in either one fails the build.
 
 A runtime module that needs another mod, such as `gore` needing GeckoLib to draw, lists it under `depends` and does not nest it. The mod that uses the module depends on it too.
 
@@ -33,7 +33,7 @@ The build sets up a test module exactly as it sets up a runtime module, with the
 
 ### Names And Mod Menu
 
-Every module that is a Fabric mod has the id `gb_` followed by its folder name, with dashes turned into underscores, and is named `GB ` followed by its folder name in title case, with dashes turned into spaces: `gb_config` is `GB Config`, `gb_gametest` is `GB Gametest`, `gb_gore` is `GB Gore`, `gb_guns` is `GB Guns` and `gb_test_server` is `GB Test Server`. Players see the name in Fabric's error screens and in Mod Menu. This is a hard rule for every future module too. The id is also the namespace of the module's assets, data, mixin configs and translation keys, so those use `gb_<name>` as well.
+Every module that is a Fabric mod has the id `gb_` followed by its folder name, with dashes turned into underscores, and is named `GB ` followed by its folder name in title case, with dashes turned into spaces: `gb_config` is `GB Config`, `gb_gametest` is `GB Gametest`, `gb_gore` is `GB Gore`, `gb_guns` is `GB Guns` and `gb_test_server` is `GB Test Server`. Players see the name in Fabric's error screens and in Mod Menu. This is a hard rule for every future module too. The id is also the namespace of the module's assets, data, mixin configs and translation keys, so those use `gb_<name>` as well, and mixin methods and duck interface methods start with `gb<Name>$`, such as `gbGore$`.
 
 Every module also carries the Mod Menu `library` badge and names the same parent, `gb_library`, called "GB Library". Mod Menu hides library mods unless the player turns on its "Show libraries" setting, and then shows one "GB Library" entry that lists every module inside it. The parent is not a real mod: Mod Menu makes one from the details the modules give. A module cannot name a real mod such as HeistCraft as its parent, since several mods can nest the same module and Fabric loads only one copy.
 

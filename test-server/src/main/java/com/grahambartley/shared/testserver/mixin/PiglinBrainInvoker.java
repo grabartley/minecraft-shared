@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface PiglinBrainInvoker {
 
   @Invoker("isHoldingCrossbow")
-  static boolean grahambartleyTestServer$isHoldingCrossbow(final LivingEntity piglin) {
+  static boolean gbTestServer$isHoldingCrossbow(final LivingEntity piglin) {
     throw new AssertionError();
   }
 }

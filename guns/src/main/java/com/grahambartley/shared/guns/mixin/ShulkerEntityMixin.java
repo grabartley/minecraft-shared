@@ -17,7 +17,7 @@ abstract class ShulkerEntityMixin {
   @Definition(id = "PersistentProjectileEntity", type = PersistentProjectileEntity.class)
   @Expression("? instanceof PersistentProjectileEntity")
   @ModifyExpressionValue(method = "damage", at = @At("MIXINEXTRAS:EXPRESSION"))
-  private boolean grahambartleyGuns$bulletsLand(
+  private boolean gbGuns$bulletsLand(
       final boolean projectile, @Local(argsOnly = true) final DamageSource source) {
     return projectile && !BulletEntity.fired(source);
   }

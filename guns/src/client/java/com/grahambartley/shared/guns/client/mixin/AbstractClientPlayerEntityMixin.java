@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class AbstractClientPlayerEntityMixin {
 
   @Inject(method = "getFovMultiplier", at = @At("RETURN"), cancellable = true)
-  private void grahambartleyGuns$aim(final CallbackInfoReturnable<Float> info) {
+  private void gbGuns$aim(final CallbackInfoReturnable<Float> info) {
     final AbstractClientPlayerEntity player = (AbstractClientPlayerEntity) (Object) this;
     if (!player.isSneaking()) {
       return;

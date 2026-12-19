@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class ClientPlayerEntityMixin {
 
   @ModifyReturnValue(method = "shouldSlowDown", at = @At("RETURN"))
-  private boolean grahambartleyGore$crawlAtTheLimbCostPace(final boolean slow) {
+  private boolean gbGore$crawlAtTheLimbCostPace(final boolean slow) {
     return slow && !Crawling.crawls((ClientPlayerEntity) (Object) this);
   }
 }

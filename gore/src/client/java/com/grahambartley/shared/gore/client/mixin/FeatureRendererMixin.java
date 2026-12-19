@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.Mixin;
 abstract class FeatureRendererMixin {
 
   @WrapMethod(method = "renderModel")
-  private static <T extends LivingEntity> void grahambartleyGore$hideLostLimbsOnLayers(
+  private static <T extends LivingEntity> void gbGore$hideLostLimbsOnLayers(
       final EntityModel<T> model,
       final Identifier texture,
       final MatrixStack matrices,

@@ -8,14 +8,14 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface AnimalModelAccessor {
 
   @Accessor("headScaled")
-  boolean grahambartleyGore$headScaled();
+  boolean gbGore$headScaled();
 
   @Accessor("invertedChildHeadScale")
-  float grahambartleyGore$invertedChildHeadScale();
+  float gbGore$invertedChildHeadScale();
 
   @Accessor("invertedChildBodyScale")
-  float grahambartleyGore$invertedChildBodyScale();
+  float gbGore$invertedChildBodyScale();
 
   @Accessor("childBodyYOffset")
-  float grahambartleyGore$childBodyYOffset();
+  float gbGore$childBodyYOffset();
 }

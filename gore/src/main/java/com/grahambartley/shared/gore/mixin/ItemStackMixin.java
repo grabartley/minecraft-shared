@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class ItemStackMixin {
 
   @Inject(method = "useOnBlock", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGore$noHandToUseItOnABlock(
+  private void gbGore$noHandToUseItOnABlock(
       final ItemUsageContext context, final CallbackInfoReturnable<ActionResult> cir) {
     final PlayerEntity player = context.getPlayer();
     if (player != null && HandLimits.armless(player)) {
@@ -25,7 +25,7 @@ abstract class ItemStackMixin {
   }
 
   @Inject(method = "useOnEntity", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGore$noHandToUseItOnACreature(
+  private void gbGore$noHandToUseItOnACreature(
       final PlayerEntity user,
       final LivingEntity entity,
       final Hand hand,
