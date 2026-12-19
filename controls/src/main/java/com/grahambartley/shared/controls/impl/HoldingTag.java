@@ -14,6 +14,6 @@ public record HoldingTag(TagKey<Item> tag) implements Condition {
 
   @Override
   public boolean holds(final Situation situation) {
-    return situation.holding(tag);
+    return situation.holdingTag(tag);
   }
 }

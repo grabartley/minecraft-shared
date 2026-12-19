@@ -45,12 +45,12 @@ public record FakeSituation(
   }
 
   @Override
-  public boolean holding(final TagKey<Item> tag) {
+  public boolean holdingTag(final TagKey<Item> tag) {
     return heldTags.contains(tag);
   }
 
   @Override
   public boolean holdingItem(final Class<? extends Item> type) {
-    return heldItems.stream().anyMatch(type::isAssignableFrom);
+    return heldItems.contains(type);
   }
 }

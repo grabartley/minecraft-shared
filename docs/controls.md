@@ -33,8 +33,10 @@ The `guns` reload key registers through this module with `ReloadKey.register`, a
 | --- | --- |
 | `inWorld()` | The player is in a world and Minecraft sends keys to it: no screen is open, or only the pause screen with its menu hidden |
 | `screen(type)` | A screen of that class, or of a class that extends it, is open |
-| `holding(tag)` | The player holds an item in that tag in either hand, in the world or in a screen |
+| `holdingTag(tag)` | The player holds an item in that tag in either hand, in the world or in a screen |
 | `holdingItem(type)` | The player holds an item of that class, or of a class that extends it, in either hand |
+
+A binding that applies in several screens that share no class, such as Hardwired's talk key in its radio screens, uses `screen(Screen.class)`, which holds in any screen, or no conditions.
 
 A binding holds when all of its conditions hold. A binding with no conditions, such as every vanilla binding and any binding a mod registered without this module, holds whenever vanilla would let it. So a binding with `inWorld()` is more specific than a vanilla binding on the same key, and takes that key in the world.
 
@@ -59,6 +61,8 @@ Inside the module, `KeyChoice` and `Specificity` hold these rules with no Minecr
 
 ## Conflicts
 
-Only a real tie is a conflict: two bindings on one key that can both hold at once with neither more specific, such as two bindings with the same conditions, or `holding(swords)` and `holding(guns)` in the world. When a tie happens, the press goes to the binding Minecraft would have chosen. If Minecraft chose a binding that does not apply, the tied binding whose id sorts first gets it. Only that binding answers `matchesKey` and `matchesMouse`, so a screen and the world agree on which binding has the key.
+Only a real tie is a conflict: two bindings on one key that can both hold at once with neither more specific, such as two bindings with the same conditions, or `holdingTag(swords)` and `holdingTag(guns)` in the world. When a tie happens, the press goes to the binding Minecraft would have chosen. If Minecraft chose a binding that does not apply, the tied binding whose id sorts first gets it. Only that binding answers `matchesKey` and `matchesMouse`, so a screen and the world agree on which binding has the key.
+
+A binding with `inWorld()` beats a vanilla binding on the same key without a conflict, because it is more specific. So if a player moves a mod key with `inWorld()` onto W, walking forward stops in the world and the controls screen shows nothing in red.
 
 The controls screen marks only real ties in red. A pair that resolves by specificity, such as reload and the first power, and a pair that can never hold together, such as a world binding and a screen binding, are not marked.

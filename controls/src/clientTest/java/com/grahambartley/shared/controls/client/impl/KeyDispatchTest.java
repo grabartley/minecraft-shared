@@ -12,6 +12,7 @@ import com.grahambartley.shared.controls.client.Conditions;
 import com.grahambartley.shared.controls.impl.FakeSituation;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,16 +37,18 @@ class KeyDispatchTest {
   private final List<KeyBinding> bindings = new ArrayList<>();
   private final Map<KeyBinding, Set<Condition>> conditions = new HashMap<>();
   private final Map<InputUtil.Key, KeyBinding> vanillaPicks = new HashMap<>();
+  private final Set<InputUtil.Key> down = new HashSet<>();
   private final KeyDispatch dispatch =
       new KeyDispatch(
           situation::get,
           binding -> conditions.getOrDefault(binding, Set.of()),
           () -> bindings,
-          vanillaPicks::get);
+          vanillaPicks::get,
+          down::contains);
 
   private final KeyBinding firstPower = bind(GLFW.GLFW_KEY_R, Conditions.inWorld());
   private final KeyBinding reload =
-      bind(GLFW.GLFW_KEY_R, Conditions.inWorld(), Conditions.holding(FakeSituation.GUNS));
+      bind(GLFW.GLFW_KEY_R, Conditions.inWorld(), Conditions.holdingTag(FakeSituation.GUNS));
 
   @Test
   @DisplayName("two bindings on R: reload gets the press with a gun held")
@@ -90,6 +93,7 @@ class KeyDispatchTest {
   @DisplayName("after vanilla presses every binding on a held key, only the chosen one stays")
   void pressedStatesSettle() {
     situation.set(FakeSituation.worldHolding(FakeSituation.GUNS));
+    down.add(R);
     firstPower.setPressed(true);
     reload.setPressed(true);
     dispatch.afterPressedStatesUpdated();
@@ -97,6 +101,27 @@ class KeyDispatchTest {
     assertFalse(firstPower.isPressed());
     release(R);
     assertFalse(reload.isPressed());
+  }
+
+  @Test
+  @DisplayName("a binding left pressed on a key that is up, such as toggle sneak, is left alone")
+  void pressedStatesLeaveKeysThatAreUp() {
+    firstPower.setPressed(true);
+    dispatch.afterPressedStatesUpdated();
+    assertTrue(firstPower.isPressed());
+  }
+
+  @Test
+  @DisplayName("on a key where no binding has conditions, pressed states stay as vanilla set them")
+  void pressedStatesLeaveUnconditionedKeys() {
+    final KeyBinding one = bind(GLFW.GLFW_KEY_V);
+    final KeyBinding two = bind(GLFW.GLFW_KEY_V);
+    down.add(V);
+    one.setPressed(true);
+    two.setPressed(true);
+    dispatch.afterPressedStatesUpdated();
+    assertTrue(one.isPressed());
+    assertTrue(two.isPressed());
   }
 
   @Test

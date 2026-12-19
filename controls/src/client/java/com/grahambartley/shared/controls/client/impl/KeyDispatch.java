@@ -16,7 +16,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.jetbrains.annotations.Nullable;
@@ -28,23 +31,29 @@ public final class KeyDispatch {
           ClientSituation::now,
           BindingConditions::of,
           () -> KeyBindingAccessor.gbControls$keysById().values(),
-          key -> KeyBindingAccessor.gbControls$keyToBindings().get(key));
+          key -> KeyBindingAccessor.gbControls$keyToBindings().get(key),
+          key ->
+              InputUtil.isKeyPressed(
+                  MinecraftClient.getInstance().getWindow().getHandle(), key.getCode()));
 
   private final Supplier<Situation> situation;
   private final Function<KeyBinding, Set<Condition>> conditions;
   private final Supplier<Collection<KeyBinding>> bindings;
   private final Function<InputUtil.Key, KeyBinding> vanillaPicks;
+  private final Predicate<InputUtil.Key> keyDown;
   private final HeldKeys<InputUtil.Key, KeyBinding> held = new HeldKeys<>();
 
   KeyDispatch(
       final Supplier<Situation> situation,
       final Function<KeyBinding, Set<Condition>> conditions,
       final Supplier<Collection<KeyBinding>> bindings,
-      final Function<InputUtil.Key, KeyBinding> vanillaPicks) {
+      final Function<InputUtil.Key, KeyBinding> vanillaPicks,
+      final Predicate<InputUtil.Key> keyDown) {
     this.situation = situation;
     this.conditions = conditions;
     this.bindings = bindings;
     this.vanillaPicks = vanillaPicks;
+    this.keyDown = keyDown;
   }
 
   public static KeyDispatch client() {
@@ -93,7 +102,10 @@ public final class KeyDispatch {
   }
 
   private void settle(final InputUtil.Key key, final List<KeyBinding> onKey) {
-    if (onKey.stream().noneMatch(KeyBinding::isPressed)) {
+    if (onKey.stream().allMatch(binding -> conditions.apply(binding).isEmpty())) {
+      return;
+    }
+    if (!keyDown.test(key)) {
       held.release(key);
       return;
     }
@@ -119,6 +131,6 @@ public final class KeyDispatch {
   }
 
   private static InputUtil.Key boundKey(final KeyBinding binding) {
-    return InputUtil.fromTranslationKey(binding.getBoundKeyTranslationKey());
+    return KeyBindingHelper.getBoundKeyOf(binding);
   }
 }

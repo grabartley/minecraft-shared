@@ -10,7 +10,7 @@ public interface Situation {
 
   Optional<Class<?>> screen();
 
-  boolean holding(TagKey<Item> tag);
+  boolean holdingTag(TagKey<Item> tag);
 
   boolean holdingItem(Class<? extends Item> type);
 }

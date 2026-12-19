@@ -23,7 +23,7 @@ class ConditionsTest {
   void makes() {
     assertSame(InWorld.INSTANCE, Conditions.inWorld());
     assertEquals(new ScreenOpen(InventoryScreen.class), Conditions.screen(InventoryScreen.class));
-    assertEquals(new HoldingTag(FakeSituation.GUNS), Conditions.holding(FakeSituation.GUNS));
+    assertEquals(new HoldingTag(FakeSituation.GUNS), Conditions.holdingTag(FakeSituation.GUNS));
     assertEquals(new HoldingItem(SwordItem.class), Conditions.holdingItem(SwordItem.class));
   }
 
@@ -31,7 +31,7 @@ class ConditionsTest {
   @DisplayName("a missing screen class, tag or item class is refused")
   void refusesNull() {
     assertThrows(NullPointerException.class, () -> Conditions.screen(null));
-    assertThrows(NullPointerException.class, () -> Conditions.holding((TagKey<Item>) null));
+    assertThrows(NullPointerException.class, () -> Conditions.holdingTag((TagKey<Item>) null));
     assertThrows(NullPointerException.class, () -> Conditions.holdingItem(null));
   }
 }

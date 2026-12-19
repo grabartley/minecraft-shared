@@ -13,7 +13,8 @@ class HoldingTagTest {
   private static final HoldingTag GUN = new HoldingTag(FakeSituation.GUNS);
 
   @Test
-  @DisplayName("holds while an item in the tag is held, in the world or in a screen")
+  @DisplayName(
+      "holds when the situation says an item in its tag is held, in the world or in a screen")
   void holds() {
     assertTrue(GUN.holds(FakeSituation.worldHolding(FakeSituation.GUNS)));
     assertTrue(GUN.holds(FakeSituation.inScreenHolding(Object.class, FakeSituation.GUNS)));

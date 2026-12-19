@@ -2,4 +2,5 @@ description = 'Key bindings that share a key, where the binding whose conditions
 
 dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+	clientTestImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
 }

@@ -21,7 +21,7 @@ public final class Conditions {
     return new ScreenOpen(type);
   }
 
-  public static Condition holding(final TagKey<Item> tag) {
+  public static Condition holdingTag(final TagKey<Item> tag) {
     return new HoldingTag(tag);
   }
 
