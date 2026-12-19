@@ -3,8 +3,15 @@ package com.grahambartley.shared.gradle;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.diffplug.gradle.spotless.SpotlessTask;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.gradle.api.Project;
+import org.gradle.api.internal.project.ProjectInternal;
 import org.gradle.api.plugins.quality.CheckstyleExtension;
 import org.gradle.api.tasks.testing.Test;
 import org.gradle.testing.jacoco.plugins.JacocoPluginExtension;
@@ -32,6 +39,34 @@ class QualityConventionsTest {
 
     assertTrue(project.getTasks().getNames().contains("spotlessJavaCheck"));
     assertTrue(project.getTasks().getNames().contains("spotlessMiscCheck"));
+  }
+
+  @org.junit.jupiter.api.Test
+  void miscChecksGradleAndMarkdownFilesOutsideBuildAndRunFolders() throws IOException {
+    for (String file :
+        List.of(
+            "README.md",
+            "docs/guide.md",
+            "settings.gradle",
+            "build/notes.md",
+            "run/config/notes.md",
+            ".gradle/cache.gradle",
+            "sub/.gradle/cache.gradle",
+            ".claude/notes.md")) {
+      Path path = folder.resolve(file);
+      Files.createDirectories(path.getParent() == null ? folder : path.getParent());
+      Files.writeString(path, "text\n");
+    }
+    Project project = ModProjects.applied(folder);
+    ((ProjectInternal) project).evaluate();
+    SpotlessTask misc = project.getTasks().named("spotlessMisc", SpotlessTask.class).get();
+
+    Set<String> checked =
+        misc.getTarget().getFiles().stream()
+            .map(file -> project.relativePath(file).replace('\\', '/'))
+            .collect(Collectors.toSet());
+
+    assertEquals(Set.of("README.md", "docs/guide.md", "settings.gradle"), checked);
   }
 
   @org.junit.jupiter.api.Test
