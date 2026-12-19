@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -21,7 +22,7 @@ class AwarenessSyncTest {
   private static final WatcherRef EYE = new WatcherRef.EntityRef(2);
 
   private static WireEntry entry(final WatcherRef ref, final int value) {
-    return new WireEntry(CHANNEL, ref, value, AwarenessState.SUSPICIOUS);
+    return new WireEntry(CHANNEL, ref, BlockPos.ORIGIN, value, AwarenessState.SUSPICIOUS);
   }
 
   @ParameterizedTest

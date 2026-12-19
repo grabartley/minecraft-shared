@@ -5,6 +5,7 @@ import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Vec3d;
 
@@ -14,14 +15,16 @@ public final class WatcherResolver {
 
   private WatcherResolver() {}
 
-  public static Optional<WatcherRef> inRange(
+  public static Optional<PlacedWatcher> inRange(
       final Watcher watcher, final ServerPlayerEntity player) {
     final ServerWorld world = player.getServerWorld();
     return switch (watcher) {
       case Watcher.EntityWatcher entity -> {
         final Entity found = world.getEntity(entity.uuid());
         yield found != null && found.isAlive() && near(player, found.getPos())
-            ? Optional.of(new WatcherRef.EntityRef(found.getId()))
+            ? Optional.of(
+                new PlacedWatcher(
+                    new WatcherRef.EntityRef(found.getId()), BlockPos.ofFloored(found.getEyePos())))
             : Optional.empty();
       }
       case Watcher.BlockWatcher block ->
@@ -30,7 +33,7 @@ public final class WatcherResolver {
                       ChunkSectionPos.getSectionCoord(block.at().getX()),
                       ChunkSectionPos.getSectionCoord(block.at().getZ()))
                   && near(player, Vec3d.ofCenter(block.at()))
-              ? Optional.of(new WatcherRef.BlockRef(block.at()))
+              ? Optional.of(new PlacedWatcher(new WatcherRef.BlockRef(block.at()), block.at()))
               : Optional.empty();
     };
   }

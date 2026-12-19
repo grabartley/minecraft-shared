@@ -4,6 +4,7 @@ import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.api.Watcher;
 import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.grahambartley.shared.awareness.network.AwarenessPayload;
+import com.grahambartley.shared.awareness.network.AwarenessSync;
 import com.grahambartley.shared.awareness.network.WatcherRef;
 import com.grahambartley.shared.awareness.network.WireEntry;
 import com.grahambartley.shared.testserver.TestPlayers;
@@ -71,6 +72,7 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
                   new WireEntry(
                       channel.id(),
                       new WatcherRef.EntityRef(zombie.getId()),
+                      BlockPos.ofFloored(zombie.getEyePos()),
                       30,
                       AwarenessState.SUSPICIOUS)),
               "the guard as sent");
@@ -110,12 +112,26 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
     context.runAtTick(
         START + 37,
         () -> {
-          final List<Integer> everyOtherTick =
-              IntStream.rangeClosed(addedAt.getFirst(), addedAt.getLast() + 1)
-                  .filter(tick -> tick % 2 == 0)
-                  .boxed()
+          final int interval = AwarenessSync.INTERVAL_TICKS;
+          final List<Integer> gaps =
+              IntStream.range(1, sentAt.size())
+                  .mapToObj(index -> sentAt.get(index) - sentAt.get(index - 1))
                   .toList();
-          context.assertEquals(sentAt, everyOtherTick, "the ticks the guard was sent on");
+          context.assertEquals(
+              Set.copyOf(gaps), Set.of(interval), "the ticks between sends while it changes");
+          context.assertTrue(
+              sentAt.getFirst() - addedAt.getFirst() < interval,
+              "the first change is sent within one interval, sent at "
+                  + sentAt
+                  + " after adding at "
+                  + addedAt);
+          context.assertTrue(
+              sentAt.getLast() >= addedAt.getLast()
+                  && sentAt.getLast() - addedAt.getLast() < interval,
+              "the last change is sent within one interval and nothing after it, sent at "
+                  + sentAt
+                  + " after adding at "
+                  + addedAt);
           context.assertEquals(lastValue.get(), 12, "the last change reached the player");
           TestPlayers.finish(context, player);
         });
@@ -236,7 +252,11 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
               updates(received),
               List.of(
                   new WireEntry(
-                      channel.id(), new WatcherRef.BlockRef(eye), 100, AwarenessState.ALERTED)),
+                      channel.id(),
+                      new WatcherRef.BlockRef(eye),
+                      eye,
+                      100,
+                      AwarenessState.ALERTED)),
               "the block as sent");
           TestPlayers.finish(context, player);
         });

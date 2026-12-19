@@ -8,6 +8,7 @@ import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.grahambartley.shared.awareness.network.WatcherRef;
 import com.grahambartley.shared.awareness.network.WireEntry;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +18,7 @@ class TrackedWatcherTest {
   private static final WatcherRef GUARD = new WatcherRef.EntityRef(1);
 
   private static WireEntry entry(final int value, final AwarenessState state) {
-    return new WireEntry(CHANNEL, GUARD, value, state);
+    return new WireEntry(CHANNEL, GUARD, BlockPos.ORIGIN, value, state);
   }
 
   @Test
@@ -27,6 +28,14 @@ class TrackedWatcherTest {
     assertEquals(50, watcher.value());
     assertEquals(GUARD, watcher.ref());
     assertEquals(CHANNEL, watcher.channel());
+  }
+
+  @Test
+  void keepsTheEyeBlockOfTheLatestEntry() {
+    final TrackedWatcher watcher = new TrackedWatcher(entry(50, AwarenessState.SUSPICIOUS), 0);
+    final BlockPos moved = new BlockPos(5, 64, -3);
+    watcher.accept(new WireEntry(CHANNEL, GUARD, moved, 50, AwarenessState.SUSPICIOUS), 2);
+    assertEquals(moved, watcher.sentEyes());
   }
 
   @Test
@@ -57,12 +66,12 @@ class TrackedWatcherTest {
   }
 
   @Test
-  void comingBackAlertedPopsAgain() {
+  void comingBackStillAlertedWhileFadingKeepsItsPop() {
     final TrackedWatcher watcher = new TrackedWatcher(entry(100, AwarenessState.ALERTED), 0);
     watcher.remove(5);
     watcher.accept(entry(100, AwarenessState.ALERTED), 8);
     assertFalse(watcher.removed());
-    assertEquals(8, watcher.alertedAt());
+    assertEquals(0, watcher.alertedAt());
   }
 
   @Test

@@ -89,5 +89,6 @@ final class WedgeHud {
         Sprites.CHEVRON_HEIGHT);
     context.getMatrices().pop();
     context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    RenderSystem.disableBlend();
   }
 }

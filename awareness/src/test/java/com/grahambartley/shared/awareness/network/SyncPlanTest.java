@@ -19,7 +19,7 @@ class SyncPlanTest {
   private static final WatcherRef EYE = new WatcherRef.BlockRef(new BlockPos(4, 70, 4));
 
   private static WireEntry entry(final WatcherRef ref, final int value) {
-    return new WireEntry(CHANNEL, ref, value, AwarenessState.SUSPICIOUS);
+    return new WireEntry(CHANNEL, ref, BlockPos.ORIGIN, value, AwarenessState.SUSPICIOUS);
   }
 
   @Test
@@ -40,8 +40,17 @@ class SyncPlanTest {
   @Test
   void aStateChangeAtTheSameValueIsSent() {
     final Map<WatcherRef, WireEntry> sent = Map.of(GUARD, entry(GUARD, 30));
-    final WireEntry searching = new WireEntry(CHANNEL, GUARD, 30, AwarenessState.SEARCHING);
+    final WireEntry searching =
+        new WireEntry(CHANNEL, GUARD, BlockPos.ORIGIN, 30, AwarenessState.SEARCHING);
     assertEquals(List.of(searching), SyncPlan.between(sent, Map.of(GUARD, searching)).updates());
+  }
+
+  @Test
+  void aWatcherThatMovesToAnotherBlockIsSentAgain() {
+    final Map<WatcherRef, WireEntry> sent = Map.of(GUARD, entry(GUARD, 30));
+    final WireEntry moved =
+        new WireEntry(CHANNEL, GUARD, new BlockPos(1, 0, 0), 30, AwarenessState.SUSPICIOUS);
+    assertEquals(List.of(moved), SyncPlan.between(sent, Map.of(GUARD, moved)).updates());
   }
 
   @Test

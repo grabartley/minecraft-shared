@@ -1,8 +1,9 @@
 package com.grahambartley.shared.awareness.client.hud;
 
 import com.grahambartley.shared.awareness.Awareness;
-import com.grahambartley.shared.awareness.client.option.AwarenessOptions;
 import com.grahambartley.shared.awareness.client.track.ClientWatchers;
+import com.grahambartley.shared.awareness.option.AwarenessConfig;
+import com.grahambartley.shared.config.client.ClientConfigs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
@@ -24,8 +25,8 @@ public final class AwarenessHud {
         HudParts.of(
             client.options.hudHidden,
             client.getDebugHud().shouldShowDebugHud(),
-            AwarenessOptions.wedges(),
-            AwarenessOptions.markers());
+            ClientConfigs.value(AwarenessConfig.WEDGES),
+            ClientConfigs.value(AwarenessConfig.MARKERS));
     if (!parts.any()) {
       return;
     }

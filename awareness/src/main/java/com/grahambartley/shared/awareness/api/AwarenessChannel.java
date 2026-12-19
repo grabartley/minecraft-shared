@@ -4,6 +4,8 @@ import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.grahambartley.shared.awareness.level.Crossing;
 import com.grahambartley.shared.awareness.level.FallRule;
 import com.grahambartley.shared.awareness.level.PairTable;
+import com.grahambartley.shared.awareness.sight.SightBlocker;
+import com.grahambartley.shared.awareness.sight.SightLine;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Optional;
@@ -14,17 +16,21 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 
 public final class AwarenessChannel {
 
   private final Identifier id;
   private final Optional<TagKey<Block>> seeThrough;
+  private final SightBlocker blocker;
   private final Predicate<MinecraftServer> indicators;
   private final PairTable<Watcher> table;
 
   private AwarenessChannel(final Builder builder) {
     this.id = builder.id;
     this.seeThrough = Optional.ofNullable(builder.seeThrough);
+    this.blocker = builder.blocker;
     this.indicators = builder.indicators;
     this.table = new PairTable<>(builder.fall);
   }
@@ -37,8 +43,8 @@ public final class AwarenessChannel {
     return id;
   }
 
-  public Optional<TagKey<Block>> seeThrough() {
-    return seeThrough;
+  public boolean clearLine(final World world, final Vec3d from, final Vec3d to) {
+    return SightLine.clear(world, from, to, seeThrough) && !blocker.blocks(world, from, to);
   }
 
   public boolean indicatorsOn(final MinecraftServer server) {
@@ -110,6 +116,7 @@ public final class AwarenessChannel {
     private final Identifier id;
     private final FallRule fall;
     private TagKey<Block> seeThrough;
+    private SightBlocker blocker = SightBlocker.NONE;
     private Predicate<MinecraftServer> indicators = server -> true;
 
     private Builder(final Identifier id, final FallRule fall) {
@@ -119,6 +126,11 @@ public final class AwarenessChannel {
 
     public Builder seeThrough(final TagKey<Block> tag) {
       this.seeThrough = Objects.requireNonNull(tag, "tag");
+      return this;
+    }
+
+    public Builder blocksSight(final SightBlocker rule) {
+      this.blocker = Objects.requireNonNull(rule, "rule");
       return this;
     }
 

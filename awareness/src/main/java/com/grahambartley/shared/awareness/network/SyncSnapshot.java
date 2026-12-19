@@ -30,12 +30,17 @@ public final class SyncSnapshot {
                 resolver
                     .resolve(watcher, player)
                     .ifPresent(
-                        ref ->
+                        placed ->
                             snapshot
                                 .computeIfAbsent(player, unused -> new HashMap<>())
                                 .merge(
-                                    ref,
-                                    new WireEntry(source.channel(), ref, wireValue, state),
+                                    placed.ref(),
+                                    new WireEntry(
+                                        source.channel(),
+                                        placed.ref(),
+                                        placed.eyes(),
+                                        wireValue,
+                                        state),
                                     (held, next) -> next.outranks(held) ? next : held));
               },
               now);
@@ -47,6 +52,6 @@ public final class SyncSnapshot {
 
   @FunctionalInterface
   public interface Resolver {
-    Optional<WatcherRef> resolve(Watcher watcher, UUID player);
+    Optional<PlacedWatcher> resolve(Watcher watcher, UUID player);
   }
 }

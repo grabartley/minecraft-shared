@@ -14,10 +14,14 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
 
 public final class AwarenessFixtures implements ModInitializer {
 
@@ -57,6 +61,7 @@ public final class AwarenessFixtures implements ModInitializer {
     shown =
         AwarenessChannel.builder(Identifier.of(ConfigFixtures.MOD_ID, "watchers"), FALL)
             .seeThrough(SEE_THROUGH)
+            .blocksSight(AwarenessFixtures::webInTheWay)
             .register();
     hidden =
         AwarenessChannel.builder(Identifier.of(ConfigFixtures.MOD_ID, "hidden_watchers"), FALL)
@@ -72,6 +77,15 @@ public final class AwarenessFixtures implements ModInitializer {
         (channel, watcher, player) -> record(player, Crossing.HALF_WAY));
     AwarenessEvents.ALERTED.register(
         (channel, watcher, player) -> record(player, Crossing.ALERTED));
+  }
+
+  private static boolean webInTheWay(final World world, final Vec3d from, final Vec3d to) {
+    return BlockView.raycast(
+        from,
+        to,
+        world,
+        (view, pos) -> view.getBlockState(pos).isOf(Blocks.COBWEB) ? Boolean.TRUE : null,
+        view -> Boolean.FALSE);
   }
 
   private static void record(final ServerPlayerEntity player, final Crossing crossing) {

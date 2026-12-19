@@ -28,10 +28,16 @@ class AwarenessPayloadTest {
         new AwarenessPayload(
             List.of(new WatcherRef.EntityRef(3), new WatcherRef.BlockRef(new BlockPos(1, 2, 3))),
             List.of(
-                new WireEntry(CHANNEL, new WatcherRef.EntityRef(9), 72, AwarenessState.SEARCHING),
+                new WireEntry(
+                    CHANNEL,
+                    new WatcherRef.EntityRef(9),
+                    new BlockPos(4, -12, 7),
+                    72,
+                    AwarenessState.SEARCHING),
                 new WireEntry(
                     CHANNEL,
                     new WatcherRef.BlockRef(new BlockPos(-5, 60, 8)),
+                    new BlockPos(-5, 60, 8),
                     100,
                     AwarenessState.ALERTED)));
     final RegistryByteBuf buf = buffer();
@@ -66,7 +72,8 @@ class AwarenessPayloadTest {
   @Test
   void isBuiltFromAPlan() {
     final WireEntry entry =
-        new WireEntry(CHANNEL, new WatcherRef.EntityRef(1), 10, AwarenessState.SUSPICIOUS);
+        new WireEntry(
+            CHANNEL, new WatcherRef.EntityRef(1), BlockPos.ORIGIN, 10, AwarenessState.SUSPICIOUS);
     final WatcherRef gone = new WatcherRef.EntityRef(2);
     final AwarenessPayload payload =
         AwarenessPayload.of(new SyncPlan(List.of(gone), List.of(entry)));

@@ -22,10 +22,6 @@ public final class AwarenessClient implements ClientModInitializer {
   private static final AwarenessSoundPlayer SOUNDS = new AwarenessSoundPlayer();
   private static ClientWorld lastWorld;
 
-  public static ClientWatchers watchers() {
-    return WATCHERS;
-  }
-
   @Override
   public void onInitializeClient() {
     ClientPlayNetworking.registerGlobalReceiver(

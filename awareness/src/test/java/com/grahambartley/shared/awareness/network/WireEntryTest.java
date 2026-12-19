@@ -10,6 +10,7 @@ import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -23,7 +24,8 @@ class WireEntryTest {
   @ParameterizedTest
   @ValueSource(ints = {1, 50, 99, 100})
   void survivesTheWire(final int value) {
-    final WireEntry entry = new WireEntry(CHANNEL, GUARD, value, AwarenessState.SEARCHING);
+    final WireEntry entry =
+        new WireEntry(CHANNEL, GUARD, BlockPos.ORIGIN, value, AwarenessState.SEARCHING);
     final PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
     entry.write(buf);
     assertEquals(entry, WireEntry.read(buf));
@@ -35,14 +37,14 @@ class WireEntryTest {
   void refusesAValueOutsideOneToOneHundred(final int value) {
     assertThrows(
         IllegalArgumentException.class,
-        () -> new WireEntry(CHANNEL, GUARD, value, AwarenessState.SUSPICIOUS));
+        () -> new WireEntry(CHANNEL, GUARD, BlockPos.ORIGIN, value, AwarenessState.SUSPICIOUS));
   }
 
   @Test
   void refusesACalmEntry() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> new WireEntry(CHANNEL, GUARD, 5, AwarenessState.CALM));
+        () -> new WireEntry(CHANNEL, GUARD, BlockPos.ORIGIN, 5, AwarenessState.CALM));
   }
 
   @ParameterizedTest
@@ -51,6 +53,7 @@ class WireEntryTest {
     final PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
     buf.writeIdentifier(CHANNEL);
     GUARD.write(buf);
+    buf.writeBlockPos(BlockPos.ORIGIN);
     buf.writeByte(value);
     buf.writeByte(AwarenessState.ALERTED.ordinal());
     assertThrows(DecoderException.class, () -> WireEntry.read(buf));
@@ -62,6 +65,7 @@ class WireEntryTest {
     final PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
     buf.writeIdentifier(CHANNEL);
     GUARD.write(buf);
+    buf.writeBlockPos(BlockPos.ORIGIN);
     buf.writeByte(40);
     buf.writeByte(state);
     assertThrows(DecoderException.class, () -> WireEntry.read(buf));
@@ -69,8 +73,10 @@ class WireEntryTest {
 
   @Test
   void aHigherValueOutranks() {
-    final WireEntry high = new WireEntry(CHANNEL, GUARD, 60, AwarenessState.SEARCHING);
-    final WireEntry low = new WireEntry(CHANNEL, GUARD, 40, AwarenessState.SUSPICIOUS);
+    final WireEntry high =
+        new WireEntry(CHANNEL, GUARD, BlockPos.ORIGIN, 60, AwarenessState.SEARCHING);
+    final WireEntry low =
+        new WireEntry(CHANNEL, GUARD, BlockPos.ORIGIN, 40, AwarenessState.SUSPICIOUS);
     assertTrue(high.outranks(low));
     assertFalse(low.outranks(high));
   }
@@ -80,8 +86,9 @@ class WireEntryTest {
       value = AwarenessState.class,
       names = {"SUSPICIOUS", "SEARCHING"})
   void atTheSameValueTheLaterStateOutranks(final AwarenessState state) {
-    final WireEntry entry = new WireEntry(CHANNEL, GUARD, 40, state);
-    final WireEntry searching = new WireEntry(CHANNEL, GUARD, 40, AwarenessState.SEARCHING);
+    final WireEntry entry = new WireEntry(CHANNEL, GUARD, BlockPos.ORIGIN, 40, state);
+    final WireEntry searching =
+        new WireEntry(CHANNEL, GUARD, BlockPos.ORIGIN, 40, AwarenessState.SEARCHING);
     assertFalse(entry.outranks(searching));
     assertEquals(state == AwarenessState.SUSPICIOUS, searching.outranks(entry));
   }

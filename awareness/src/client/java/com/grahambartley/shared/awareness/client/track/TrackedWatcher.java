@@ -6,6 +6,7 @@ import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.grahambartley.shared.awareness.network.WatcherRef;
 import com.grahambartley.shared.awareness.network.WireEntry;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 public final class TrackedWatcher {
@@ -20,6 +21,7 @@ public final class TrackedWatcher {
   private EasedValue yaw;
   private Vec3d marker;
   private Vec3d eyes;
+  private BlockPos sentEyes;
   private boolean markerClear;
   private double distance;
 
@@ -30,10 +32,11 @@ public final class TrackedWatcher {
   }
 
   void accept(final WireEntry entry, final long now) {
-    if (entry.state() == AwarenessState.ALERTED && (state != AwarenessState.ALERTED || removed())) {
+    if (entry.state() == AwarenessState.ALERTED && state != AwarenessState.ALERTED) {
       alertedAt = now;
     }
     channel = entry.channel();
+    sentEyes = entry.eyes();
     value = entry.value();
     state = entry.state();
     removedAt = -1;
@@ -111,6 +114,10 @@ public final class TrackedWatcher {
 
   public Vec3d eyes() {
     return eyes;
+  }
+
+  public BlockPos sentEyes() {
+    return sentEyes;
   }
 
   public boolean markerClear() {

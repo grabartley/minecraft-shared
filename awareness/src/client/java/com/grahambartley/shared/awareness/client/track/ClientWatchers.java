@@ -72,7 +72,7 @@ public final class ClientWatchers {
     final EnumSet<Cue> cues = EnumSet.noneOf(Cue.class);
     final TrackedWatcher watcher = tracked.get(entry.watcher());
     final boolean fresh = watcher == null || watcher.removed();
-    final boolean wasAlerted = !fresh && watcher.state() == AwarenessState.ALERTED;
+    final boolean wasAlerted = watcher != null && watcher.state() == AwarenessState.ALERTED;
     if (watcher == null) {
       tracked.put(entry.watcher(), new TrackedWatcher(entry, now));
     } else {

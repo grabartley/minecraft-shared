@@ -1,6 +1,5 @@
 package com.grahambartley.shared.awareness.client.hud;
 
-import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.api.AwarenessChannels;
 import com.grahambartley.shared.awareness.client.look.MarkerLook;
 import com.grahambartley.shared.awareness.client.look.MarkerPlace;
@@ -30,19 +29,16 @@ public final class WatcherPlaces {
       final float now) {
     for (final TrackedWatcher watcher : watchers) {
       final Optional<Vec3d> marker = markerAt(world, watcher.ref(), 1.0F);
-      if (marker.isEmpty()) {
-        continue;
-      }
-      final Vec3d eyes = eyesAt(world, watcher.ref()).orElse(marker.get());
-      watcher.place(marker.get(), eyes, player.getPos().distanceTo(eyes));
+      final Vec3d eyes =
+          eyesAt(world, watcher.ref()).orElseGet(() -> Vec3d.ofCenter(watcher.sentEyes()));
+      watcher.place(marker.orElse(eyes), eyes, player.getPos().distanceTo(eyes));
       watcher.aimYaw(WedgeGeometry.worldYaw(eyes.x - camera.x, eyes.z - camera.z), now);
       watcher.markerClear(
-          watcher.distance() <= MarkerLook.RANGE
-              && SightLine.clear(
-                  world,
-                  camera,
-                  marker.get(),
-                  AwarenessChannels.byId(watcher.channel()).flatMap(AwarenessChannel::seeThrough)));
+          marker.isPresent()
+              && watcher.distance() <= MarkerLook.RANGE
+              && AwarenessChannels.byId(watcher.channel())
+                  .map(channel -> channel.clearLine(world, camera, marker.get()))
+                  .orElseGet(() -> SightLine.clear(world, camera, marker.get(), Optional.empty())));
     }
   }
 

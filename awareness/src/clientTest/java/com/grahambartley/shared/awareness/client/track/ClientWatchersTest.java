@@ -10,6 +10,7 @@ import com.grahambartley.shared.awareness.network.WatcherRef;
 import com.grahambartley.shared.awareness.network.WireEntry;
 import java.util.List;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -24,7 +25,8 @@ class ClientWatchersTest {
 
   private static AwarenessPayload update(
       final WatcherRef ref, final int value, final AwarenessState state) {
-    return new AwarenessPayload(List.of(), List.of(new WireEntry(CHANNEL, ref, value, state)));
+    return new AwarenessPayload(
+        List.of(), List.of(new WireEntry(CHANNEL, ref, BlockPos.ORIGIN, value, state)));
   }
 
   private static AwarenessPayload removal(final WatcherRef ref) {
@@ -115,11 +117,21 @@ class ClientWatchersTest {
   }
 
   @Test
+  void anAlertedWatcherBackWhileFadingDoesNotStingAgain() {
+    watchers.accept(update(GUARD, 100, AwarenessState.ALERTED));
+    watchers.accept(removal(GUARD));
+    tick(10);
+    assertEquals(List.of(), watchers.accept(update(GUARD, 100, AwarenessState.ALERTED)));
+  }
+
+  @Test
   void removalsInAPayloadComeBeforeItsUpdates() {
     watchers.accept(update(GUARD, 30, AwarenessState.SUSPICIOUS));
     watchers.accept(
         new AwarenessPayload(
-            List.of(GUARD), List.of(new WireEntry(CHANNEL, GUARD, 40, AwarenessState.SUSPICIOUS))));
+            List.of(GUARD),
+            List.of(
+                new WireEntry(CHANNEL, GUARD, BlockPos.ORIGIN, 40, AwarenessState.SUSPICIOUS))));
     assertFalse(watchers.all().iterator().next().removed());
   }
 

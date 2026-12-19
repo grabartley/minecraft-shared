@@ -1,5 +1,6 @@
 package com.grahambartley.shared.testserver.awareness;
 
+import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.sight.SightLine;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -21,6 +22,11 @@ public final class AwarenessSightGameTest implements FabricGameTest {
         context.getAbsolute(FROM),
         context.getAbsolute(TO),
         seeThroughGlass ? Optional.of(AwarenessFixtures.SEE_THROUGH) : Optional.empty());
+  }
+
+  private static boolean clearFor(final TestContext context, final AwarenessChannel channel) {
+    return channel.clearLine(
+        context.getWorld(), context.getAbsolute(FROM), context.getAbsolute(TO));
   }
 
   @GameTest(templateName = AwarenessKit.ARENA)
@@ -48,6 +54,26 @@ public final class AwarenessSightGameTest implements FabricGameTest {
   public void aBlockWithNoCollisionDoesNotStopSight(final TestContext context) {
     context.setBlockState(WALL, Blocks.TALL_GRASS);
     context.assertTrue(clear(context, false), "grass in the way");
+    context.complete();
+  }
+
+  @GameTest(templateName = AwarenessKit.ARENA)
+  public void aChannelSeesThroughItsOwnTag(final TestContext context) {
+    context.setBlockState(WALL, Blocks.GLASS);
+    context.assertTrue(
+        clearFor(context, AwarenessFixtures.shown()), "a channel that names the tag");
+    context.assertFalse(
+        clearFor(context, AwarenessFixtures.hidden()), "a channel that names no tag");
+    context.complete();
+  }
+
+  @GameTest(templateName = AwarenessKit.ARENA)
+  public void aChannelsOwnRuleStopsSightWithNoBlockInTheWay(final TestContext context) {
+    context.setBlockState(WALL, Blocks.COBWEB);
+    context.assertTrue(clear(context, false), "a cobweb has no collision shape");
+    context.assertFalse(
+        clearFor(context, AwarenessFixtures.shown()), "a channel whose rule a cobweb blocks");
+    context.assertTrue(clearFor(context, AwarenessFixtures.hidden()), "a channel with no rule");
     context.complete();
   }
 }

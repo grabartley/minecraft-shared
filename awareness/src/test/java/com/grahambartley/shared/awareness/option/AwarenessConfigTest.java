@@ -43,7 +43,7 @@ class AwarenessConfigTest {
 
   @Test
   void keepsItsFileInTheSharedModFolder() {
-    assertEquals("grahambartley_awareness/client.json", AwarenessConfig.SPEC.clientFile());
+    assertEquals("gb_awareness/client.json", AwarenessConfig.SPEC.clientFile());
   }
 
   @Test

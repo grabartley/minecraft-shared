@@ -3,9 +3,9 @@ package com.grahambartley.shared.awareness.sight;
 import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.ShapeContext;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
 public final class SightLine {
@@ -27,8 +27,15 @@ public final class SightLine {
               if (seeThrough.isPresent() && state.isIn(seeThrough.get())) {
                 return null;
               }
-              final VoxelShape shape = state.getCollisionShape(view, pos);
-              return shape.raycast(from, to, pos) != null ? Boolean.TRUE : null;
+              return view.raycastBlock(
+                          from,
+                          to,
+                          pos,
+                          state.getCameraCollisionShape(view, pos, ShapeContext.absent()),
+                          state)
+                      != null
+                  ? Boolean.TRUE
+                  : null;
             },
             view -> Boolean.FALSE);
     return !blocked;

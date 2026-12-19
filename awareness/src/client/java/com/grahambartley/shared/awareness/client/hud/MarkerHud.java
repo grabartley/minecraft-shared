@@ -52,6 +52,7 @@ final class MarkerHud {
                       now));
     }
     context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    RenderSystem.disableBlend();
   }
 
   private static void drawOne(
