@@ -1,0 +1,23 @@
+{
+  "config.grahambartley_test_server.title": "Shared Test Server",
+  "config.grahambartley_test_server.general.title": "General",
+  "config.grahambartley_test_server.general.description": "World settings that every setting kind is tested with.",
+  "config.grahambartley_test_server.general.enabled": "Enabled",
+  "config.grahambartley_test_server.general.enabled.description": "Turns the test feature on.",
+  "config.grahambartley_test_server.general.delay": "Delay",
+  "config.grahambartley_test_server.general.delay.description": "How long the test feature waits.",
+  "config.grahambartley_test_server.general.radius": "Radius",
+  "config.grahambartley_test_server.general.radius.description": "How far the test feature reaches.",
+  "config.grahambartley_test_server.general.chance": "Chance",
+  "config.grahambartley_test_server.general.chance.description": "How often the test feature happens.",
+  "config.grahambartley_test_server.general.access": "Access",
+  "config.grahambartley_test_server.general.access.description": "Who can use the test feature.",
+  "config.grahambartley_test_server.general.access.owner_only": "Owner only",
+  "config.grahambartley_test_server.general.access.everyone": "Everyone",
+  "config.grahambartley_test_server.general.items": "Items",
+  "config.grahambartley_test_server.general.items.description": "Items the test feature works with.",
+  "config.grahambartley_test_server.visuals.title": "Visuals",
+  "config.grahambartley_test_server.visuals.description": "Your own settings, kept on your machine.",
+  "config.grahambartley_test_server.visuals.particles": "Particles",
+  "config.grahambartley_test_server.visuals.particles.description": "Shows particles for the test feature."
+}

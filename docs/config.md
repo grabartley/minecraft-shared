@@ -1,0 +1,197 @@
+# Config
+
+The `config` module (mod id `grahambartley_config`) gives every mod the same settings system. A mod declares its settings once, in sections. From that one spec the module makes the JSON files, the operator commands, the sync to players and the config screen, and checks every edit with the same rules wherever it comes from.
+
+The test server's `ConfigFixtures` is a worked example. It declares a world section with every kind of setting and a client section, and `ConfigGameTest` proves its commands, screen edits and sync on a running server.
+
+## Adding Config To A Mod
+
+1. Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says, including the version range in `depends`.
+2. Declare the mod's settings in a [spec](#declaring-settings) and register it in the mod's main entrypoint with `ConfigRegistry.register(SPEC)`. Register it in `onInitialize`, so the spec is known before any world's save is opened and its file loads then.
+3. Add the [lang keys](#lang-keys) for every section and setting, and a unit test that runs `ConfigLangCheck` over them.
+4. Read values where the mod needs them, as [Reading Values](#reading-values) says.
+5. Add the [Mod Menu entry](#mod-menu).
+6. A mod that already had settings keeps its file, keys and commands with the [overrides](#keeping-an-old-mods-names).
+
+## Declaring Settings
+
+A setting is a handle declared as a constant. Sections group them, and the spec puts the sections together:
+
+```java
+public static final Setting<Boolean> ENABLED = Setting.bool("enabled", true);
+public static final Setting<Integer> DELAY =
+	Setting.integer("delay", 40, 1, 600).unit(SettingUnit.TICKS);
+public static final Setting<Double> CHANCE =
+	Setting.decimal("chance", 90.0, 0.0, 100.0, 0.5).unit(SettingUnit.PERCENT);
+public static final Setting<Access> ACCESS = Setting.choice("access", Access.OWNER_ONLY);
+public static final Setting<List<Identifier>> ITEMS =
+	Setting.identifierList("items", RegistryKeys.ITEM, List.of(Identifier.ofVanilla("torch")));
+public static final Setting<Boolean> PARTICLES = Setting.bool("particles", true);
+
+public static final ConfigSpec SPEC =
+	ConfigSpec.builder("mymod")
+		.section("general", ENABLED, DELAY, CHANCE, ACCESS, ITEMS)
+		.clientSection("visuals", PARTICLES)
+		.build();
+```
+
+`section` makes a world section: its settings belong to the world, sync to players and only operators change them. `clientSection` makes a client section: each player keeps their own copy on their machine.
+
+A setting's id is `section.key`, for example `general.delay`. That one name is the JSON key, the command path, the lang key stem and the id sent over the network.
+
+### Kinds
+
+| Kind | Values | Control on the screen |
+| --- | --- | --- |
+| `bool` | `true` or `false` | An ON/OFF button |
+| `integer` | Whole numbers from `min` to `max` | A slider when the range has at most 100 steps, otherwise a digits-only text field |
+| `decimal` | Numbers from `min` to `max` in multiples of `step` | The same as `integer`, counting steps |
+| `choice` | The constants of an enum | A button that cycles through the options in player words |
+| `identifierList` | Up to 4096 ids from one registry. Ids the registry does not have, such as those from a mod that is not loaded, are kept. | A button that shows how many are chosen and opens a list with one ON/OFF row per id |
+
+A default outside its range or off its step is refused when the setting is declared.
+
+### Options On A Setting
+
+| Option | What it does |
+| --- | --- |
+| `unit(SettingUnit)` | Adds a unit to the hint line and the shown value: ticks, seconds, minutes, blocks, chunks, hearts, items, times or percent. A percent setting holds 0 to 100, not 0 to 1. |
+| `restartRequired()` | Says the change takes effect after a restart, in the tooltip and after a command sets it. |
+| `rule(predicate, reasonKey)` | A check over more than one setting, for example a minimum below a maximum. An edit that breaks it is refused with the lang line `reasonKey`. |
+| `moved(oldSection, oldKey)` | Reads the old key when the new one is missing from the file. The next save drops the old key. |
+| `hidden()` | Kept in the file and the commands, but not shown on the screen or in `status`. |
+| `onChange(listener)` | Runs after an edit changes the value: on the server for a world setting, on the player's machine for a client setting. |
+| `customRow()` | Marks the rare setting the standard controls cannot show. The mod's client code then registers a widget for it with `CustomRows.register(setting, factory)`. |
+| `jsonKey(key)`, `langKey(key)` | Keep an old mod's names. See [Keeping An Old Mod's Names](#keeping-an-old-mods-names). |
+
+## Files
+
+World settings live in `<world>/<modid>/server-config.json`. Client settings live in `config/<modid>/client.json`. By default the JSON is nested by section, then key:
+
+```json
+{
+	"schemaVersion": 1,
+	"general": {
+		"enabled": true,
+		"delay": 40
+	}
+}
+```
+
+- World settings load each time a world's save is opened, before the server starts, so code that runs while data packs, registries and biome changes load already sees them. Client settings load when the client starts.
+- Saves are atomic: the module writes a temporary file and moves it over the real one.
+- A missing file is written with the defaults.
+- A file that does not parse, or whose root is not an object, is kept as `<name>.broken.<timestamp>.json`, and the defaults load with a warning.
+- A key with the wrong JSON type loads that setting's default, with a warning that names it. A boolean must be a JSON boolean.
+- A number out of range is clamped on load, and a decimal off its step is snapped to the nearest step, with a warning. A bad file never stops a world from loading.
+- A file with a newer `schemaVersion` than the mod knows loads the defaults and is never overwritten, so an older mod cannot destroy a newer mod's settings. Edits are refused until the mod is updated.
+- A section's `jsonKey` can change where its settings sit. An empty key puts them at the top of the file, and a dotted key such as `explosive.gunpowder` nests them deeper. Sections can share a key as long as no two settings land on the same path.
+- Unknown keys are dropped on the next save, with a warning that names each one.
+- A file the module had to fix on load is saved again straight away.
+
+## Who Can Edit
+
+One rule decides who can change world settings, for the screen and the commands alike.
+
+- An operator at level 2 or above can edit on the screen and with commands.
+- In singleplayer, the world's owner can edit on the screen even with cheats off, like vanilla's difficulty button. LAN guests never can.
+- Commands that change settings always need operator level 2, in singleplayer too.
+- The server checks every edit again. The screen's read-only look is only a courtesy.
+
+## Commands
+
+Each spec with world settings gets a command tree under its command root, which is the mod id unless the mod sets another:
+
+| Command | Who | What it does |
+| --- | --- | --- |
+| `/<root>` or `/<root> help` | Anyone | Lists the commands the caller can run |
+| `/<root> status` | Anyone | Lists every visible world setting and its value |
+| `/<root> <section> <key>` | Anyone | Shows one setting, its range and its default |
+| `/<root> <section> <key> <value>` | Operators | Sets a setting |
+| `/<root> reset <section> [key]` | Operators | Resets a section, or one setting, to the defaults |
+
+Set and reset are hidden from players who cannot run them. A choice takes the option's name, and suggests them. An id list takes ids separated by commas or spaces, or `none` for an empty list.
+
+A value out of range, off its step or against a rule is refused with the same reason the screen shows. It is never clamped. Every change is announced to the other operators online as "Changed <mod> settings: <setting> to <value>".
+
+Client settings get their own command root, `/<root>client` by default, that runs on the client and never touches the server.
+
+## Sync
+
+- When a player joins, the server sends every world setting. After that it sends only the settings that changed.
+- The client keeps its own copy of the synced values and clears it on disconnect. It never writes the server's copy, because both share one JVM in singleplayer.
+- A screen edit sends only the settings the player changed. The server checks who sent it, applies the whole batch at once so the order of dependent edits does not matter, saves, syncs, and answers accepted or refused with a reason.
+- An edit that does not decode, holds a number that is not finite, or names an unknown setting is refused whole. Every refused sender is sent the current values again.
+- Sizes are capped before they are read.
+
+## Reading Values
+
+| Where | Call |
+| --- | --- |
+| A world setting, on the server | `WorldConfigs.value(SETTING)` |
+| A world setting, on the client | `SyncedConfigs.value(SETTING)`, the values the server last sent |
+| A client setting, on the client | `ClientConfigs.value(SETTING)` |
+
+Before the client has heard from a server, `SyncedConfigs` gives the defaults.
+
+## The Screen
+
+`ConfigScreen.create(SPEC, parent)` opens the mod's config screen. It is the same screen for every mod.
+
+- Client sections come first, because they are always there and always editable. World sections follow, in the spec's order.
+- Each section has a heading and a one-line description.
+- Opened with no world loaded, the world sections are hidden, and one grey line says world settings show when you are in a world.
+- Opened by a player who cannot edit, world settings show in vanilla's disabled look with their values still readable, and one line under the heading says why.
+- Each row has the label on the left and a 100 x 20 control on the right. Under the label, a grey hint line gives the range, unit and default, such as "1 to 600 ticks, default 40". A choice's hint names only its default. The description follows, wrapped to at most two lines.
+- Hovering a row shows its full description in a tooltip. A setting that needs a restart says so there.
+- Reset puts every editable setting back to its default in the draft. Nothing is saved until Done. Cancel and Escape throw the draft away.
+- A value the screen refuses turns that row's label red and shows the reason above the footer, and Done stays disabled until it is fixed. A refusal from the server does the same and keeps the screen open.
+- The open screen follows live changes from the server to rows the player has not edited.
+- It uses white labels, grey hints, red for problems and vanilla's chrome, with no colours of its own. It fits at GUI scale 1 to 4 on screens from 240 to 1080 pixels high.
+
+## Mod Menu
+
+The module has no Mod Menu class. Each mod keeps one small entry class that returns the shared screen:
+
+```java
+public final class MyModMenu implements ModMenuApi {
+
+	@Override
+	public ConfigScreenFactory<?> getModConfigScreenFactory() {
+		return parent -> ConfigScreen.create(MyModConfig.SPEC, parent);
+	}
+}
+```
+
+Mod Menu is compile-only. It is never nested in the jar and never in `depends`, so the built jar holds no `com/terraformersmc` classes. Do not add Mod Menu's `library` badge.
+
+## Lang Keys
+
+Each spec needs these keys, under `config.<modid>` unless the mod sets another prefix with `langPrefix`:
+
+| Key | What it is |
+| --- | --- |
+| `config.<modid>.title` | The mod's name on the screen and in messages |
+| `config.<modid>.<section>.title` | A section heading |
+| `config.<modid>.<section>.description` | The line under a section heading |
+| `config.<modid>.<section>.<key>` | A setting's label |
+| `config.<modid>.<section>.<key>.description` | A setting's description |
+| `config.<modid>.<section>.<key>.<option>` | Each option of a choice, in lower case |
+
+The shared wording, such as hint lines, footer buttons, reasons and the no-world line, lives once in the module's own lang files, in 7 languages. A mod rewords any of it by adding the same keys to its own `assets/grahambartley_config/lang/` files.
+
+`ConfigLangCheck.missing(SPEC, keys)` lists every key the spec needs that `keys` does not hold. Each mod runs it in a unit test over its own lang file, so a new setting cannot ship without its label and description.
+
+## Keeping An Old Mod's Names
+
+A mod that already has settings keeps its file, keys and commands, so players lose nothing when it moves onto the module:
+
+| Builder or setting call | What it keeps |
+| --- | --- |
+| `worldFile(path)`, `clientFile(path)` | The old file paths, relative to the world folder and the config folder |
+| `commandRoot(root, aliases...)`, `clientCommandRoot(root)` | The old command names |
+| `langPrefix(prefix)`, and `langKey` on a section or setting | The old lang keys |
+| `jsonKey` on a section or setting | The old JSON layout, including settings at the top of the file or nested deeper (see [Files](#files)) |
+| `legacyReader(reader)` | Turns a file at the same path with no `schemaVersion`, or an older one, into the current layout. It gets the whole old file, version included. |
+| `legacyWorldFile(path, reader)`, `legacyClientFile(path, reader)` | Reads an old file at another path when the new file does not exist yet |
+| `schemaVersion(version)` | Raises the file's schema version when the layout changes |

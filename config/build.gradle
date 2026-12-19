@@ -1,1 +1,5 @@
-description = 'The per-world server config and its operator commands.'
+description = 'Settings in sections, their JSON files, operator commands, sync to players and one config screen.'
+
+dependencies {
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}

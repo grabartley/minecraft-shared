@@ -1,0 +1,108 @@
+package com.grahambartley.shared.config.file;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.grahambartley.shared.config.TestSpecs;
+import com.grahambartley.shared.config.TestSpecs.Mode;
+import com.grahambartley.shared.config.spec.ConfigSection;
+import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.Setting;
+import com.grahambartley.shared.config.value.ConfigValues;
+import java.util.List;
+import net.minecraft.util.Identifier;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class ConfigReaderTest {
+
+  private final TestSpecs specs = new TestSpecs();
+
+  private static JsonObject json(final String text) {
+    return JsonParser.parseString(text).getAsJsonObject();
+  }
+
+  @Test
+  @DisplayName("every kind is read from its section and key")
+  void readsEveryKind() {
+    final ConfigReader reader = new ConfigReader(specs.spec.worldSections());
+    final ConfigValues values =
+        reader.read(
+            json(
+                "{\"general\": {\"enabled\": false, \"delay\": 5, \"low\": 1, \"high\": 9,"
+                    + " \"chance\": 50, \"mode\": \"everyone\", \"items\": [\"stone\"],"
+                    + " \"secret\": true}, \"world\": {\"radius\": 4}}"));
+    assertEquals(false, values.get(specs.enabled));
+    assertEquals(5, values.get(specs.delay));
+    assertEquals(50.0, values.get(specs.chance));
+    assertEquals(Mode.EVERYONE, values.get(specs.mode));
+    assertEquals(List.of(Identifier.ofVanilla("stone")), values.get(specs.items));
+    assertEquals(true, values.get(specs.secret));
+    assertEquals(4, values.get(specs.radius));
+    assertFalse(reader.changed());
+    assertTrue(reader.warnings().isEmpty());
+  }
+
+  @Test
+  @DisplayName("a missing key takes its default and marks the file for a rewrite without a warning")
+  void missingKey() {
+    final ConfigReader reader = new ConfigReader(specs.spec.worldSections());
+    assertEquals(40, reader.read(json("{}")).get(specs.delay));
+    assertTrue(reader.changed());
+    assertTrue(reader.warnings().isEmpty());
+  }
+
+  @Test
+  @DisplayName("a decimal off its step is snapped and logged")
+  void snapsDecimal() {
+    final ConfigReader reader = new ConfigReader(specs.spec.worldSections());
+    assertEquals(50.5, reader.read(json("{\"general\": {\"chance\": 50.4}}")).get(specs.chance));
+    assertTrue(reader.warnings().stream().anyMatch(w -> w.contains("general.chance")));
+  }
+
+  @Test
+  @DisplayName("the old key of a moved setting is dropped without a warning")
+  void movedKeyIsQuiet() {
+    final Setting<Integer> radius = Setting.integer("radius", 16, 1, 64).moved("old", "range");
+    final ConfigSpec spec = ConfigSpec.builder("m").section("area", radius).build();
+    final ConfigReader reader = new ConfigReader(spec.worldSections());
+    reader.read(json("{\"old\": {\"range\": 30}, \"area\": {\"radius\": 20}}"));
+    assertTrue(reader.changed());
+    assertTrue(reader.warnings().isEmpty());
+  }
+
+  @Test
+  @DisplayName("a section that is not an object is dropped as unknown")
+  void sectionNotObject() {
+    final ConfigReader reader = new ConfigReader(specs.spec.worldSections());
+    reader.read(json("{\"general\": 5}"));
+    assertEquals(List.of("Dropped unknown key 'general'"), reader.warnings());
+  }
+
+  @Test
+  @DisplayName("unknown keys inside a nested path are dropped with their full path")
+  void nestedUnknown() {
+    final Setting<Integer> deep = Setting.integer("delayTicks", 10, 1, 99);
+    final ConfigSpec spec =
+        ConfigSpec.builder("nested")
+            .add(ConfigSection.world("gunpowder", deep).jsonKey("explosive.gunpowder"))
+            .build();
+    final ConfigReader reader = new ConfigReader(spec.worldSections());
+    final ConfigValues values =
+        reader.read(
+            json(
+                "{\"explosive\": {\"gunpowder\": {\"delayTicks\": 7, \"power\": 2},"
+                    + " \"tnt\": {}}, \"loose\": 1}"));
+    assertEquals(7, values.get(deep));
+    assertTrue(reader.changed());
+    assertEquals(
+        List.of(
+            "Dropped unknown key 'explosive.gunpowder.power'",
+            "Dropped unknown key 'explosive.tnt'",
+            "Dropped unknown key 'loose'"),
+        reader.warnings());
+  }
+}

@@ -32,7 +32,7 @@ loom {
 		client {
 			client()
 			name 'Client'
-			runDir 'build/client'
+			runDir '../run'
 		}
 		serverSmoke {
 			server()

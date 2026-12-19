@@ -8,7 +8,7 @@ Shared code and build tooling for the Fabric mods Dogs Unleashed, Hardwired, Hei
 | --- | --- | --- |
 | `guns` | Runtime | Gun shots, falloff, spread, recoil, aiming, ammo and wear on the item, reloading, jams, cleaning, mod slots and the gun data format. See [docs/guns.md](docs/guns.md) |
 | `gore` | Runtime | Body state, hit zones, lost limbs, bleeding, wounds, crawling, blood, the gore level option and the body data formats. See [docs/gore.md](docs/gore.md) |
-| `config` | Runtime | The per-world server config and its operator commands |
+| `config` | Runtime | Settings in sections, their JSON files, operator commands, sync to players and one config screen. See [docs/config.md](docs/config.md) |
 | `common` | Plain Java | Code with no Minecraft classes: rules, maths and data formats, built the same for every Minecraft line |
 | `gradle-plugin` | Build | The Gradle plugin every mod builds with, including the no-comments check, and the reusable mod CI and release workflows. See [docs/releasing.md](docs/releasing.md#building-a-mod-with-the-plugin) |
 | `structures-tool` | Build | The structure template tools a mod uses to write its structure files at build time: NBT, JSON, templates, jigsaws and the write and check runs. See [docs/structures-tool.md](docs/structures-tool.md) |

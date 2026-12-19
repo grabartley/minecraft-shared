@@ -134,6 +134,36 @@ configure(runtimeModules.collect { project(":${it}") } + project(':test-server')
 	}
 }
 
+configure(subprojects.findAll { it.file('src/clientTest').directory }) {
+	sourceSets {
+		clientTest {
+			compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output + sourceSets.test.output
+			runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output + sourceSets.test.output
+		}
+	}
+
+	dependencies {
+		clientTestImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+		clientTestRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	}
+
+	def clientTest = tasks.register('clientTest', Test) {
+		group = 'verification'
+		description = 'Runs the client side unit tests.'
+		useJUnitPlatform()
+		testClassesDirs = sourceSets.clientTest.output.classesDirs
+		classpath = sourceSets.clientTest.runtimeClasspath
+		testLogging {
+			events 'passed', 'skipped', 'failed'
+			exceptionFormat = 'full'
+		}
+	}
+
+	tasks.named('check') {
+		dependsOn clientTest
+	}
+}
+
 def publishedModules = subprojects.findAll { it.name != 'test-server' }
 def releaseRepository = providers.gradleProperty('releaseRepository')
 	.map { file(it) }

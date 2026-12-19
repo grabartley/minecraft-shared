@@ -1,0 +1,152 @@
+package com.grahambartley.shared.config.client.screen;
+
+import com.grahambartley.shared.config.spec.ChoiceKind;
+import com.grahambartley.shared.config.spec.DecimalKind;
+import com.grahambartley.shared.config.spec.IdentifierListKind;
+import com.grahambartley.shared.config.spec.IntegerKind;
+import com.grahambartley.shared.config.spec.Setting;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.regex.Pattern;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.gui.widget.CyclingButtonWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.util.Identifier;
+
+public final class SettingControls {
+
+  private static final Pattern WHOLE = Pattern.compile("-?[0-9]*");
+  private static final Pattern WHOLE_POSITIVE = Pattern.compile("[0-9]*");
+  private static final Pattern DECIMAL = Pattern.compile("-?[0-9]*\\.?[0-9]*");
+  private static final Pattern DECIMAL_POSITIVE = Pattern.compile("[0-9]*\\.?[0-9]*");
+  private static final int MAX_FIELD_LENGTH = 24;
+
+  private final TextRenderer font;
+  private final ConfigDraft draft;
+  private final Runnable edited;
+  private final Consumer<Setting<List<Identifier>>> openList;
+
+  public SettingControls(
+      final TextRenderer font,
+      final ConfigDraft draft,
+      final Runnable edited,
+      final Consumer<Setting<List<Identifier>>> openList) {
+    this.font = font;
+    this.draft = draft;
+    this.edited = edited;
+    this.openList = openList;
+  }
+
+  public ClickableWidget create(final Setting<?> setting) {
+    final ClickableWidget widget = build(setting);
+    widget.active = draft.editable(setting);
+    return widget;
+  }
+
+  @SuppressWarnings("unchecked")
+  private ClickableWidget build(final Setting<?> setting) {
+    return switch (ControlChoice.of(setting.kind())) {
+      case TOGGLE -> toggle((Setting<Boolean>) setting);
+      case CYCLE -> cycle((Setting<Enum<?>>) setting);
+      case SLIDER -> slider(setting);
+      case FIELD -> field(setting);
+      case LIST -> list((Setting<List<Identifier>>) setting);
+    };
+  }
+
+  private ClickableWidget toggle(final Setting<Boolean> setting) {
+    return CyclingButtonWidget.onOffBuilder(draft.get(setting))
+        .omitKeyText()
+        .build(
+            0,
+            0,
+            ConfigLayout.CONTROL_WIDTH,
+            ConfigLayout.CONTROL_HEIGHT,
+            setting.label(),
+            (button, value) -> change(setting, value));
+  }
+
+  private ClickableWidget cycle(final Setting<Enum<?>> setting) {
+    final ChoiceKind<?> kind = (ChoiceKind<?>) setting.kind();
+    final List<Enum<?>> values = List.copyOf(kind.values());
+    return CyclingButtonWidget.<Enum<?>>builder(setting::shown)
+        .values(values)
+        .initially(draft.get(setting))
+        .omitKeyText()
+        .build(
+            0,
+            0,
+            ConfigLayout.CONTROL_WIDTH,
+            ConfigLayout.CONTROL_HEIGHT,
+            setting.label(),
+            (button, value) -> change(setting, value));
+  }
+
+  @SuppressWarnings("unchecked")
+  private ClickableWidget slider(final Setting<?> setting) {
+    if (setting.kind() instanceof IntegerKind integer) {
+      final Setting<Integer> whole = (Setting<Integer>) setting;
+      return new SettingSlider(
+          (int) integer.steps(),
+          draft.get(whole) - integer.min(),
+          step -> whole.shown(integer.min() + step),
+          step -> change(whole, integer.min() + step));
+    }
+    final DecimalKind decimal = (DecimalKind) setting.kind();
+    final Setting<Double> fraction = (Setting<Double>) setting;
+    return new SettingSlider(
+        (int) decimal.steps(),
+        decimal.stepOf(draft.get(fraction)),
+        step -> fraction.shown(decimal.atStep(step)),
+        step -> change(fraction, decimal.atStep(step)));
+  }
+
+  private ClickableWidget field(final Setting<?> setting) {
+    final TextFieldWidget field =
+        new TextFieldWidget(
+            font, 0, 0, ConfigLayout.CONTROL_WIDTH, ConfigLayout.CONTROL_HEIGHT, setting.label());
+    field.setMaxLength(MAX_FIELD_LENGTH);
+    field.setText(draft.typed(setting).orElseGet(() -> text(setting)));
+    field.setTextPredicate(allowed(setting));
+    field.setChangedListener(
+        text -> {
+          draft.type(setting, text);
+          edited.run();
+        });
+    return field;
+  }
+
+  private ClickableWidget list(final Setting<List<Identifier>> setting) {
+    return ButtonWidget.builder(
+            IdentifierListKind.chosen(draft.get(setting).size()),
+            button -> openList.accept(setting))
+        .dimensions(0, 0, ConfigLayout.CONTROL_WIDTH, ConfigLayout.CONTROL_HEIGHT)
+        .build();
+  }
+
+  static Predicate<String> allowed(final Setting<?> setting) {
+    final Pattern pattern =
+        switch (setting.kind()) {
+          case IntegerKind integer -> integer.min() < 0 ? WHOLE : WHOLE_POSITIVE;
+          case DecimalKind decimal -> decimal.min() < 0 ? DECIMAL : DECIMAL_POSITIVE;
+          default -> throw new IllegalArgumentException("No text field for " + setting.id());
+        };
+    return text -> pattern.matcher(text).matches();
+  }
+
+  private static <T> String text(final Setting<T> setting, final ConfigDraft draft) {
+    return setting.kind().text(draft.get(setting));
+  }
+
+  private String text(final Setting<?> setting) {
+    return text(setting, draft);
+  }
+
+  private <T> void change(final Setting<T> setting, final T value) {
+    draft.set(setting, value);
+    edited.run();
+  }
+}

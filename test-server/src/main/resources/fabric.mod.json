@@ -13,10 +13,12 @@
   "entrypoints": {
     "main": [
       "com.grahambartley.shared.testserver.guns.GunFixtures",
-      "com.grahambartley.shared.testserver.gore.GoreFixtures"
+      "com.grahambartley.shared.testserver.gore.GoreFixtures",
+      "com.grahambartley.shared.testserver.config.ConfigFixtures"
     ],
     "fabric-gametest": [
       "com.grahambartley.shared.testserver.RuntimeModulesGameTest",
+      "com.grahambartley.shared.testserver.config.ConfigGameTest",
       "com.grahambartley.shared.testserver.guns.WheellockGameTest",
       "com.grahambartley.shared.testserver.guns.MusketoonGameTest",
       "com.grahambartley.shared.testserver.guns.ServicePistolGameTest",
@@ -47,6 +49,7 @@
     "java": ">=21",
     "fabric-api": ">=${fabricVersion}",
     "grahambartley_guns": "*",
-    "grahambartley_gore": "*"
+    "grahambartley_gore": "*",
+    "grahambartley_config": "*"
   }
 }
