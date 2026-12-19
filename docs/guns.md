@@ -17,7 +17,7 @@ KeyBinding reload = ReloadKey.register(
 	new KeyBinding("key.heistcraft.reload", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.category.heistcraft"));
 ```
 
-`ReloadKey.register` registers the key through `controls` with the conditions `inWorld()` and `holding(c:tools/guns)`. So with a gun held, reload gets the key over a binding on the same key that only needs the world, such as Nightborn's first power on R, and without a gun that binding gets it. `ReloadKey.watch`, which took a key the mod had registered itself with no conditions, still works and is deprecated.
+`ReloadKey.register` registers the key through `controls` with the conditions `inWorld()` and `holdingItem(GunItem.class)`, the same check the key makes before it asks the server to reload. So with a gun held, reload gets the key over a binding on the same key that only needs the world, such as Nightborn's first power on R, and without a gun that binding gets it. `ReloadKey.watch`, which took a key the mod had registered itself with no conditions, still works and is deprecated.
 
 6. Add any [hooks](#hooks) the mod needs, such as `GunHolder` on mobs that carry guns.
 7. A mod that already had guns adds the steps in [Moving A Mod Onto The Module](#moving-a-mod-onto-the-module).

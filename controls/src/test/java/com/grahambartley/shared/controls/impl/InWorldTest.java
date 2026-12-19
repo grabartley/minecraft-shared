@@ -1,4 +1,4 @@
-package com.grahambartley.shared.controls;
+package com.grahambartley.shared.controls.impl;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,15 +19,15 @@ class InWorldTest {
   @Test
   @DisplayName("excludes every open screen and nothing else")
   void excludes() {
-    assertTrue(InWorld.INSTANCE.excludes(Conditions.screen(Object.class)));
-    assertFalse(InWorld.INSTANCE.excludes(Conditions.holding(FakeSituation.GUNS)));
+    assertTrue(InWorld.INSTANCE.excludes(new ScreenOpen(Object.class)));
+    assertFalse(InWorld.INSTANCE.excludes(new HoldingTag(FakeSituation.GUNS)));
     assertFalse(InWorld.INSTANCE.excludes(InWorld.INSTANCE));
   }
 
   @Test
   @DisplayName("implies only itself")
   void implies() {
-    assertTrue(InWorld.INSTANCE.implies(Conditions.inWorld()));
-    assertFalse(InWorld.INSTANCE.implies(Conditions.screen(Object.class)));
+    assertTrue(InWorld.INSTANCE.implies(InWorld.INSTANCE));
+    assertFalse(InWorld.INSTANCE.implies(new ScreenOpen(Object.class)));
   }
 }

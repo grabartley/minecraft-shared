@@ -1,4 +1,4 @@
-package com.grahambartley.shared.controls;
+package com.grahambartley.shared.controls.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -11,16 +11,14 @@ import org.junit.jupiter.api.Test;
 class KeyChoiceTest {
 
   private static final Candidate<String> FIRST_POWER =
-      new Candidate<>("first power", Set.of(Conditions.inWorld()));
+      new Candidate<>("first power", Set.of(InWorld.INSTANCE));
   private static final Candidate<String> RELOAD =
-      new Candidate<>(
-          "reload", Set.of(Conditions.inWorld(), Conditions.holding(FakeSituation.GUNS)));
+      new Candidate<>("reload", Set.of(InWorld.INSTANCE, new HoldingTag(FakeSituation.GUNS)));
   private static final Candidate<String> DEPOSIT_ALL =
-      new Candidate<>("deposit all", Set.of(Conditions.screen(Number.class)));
+      new Candidate<>("deposit all", Set.of(new ScreenOpen(Number.class)));
   private static final Candidate<String> VANILLA = new Candidate<>("vanilla", Set.of());
   private static final Candidate<String> SWING =
-      new Candidate<>(
-          "swing", Set.of(Conditions.inWorld(), Conditions.holding(FakeSituation.SWORDS)));
+      new Candidate<>("swing", Set.of(InWorld.INSTANCE, new HoldingTag(FakeSituation.SWORDS)));
 
   private static final List<Candidate<String>> ON_R = List.of(FIRST_POWER, RELOAD, DEPOSIT_ALL);
 
@@ -74,7 +72,8 @@ class KeyChoiceTest {
   @DisplayName("a tie keeps vanilla's pick when it is one of the tied bindings")
   void tieKeepsVanilla() {
     final FakeSituation both =
-        new FakeSituation(true, Optional.empty(), Set.of(FakeSituation.GUNS, FakeSituation.SWORDS));
+        new FakeSituation(
+            true, Optional.empty(), Set.of(FakeSituation.GUNS, FakeSituation.SWORDS), Set.of());
     final List<Candidate<String>> onKey = List.of(RELOAD, SWING);
     assertEquals(List.of("reload", "swing"), KeyChoice.winners(onKey, both));
     assertEquals(Optional.of("swing"), KeyChoice.choose(onKey, both, "swing"));
@@ -85,7 +84,8 @@ class KeyChoiceTest {
   @DisplayName("a tie goes to the first tied binding when vanilla picked a loser")
   void tieWithoutVanilla() {
     final FakeSituation both =
-        new FakeSituation(true, Optional.empty(), Set.of(FakeSituation.GUNS, FakeSituation.SWORDS));
+        new FakeSituation(
+            true, Optional.empty(), Set.of(FakeSituation.GUNS, FakeSituation.SWORDS), Set.of());
     assertEquals(
         Optional.of("reload"),
         KeyChoice.choose(List.of(FIRST_POWER, RELOAD, SWING), both, "first power"));

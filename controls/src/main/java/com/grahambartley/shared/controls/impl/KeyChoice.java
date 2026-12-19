@@ -1,5 +1,6 @@
-package com.grahambartley.shared.controls;
+package com.grahambartley.shared.controls.impl;
 
+import com.grahambartley.shared.controls.Situation;
 import java.util.List;
 import java.util.Optional;
 

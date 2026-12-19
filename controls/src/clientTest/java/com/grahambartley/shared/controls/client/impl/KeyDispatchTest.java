@@ -1,14 +1,15 @@
-package com.grahambartley.shared.controls.client;
+package com.grahambartley.shared.controls.client.impl;
 
+import static com.grahambartley.shared.controls.client.Conditions.inWorld;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.controls.Condition;
-import com.grahambartley.shared.controls.Conditions;
-import com.grahambartley.shared.controls.FakeSituation;
 import com.grahambartley.shared.controls.Situation;
+import com.grahambartley.shared.controls.client.Conditions;
+import com.grahambartley.shared.controls.impl.FakeSituation;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -29,6 +30,7 @@ class KeyDispatchTest {
   private static final AtomicInteger IDS = new AtomicInteger();
   private static final InputUtil.Key R = InputUtil.Type.KEYSYM.createFromCode(GLFW.GLFW_KEY_R);
   private static final InputUtil.Key V = InputUtil.Type.KEYSYM.createFromCode(GLFW.GLFW_KEY_V);
+  private static final InputUtil.Key J = InputUtil.Type.KEYSYM.createFromCode(GLFW.GLFW_KEY_J);
 
   private final AtomicReference<Situation> situation = new AtomicReference<>(FakeSituation.world());
   private final List<KeyBinding> bindings = new ArrayList<>();
@@ -145,6 +147,54 @@ class KeyDispatchTest {
   }
 
   @Test
+  @DisplayName("in the world, only the binding that gets the press matches its key")
+  void onlyChosenMatches() {
+    situation.set(FakeSituation.worldHolding(FakeSituation.GUNS));
+    assertTrue(dispatch.allows(reload));
+    assertFalse(dispatch.allows(firstPower));
+    situation.set(FakeSituation.world());
+    assertTrue(dispatch.allows(firstPower));
+    assertFalse(dispatch.allows(reload));
+  }
+
+  @Test
+  @DisplayName("while a key is held, the binding holding it keeps matching")
+  void heldKeepsMatching() {
+    situation.set(FakeSituation.worldHolding(FakeSituation.GUNS));
+    press(R);
+    situation.set(FakeSituation.world());
+    assertTrue(dispatch.allows(reload));
+    assertFalse(dispatch.allows(firstPower));
+  }
+
+  @Test
+  @DisplayName("of two tied bindings, only the one Minecraft picked gets the press and matches")
+  void tieGoesToVanillaPick() {
+    final KeyBinding talk = bind("key.gb_controls.test.b_talk", GLFW.GLFW_KEY_J, inWorld());
+    final KeyBinding emote = bind("key.gb_controls.test.a_emote", GLFW.GLFW_KEY_J, inWorld());
+    vanillaPicks.put(J, talk);
+    assertTrue(dispatch.allows(talk));
+    assertFalse(dispatch.allows(emote));
+    assertSame(talk, press(J));
+    assertFalse(emote.isPressed());
+  }
+
+  @Test
+  @DisplayName(
+      "when Minecraft picked a binding that cannot apply, a tie goes to the id that sorts first")
+  void tieFallsBackToFirstId() {
+    final KeyBinding talk = bind("key.gb_controls.test.b_talk", GLFW.GLFW_KEY_J, inWorld());
+    final KeyBinding emote = bind("key.gb_controls.test.a_emote", GLFW.GLFW_KEY_J, inWorld());
+    final KeyBinding sort =
+        bind(
+            "key.gb_controls.test.c_sort", GLFW.GLFW_KEY_J, Conditions.screen(HandledScreen.class));
+    vanillaPicks.put(J, sort);
+    assertTrue(dispatch.allows(emote));
+    assertFalse(dispatch.allows(talk));
+    assertSame(emote, press(J));
+  }
+
+  @Test
   @DisplayName("only equally specific bindings that can meet are ties")
   void ties() {
     assertFalse(dispatch.ties(reload, firstPower));
@@ -155,12 +205,12 @@ class KeyDispatchTest {
   }
 
   private KeyBinding bind(final int code, final Condition... declared) {
+    return bind("key.gb_controls.test_" + IDS.incrementAndGet(), code, declared);
+  }
+
+  private KeyBinding bind(final String id, final int code, final Condition... declared) {
     final KeyBinding binding =
-        new KeyBinding(
-            "key.gb_controls.test_" + IDS.incrementAndGet(),
-            InputUtil.Type.KEYSYM,
-            code,
-            "key.categories.gb_controls.test");
+        new KeyBinding(id, InputUtil.Type.KEYSYM, code, "key.categories.gb_controls.test");
     bindings.add(binding);
     conditions.put(binding, Set.of(declared));
     vanillaPicks.put(InputUtil.Type.KEYSYM.createFromCode(code), binding);

@@ -1,6 +1,6 @@
 package com.grahambartley.shared.controls.client.mixin;
 
-import com.grahambartley.shared.controls.client.KeyDispatch;
+import com.grahambartley.shared.controls.client.impl.KeyDispatch;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;

@@ -1,5 +1,7 @@
-package com.grahambartley.shared.controls;
+package com.grahambartley.shared.controls.impl;
 
+import com.grahambartley.shared.controls.Condition;
+import com.grahambartley.shared.controls.Situation;
 import java.util.Objects;
 import java.util.Set;
 

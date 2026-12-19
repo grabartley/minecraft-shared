@@ -19,7 +19,9 @@ KeyBinding depositAll = Controls.register(
 	Conditions.screen(TerminalScreen.class));
 ```
 
-Read the binding as before: `wasPressed()` and `isPressed()` in the world, and `matchesKey(keyCode, scanCode)` or `matchesMouse(button)` in a screen. Each answers only for the binding that gets the key in the current situation.
+Read the binding as before: `wasPressed()` and `isPressed()` in the world, and `matchesKey(keyCode, scanCode)` or `matchesMouse(button)` in a screen. Each answers only for the binding that gets the key in the current situation. On a key where no binding has conditions, they answer as in vanilla.
+
+Mods use only `Controls`, `Conditions`, `Condition` and `Situation`. `Controls.situation()` gives the current situation, for a mod that wants to check a condition itself. The classes in the `impl` packages are internal and can change in any release.
 
 The `guns` reload key registers through this module with `ReloadKey.register`, as [Guns](guns.md#adding-guns-to-a-mod) shows.
 
@@ -29,13 +31,14 @@ The `guns` reload key registers through this module with `ReloadKey.register`, a
 
 | Condition | Holds when |
 | --- | --- |
-| `inWorld()` | The player is in a world and no screen is open |
+| `inWorld()` | The player is in a world and Minecraft sends keys to it: no screen is open, or only the pause screen with its menu hidden |
 | `screen(type)` | A screen of that class, or of a class that extends it, is open |
 | `holding(tag)` | The player holds an item in that tag in either hand, in the world or in a screen |
+| `holdingItem(type)` | The player holds an item of that class, or of a class that extends it, in either hand |
 
-A binding holds when all of its conditions hold. A binding with no conditions, such as every vanilla binding and any binding a mod registered without this module, holds whenever vanilla would let it.
+A binding holds when all of its conditions hold. A binding with no conditions, such as every vanilla binding and any binding a mod registered without this module, holds whenever vanilla would let it. So a binding with `inWorld()` is more specific than a vanilla binding on the same key, and takes that key in the world.
 
-A mod can add its own condition by implementing `Condition`. Two conditions are the same condition when they are `equals`, so make it a record or a single instance. Override `implies` when one condition always holds while another does, as a screen class implies the class it extends, and `excludes` when two conditions can never hold together, as `inWorld()` excludes every screen.
+A mod can add its own condition by implementing `Condition`. Two conditions are the same condition when they are `equals`, so make it a record or a single instance. Override `implies` when one condition always holds while another does, as a screen or item class implies the class it extends, and `excludes` when two conditions can never hold together, as `inWorld()` excludes every screen.
 
 ## Which Binding Gets The Press
 
@@ -43,7 +46,7 @@ On a key press, every binding on that key whose conditions hold is a candidate. 
 
 | Keys on R | Situation | Gets the press |
 | --- | --- | --- |
-| First power `inWorld()`, reload `inWorld()` and `holding(c:tools/guns)` | In the world holding a gun | Reload |
+| First power `inWorld()`, reload `inWorld()` and `holdingItem(GunItem.class)` | In the world holding a gun | Reload |
 | The same | In the world with no gun | First power |
 | First power `inWorld()`, deposit all `screen(TerminalScreen)` | In a storage terminal | Deposit all |
 | Deposit all `screen(TerminalScreen)`, a vanilla binding with no conditions | In any other screen | The vanilla binding |
@@ -52,10 +55,10 @@ When no binding on the key holds, nothing gets the press.
 
 Holding a key follows the same choice. The binding that got the press stays pressed until the key is let go, even if the situation changes while the key is down, so a held binding such as push to talk never sticks and never hands over to another binding mid press. When a screen closes and Minecraft reads which keys are down, only the chosen binding on each key is pressed.
 
-The `KeyChoice` and `Specificity` classes hold these rules with no Minecraft client code. `KeyDispatch` applies them to Minecraft's own key handling.
+Inside the module, `KeyChoice` and `Specificity` hold these rules with no Minecraft client code, and `KeyDispatch` applies them to Minecraft's own key handling.
 
 ## Conflicts
 
-Only a real tie is a conflict: two bindings on one key that can both hold at once with neither more specific, such as two bindings with the same conditions, or `holding(swords)` and `holding(guns)` in the world. When a tie happens, the press goes to the binding Minecraft would have chosen.
+Only a real tie is a conflict: two bindings on one key that can both hold at once with neither more specific, such as two bindings with the same conditions, or `holding(swords)` and `holding(guns)` in the world. When a tie happens, the press goes to the binding Minecraft would have chosen. If Minecraft chose a binding that does not apply, the tied binding whose id sorts first gets it. Only that binding answers `matchesKey` and `matchesMouse`, so a screen and the world agree on which binding has the key.
 
 The controls screen marks only real ties in red. A pair that resolves by specificity, such as reload and the first power, and a pair that can never hold together, such as a world binding and a screen binding, are not marked.

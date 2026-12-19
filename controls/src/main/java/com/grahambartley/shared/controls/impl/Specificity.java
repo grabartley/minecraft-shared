@@ -1,5 +1,6 @@
-package com.grahambartley.shared.controls;
+package com.grahambartley.shared.controls.impl;
 
+import com.grahambartley.shared.controls.Condition;
 import java.util.Set;
 
 public final class Specificity {

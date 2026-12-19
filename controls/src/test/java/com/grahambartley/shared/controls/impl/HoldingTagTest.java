@@ -1,4 +1,4 @@
-package com.grahambartley.shared.controls;
+package com.grahambartley.shared.controls.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -8,9 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class HoldingTest {
+class HoldingTagTest {
 
-  private static final Holding GUN = new Holding(FakeSituation.GUNS);
+  private static final HoldingTag GUN = new HoldingTag(FakeSituation.GUNS);
 
   @Test
   @DisplayName("holds while an item in the tag is held, in the world or in a screen")
@@ -24,16 +24,16 @@ class HoldingTest {
   @Test
   @DisplayName("two conditions on the same tag are the same condition")
   void sameTag() {
-    assertEquals(GUN, Conditions.holding(FakeSituation.GUNS));
-    assertTrue(GUN.implies(Conditions.holding(FakeSituation.GUNS)));
-    assertNotEquals(GUN, Conditions.holding(FakeSituation.SWORDS));
+    assertEquals(GUN, new HoldingTag(FakeSituation.GUNS));
+    assertTrue(GUN.implies(new HoldingTag(FakeSituation.GUNS)));
+    assertNotEquals(GUN, new HoldingTag(FakeSituation.SWORDS));
   }
 
   @Test
   @DisplayName("excludes nothing")
   void excludes() {
-    assertFalse(GUN.excludes(Conditions.inWorld()));
-    assertFalse(GUN.excludes(Conditions.screen(Object.class)));
-    assertFalse(GUN.excludes(Conditions.holding(FakeSituation.SWORDS)));
+    assertFalse(GUN.excludes(InWorld.INSTANCE));
+    assertFalse(GUN.excludes(new ScreenOpen(Object.class)));
+    assertFalse(GUN.excludes(new HoldingTag(FakeSituation.SWORDS)));
   }
 }

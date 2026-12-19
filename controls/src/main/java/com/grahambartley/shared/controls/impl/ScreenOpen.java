@@ -1,6 +1,14 @@
-package com.grahambartley.shared.controls;
+package com.grahambartley.shared.controls.impl;
 
-record ScreenOpen(Class<?> type) implements Condition {
+import com.grahambartley.shared.controls.Condition;
+import com.grahambartley.shared.controls.Situation;
+import java.util.Objects;
+
+public record ScreenOpen(Class<?> type) implements Condition {
+
+  public ScreenOpen {
+    Objects.requireNonNull(type, "type");
+  }
 
   @Override
   public boolean holds(final Situation situation) {

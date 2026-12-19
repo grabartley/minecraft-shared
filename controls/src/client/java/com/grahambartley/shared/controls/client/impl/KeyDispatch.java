@@ -1,14 +1,15 @@
-package com.grahambartley.shared.controls.client;
+package com.grahambartley.shared.controls.client.impl;
 
-import com.grahambartley.shared.controls.Candidate;
 import com.grahambartley.shared.controls.Condition;
-import com.grahambartley.shared.controls.HeldKeys;
-import com.grahambartley.shared.controls.KeyChoice;
 import com.grahambartley.shared.controls.Situation;
-import com.grahambartley.shared.controls.Specificity;
 import com.grahambartley.shared.controls.client.mixin.KeyBindingAccessor;
+import com.grahambartley.shared.controls.impl.Candidate;
+import com.grahambartley.shared.controls.impl.HeldKeys;
+import com.grahambartley.shared.controls.impl.KeyChoice;
+import com.grahambartley.shared.controls.impl.Specificity;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +26,7 @@ public final class KeyDispatch {
   private static final KeyDispatch CLIENT =
       new KeyDispatch(
           ClientSituation::now,
-          Controls::conditionsOf,
+          BindingConditions::of,
           () -> KeyBindingAccessor.gbControls$keysById().values(),
           key -> KeyBindingAccessor.gbControls$keyToBindings().get(key));
 
@@ -64,11 +65,12 @@ public final class KeyDispatch {
   }
 
   public boolean allows(final KeyBinding binding) {
-    final List<Candidate<KeyBinding>> onKey = candidatesOn(boundKey(binding));
+    final InputUtil.Key key = boundKey(binding);
+    final List<Candidate<KeyBinding>> onKey = candidatesOn(key);
     if (onKey.stream().allMatch(candidate -> candidate.conditions().isEmpty())) {
       return true;
     }
-    return KeyChoice.winners(onKey, situation.get()).contains(binding);
+    return countTarget(key, vanillaPicks.apply(key)) == binding;
   }
 
   public boolean ties(final KeyBinding first, final KeyBinding second) {
@@ -111,6 +113,7 @@ public final class KeyDispatch {
   private List<Candidate<KeyBinding>> candidatesOn(final InputUtil.Key key) {
     return bindings.get().stream()
         .filter(binding -> key.equals(boundKey(binding)))
+        .sorted(Comparator.comparing(KeyBinding::getTranslationKey))
         .map(binding -> new Candidate<>(binding, conditions.apply(binding)))
         .toList();
   }

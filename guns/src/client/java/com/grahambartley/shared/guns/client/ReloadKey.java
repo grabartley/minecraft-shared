@@ -1,26 +1,25 @@
 package com.grahambartley.shared.guns.client;
 
-import com.grahambartley.shared.controls.Conditions;
+import com.grahambartley.shared.controls.Condition;
+import com.grahambartley.shared.controls.client.Conditions;
 import com.grahambartley.shared.controls.client.Controls;
-import com.grahambartley.shared.guns.data.GunTags;
 import com.grahambartley.shared.guns.item.GunItem;
 import com.grahambartley.shared.guns.network.ReloadPayload;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.util.Hand;
 
 public final class ReloadKey {
+
+  static final Condition HOLDING_GUN = Conditions.holdingItem(GunItem.class);
 
   private static final List<KeyBinding> KEYS = new CopyOnWriteArrayList<>();
 
   private ReloadKey() {}
 
   public static KeyBinding register(final KeyBinding key) {
-    final KeyBinding registered =
-        Controls.register(key, Conditions.inWorld(), Conditions.holding(GunTags.GUNS));
+    final KeyBinding registered = Controls.register(key, Conditions.inWorld(), HOLDING_GUN);
     track(registered);
     return registered;
   }
@@ -36,7 +35,7 @@ public final class ReloadKey {
     }
   }
 
-  static void tick(final MinecraftClient client) {
+  static void tick() {
     boolean pressed = false;
     for (final KeyBinding key : KEYS) {
       while (key.wasPressed()) {
@@ -44,19 +43,9 @@ public final class ReloadKey {
       }
     }
     if (pressed
-        && client.player != null
-        && holdsGun(client)
+        && HOLDING_GUN.holds(Controls.situation())
         && ClientPlayNetworking.canSend(ReloadPayload.ID)) {
       ClientPlayNetworking.send(ReloadPayload.INSTANCE);
     }
-  }
-
-  private static boolean holdsGun(final MinecraftClient client) {
-    for (final Hand hand : Hand.values()) {
-      if (client.player.getStackInHand(hand).getItem() instanceof GunItem) {
-        return true;
-      }
-    }
-    return false;
   }
 }

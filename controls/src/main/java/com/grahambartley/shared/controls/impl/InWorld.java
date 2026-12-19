@@ -1,6 +1,9 @@
-package com.grahambartley.shared.controls;
+package com.grahambartley.shared.controls.impl;
 
-enum InWorld implements Condition {
+import com.grahambartley.shared.controls.Condition;
+import com.grahambartley.shared.controls.Situation;
+
+public enum InWorld implements Condition {
   INSTANCE;
 
   @Override

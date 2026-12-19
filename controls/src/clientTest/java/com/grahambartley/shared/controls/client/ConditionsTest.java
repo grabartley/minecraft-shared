@@ -1,0 +1,37 @@
+package com.grahambartley.shared.controls.client;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import com.grahambartley.shared.controls.impl.FakeSituation;
+import com.grahambartley.shared.controls.impl.HoldingItem;
+import com.grahambartley.shared.controls.impl.HoldingTag;
+import com.grahambartley.shared.controls.impl.InWorld;
+import com.grahambartley.shared.controls.impl.ScreenOpen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.item.Item;
+import net.minecraft.item.SwordItem;
+import net.minecraft.registry.tag.TagKey;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class ConditionsTest {
+
+  @Test
+  @DisplayName("each factory makes the condition it names")
+  void makes() {
+    assertSame(InWorld.INSTANCE, Conditions.inWorld());
+    assertEquals(new ScreenOpen(InventoryScreen.class), Conditions.screen(InventoryScreen.class));
+    assertEquals(new HoldingTag(FakeSituation.GUNS), Conditions.holding(FakeSituation.GUNS));
+    assertEquals(new HoldingItem(SwordItem.class), Conditions.holdingItem(SwordItem.class));
+  }
+
+  @Test
+  @DisplayName("a missing screen class, tag or item class is refused")
+  void refusesNull() {
+    assertThrows(NullPointerException.class, () -> Conditions.screen(null));
+    assertThrows(NullPointerException.class, () -> Conditions.holding((TagKey<Item>) null));
+    assertThrows(NullPointerException.class, () -> Conditions.holdingItem(null));
+  }
+}

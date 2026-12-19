@@ -1,4 +1,4 @@
-package com.grahambartley.shared.controls;
+package com.grahambartley.shared.controls.impl;
 
 import java.util.HashMap;
 import java.util.Map;
