@@ -1,0 +1,5 @@
+description = 'Players for gametests: connected to the test server, placed, given items, read back and removed when the test ends. Only for gametests, never nested in a mod.'
+
+dependencies {
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}

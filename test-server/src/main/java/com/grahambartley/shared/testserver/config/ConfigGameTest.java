@@ -15,7 +15,10 @@ import com.grahambartley.shared.config.spec.IdentifierListKind;
 import com.grahambartley.shared.config.spec.Setting;
 import com.grahambartley.shared.config.world.WorldConfigs;
 import com.grahambartley.shared.config.world.WorldEditor;
-import com.grahambartley.shared.testserver.TestPlayers;
+import com.grahambartley.shared.gametest.ClientActions;
+import com.grahambartley.shared.gametest.ReceivedPackets;
+import com.grahambartley.shared.gametest.TestPlayerSpec;
+import com.grahambartley.shared.gametest.TestPlayers;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -71,15 +74,15 @@ public final class ConfigGameTest implements FabricGameTest {
     final ServerPlayerEntity editor = operator(context);
     final ServerPlayerEntity watcher = operator(context);
     final ServerPlayerEntity bystander = TestPlayers.join(context, STAND);
-    TestPlayers.sent(editor);
-    TestPlayers.sent(watcher);
-    TestPlayers.sent(bystander);
+    ReceivedPackets.take(editor);
+    ReceivedPackets.take(watcher);
+    ReceivedPackets.take(bystander);
 
-    run(server, editor, "grahambartley_test_server general radius 32");
+    ClientActions.command(editor, "grahambartley_test_server general radius 32");
 
     context.assertEquals(WorldConfigs.value(ConfigFixtures.RADIUS), 32, "the radius in memory");
     context.assertEquals(saved(server, ConfigFixtures.RADIUS), 32, "the radius in the file");
-    final List<Object> seen = TestPlayers.sent(watcher);
+    final List<Object> seen = ReceivedPackets.take(watcher);
     context.assertEquals(
         syncedIds(seen), Set.of(ConfigFixtures.RADIUS.id()), "the settings synced to a player");
     context.assertEquals(
@@ -87,11 +90,11 @@ public final class ConfigGameTest implements FabricGameTest {
         List.of(ANNOUNCEMENT),
         "another operator is told about the change");
     context.assertEquals(
-        chat(TestPlayers.sent(editor)).stream().map(Text::getString).toList(),
+        chat(ReceivedPackets.take(editor)).stream().map(Text::getString).toList(),
         List.of("Set Radius to 32 blocks"),
         "the editor gets the command reply and no announcement");
     context.assertEquals(
-        chat(TestPlayers.sent(bystander)),
+        chat(ReceivedPackets.take(bystander)),
         List.of(),
         "a player who is not an operator is not told");
     TestPlayers.finish(context, editor, watcher, bystander);
@@ -101,9 +104,9 @@ public final class ConfigGameTest implements FabricGameTest {
   public void aScreenEditSavesSyncsAndReplies(final TestContext context) {
     final MinecraftServer server = reset(context);
     final ServerPlayerEntity editor = operator(context);
-    final ServerPlayerEntity watcher = TestPlayers.join(context, STAND);
-    TestPlayers.declareChannels(watcher, ConfigSyncPayload.ID.id());
-    TestPlayers.sent(watcher);
+    final ServerPlayerEntity watcher =
+        TestPlayers.join(context, TestPlayerSpec.at(STAND).declaring(ConfigSyncPayload.ID.id()));
+    ReceivedPackets.take(watcher);
 
     final ConfigReplyPayload reply = screenEdit(editor, ConfigFixtures.DELAY, 80);
 
@@ -112,7 +115,7 @@ public final class ConfigGameTest implements FabricGameTest {
     context.assertEquals(WorldConfigs.value(ConfigFixtures.DELAY), 80, "the delay in memory");
     context.assertEquals(saved(server, ConfigFixtures.DELAY), 80, "the delay in the file");
     context.assertEquals(
-        syncedIds(TestPlayers.sent(watcher)),
+        syncedIds(ReceivedPackets.take(watcher)),
         Set.of(ConfigFixtures.DELAY.id()),
         "the settings synced to a player");
     TestPlayers.finish(context, editor, watcher);
@@ -122,10 +125,10 @@ public final class ConfigGameTest implements FabricGameTest {
   public void aBadValueIsRefusedTheSameBothWays(final TestContext context) {
     final MinecraftServer server = reset(context);
     final ServerPlayerEntity editor = operator(context);
-    TestPlayers.sent(editor);
+    ReceivedPackets.take(editor);
 
-    run(server, editor, "grahambartley_test_server general radius 900");
-    final List<Text> errors = chat(TestPlayers.sent(editor));
+    ClientActions.command(editor, "grahambartley_test_server general radius 900");
+    final List<Text> errors = chat(ReceivedPackets.take(editor));
     final ConfigReplyPayload reply = screenEdit(editor, ConfigFixtures.RADIUS, 900);
 
     context.assertEquals(errors.size(), 1, "the command sends one error");
@@ -247,15 +250,8 @@ public final class ConfigGameTest implements FabricGameTest {
   }
 
   private static ServerPlayerEntity operator(final TestContext context) {
-    final ServerPlayerEntity player = TestPlayers.join(context, STAND);
-    TestPlayers.makeOperator(player);
-    TestPlayers.declareChannels(player, ConfigSyncPayload.ID.id());
-    return player;
-  }
-
-  private static void run(
-      final MinecraftServer server, final ServerPlayerEntity player, final String command) {
-    server.getCommandManager().executeWithPrefix(player.getCommandSource(), command);
+    return TestPlayers.join(
+        context, TestPlayerSpec.at(STAND).operator().declaring(ConfigSyncPayload.ID.id()));
   }
 
   private static ConfigReplyPayload screenEdit(

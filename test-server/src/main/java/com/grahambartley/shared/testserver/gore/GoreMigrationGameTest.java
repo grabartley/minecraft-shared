@@ -1,5 +1,7 @@
 package com.grahambartley.shared.testserver.gore;
 
+import com.grahambartley.shared.gametest.TestPlayerSpec;
+import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.gore.body.Bodies;
 import com.grahambartley.shared.gore.body.BodyPart;
 import com.grahambartley.shared.gore.body.BodyState;
@@ -11,7 +13,6 @@ import com.grahambartley.shared.gore.limb.LimbPenalties;
 import com.grahambartley.shared.gore.migration.GoreMigration;
 import com.grahambartley.shared.gore.settings.GoreSettings;
 import com.grahambartley.shared.gore.settings.GoreSettingsStore;
-import com.grahambartley.shared.testserver.TestPlayers;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -262,7 +263,8 @@ public final class GoreMigrationGameTest implements FabricGameTest {
     } catch (final IOException error) {
       throw new UncheckedIOException(error);
     }
-    final ServerPlayerEntity player = TestPlayers.join(context, GoreKit.VICTIM, id);
+    final ServerPlayerEntity player =
+        TestPlayers.join(context, TestPlayerSpec.at(GoreKit.VICTIM).withId(id));
     context.runAtTick(
         LOAD,
         () -> {

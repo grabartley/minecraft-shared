@@ -1,10 +1,10 @@
 package com.grahambartley.shared.testserver.guns;
 
+import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.fire.Gunfire;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
-import com.grahambartley.shared.testserver.TestPlayers;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.ItemStack;

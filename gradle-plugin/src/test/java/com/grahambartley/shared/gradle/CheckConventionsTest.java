@@ -70,10 +70,18 @@ class CheckConventionsTest {
             "dev/emi/",
             "me/shedaniel/rei/",
             "software/bernie/geckolib/",
+            "com/grahambartley/shared/gametest/",
             "com/example/"),
         bundled.getPackages().get());
     assertEquals(
-        List.of("modmenu", "jei", "emi", "roughlyenoughitems", "geckolib", "example"),
+        List.of(
+            "modmenu",
+            "jei",
+            "emi",
+            "roughlyenoughitems",
+            "geckolib",
+            "grahambartley_gametest",
+            "example"),
         bundled.getModIds().get());
   }
 

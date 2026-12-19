@@ -18,9 +18,16 @@ final class CheckConventions {
           "mezz/jei/",
           "dev/emi/",
           "me/shedaniel/rei/",
-          "software/bernie/geckolib/");
+          "software/bernie/geckolib/",
+          "com/grahambartley/shared/gametest/");
   static final List<String> NEVER_BUNDLED_MOD_IDS =
-      List.of("modmenu", "jei", "emi", "roughlyenoughitems", StoreDependencies.GECKOLIB);
+      List.of(
+          "modmenu",
+          "jei",
+          "emi",
+          "roughlyenoughitems",
+          StoreDependencies.GECKOLIB,
+          "grahambartley_gametest");
 
   private CheckConventions() {}
 
