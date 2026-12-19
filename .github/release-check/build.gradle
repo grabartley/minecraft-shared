@@ -39,8 +39,17 @@ repositories {
 			includeGroup 'software.bernie.geckolib'
 		}
 	}
-	gradlePluginPortal()
+	exclusiveContent {
+		forRepository {
+			gradlePluginPortal()
+		}
+		filter {
+			includeGroup 'com.modrinth.minotaur'
+			includeGroup 'net.darkhax.curseforgegradle'
+		}
+	}
 	mavenCentral()
+	gradlePluginPortal()
 }
 
 configurations {

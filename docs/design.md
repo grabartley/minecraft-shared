@@ -75,7 +75,16 @@ A push to `main` is compared with the commit before it. A release runs every job
 
 Maven Central sometimes turns CI away with `429 Too Many Requests`. Gradle tries a download up to 3 times, waiting 1 and then 2 seconds, which is not long enough. Every workflow, the reusable mod workflows included, sets `GRADLE_OPTS` to `-Dorg.gradle.internal.repository.max.tentatives=8`, so a download is tried 8 times and the waits double from 1 second to 64, about 2 minutes in all. This reaches builds run with `-p` too, so a mod gets it without a change of its own. The property is internal to Gradle and not documented, so on each upgrade of the Gradle version this library and the mods share, check that Gradle still reads it.
 
-A 429 fails the build even for a file Central does not have, so the builds keep such files off Central. A repository we declare for files Central does not host uses `exclusiveContent`, so its groups come only from it: GeckoLib in `gore`, Minotaur and CurseForgeGradle from the Gradle Plugin Portal in `gradle-plugin`, and the shared, Fabric and GeckoLib repositories in the release check. The plugin does the same for every mod, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) shows. Loom adds its own repositories, and a second, unfiltered copy of Central after them, which the build cannot wrap. So the root build declares Central before Loom is applied and excludes Loom's groups from it: `net.fabricmc`, Loom's `remapped` groups and `net.minecraft`. Declared any later, Loom's repositories would come first and the excludes would not matter. Plugins are looked up on the Portal before Central. Give any new dependency from another repository the same `exclusiveContent` setup.
+A 429 fails the build even for a file Central does not have, so the builds never ask Central for one. Every repository we declare for files Central does not host uses `exclusiveContent`, so its groups come only from it:
+
+- GeckoLib in `gore`.
+- Minotaur and CurseForgeGradle from the Gradle Plugin Portal, in `gradle-plugin` and in the release check.
+- The shared, Fabric and GeckoLib repositories in the release check.
+- The shared and GeckoLib repositories the plugin adds to every mod, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) shows.
+
+Plugins are looked up on the Portal before Central. Give any new dependency from another repository the same `exclusiveContent` setup.
+
+Loom adds its own repositories, and a second, unfiltered copy of Central after them, which the build cannot wrap. So the root build excludes Loom's groups from its own Central: `net.fabricmc`, Loom's `remapped` groups and `net.minecraft`. This works only because the root build declares Central before Loom is applied. Declared any later, Loom's copy of Central would come first and the excludes would do nothing.
 
 ### Names Must Survive Remapping
 
