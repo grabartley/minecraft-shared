@@ -10,10 +10,14 @@ The mod's generator lives in its own Gradle project, such as `tools/structures`.
 
 ```groovy
 repositories {
-	maven {
-		name = 'Minecraft Shared'
-		url = 'https://grabartley.github.io/minecraft-shared'
-		content {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Minecraft Shared'
+				url = 'https://grabartley.github.io/minecraft-shared'
+			}
+		}
+		filter {
 			includeGroup 'com.grahambartley.shared'
 		}
 	}

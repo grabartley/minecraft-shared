@@ -8,8 +8,10 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
+import java.util.stream.Collectors;
 import org.gradle.api.JavaVersion;
 import org.gradle.api.Project;
 import org.gradle.api.artifacts.Configuration;
@@ -88,7 +90,27 @@ class ProjectConventionsTest {
             .detachedConfiguration(project.getDependencies().create(group + ":lib:1.0"));
     configuration.setTransitive(false);
 
-    assertEquals(resolved, !configuration.getResolvedConfiguration().hasError());
+    Set<String> unresolved =
+        configuration
+            .getResolvedConfiguration()
+            .getLenientConfiguration()
+            .getUnresolvedModuleDependencies()
+            .stream()
+            .map(dependency -> rootCause(dependency.getProblem()).getMessage())
+            .collect(Collectors.toSet());
+    assertEquals(
+        resolved
+            ? Set.of()
+            : Set.of("No cached version of " + group + ":lib:1.0 available for offline mode."),
+        unresolved);
+  }
+
+  private static Throwable rootCause(Throwable problem) {
+    Throwable cause = problem;
+    while (cause.getCause() != null) {
+      cause = cause.getCause();
+    }
+    return cause;
   }
 
   private static void publish(Path repository, String group, String name, String version)
