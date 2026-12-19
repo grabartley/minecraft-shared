@@ -26,7 +26,7 @@ public final class GunSettingsCommand {
 
   public static final String ROOT = "guns";
   public static final int PERMISSION = 2;
-  static final String PREFIX = "commands.grahambartley_guns.";
+  static final String PREFIX = "commands.gb_guns.";
 
   private static final DynamicCommandExceptionType UNKNOWN_GUN =
       new DynamicCommandExceptionType(id -> Text.translatable(PREFIX + "unknown_gun", id));

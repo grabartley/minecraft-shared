@@ -9,8 +9,8 @@ import net.minecraft.util.math.MathHelper;
 
 public final class VillagerArms {
 
-  public static final String RIGHT = "grahambartley_gore_right_arm";
-  public static final String LEFT = "grahambartley_gore_left_arm";
+  public static final String RIGHT = "gb_gore_right_arm";
+  public static final String LEFT = "gb_gore_left_arm";
 
   static final float SHOULDER_X = 5.0F;
   static final float SHOULDER_Y = 2.0F;

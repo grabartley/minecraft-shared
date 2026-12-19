@@ -1,10 +1,10 @@
 {
   "values": [
-    "grahambartley_test_server:iron_ball",
-    "grahambartley_test_server:silver_ball",
-    "grahambartley_test_server:iron_shot",
-    "grahambartley_test_server:pistol_round",
-    "grahambartley_test_server:subsonic_round",
-    "grahambartley_test_server:hollow_point_round"
+    "gb_test_server:iron_ball",
+    "gb_test_server:silver_ball",
+    "gb_test_server:iron_shot",
+    "gb_test_server:pistol_round",
+    "gb_test_server:subsonic_round",
+    "gb_test_server:hollow_point_round"
   ]
 }

@@ -48,10 +48,10 @@ abstract class GeoArmorRendererMixin {
   @Shadow(remap = false)
   protected Entity currentEntity;
 
-  @Unique private List<GeoBone> grahambartleyGore$hidden = new ArrayList<>();
+  @Unique private List<GeoBone> gbGore$hidden = new ArrayList<>();
 
   @Inject(method = "preRender", at = @At("TAIL"))
-  private void grahambartleyGore$hideLostParts(
+  private void gbGore$hideLostParts(
       final MatrixStack poseStack,
       final Item animatable,
       final BakedGeoModel model,
@@ -64,8 +64,8 @@ abstract class GeoArmorRendererMixin {
       final int colour,
       final CallbackInfo ci) {
     if (currentEntity instanceof LivingEntity living) {
-      LostPartBones.show(grahambartleyGore$hidden);
-      grahambartleyGore$hidden =
+      LostPartBones.show(gbGore$hidden);
+      gbGore$hidden =
           LostPartBones.hide(
               Bodies.state(living),
               head,
@@ -82,13 +82,13 @@ abstract class GeoArmorRendererMixin {
       method =
           "render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumer;III)V",
       at = @At("TAIL"))
-  private void grahambartleyGore$showLostParts(
+  private void gbGore$showLostParts(
       final MatrixStack poseStack,
       @Nullable final VertexConsumer buffer,
       final int packedLight,
       final int packedOverlay,
       final int colour,
       final CallbackInfo ci) {
-    LostPartBones.show(grahambartleyGore$hidden);
+    LostPartBones.show(gbGore$hidden);
   }
 }

@@ -42,10 +42,10 @@ public final class VanillaBody {
     return model instanceof AnimalModelAccessor animal
         ? Optional.of(
             ChildScale.of(
-                animal.grahambartleyGore$headScaled(),
-                animal.grahambartleyGore$invertedChildHeadScale(),
-                animal.grahambartleyGore$invertedChildBodyScale(),
-                animal.grahambartleyGore$childBodyYOffset()))
+                animal.gbGore$headScaled(),
+                animal.gbGore$invertedChildHeadScale(),
+                animal.gbGore$invertedChildBodyScale(),
+                animal.gbGore$childBodyYOffset()))
         : Optional.empty();
   }
 

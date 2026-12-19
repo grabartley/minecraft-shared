@@ -1,6 +1,6 @@
 # Config
 
-The `config` module (mod id `grahambartley_config`) gives every mod the same settings system. A mod declares its settings once, in sections. From that one spec the module makes the JSON files, the operator commands, the sync to players and the config screen, and checks every edit with the same rules wherever it comes from.
+The `config` module (mod id `gb_config`) gives every mod the same settings system. A mod declares its settings once, in sections. From that one spec the module makes the JSON files, the operator commands, the sync to players and the config screen, and checks every edit with the same rules wherever it comes from.
 
 The test server's `ConfigFixtures` is a worked example. It declares a world section with every kind of setting and a client section, and `ConfigGameTest` proves its commands, screen edits and sync on a running server.
 
@@ -178,7 +178,7 @@ Each spec needs these keys, under `config.<modid>` unless the mod sets another p
 | `config.<modid>.<section>.<key>.description` | A setting's description |
 | `config.<modid>.<section>.<key>.<option>` | Each option of a choice, in lower case |
 
-The shared wording, such as hint lines, footer buttons, reasons and the no-world line, lives once in the module's own lang files, in 7 languages. A mod rewords any of it by adding the same keys to its own `assets/grahambartley_config/lang/` files.
+The shared wording, such as hint lines, footer buttons, reasons and the no-world line, lives once in the module's own lang files, in 7 languages. A mod rewords any of it by adding the same keys to its own `assets/gb_config/lang/` files.
 
 `ConfigLangCheck.missing(SPEC, keys)` lists every key the spec needs that `keys` does not hold. Each mod runs it in a unit test over its own lang file, so a new setting cannot ship without its label and description.
 

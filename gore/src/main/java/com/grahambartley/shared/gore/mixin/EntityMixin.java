@@ -15,7 +15,7 @@ abstract class EntityMixin {
       method = "startRiding(Lnet/minecraft/entity/Entity;Z)Z",
       at = @At("HEAD"),
       cancellable = true)
-  private void grahambartleyGore$noMountWithoutLegs(
+  private void gbGore$noMountWithoutLegs(
       final Entity vehicle, final boolean force, final CallbackInfoReturnable<Boolean> cir) {
     if ((Object) this instanceof LivingEntity rider && !Crawling.mayRide(rider, vehicle)) {
       cir.setReturnValue(false);

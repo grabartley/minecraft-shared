@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 
 public final class Translations {
 
-  public static final Path ASSETS = Path.of("src/main/resources/assets/grahambartley_gore");
+  public static final Path ASSETS = Path.of("src/main/resources/assets/gb_gore");
   static final int LANGUAGES = 7;
 
   private Translations() {}

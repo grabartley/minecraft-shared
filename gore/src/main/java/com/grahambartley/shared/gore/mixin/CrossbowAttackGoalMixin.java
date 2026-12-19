@@ -16,7 +16,7 @@ abstract class CrossbowAttackGoalMixin {
   @Shadow @Final private HostileEntity actor;
 
   @ModifyReturnValue(method = "isEntityHoldingCrossbow", at = @At("RETURN"))
-  private boolean grahambartleyGore$loadOnlyWithBothArms(final boolean holding) {
+  private boolean gbGore$loadOnlyWithBothArms(final boolean holding) {
     return HandLimits.aims(actor, holding, Items.CROSSBOW);
   }
 }

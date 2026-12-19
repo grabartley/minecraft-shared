@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class PlayerEntityMixin {
 
   @Inject(method = "attack", at = @At("HEAD"))
-  private void grahambartleyGuns$pauseReload(final Entity target, final CallbackInfo info) {
+  private void gbGuns$pauseReload(final Entity target, final CallbackInfo info) {
     GunItem.attacking((PlayerEntity) (Object) this, Hand.MAIN_HAND);
   }
 }

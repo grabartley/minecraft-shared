@@ -33,8 +33,7 @@ class GoreSettingsStoreTest {
   @DisplayName("the settings file lives in the module's own folder in the world")
   void file() {
     assertEquals(
-        world.resolve("grahambartley_gore").resolve("gore-settings.json"),
-        GoreSettingsStore.file(world));
+        world.resolve("gb_gore").resolve("gore-settings.json"), GoreSettingsStore.file(world));
   }
 
   @Test

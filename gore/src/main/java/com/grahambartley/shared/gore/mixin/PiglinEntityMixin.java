@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class PiglinEntityMixin {
 
   @ModifyReturnValue(method = "canUseRangedWeapon", at = @At("RETURN"))
-  private boolean grahambartleyGore$aimOnlyWithBothArms(
+  private boolean gbGore$aimOnlyWithBothArms(
       final boolean usable, @Local(argsOnly = true) final RangedWeaponItem weapon) {
     return HandLimits.aims((PiglinEntity) (Object) this, usable, weapon);
   }

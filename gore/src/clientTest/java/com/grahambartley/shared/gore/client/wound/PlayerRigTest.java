@@ -16,7 +16,7 @@ class PlayerRigTest {
   @DisplayName("each player arm width has its own shipped rig with a body file")
   void ships(final boolean slim, final String name) {
     final Identifier geo = PlayerRig.geo(slim);
-    assertEquals(Identifier.of("grahambartley_gore", "geo/entity/" + name + ".geo.json"), geo);
+    assertEquals(Identifier.of("gb_gore", "geo/entity/" + name + ".geo.json"), geo);
     assertTrue(Files.exists(BakedRigs.ENTITY_GEO.resolve(name + ".geo.json")), geo.toString());
     assertTrue(Files.exists(BakedRigs.RIG_BODIES.resolve(name + ".json")), name);
   }

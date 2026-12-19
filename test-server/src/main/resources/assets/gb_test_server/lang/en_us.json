@@ -1,0 +1,23 @@
+{
+  "config.gb_test_server.title": "GB Test Server",
+  "config.gb_test_server.general.title": "General",
+  "config.gb_test_server.general.description": "World settings that every setting kind is tested with.",
+  "config.gb_test_server.general.enabled": "Enabled",
+  "config.gb_test_server.general.enabled.description": "Turns the test feature on.",
+  "config.gb_test_server.general.delay": "Delay",
+  "config.gb_test_server.general.delay.description": "How long the test feature waits.",
+  "config.gb_test_server.general.radius": "Radius",
+  "config.gb_test_server.general.radius.description": "How far the test feature reaches.",
+  "config.gb_test_server.general.chance": "Chance",
+  "config.gb_test_server.general.chance.description": "How often the test feature happens.",
+  "config.gb_test_server.general.access": "Access",
+  "config.gb_test_server.general.access.description": "Who can use the test feature.",
+  "config.gb_test_server.general.access.owner_only": "Owner only",
+  "config.gb_test_server.general.access.everyone": "Everyone",
+  "config.gb_test_server.general.items": "Items",
+  "config.gb_test_server.general.items.description": "Items the test feature works with.",
+  "config.gb_test_server.visuals.title": "Visuals",
+  "config.gb_test_server.visuals.description": "Your own settings, kept on your machine.",
+  "config.gb_test_server.visuals.particles": "Particles",
+  "config.gb_test_server.visuals.particles.description": "Shows particles for the test feature."
+}

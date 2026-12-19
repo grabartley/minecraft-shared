@@ -22,12 +22,7 @@ final class CheckConventions {
           "com/grahambartley/shared/gametest/");
   static final List<String> NEVER_BUNDLED_MOD_IDS =
       List.of(
-          "modmenu",
-          "jei",
-          "emi",
-          "roughlyenoughitems",
-          StoreDependencies.GECKOLIB,
-          "grahambartley_gametest");
+          "modmenu", "jei", "emi", "roughlyenoughitems", StoreDependencies.GECKOLIB, "gb_gametest");
 
   private CheckConventions() {}
 

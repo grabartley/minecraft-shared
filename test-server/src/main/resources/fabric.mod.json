@@ -46,16 +46,16 @@
     ]
   },
   "mixins": [
-    "grahambartley_test_server.mixins.json"
+    "gb_test_server.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${loaderVersion}",
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": ">=${fabricVersion}",
-    "grahambartley_guns": "*",
-    "grahambartley_gore": "*",
-    "grahambartley_config": "*",
-    "grahambartley_gametest": "*"
+    "gb_guns": "*",
+    "gb_gore": "*",
+    "gb_config": "*",
+    "gb_gametest": "*"
   }
 }

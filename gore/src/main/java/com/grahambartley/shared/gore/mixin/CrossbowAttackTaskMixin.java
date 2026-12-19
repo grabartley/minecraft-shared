@@ -16,7 +16,7 @@ abstract class CrossbowAttackTaskMixin {
       method =
           "shouldRun(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/entity/mob/MobEntity;)Z",
       at = @At("RETURN"))
-  private boolean grahambartleyGore$loadOnlyWithBothArms(
+  private boolean gbGore$loadOnlyWithBothArms(
       final boolean runs, @Local(argsOnly = true) final MobEntity entity) {
     return HandLimits.aims(entity, runs, Items.CROSSBOW);
   }

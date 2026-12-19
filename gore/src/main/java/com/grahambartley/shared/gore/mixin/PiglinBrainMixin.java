@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class PiglinBrainMixin {
 
   @ModifyReturnValue(method = "isHoldingCrossbow", at = @At("RETURN"))
-  private static boolean grahambartleyGore$keepBackOnlyWithBothArms(
+  private static boolean gbGore$keepBackOnlyWithBothArms(
       final boolean holding, @Local(argsOnly = true) final LivingEntity entity) {
     return HandLimits.aims(entity, holding, Items.CROSSBOW);
   }

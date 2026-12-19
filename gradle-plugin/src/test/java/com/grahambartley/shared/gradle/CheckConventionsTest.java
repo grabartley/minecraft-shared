@@ -75,13 +75,7 @@ class CheckConventionsTest {
         bundled.getPackages().get());
     assertEquals(
         List.of(
-            "modmenu",
-            "jei",
-            "emi",
-            "roughlyenoughitems",
-            "geckolib",
-            "grahambartley_gametest",
-            "example"),
+            "modmenu", "jei", "emi", "roughlyenoughitems", "geckolib", "gb_gametest", "example"),
         bundled.getModIds().get());
   }
 

@@ -13,7 +13,7 @@ import net.minecraft.util.Formatting;
 
 public final class GunTooltip {
 
-  static final String PREFIX = "item.grahambartley_guns.";
+  static final String PREFIX = "item.gb_guns.";
 
   private GunTooltip() {}
 

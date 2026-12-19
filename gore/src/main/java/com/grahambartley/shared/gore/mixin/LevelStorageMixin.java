@@ -14,7 +14,7 @@ abstract class LevelStorageMixin {
   @Inject(
       method = {"createSession", "createSessionWithoutSymlinkCheck"},
       at = @At("RETURN"))
-  private void grahambartleyGore$openGoreSettings(
+  private void gbGore$openGoreSettings(
       final String directoryName, final CallbackInfoReturnable<LevelStorage.Session> info) {
     GoreSettingsStore.open(info.getReturnValue().getDirectory(WorldSavePath.ROOT));
   }

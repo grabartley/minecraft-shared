@@ -11,7 +11,7 @@ import net.minecraft.test.TestContext;
 
 public final class RuntimeModulesGameTest implements FabricGameTest {
 
-  private static final String TEST_SERVER_MOD_ID = "grahambartley_test_server";
+  private static final String TEST_SERVER_MOD_ID = "gb_test_server";
   private static final String RUNTIME_MOD_IDS_PROPERTY = "shared.runtimeModIds";
 
   @GameTest(templateName = EMPTY_STRUCTURE)

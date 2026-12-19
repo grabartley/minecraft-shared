@@ -51,8 +51,7 @@ class GunDataLoaderTest {
   @Test
   @DisplayName("the reload listener is the module's own")
   void fabricId() {
-    assertEquals(
-        Identifier.of("grahambartley_guns", "gun_data"), new GunDataLoader().getFabricId());
+    assertEquals(Identifier.of("gb_guns", "gun_data"), new GunDataLoader().getFabricId());
   }
 
   @Test

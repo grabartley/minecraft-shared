@@ -17,7 +17,7 @@ import net.minecraft.util.Identifier;
 
 public final class ConfigFixtures implements ModInitializer {
 
-  public static final String MOD_ID = "grahambartley_test_server";
+  public static final String MOD_ID = "gb_test_server";
 
   public enum Access {
     OWNER_ONLY,

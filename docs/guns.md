@@ -1,8 +1,8 @@
 # Guns
 
-The `guns` module (mod id `grahambartley_guns`) runs every gun in our mods. A mod registers its own gun, round and magazine items under its own namespace, and describes each gun in a data file. The module does the rest: firing, falloff, spread, recoil, reloading, wear, jams, cleaning and mods.
+The `guns` module (mod id `gb_guns`) runs every gun in our mods. A mod registers its own gun, round and magazine items under its own namespace, and describes each gun in a data file. The module does the rest: firing, falloff, spread, recoil, reloading, wear, jams, cleaning and mods.
 
-The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol, submachine gun and revolver, with HeistCraft's extended and drum magazines, suppressor and armour piercing rounds, in `test-server/src/main/resources/data/grahambartley_test_server/`.
+The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol, submachine gun and revolver, with HeistCraft's extended and drum magazines, suppressor and armour piercing rounds, in `test-server/src/main/resources/data/gb_test_server/`.
 
 ## Adding Guns To A Mod
 
@@ -19,7 +19,7 @@ ReloadKey.watch(reload);
 
 5. Add any [hooks](#hooks) the mod needs, such as `GunHolder` on mobs that carry guns.
 6. A mod that already had guns adds the steps in [Moving A Mod Onto The Module](#moving-a-mod-onto-the-module).
-7. The module ships its own lines in 7 languages. A mod rewords any of them by adding the same keys to its own `assets/grahambartley_guns/lang/` files.
+7. The module ships its own lines in 7 languages. A mod rewords any of them by adding the same keys to its own `assets/gb_guns/lang/` files.
 
 ## Items
 
@@ -201,7 +201,7 @@ GunMigration.adoptSettings(
 
 ## Settings
 
-Each world keeps its gun settings in `<world>/grahambartley_guns/gun-settings.json`, as stat overrides by gun id:
+Each world keeps its gun settings in `<world>/gb_guns/gun-settings.json`, as stat overrides by gun id:
 
 ```json
 {

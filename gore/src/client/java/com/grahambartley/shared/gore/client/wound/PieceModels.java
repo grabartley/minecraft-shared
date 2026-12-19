@@ -65,7 +65,7 @@ public final class PieceModels {
     final RigPart rigPart = rigBody.part(part).get();
     final LimbMesh mesh = body.piece(part);
     final MatrixStack drawn = new MatrixStack();
-    ((LivingEntityRendererInvoker) renderer).grahambartleyGore$scale(entity, drawn, 1.0F);
+    ((LivingEntityRendererInvoker) renderer).gbGore$scale(entity, drawn, 1.0F);
     return Optional.of(
         new VanillaPiece(
             ModelSkins.of(entity, renderer.getTexture(entity)),

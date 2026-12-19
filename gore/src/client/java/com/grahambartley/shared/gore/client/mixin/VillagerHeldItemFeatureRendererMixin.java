@@ -36,7 +36,7 @@ abstract class VillagerHeldItemFeatureRendererMixin {
           "render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;ILnet/minecraft/entity/LivingEntity;FFFFFF)V",
       at = @At("HEAD"),
       cancellable = true)
-  private void grahambartleyGore$holdWithWhatIsLeft(
+  private void gbGore$holdWithWhatIsLeft(
       final MatrixStack matrices,
       final VertexConsumerProvider vertexConsumers,
       final int light,
@@ -59,19 +59,17 @@ abstract class VillagerHeldItemFeatureRendererMixin {
       case NONE -> ci.cancel();
       case RIGHT_HAND -> {
         ci.cancel();
-        grahambartleyGore$inHand(
-            BodyPart.RIGHT_ARM, entity, stack, matrices, vertexConsumers, light);
+        gbGore$inHand(BodyPart.RIGHT_ARM, entity, stack, matrices, vertexConsumers, light);
       }
       case LEFT_HAND -> {
         ci.cancel();
-        grahambartleyGore$inHand(
-            BodyPart.LEFT_ARM, entity, stack, matrices, vertexConsumers, light);
+        gbGore$inHand(BodyPart.LEFT_ARM, entity, stack, matrices, vertexConsumers, light);
       }
     }
   }
 
   @Unique
-  private void grahambartleyGore$inHand(
+  private void gbGore$inHand(
       final BodyPart arm,
       final LivingEntity entity,
       final ItemStack stack,

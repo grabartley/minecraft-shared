@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class IllusionerEntityMixin {
 
   @Inject(method = "shootAt", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGore$shootOnlyWithBothArms(
+  private void gbGore$shootOnlyWithBothArms(
       final LivingEntity target, final float pull, final CallbackInfo ci) {
     if (!HandLimits.wields((IllusionerEntity) (Object) this, Items.BOW)) {
       ci.cancel();

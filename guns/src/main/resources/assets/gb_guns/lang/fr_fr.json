@@ -1,0 +1,17 @@
+{
+  "block.gb_guns.muzzle_flash": "Flamme de bouche",
+  "entity.gb_guns.bullet": "Balle",
+  "item.gb_guns.rounds": "Cartouches : %s / %s",
+  "item.gb_guns.ammo": "Chambrée : %s",
+  "item.gb_guns.no_magazine": "Pas de chargeur",
+  "item.gb_guns.charge": "Charge : %s sur %s tirs",
+  "item.gb_guns.jammed": "Enrayée",
+  "item.gb_guns.mod": "%s : %s",
+  "commands.gb_guns.unknown_gun": "Aucune arme nommée %s",
+  "commands.gb_guns.unknown_stat": "Aucune valeur d'arme nommée %s",
+  "commands.gb_guns.none": "%s n'a aucun réglage modifié",
+  "commands.gb_guns.value": "%s %s : %s",
+  "commands.gb_guns.set": "%s %s réglé sur %s",
+  "commands.gb_guns.reset": "%s %s remis à %s",
+  "commands.gb_guns.reset_gun": "Tous les réglages de %s ont été remis à zéro"
+}

@@ -19,7 +19,7 @@ abstract class HeadFeatureRendererMixin {
           "render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;ILnet/minecraft/entity/LivingEntity;FFFFFF)V",
       at = @At("HEAD"),
       cancellable = true)
-  private void grahambartleyGore$nothingOnALostHead(
+  private void gbGore$nothingOnALostHead(
       final MatrixStack matrices,
       final VertexConsumerProvider vertexConsumers,
       final int light,

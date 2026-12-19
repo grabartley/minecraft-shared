@@ -1,0 +1,17 @@
+{
+  "block.gb_guns.muzzle_flash": "Muzzle Flash",
+  "entity.gb_guns.bullet": "Bullet",
+  "item.gb_guns.rounds": "Rounds: %s / %s",
+  "item.gb_guns.ammo": "Chambered: %s",
+  "item.gb_guns.no_magazine": "No magazine",
+  "item.gb_guns.charge": "Charge: %s of %s shots",
+  "item.gb_guns.jammed": "Jammed",
+  "item.gb_guns.mod": "%s: %s",
+  "commands.gb_guns.unknown_gun": "No gun named %s",
+  "commands.gb_guns.unknown_stat": "No gun stat named %s",
+  "commands.gb_guns.none": "%s has no changed settings",
+  "commands.gb_guns.value": "%s %s: %s",
+  "commands.gb_guns.set": "Set %s %s to %s",
+  "commands.gb_guns.reset": "Reset %s %s to %s",
+  "commands.gb_guns.reset_gun": "Reset every setting of %s"
+}

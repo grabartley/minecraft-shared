@@ -19,7 +19,7 @@ abstract class CrossbowItemMixin {
           "shootAll(Lnet/minecraft/world/World;Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/util/Hand;Lnet/minecraft/item/ItemStack;FFLnet/minecraft/entity/LivingEntity;)V",
       at = @At("HEAD"),
       cancellable = true)
-  private void grahambartleyGore$fireOnlyWithBothArms(
+  private void gbGore$fireOnlyWithBothArms(
       final World world,
       final LivingEntity shooter,
       final Hand hand,

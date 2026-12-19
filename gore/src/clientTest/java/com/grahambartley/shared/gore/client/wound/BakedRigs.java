@@ -20,10 +20,8 @@ import software.bernie.geckolib.loading.object.GeometryTree;
 
 final class BakedRigs {
 
-  static final Path ENTITY_GEO =
-      Path.of("src/client/resources/assets/grahambartley_gore/geo/entity");
-  static final Path RIG_BODIES =
-      Path.of("src/client/resources/assets/grahambartley_gore/grahambartley_gore/rig_body");
+  static final Path ENTITY_GEO = Path.of("src/client/resources/assets/gb_gore/geo/entity");
+  static final Path RIG_BODIES = Path.of("src/client/resources/assets/gb_gore/gb_gore/rig_body");
   static final List<String> MAIMABLE = List.of("player_wide", "player_slim");
 
   private BakedRigs() {}
@@ -32,7 +30,7 @@ final class BakedRigs {
     final Model model =
         KeyFramesAdapter.GEO_GSON.fromJson(
             Files.readString(ENTITY_GEO.resolve(rig + ".geo.json")), Model.class);
-    return BakedModelFactory.getForNamespace("grahambartley_gore")
+    return BakedModelFactory.getForNamespace("gb_gore")
         .constructGeoModel(GeometryTree.fromModel(model));
   }
 

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface PlayerEntityAccessor {
 
   @Accessor("MAIN_ARM")
-  static TrackedData<Byte> grahambartleyGore$mainArm() {
+  static TrackedData<Byte> gbGore$mainArm() {
     throw new AssertionError();
   }
 }

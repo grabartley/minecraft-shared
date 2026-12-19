@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 
 public final class GoreSettingsCommand {
 
-  static final String PREFIX = "commands.grahambartley_gore.settings.";
+  static final String PREFIX = "commands.gb_gore.settings.";
   static final String VALUE = "value";
 
   private GoreSettingsCommand() {}

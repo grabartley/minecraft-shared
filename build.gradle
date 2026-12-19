@@ -8,7 +8,7 @@ def libraryVersion = gradle.startParameter.projectProperties.getOrDefault('versi
 
 def checkstyleConfig = 'gradle-plugin/src/main/resources/com/grahambartley/shared/gradle/checkstyle.xml'
 
-ext.modIdOf = { String moduleName -> "grahambartley_${moduleName.replace('-', '_')}" }
+ext.modIdOf = { String moduleName -> "gb_${moduleName.replace('-', '_')}" }
 ext.runtimeModules = runtimeModules
 
 allprojects {

@@ -16,7 +16,7 @@ abstract class BowAttackGoalMixin {
   @Shadow @Final private HostileEntity actor;
 
   @ModifyReturnValue(method = "isHoldingBow", at = @At("RETURN"))
-  private boolean grahambartleyGore$drawOnlyWithBothArms(final boolean holding) {
+  private boolean gbGore$drawOnlyWithBothArms(final boolean holding) {
     return HandLimits.aims(actor, holding, Items.BOW);
   }
 }

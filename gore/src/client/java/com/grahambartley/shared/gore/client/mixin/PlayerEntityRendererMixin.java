@@ -33,7 +33,7 @@ abstract class PlayerEntityRendererMixin {
   @WrapMethod(
       method =
           "render(Lnet/minecraft/client/network/AbstractClientPlayerEntity;FFLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V")
-  private void grahambartleyGore$showLostLimbsAgainAfterward(
+  private void gbGore$showLostLimbsAgainAfterward(
       final AbstractClientPlayerEntity player,
       final float yaw,
       final float tickDelta,
@@ -45,12 +45,12 @@ abstract class PlayerEntityRendererMixin {
     try {
       original.call(player, yaw, tickDelta, matrices, vertexConsumers, light);
     } finally {
-      grahambartleyGore$restore(changes);
+      gbGore$restore(changes);
     }
   }
 
   @WrapMethod(method = "renderArm")
-  private void grahambartleyGore$showLostArmAgainAfterward(
+  private void gbGore$showLostArmAgainAfterward(
       final MatrixStack matrices,
       final VertexConsumerProvider vertexConsumers,
       final int light,
@@ -62,7 +62,7 @@ abstract class PlayerEntityRendererMixin {
     try {
       original.call(matrices, vertexConsumers, light, player, arm, sleeve);
     } finally {
-      grahambartleyGore$restore(changes);
+      gbGore$restore(changes);
     }
   }
 
@@ -76,7 +76,7 @@ abstract class PlayerEntityRendererMixin {
               value = "INVOKE",
               target =
                   "Lnet/minecraft/client/render/entity/PlayerEntityRenderer;setModelPose(Lnet/minecraft/client/network/AbstractClientPlayerEntity;)V"))
-  private void grahambartleyGore$hideLostLimbs(
+  private void gbGore$hideLostLimbs(
       final PlayerEntityRenderer renderer,
       final AbstractClientPlayerEntity player,
       final Operation<Void> original,
@@ -96,7 +96,7 @@ abstract class PlayerEntityRendererMixin {
   }
 
   @Unique
-  private static void grahambartleyGore$restore(final LocalRef<PartChanges> changes) {
+  private static void gbGore$restore(final LocalRef<PartChanges> changes) {
     if (changes.get() != null) {
       changes.get().restore();
     }
@@ -110,7 +110,7 @@ abstract class PlayerEntityRendererMixin {
               target =
                   "Lnet/minecraft/client/model/ModelPart;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumer;II)V",
               ordinal = 0))
-  private void grahambartleyGore$limbModelInFirstPerson(
+  private void gbGore$limbModelInFirstPerson(
       final ModelPart arm,
       final MatrixStack matrices,
       final VertexConsumer buffer,

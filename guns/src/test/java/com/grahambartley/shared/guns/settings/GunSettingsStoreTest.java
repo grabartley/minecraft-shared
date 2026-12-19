@@ -63,8 +63,7 @@ class GunSettingsStoreTest {
   @DisplayName("the settings file lives in the module's own folder in the world")
   void file() {
     assertEquals(
-        world.resolve("grahambartley_guns").resolve("gun-settings.json"),
-        GunSettingsStore.file(world));
+        world.resolve("gb_guns").resolve("gun-settings.json"), GunSettingsStore.file(world));
   }
 
   @Test

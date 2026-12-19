@@ -1,0 +1,8 @@
+{
+  "values": [
+    "gb_gore:bleeding",
+    "gb_gore:searing",
+    "#minecraft:is_fire",
+    "#minecraft:is_fall"
+  ]
+}

@@ -18,17 +18,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class MobEntityMixin {
 
   @ModifyReturnValue(method = "getMainArm", at = @At("RETURN"))
-  private Arm grahambartleyGore$fightWithTheArmLeft(final Arm natural) {
+  private Arm gbGore$fightWithTheArmLeft(final Arm natural) {
     return HandRules.mainArm(natural, Bodies.state((MobEntity) (Object) this));
   }
 
   @ModifyReturnValue(method = "getAttackBox", at = @At("RETURN"))
-  private Box grahambartleyGore$strikeCloserFromTheGround(final Box attack) {
+  private Box gbGore$strikeCloserFromTheGround(final Box attack) {
     return LimbPenalties.attackBox((MobEntity) (Object) this, attack);
   }
 
   @Inject(method = "tryAttack", at = @At("HEAD"), cancellable = true)
-  private void grahambartleyGore$noBlowsWithoutArms(
+  private void gbGore$noBlowsWithoutArms(
       final Entity target, final CallbackInfoReturnable<Boolean> cir) {
     final MobEntity self = (MobEntity) (Object) this;
     if (!HandRules.strikes(Bodies.state(self), BodyRuleData.rule(self).bitesWithoutArms())) {

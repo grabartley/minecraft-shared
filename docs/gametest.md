@@ -1,6 +1,6 @@
 # Gametest
 
-The `gametest` module (mod id `grahambartley_gametest`) makes players for gametests. Each player is a real server player connected to the test server, so packets, screen handlers, networking channels and attachments behave as they do in a game. Every mod builds its test players with it, so they all behave the same way.
+The `gametest` module (mod id `gb_gametest`) makes players for gametests. Each player is a real server player connected to the test server, so packets, screen handlers, networking channels and attachments behave as they do in a game. Every mod builds its test players with it, so they all behave the same way.
 
 It is for gametests only. A mod never nests it in its jar, and `verifyNoBundledMods` fails a mod jar that does.
 
