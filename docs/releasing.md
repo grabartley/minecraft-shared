@@ -38,14 +38,18 @@ Every module is published under the group `com.grahambartley.shared` with its mo
 
 ## Using A Module In A Mod
 
-Add the repository to the mod's `build.gradle`, unless the mod applies [the plugin](#building-a-mod-with-the-plugin), which adds it:
+Add the repository to the mod's `build.gradle` as the only source of the `com.grahambartley.shared` group, so Gradle never asks Maven Central for it and a Central rate limit cannot fail the build. Skip this when the mod applies [the plugin](#building-a-mod-with-the-plugin), which adds it:
 
 ```groovy
 repositories {
-	maven {
-		name = 'Minecraft Shared'
-		url = 'https://grabartley.github.io/minecraft-shared'
-		content {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Minecraft Shared'
+				url = 'https://grabartley.github.io/minecraft-shared'
+			}
+		}
+		filter {
 			includeGroup 'com.grahambartley.shared'
 		}
 	}
