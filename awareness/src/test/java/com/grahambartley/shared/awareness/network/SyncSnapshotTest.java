@@ -171,4 +171,14 @@ class SyncSnapshotTest {
     assertEquals(60, sent.value());
     assertEquals(Set.of(Crossing.NOTICED, Crossing.HALF_WAY), sent.crossed());
   }
+
+  @Test
+  void aCrossingWhileTheWatcherCannotBePlacedIsNeverSentLater() {
+    guards.add(GUARD, ALEX, 100.0, 0);
+    final Source source = new Source(GUARDS, true, guards);
+    SyncSnapshot.of(List.of(source), (watcher, player) -> Optional.empty(), 1);
+    assertEquals(
+        Set.of(),
+        SyncSnapshot.of(List.of(source), NEAR_GUARD_ONLY, 2).get(ALEX).get(GUARD_REF).crossed());
+  }
 }

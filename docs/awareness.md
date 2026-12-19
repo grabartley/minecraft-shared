@@ -4,6 +4,8 @@ The `awareness` module (mod id `gb_awareness`) tracks how close each watcher is 
 
 The rules come from HeistCraft's PRD, rows AWARE-1, AWARE-7, AWARE-8, AWARE-12 to AWARE-19, PERF-14, ART-8 and LINK-7. The numbers in those rows live once, as constants in the classes named below, and are not repeated here.
 
+Mods use only the `api` package. Everything else, including `ChannelTables` and the `level` and `network` packages, is internal and can change in any release. Changing values outside a channel would skip its events.
+
 The test server's `AwarenessFixtures` is a worked example. It registers three channels:
 
 - `shown`, which players see. It lets sight through its tag and treats cobwebs as its own blocker.
@@ -79,7 +81,7 @@ A watcher entity that is removed from the world for good, such as one that dies 
 
 ## What Players Get
 
-Each player gets only the watchers in range of them, in the same dimension, from channels with indicators on. Entities are sent by entity id and blocks by position, each with the block its eyes are in. A player with a short render distance has no entity for a far guard, so its wedge uses that block instead. Moving to another block counts as a change. An entry also says if the value went above 0 or reached full since the last send, so the client plays its sounds only when that really happened, not when a watcher that was already alerted walks into range. Values are rounded down, but anything above 0 is sent as at least 1. The server sends only what changed, no more often than `AwarenessSync.INTERVAL_TICKS`, and removes a watcher that falls to 0, dies, unloads or leaves range, every watcher when the player changes dimension, and every watcher of a channel whose indicators are turned off. If two channels track the same watcher, the higher one is sent, with the crossings of both. A player without the module installed is sent nothing. The rules are in `SyncSnapshot`, `SyncPlan`, `WatcherResolver`, `SentValue` and `AwarenessSync`.
+Each player gets only the watchers in range of them, in the same dimension, from channels with indicators on. Entities are sent by entity id and blocks by position, each with the block its eyes are in. A player with a short render distance has no entity for a far guard, so its wedge uses that block instead. Moving to another block counts as a change. An entry also says which thresholds the value crossed since the last send: above 0, half and full. The client plays its sounds only when it went above 0 or reached full, not when a watcher that was already alerted walks into range. Values are rounded down, but anything above 0 is sent as at least 1. The server sends only what changed, no more often than `AwarenessSync.INTERVAL_TICKS`, and removes a watcher that falls to 0, dies, unloads or leaves range, every watcher when the player changes dimension, and every watcher of a channel whose indicators are turned off. If two channels track the same watcher, the higher one is sent, with the crossings of both. A player without the module installed is sent nothing. The rules are in `SyncSnapshot`, `SyncPlan`, `WatcherResolver`, `SentValue` and `AwarenessSync`.
 
 On that player's screen:
 

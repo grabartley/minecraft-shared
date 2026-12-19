@@ -226,6 +226,45 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessSyncGameTest.aGuardAlertedOutOfRangeComesIntoRangeWithNoCrossing",
+      tickLimit = START + 2 * SETTLE + 2)
+  public void aGuardAlertedOutOfRangeComesIntoRangeWithNoCrossing(final TestContext context) {
+    final AwarenessChannel channel = AwarenessFixtures.shown();
+    final HuskEntity husk = AwarenessKit.guard(context, AwarenessKit.GUARD);
+    final ServerPlayerEntity player = AwarenessKit.listener(context);
+    context.runAtTick(
+        START,
+        () -> {
+          AwarenessKit.received(player);
+          final Vec3d far = husk.getPos().add(48.5, 0.0, 0.0);
+          player.requestTeleport(far.x, far.y, far.z);
+          channel.set(Watcher.of(husk), player, 100.0);
+        });
+    final List<AwarenessPayload> away = collect(context, player, START + 1, START + SETTLE);
+    context.runAtTick(
+        START + SETTLE,
+        () -> {
+          final Vec3d near = husk.getPos().add(47.5, 0.0, 0.0);
+          player.requestTeleport(near.x, near.y, near.z);
+        });
+    final List<AwarenessPayload> back =
+        collect(context, player, START + SETTLE + 1, START + 2 * SETTLE);
+    context.runAtTick(
+        START + 2 * SETTLE + 1,
+        () -> {
+          context.assertEquals(updates(away), List.of(), "updates while out of range");
+          context.assertEquals(
+              updates(back).stream().map(WireEntry::value).toList(), List.of(100), "alerted");
+          context.assertEquals(
+              updates(back).stream().map(WireEntry::crossed).toList(),
+              List.of(Set.of()),
+              "no crossing to replay");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
       batchId = "AwarenessSyncGameTest.removesAGuardMoreThanFortyEightBlocksAway",
       tickLimit = START + 3 * SETTLE + 2)
   public void removesAGuardMoreThanFortyEightBlocksAway(final TestContext context) {
@@ -399,6 +438,7 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
         () -> {
           AwarenessKit.received(player);
           AwarenessFixtures.switchIndicators(false);
+          channel.set(Watcher.of(husk), player, 100.0);
         });
     final List<AwarenessPayload> off =
         collect(context, player, START + SETTLE + 1, START + 2 * SETTLE);
@@ -414,6 +454,10 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
               updates(on).stream().map(WireEntry::watcher).toList(),
               List.of(ref),
               "sent again when turned back on");
+          context.assertEquals(
+              updates(on).stream().map(WireEntry::crossed).toList(),
+              List.of(Set.of()),
+              "no crossing from while indicators were off");
           TestPlayers.finish(context, player);
         });
   }
