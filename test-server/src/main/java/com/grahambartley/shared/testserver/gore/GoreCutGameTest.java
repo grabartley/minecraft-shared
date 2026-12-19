@@ -2,6 +2,8 @@ package com.grahambartley.shared.testserver.gore;
 
 import static com.grahambartley.shared.testserver.gore.GoreKit.START;
 
+import com.grahambartley.shared.gametest.ReceivedPackets;
+import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.gore.bleed.Wounds;
 import com.grahambartley.shared.gore.body.Bodies;
 import com.grahambartley.shared.gore.body.BodyPart;
@@ -9,7 +11,6 @@ import com.grahambartley.shared.gore.limb.LimbPenalties;
 import com.grahambartley.shared.gore.settings.GoreSetting;
 import com.grahambartley.shared.gore.spray.Spray;
 import com.grahambartley.shared.gore.spray.SprayPayload;
-import com.grahambartley.shared.testserver.TestPlayers;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -41,14 +42,14 @@ public final class GoreCutGameTest implements FabricGameTest {
     context.runAtTick(
         START,
         () -> {
-          TestPlayers.sent(listener);
+          ReceivedPackets.take(listener);
           GoreKit.cut(context, husk, "right_arm");
         });
     context.runAtTick(
         START + 1,
         () -> {
           final List<PlaySoundS2CPacket> sounds =
-              TestPlayers.sent(listener).stream()
+              ReceivedPackets.take(listener).stream()
                   .filter(PlaySoundS2CPacket.class::isInstance)
                   .map(PlaySoundS2CPacket.class::cast)
                   .filter(sound -> sound.getSound().value() == SoundEvents.ENTITY_SLIME_SQUISH)

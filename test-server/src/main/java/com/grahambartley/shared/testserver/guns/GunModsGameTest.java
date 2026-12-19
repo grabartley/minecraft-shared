@@ -1,5 +1,6 @@
 package com.grahambartley.shared.testserver.guns;
 
+import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
@@ -9,7 +10,6 @@ import com.grahambartley.shared.guns.item.GunMods;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
-import com.grahambartley.shared.testserver.TestPlayers;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;

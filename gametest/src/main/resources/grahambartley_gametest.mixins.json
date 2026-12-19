@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.grahambartley.shared.gametest.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "GameTestStateAccessor",
+    "ServerPlayerEntityAccessor",
+    "TestContextAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

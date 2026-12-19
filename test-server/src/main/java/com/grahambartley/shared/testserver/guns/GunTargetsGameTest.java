@@ -1,9 +1,9 @@
 package com.grahambartley.shared.testserver.guns;
 
+import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.fire.Gunfire;
-import com.grahambartley.shared.testserver.TestPlayers;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Supplier;

@@ -1,6 +1,6 @@
 package com.grahambartley.shared.testserver.guns;
 
-import com.grahambartley.shared.testserver.TestPlayers;
+import com.grahambartley.shared.gametest.TestPlayers;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.server.network.ServerPlayerEntity;

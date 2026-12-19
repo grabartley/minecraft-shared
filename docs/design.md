@@ -6,11 +6,12 @@ This is how the shared library is built, versioned and released, and how a mod u
 
 All shared code lives in this repo. Each module is a Gradle subproject, and all of them build, test and release together.
 
-There are three kinds of module.
+There are four kinds of module.
 
 | Kind | Modules | Where it runs |
 | --- | --- | --- |
 | Runtime | `guns`, `gore`, `config` | In the game, nested inside each mod that uses it |
+| Test | `gametest` | Only in a mod's gametests. Never ships in a jar |
 | Build | `gradle-plugin`, `structures-tool` | Only while a mod is built. Never ships in a jar |
 | Plain Java | `common` | Anywhere, since it uses no Minecraft classes |
 
@@ -24,9 +25,15 @@ Each runtime module's mod id is `grahambartley_` followed by the module name, fo
 
 A runtime module that needs another mod, such as `gore` needing GeckoLib to draw, lists it under `depends` and does not nest it. The mod that uses the module depends on it too.
 
+### Test Modules
+
+A test module is a small Fabric mod that only a mod's gametests use, such as `gametest`, which makes the test players. A mod puts it on its compile classpath and its dev runs, never nests it and never lists it under `depends`, as [Gametest](gametest.md#adding-it-to-a-mod) shows. The plugin's `verifyNoBundledMods` fails a mod jar that nests it.
+
+The build sets up a test module exactly as it sets up a runtime module, with the same mod id rule, names, checks and publishing, since both are Fabric mods with a `fabric.mod.json`. Below, "runtime module" covers test modules too wherever the build is concerned. A test module's own gametests live in `test-server`, so they never run in a mod's suite.
+
 ### Names And Mod Menu
 
-Every module that is a Fabric mod is named `GB ` followed by its folder name in title case, with dashes turned into spaces: `GB Config`, `GB Gore`, `GB Guns`, `GB Test Server`. Players see this name in Fabric's error screens and in Mod Menu. This is a hard rule for every future module too.
+Every module that is a Fabric mod is named `GB ` followed by its folder name in title case, with dashes turned into spaces: `GB Config`, `GB Gametest`, `GB Gore`, `GB Guns`, `GB Test Server`. Players see this name in Fabric's error screens and in Mod Menu. This is a hard rule for every future module too.
 
 Every module also carries the Mod Menu `library` badge and names the same parent, `grahambartley_shared`, called "GB Library". Mod Menu hides library mods unless the player turns on its "Show libraries" setting, and then shows one "GB Library" entry that lists every module inside it. The parent is not a real mod: Mod Menu makes one from the details the modules give. A module cannot name a real mod such as HeistCraft as its parent, since several mods can nest the same module and Fabric loads only one copy.
 

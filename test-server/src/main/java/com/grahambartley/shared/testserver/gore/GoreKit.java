@@ -1,16 +1,14 @@
 package com.grahambartley.shared.testserver.gore;
 
+import com.grahambartley.shared.gametest.ClientActions;
+import com.grahambartley.shared.gametest.ReceivedPackets;
+import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.gore.body.Bodies;
 import com.grahambartley.shared.gore.settings.GoreSettings;
 import com.grahambartley.shared.gore.settings.GoreSettingsStore;
 import com.grahambartley.shared.gore.spray.SprayPayload;
-import com.grahambartley.shared.testserver.TestPlayers;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
-import java.util.Set;
-import net.fabricmc.fabric.impl.networking.CommonRegisterPayload;
-import net.fabricmc.fabric.impl.networking.server.ServerNetworkingImpl;
-import net.fabricmc.fabric.impl.networking.server.ServerPlayNetworkAddon;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -121,15 +119,11 @@ final class GoreKit {
   }
 
   static void hearsSprays(final ServerPlayerEntity player) {
-    final ServerPlayNetworkAddon addon = ServerNetworkingImpl.getAddon(player.networkHandler);
-    addon.onCommonVersionPacket(1);
-    addon.onCommonRegisterPacket(
-        new CommonRegisterPayload(
-            1, CommonRegisterPayload.PLAY_PHASE, Set.of(SprayPayload.ID.id())));
+    ClientActions.declareChannels(player, SprayPayload.ID.id());
   }
 
   static List<SprayPayload> sprays(final ServerPlayerEntity player) {
-    return TestPlayers.sent(player).stream()
+    return ReceivedPackets.take(player).stream()
         .filter(CustomPayloadS2CPacket.class::isInstance)
         .map(packet -> ((CustomPayloadS2CPacket) packet).payload())
         .filter(SprayPayload.class::isInstance)

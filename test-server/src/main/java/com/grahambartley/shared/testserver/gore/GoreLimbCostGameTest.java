@@ -2,7 +2,7 @@ package com.grahambartley.shared.testserver.gore;
 
 import static com.grahambartley.shared.testserver.gore.GoreKit.START;
 
-import com.grahambartley.shared.testserver.TestPlayers;
+import com.grahambartley.shared.gametest.TestPlayers;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;

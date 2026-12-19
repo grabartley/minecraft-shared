@@ -1,5 +1,6 @@
 package com.grahambartley.shared.testserver.guns;
 
+import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.data.GunStat;
@@ -13,7 +14,6 @@ import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
-import com.grahambartley.shared.testserver.TestPlayers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;

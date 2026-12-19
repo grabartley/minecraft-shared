@@ -2,11 +2,11 @@ package com.grahambartley.shared.testserver.gore;
 
 import static com.grahambartley.shared.testserver.gore.GoreKit.START;
 
+import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.gore.spray.Spray;
 import com.grahambartley.shared.gore.spray.SprayPayload;
 import com.grahambartley.shared.guns.fire.BulletEntity;
 import com.grahambartley.shared.guns.fire.GunEntities;
-import com.grahambartley.shared.testserver.TestPlayers;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
