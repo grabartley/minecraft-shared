@@ -1,0 +1,132 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.grahambartley.shared",
+    "module": "gore",
+    "version": "0.8.0+1.21.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "software.bernie.geckolib",
+          "module": "geckolib-fabric-1.21.1",
+          "version": {
+            "requires": "4.9.3"
+          },
+          "excludes": [
+            {
+              "group": "net.fabricmc.fabric-api",
+              "module": "*"
+            },
+            {
+              "group": "net.fabricmc",
+              "module": "*"
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "gore-0.8.0+1.21.1.jar",
+          "url": "gore-0.8.0+1.21.1.jar",
+          "size": 412775,
+          "sha512": "a73e4a1a47ab909728157fb7b3da640940892c0d4105d533de9b335f7d97f46b2385d89cc67a63984bf016043e72d7153338f4a67f1014b7046a349f6fbf2abe",
+          "sha256": "f288e1c90f1c87915e287fdfdd9ffb489ce78cdc5406deadf782420600778bc8",
+          "sha1": "fbacb72827a8816df7dfa257617aa7b8c01fd27c",
+          "md5": "87e1b1869f3b229856da7e1944601444"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "software.bernie.geckolib",
+          "module": "geckolib-fabric-1.21.1",
+          "version": {
+            "requires": "4.9.3"
+          },
+          "excludes": [
+            {
+              "group": "net.fabricmc.fabric-api",
+              "module": "*"
+            },
+            {
+              "group": "net.fabricmc",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.fabricmc",
+          "module": "fabric-loader",
+          "version": {
+            "requires": "0.20.1"
+          }
+        },
+        {
+          "group": "net.fabricmc.fabric-api",
+          "module": "fabric-api",
+          "version": {
+            "requires": "0.116.19+1.21.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "gore-0.8.0+1.21.1.jar",
+          "url": "gore-0.8.0+1.21.1.jar",
+          "size": 412775,
+          "sha512": "a73e4a1a47ab909728157fb7b3da640940892c0d4105d533de9b335f7d97f46b2385d89cc67a63984bf016043e72d7153338f4a67f1014b7046a349f6fbf2abe",
+          "sha256": "f288e1c90f1c87915e287fdfdd9ffb489ce78cdc5406deadf782420600778bc8",
+          "sha1": "fbacb72827a8816df7dfa257617aa7b8c01fd27c",
+          "md5": "87e1b1869f3b229856da7e1944601444"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "gore-0.8.0+1.21.1-sources.jar",
+          "url": "gore-0.8.0+1.21.1-sources.jar",
+          "size": 186024,
+          "sha512": "e3f10dbd91573a2d20913e7946b9cf5cccc0e2ce04a1bff8de2397331b7599fad3a7efd003a5d0bfcb9955102d7de640b3292613c61ba6f47380b0f5360d0711",
+          "sha256": "4ab52a9e091a738f8284036dd3096e29505fc0d4686222263e63001cc77cd5f5",
+          "sha1": "d00975b46b9fef202874f2a309eecd7790e6c3da",
+          "md5": "ca75f43126726cd35d4d51fffe57c856"
+        }
+      ]
+    }
+  ]
+}
