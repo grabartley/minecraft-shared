@@ -43,9 +43,14 @@ final class QualityConventions {
     spotless.format(
         "misc",
         misc -> {
-          misc.target("**/*.gradle", "**/*.md", "**/.gitignore");
+          misc.target("**/*.gradle", "**/*.md");
           misc.targetExclude(
-              ".claude/**", "**/.claude/**", "build/**", "**/build/**", ".gradle/**");
+              ".claude/**",
+              "**/.claude/**",
+              "build/**",
+              "**/build/**",
+              "**/.gradle/**",
+              "**/run/**");
           misc.trimTrailingWhitespace();
           misc.leadingSpacesToTabs();
           misc.endWithNewline();
