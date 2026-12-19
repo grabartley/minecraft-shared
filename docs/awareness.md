@@ -46,7 +46,7 @@ public static final AwarenessChannel GUARDS =
 				.register();
 ```
 
-- `seeThrough` names a block tag that does not hide a marker from the camera, such as leaves. Without it, any block whose camera collision shape the line crosses hides it. Glass, glass panes and iron bars have no camera collision shape, so they never hide one.
+- `seeThrough` names a block tag that does not hide a marker from the camera, such as glass. Without it, any block whose collision shape the line crosses hides it.
 - `blocksSight` adds the mod's own rule for what else hides a marker, such as a smoke cloud. Markers run it on the client, so there it can only use what the client knows.
 - `clearLine(world, from, to)` is the whole test: no block in the way except the see-through ones, and nothing the mod's rule blocks. Markers use it from the camera, and a mod can use it on the server for its own watchers' sight so both agree.
 - `indicators` is the server switch. When it returns false, nothing from this channel is sent to players, but the values are still kept, so the mod's own rules still work. HeistCraft's `awarenessIndicators` setting plugs in here.

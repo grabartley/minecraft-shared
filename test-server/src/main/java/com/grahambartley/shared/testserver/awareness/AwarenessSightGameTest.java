@@ -16,12 +16,12 @@ public final class AwarenessSightGameTest implements FabricGameTest {
   private static final Vec3d TO = new Vec3d(7.5, 2.5, 4.5);
   private static final BlockPos WALL = new BlockPos(4, 2, 4);
 
-  private static boolean clear(final TestContext context, final boolean seeThroughLeaves) {
+  private static boolean clear(final TestContext context, final boolean seeThroughGlass) {
     return SightLine.clear(
         context.getWorld(),
         context.getAbsolute(FROM),
         context.getAbsolute(TO),
-        seeThroughLeaves ? Optional.of(AwarenessFixtures.SEE_THROUGH) : Optional.empty());
+        seeThroughGlass ? Optional.of(AwarenessFixtures.SEE_THROUGH) : Optional.empty());
   }
 
   private static boolean clearFor(final TestContext context, final AwarenessChannel channel) {
@@ -36,10 +36,10 @@ public final class AwarenessSightGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = AwarenessKit.ARENA)
-  public void leavesInTheTagLetSightThrough(final TestContext context) {
-    context.setBlockState(WALL, Blocks.OAK_LEAVES);
-    context.assertTrue(clear(context, true), "leaves the mod lets sight through");
-    context.assertFalse(clear(context, false), "leaves with no tag");
+  public void glassInTheTagLetsSightThrough(final TestContext context) {
+    context.setBlockState(WALL, Blocks.GLASS);
+    context.assertTrue(clear(context, true), "glass the mod lets sight through");
+    context.assertFalse(clear(context, false), "glass with no tag");
     context.complete();
   }
 
@@ -58,17 +58,15 @@ public final class AwarenessSightGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = AwarenessKit.ARENA)
-  public void glassAndBarsDoNotStopSight(final TestContext context) {
-    context.setBlockState(WALL, Blocks.GLASS);
-    context.assertTrue(clear(context, false), "glass has no camera collision shape");
-    context.setBlockState(WALL, Blocks.IRON_BARS);
-    context.assertTrue(clear(context, false), "bars have no camera collision shape");
+  public void tintedGlassStopsSight(final TestContext context) {
+    context.setBlockState(WALL, Blocks.TINTED_GLASS);
+    context.assertFalse(clear(context, true), "tinted glass is not in the see-through tag");
     context.complete();
   }
 
   @GameTest(templateName = AwarenessKit.ARENA)
   public void aChannelSeesThroughItsOwnTag(final TestContext context) {
-    context.setBlockState(WALL, Blocks.OAK_LEAVES);
+    context.setBlockState(WALL, Blocks.GLASS);
     context.assertTrue(
         clearFor(context, AwarenessFixtures.shown()), "a channel that names the tag");
     context.assertFalse(

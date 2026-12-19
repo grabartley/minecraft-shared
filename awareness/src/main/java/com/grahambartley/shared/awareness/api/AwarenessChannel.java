@@ -1,5 +1,6 @@
 package com.grahambartley.shared.awareness.api;
 
+import com.grahambartley.shared.awareness.ChannelTables;
 import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.grahambartley.shared.awareness.level.Crossing;
 import com.grahambartley.shared.awareness.level.FallRule;
@@ -96,10 +97,6 @@ public final class AwarenessChannel {
     return table.highest(watchers, player.getUuid());
   }
 
-  public PairTable<Watcher> table() {
-    return table;
-  }
-
   private void fire(
       final Watcher watcher, final ServerPlayerEntity player, final Set<Crossing> crossed) {
     for (final Crossing crossing : crossed) {
@@ -140,7 +137,9 @@ public final class AwarenessChannel {
     }
 
     public AwarenessChannel register() {
-      return AwarenessChannels.register(new AwarenessChannel(this));
+      final AwarenessChannel channel = AwarenessChannels.register(new AwarenessChannel(this));
+      ChannelTables.add(channel.id, channel.table);
+      return channel;
     }
   }
 }

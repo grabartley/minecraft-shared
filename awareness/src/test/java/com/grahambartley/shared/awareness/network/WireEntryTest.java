@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.awareness.level.AwarenessState;
+import com.grahambartley.shared.awareness.level.Crossing;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
+import java.util.Set;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -56,6 +58,7 @@ class WireEntryTest {
     buf.writeBlockPos(BlockPos.ORIGIN);
     buf.writeByte(value);
     buf.writeByte(AwarenessState.ALERTED.ordinal());
+    buf.writeByte(0);
     assertThrows(DecoderException.class, () -> WireEntry.read(buf));
   }
 
@@ -68,6 +71,7 @@ class WireEntryTest {
     buf.writeBlockPos(BlockPos.ORIGIN);
     buf.writeByte(40);
     buf.writeByte(state);
+    buf.writeByte(0);
     assertThrows(DecoderException.class, () -> WireEntry.read(buf));
   }
 
@@ -91,5 +95,69 @@ class WireEntryTest {
         new WireEntry(CHANNEL, GUARD, BlockPos.ORIGIN, 40, AwarenessState.SEARCHING);
     assertFalse(entry.outranks(searching));
     assertEquals(state == AwarenessState.SUSPICIOUS, searching.outranks(entry));
+  }
+
+  @Test
+  void crossingsSurviveTheWire() {
+    final WireEntry entry =
+        new WireEntry(
+            CHANNEL,
+            GUARD,
+            BlockPos.ORIGIN,
+            100,
+            AwarenessState.ALERTED,
+            Set.of(Crossing.NOTICED, Crossing.ALERTED));
+    final PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+    entry.write(buf);
+    assertEquals(entry, WireEntry.read(buf));
+    assertEquals(0, buf.readableBytes());
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {8, 128})
+  void decodingRefusesUnknownCrossingBits(final int bits) {
+    final PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+    buf.writeIdentifier(CHANNEL);
+    GUARD.write(buf);
+    buf.writeBlockPos(BlockPos.ORIGIN);
+    buf.writeByte(40);
+    buf.writeByte(AwarenessState.SUSPICIOUS.ordinal());
+    buf.writeByte(bits);
+    assertThrows(DecoderException.class, () -> WireEntry.read(buf));
+  }
+
+  @Test
+  void mergingKeepsTheHigherEntryWithTheCrossingsOfBoth() {
+    final Identifier other = Identifier.of("heist", "cameras");
+    final WireEntry high =
+        new WireEntry(other, GUARD, BlockPos.ORIGIN, 60, AwarenessState.SEARCHING);
+    final WireEntry low =
+        new WireEntry(
+            CHANNEL,
+            GUARD,
+            BlockPos.ORIGIN,
+            5,
+            AwarenessState.SUSPICIOUS,
+            Set.of(Crossing.NOTICED));
+    final WireEntry expected =
+        new WireEntry(
+            other, GUARD, BlockPos.ORIGIN, 60, AwarenessState.SEARCHING, Set.of(Crossing.NOTICED));
+    assertEquals(expected, low.mergedWith(high));
+    assertEquals(expected, high.mergedWith(low));
+  }
+
+  @Test
+  void quietDropsOnlyTheCrossings() {
+    final WireEntry noticed =
+        new WireEntry(
+            CHANNEL,
+            GUARD,
+            BlockPos.ORIGIN,
+            5,
+            AwarenessState.SUSPICIOUS,
+            Set.of(Crossing.NOTICED));
+    assertEquals(
+        new WireEntry(CHANNEL, GUARD, BlockPos.ORIGIN, 5, AwarenessState.SUSPICIOUS),
+        noticed.quiet());
   }
 }

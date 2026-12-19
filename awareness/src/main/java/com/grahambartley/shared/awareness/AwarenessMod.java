@@ -2,6 +2,7 @@ package com.grahambartley.shared.awareness;
 
 import com.grahambartley.shared.awareness.api.AwarenessChannels;
 import com.grahambartley.shared.awareness.api.Watcher;
+import com.grahambartley.shared.awareness.level.PairTable;
 import com.grahambartley.shared.awareness.network.AwarenessPayload;
 import com.grahambartley.shared.awareness.network.AwarenessSync;
 import com.grahambartley.shared.awareness.option.AwarenessConfig;
@@ -29,8 +30,7 @@ public final class AwarenessMod implements ModInitializer {
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> clearAll());
     ServerPlayConnectionEvents.DISCONNECT.register(
         (handler, server) -> {
-          AwarenessChannels.all()
-              .forEach(channel -> channel.table().clearPlayer(handler.getPlayer().getUuid()));
+          ChannelTables.all().forEach(table -> table.clearPlayer(handler.getPlayer().getUuid()));
           AwarenessSync.forget(handler.getPlayer().getUuid());
         });
     ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register(
@@ -47,7 +47,7 @@ public final class AwarenessMod implements ModInitializer {
   private static void tick(final MinecraftServer server) {
     server.getProfiler().push(Awareness.MOD_ID);
     final long now = server.getTicks();
-    AwarenessChannels.all().forEach(channel -> channel.table().tick(now));
+    ChannelTables.all().forEach(table -> table.tick(now));
     AwarenessSync.tick(server);
     server.getProfiler().pop();
   }
@@ -61,7 +61,7 @@ public final class AwarenessMod implements ModInitializer {
   }
 
   private static void clearAll() {
-    AwarenessChannels.all().forEach(channel -> channel.table().clearAll());
+    ChannelTables.all().forEach(PairTable::clearAll);
     AwarenessSync.clear();
   }
 }

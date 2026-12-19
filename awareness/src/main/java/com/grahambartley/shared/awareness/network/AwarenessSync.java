@@ -1,10 +1,9 @@
 package com.grahambartley.shared.awareness.network;
 
+import com.grahambartley.shared.awareness.ChannelTables;
 import com.grahambartley.shared.awareness.api.AwarenessChannels;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -36,7 +35,9 @@ public final class AwarenessSync {
                 .map(
                     channel ->
                         new SyncSnapshot.Source(
-                            channel.id(), channel.indicatorsOn(server), channel.table()))
+                            channel.id(),
+                            channel.indicatorsOn(server),
+                            ChannelTables.of(channel.id())))
                 .toList(),
             (watcher, playerId) ->
                 Optional.ofNullable(server.getPlayerManager().getPlayer(playerId))
@@ -63,36 +64,9 @@ public final class AwarenessSync {
     RESET.clear();
   }
 
-  public static SyncPlan plan(
-      final Map<WatcherRef, WireEntry> sent,
-      final Map<WatcherRef, WireEntry> now,
-      final boolean reset) {
-    return reset
-        ? SyncPlan.removeAll(sent).then(SyncPlan.between(Map.of(), now))
-        : SyncPlan.between(sent, now);
-  }
-
-  public static List<SyncPlan> split(final SyncPlan plan, final int max) {
-    if (plan.removals().size() <= max && plan.updates().size() <= max) {
-      return List.of(plan);
-    }
-    final List<SyncPlan> parts = new ArrayList<>();
-    for (int i = 0; i < plan.removals().size(); i += max) {
-      parts.add(
-          new SyncPlan(
-              plan.removals().subList(i, Math.min(i + max, plan.removals().size())), List.of()));
-    }
-    for (int i = 0; i < plan.updates().size(); i += max) {
-      parts.add(
-          new SyncPlan(
-              List.of(), plan.updates().subList(i, Math.min(i + max, plan.updates().size()))));
-    }
-    return parts;
-  }
-
   private static void send(final ServerPlayerEntity player, final Map<WatcherRef, WireEntry> now) {
     final UUID id = player.getUuid();
-    final SyncPlan plan = plan(SENT.getOrDefault(id, Map.of()), now, RESET.remove(id));
+    final SyncPlan plan = SyncPlan.of(SENT.getOrDefault(id, Map.of()), now, RESET.remove(id));
     if (plan.empty()) {
       return;
     }
@@ -100,7 +74,7 @@ public final class AwarenessSync {
       SENT.remove(id);
       return;
     }
-    for (final SyncPlan part : split(plan, AwarenessPayload.MAX_ENTRIES)) {
+    for (final SyncPlan part : plan.split(AwarenessPayload.MAX_ENTRIES)) {
       ServerPlayNetworking.send(player, AwarenessPayload.of(part));
     }
     if (now.isEmpty()) {

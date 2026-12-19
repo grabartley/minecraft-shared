@@ -111,12 +111,17 @@ public final class PairTable<W> {
     }
   }
 
-  public void forEach(final PairVisitor<W> visitor, final long now) {
+  public void forEachTakingCrossings(final PairVisitor<W> visitor, final long now) {
     levels.forEach(
         (watcher, byPlayer) ->
             byPlayer.forEach(
                 (player, level) ->
-                    visitor.visit(watcher, player, level.value(), level.state(now, fall))));
+                    visitor.visit(
+                        watcher,
+                        player,
+                        level.value(),
+                        level.state(now, fall),
+                        level.takeCrossings())));
   }
 
   private AwarenessLevel level(final W watcher, final UUID player) {
@@ -141,6 +146,6 @@ public final class PairTable<W> {
 
   @FunctionalInterface
   public interface PairVisitor<W> {
-    void visit(W watcher, UUID player, double value, AwarenessState state);
+    void visit(W watcher, UUID player, double value, AwarenessState state, Set<Crossing> crossed);
   }
 }

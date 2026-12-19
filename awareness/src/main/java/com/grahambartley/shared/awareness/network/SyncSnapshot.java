@@ -16,15 +16,12 @@ public final class SyncSnapshot {
       final Iterable<Source> sources, final Resolver resolver, final long now) {
     final Map<UUID, Map<WatcherRef, WireEntry>> snapshot = new HashMap<>();
     for (final Source source : sources) {
-      if (!source.indicatorsOn()) {
-        continue;
-      }
       source
           .table()
-          .forEach(
-              (watcher, player, value, state) -> {
+          .forEachTakingCrossings(
+              (watcher, player, value, state, crossed) -> {
                 final int wireValue = SentValue.of(value);
-                if (wireValue == 0) {
+                if (!source.indicatorsOn() || wireValue == 0) {
                   return;
                 }
                 resolver
@@ -40,8 +37,9 @@ public final class SyncSnapshot {
                                         placed.ref(),
                                         placed.eyes(),
                                         wireValue,
-                                        state),
-                                    (held, next) -> next.outranks(held) ? next : held));
+                                        state,
+                                        crossed),
+                                    WireEntry::mergedWith));
               },
               now);
     }

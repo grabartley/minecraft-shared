@@ -6,6 +6,13 @@ import java.util.Map;
 
 public record SyncPlan(List<WatcherRef> removals, List<WireEntry> updates) {
 
+  public static SyncPlan of(
+      final Map<WatcherRef, WireEntry> sent,
+      final Map<WatcherRef, WireEntry> now,
+      final boolean reset) {
+    return reset ? removeAll(sent).then(between(Map.of(), now)) : between(sent, now);
+  }
+
   public static SyncPlan between(
       final Map<WatcherRef, WireEntry> sent, final Map<WatcherRef, WireEntry> now) {
     final List<WireEntry> updates = new ArrayList<>();
@@ -13,7 +20,10 @@ public record SyncPlan(List<WatcherRef> removals, List<WireEntry> updates) {
     sent.keySet().stream().filter(ref -> !now.containsKey(ref)).forEach(removals::add);
     now.forEach(
         (ref, entry) -> {
-          if (!entry.equals(sent.get(ref))) {
+          final WireEntry before = sent.get(ref);
+          if (!entry.crossed().isEmpty()
+              || before == null
+              || !entry.quiet().equals(before.quiet())) {
             updates.add(entry);
           }
         });
@@ -30,6 +40,20 @@ public record SyncPlan(List<WatcherRef> removals, List<WireEntry> updates) {
     final List<WireEntry> allUpdates = new ArrayList<>(updates);
     allUpdates.addAll(next.updates);
     return new SyncPlan(List.copyOf(allRemovals), List.copyOf(allUpdates));
+  }
+
+  public List<SyncPlan> split(final int max) {
+    if (removals.size() <= max && updates.size() <= max) {
+      return List.of(this);
+    }
+    final List<SyncPlan> parts = new ArrayList<>();
+    for (int i = 0; i < removals.size(); i += max) {
+      parts.add(new SyncPlan(removals.subList(i, Math.min(i + max, removals.size())), List.of()));
+    }
+    for (int i = 0; i < updates.size(); i += max) {
+      parts.add(new SyncPlan(List.of(), updates.subList(i, Math.min(i + max, updates.size()))));
+    }
+    return List.copyOf(parts);
   }
 
   public boolean empty() {

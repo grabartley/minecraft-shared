@@ -5,11 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.awareness.api.Watcher;
 import com.grahambartley.shared.awareness.level.AwarenessState;
+import com.grahambartley.shared.awareness.level.Crossing;
 import com.grahambartley.shared.awareness.level.FallRule;
 import com.grahambartley.shared.awareness.level.PairTable;
+import com.grahambartley.shared.awareness.network.SyncSnapshot.Source;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -43,11 +46,25 @@ class SyncSnapshotTest {
         SyncSnapshot.of(List.of(new SyncSnapshot.Source(GUARDS, true, guards)), NEAR_GUARD_ONLY, 1);
     assertEquals(
         Map.of(
-            GUARD_REF, new WireEntry(GUARDS, GUARD_REF, GUARD_EYES, 30, AwarenessState.SUSPICIOUS)),
+            GUARD_REF,
+            new WireEntry(
+                GUARDS,
+                GUARD_REF,
+                GUARD_EYES,
+                30,
+                AwarenessState.SUSPICIOUS,
+                Set.of(Crossing.NOTICED))),
         snapshot.get(ALEX));
     assertEquals(
         Map.of(
-            GUARD_REF, new WireEntry(GUARDS, GUARD_REF, GUARD_EYES, 1, AwarenessState.SUSPICIOUS)),
+            GUARD_REF,
+            new WireEntry(
+                GUARDS,
+                GUARD_REF,
+                GUARD_EYES,
+                1,
+                AwarenessState.SUSPICIOUS,
+                Set.of(Crossing.NOTICED))),
         snapshot.get(SAM));
   }
 
@@ -89,7 +106,13 @@ class SyncSnapshotTest {
             NEAR_GUARD_ONLY,
             1);
     assertEquals(
-        new WireEntry(DOGS, GUARD_REF, GUARD_EYES, 80, AwarenessState.SUSPICIOUS),
+        new WireEntry(
+            DOGS,
+            GUARD_REF,
+            GUARD_EYES,
+            80,
+            AwarenessState.SUSPICIOUS,
+            Set.of(Crossing.NOTICED, Crossing.HALF_WAY)),
         snapshot.get(ALEX).get(GUARD_REF));
   }
 
@@ -105,5 +128,47 @@ class SyncSnapshotTest {
             NEAR_GUARD_ONLY,
             1);
     assertEquals(GUARDS, snapshot.get(ALEX).get(GUARD_REF).channel());
+  }
+
+  @Test
+  void aCrossingIsSentWithTheNextSnapshotOnly() {
+    guards.add(GUARD, ALEX, 30.0, 0);
+    final Source source = new Source(GUARDS, true, guards);
+    assertEquals(
+        Set.of(Crossing.NOTICED),
+        SyncSnapshot.of(List.of(source), NEAR_GUARD_ONLY, 1).get(ALEX).get(GUARD_REF).crossed());
+    assertEquals(
+        Set.of(),
+        SyncSnapshot.of(List.of(source), NEAR_GUARD_ONLY, 2).get(ALEX).get(GUARD_REF).crossed());
+  }
+
+  @Test
+  void crossingsWhileIndicatorsAreOffAreNeverSentLater() {
+    guards.add(GUARD, ALEX, 100.0, 0);
+    SyncSnapshot.of(List.of(new Source(GUARDS, false, guards)), NEAR_GUARD_ONLY, 1);
+    assertEquals(
+        Set.of(),
+        SyncSnapshot.of(List.of(new Source(GUARDS, true, guards)), NEAR_GUARD_ONLY, 2)
+            .get(ALEX)
+            .get(GUARD_REF)
+            .crossed());
+  }
+
+  @Test
+  void twoChannelsOnOneWatcherSendTheCrossingsOfBoth() {
+    guards.set(GUARD, ALEX, 30.0, 0);
+    SyncSnapshot.of(List.of(new Source(GUARDS, true, guards)), NEAR_GUARD_ONLY, 0);
+    guards.add(GUARD, ALEX, 30.0, 1);
+    dogs.add(GUARD, ALEX, 5.0, 1);
+    final WireEntry sent =
+        SyncSnapshot.of(
+                List.of(new Source(GUARDS, true, guards), new Source(DOGS, true, dogs)),
+                NEAR_GUARD_ONLY,
+                1)
+            .get(ALEX)
+            .get(GUARD_REF);
+    assertEquals(GUARDS, sent.channel());
+    assertEquals(60, sent.value());
+    assertEquals(Set.of(Crossing.NOTICED, Crossing.HALF_WAY), sent.crossed());
   }
 }

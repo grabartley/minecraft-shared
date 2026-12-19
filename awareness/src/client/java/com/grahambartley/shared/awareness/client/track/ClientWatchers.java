@@ -2,7 +2,7 @@ package com.grahambartley.shared.awareness.client.track;
 
 import com.grahambartley.shared.awareness.client.look.Fade;
 import com.grahambartley.shared.awareness.level.AwarenessLevel;
-import com.grahambartley.shared.awareness.level.AwarenessState;
+import com.grahambartley.shared.awareness.level.Crossing;
 import com.grahambartley.shared.awareness.network.AwarenessPayload;
 import com.grahambartley.shared.awareness.network.WatcherRef;
 import com.grahambartley.shared.awareness.network.WireEntry;
@@ -71,18 +71,16 @@ public final class ClientWatchers {
   private Set<Cue> update(final WireEntry entry) {
     final EnumSet<Cue> cues = EnumSet.noneOf(Cue.class);
     final TrackedWatcher watcher = tracked.get(entry.watcher());
-    final boolean fresh = watcher == null || watcher.removed();
-    final boolean wasAlerted = watcher != null && watcher.state() == AwarenessState.ALERTED;
     if (watcher == null) {
       tracked.put(entry.watcher(), new TrackedWatcher(entry, now));
     } else {
       watcher.accept(entry, now);
     }
-    if (fresh && !lastTick.containsKey(entry.watcher())) {
+    if (entry.crossed().contains(Crossing.NOTICED) && !lastTick.containsKey(entry.watcher())) {
       lastTick.put(entry.watcher(), now);
       cues.add(Cue.TICK);
     }
-    if (entry.state() == AwarenessState.ALERTED && !wasAlerted) {
+    if (entry.crossed().contains(Crossing.ALERTED)) {
       cues.add(Cue.STING);
     }
     return cues;

@@ -6,10 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.awareness.level.FallRule;
-import java.util.UUID;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import org.junit.jupiter.api.Test;
 
 class AwarenessChannelTest {
@@ -24,19 +21,6 @@ class AwarenessChannelTest {
             .register();
     assertEquals(Identifier.of("channel_test", "built"), channel.id());
     assertFalse(channel.indicatorsOn(null));
-  }
-
-  @Test
-  void itsPairsFallByItsOwnRule() {
-    final AwarenessChannel channel =
-        AwarenessChannel.builder(Identifier.of("channel_test", "falls"), FALL).register();
-    final UUID player = UUID.randomUUID();
-    final Watcher watcher = new Watcher.BlockWatcher(World.OVERWORLD, BlockPos.ORIGIN);
-    channel.table().set(watcher, player, 50.0, 0);
-    channel.table().tick(39);
-    assertEquals(50.0, channel.table().value(watcher, player));
-    channel.table().tick(40);
-    assertEquals(49.5, channel.table().value(watcher, player), 1.0e-9);
   }
 
   @Test

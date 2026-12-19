@@ -1,5 +1,6 @@
 package com.grahambartley.shared.awareness.level;
 
+import java.util.EnumSet;
 import java.util.Set;
 
 public final class AwarenessLevel {
@@ -13,6 +14,7 @@ public final class AwarenessLevel {
   private double value;
   private long lastNotice;
   private long holdUntil = NO_HOLD;
+  private final EnumSet<Crossing> unsent = EnumSet.noneOf(Crossing.class);
 
   public double value() {
     return value;
@@ -37,7 +39,15 @@ public final class AwarenessLevel {
     if (value < MAX) {
       holdUntil = NO_HOLD;
     }
-    return Crossing.between(before, value);
+    final Set<Crossing> crossed = Crossing.between(before, value);
+    unsent.addAll(crossed);
+    return crossed;
+  }
+
+  public Set<Crossing> takeCrossings() {
+    final Set<Crossing> taken = Set.copyOf(unsent);
+    unsent.clear();
+    return taken;
   }
 
   public Set<Crossing> hold(final long ticks, final long now) {

@@ -204,4 +204,23 @@ class AwarenessLevelTest {
   void holdRefusesANegativeTime() {
     assertThrows(IllegalArgumentException.class, () -> new AwarenessLevel().hold(-1, 0));
   }
+
+  @Test
+  void keepsItsCrossingsUntilTheyAreTaken() {
+    final AwarenessLevel level = new AwarenessLevel();
+    level.add(10.0, 0);
+    level.add(90.0, 1);
+    assertEquals(
+        Set.of(Crossing.NOTICED, Crossing.HALF_WAY, Crossing.ALERTED), level.takeCrossings());
+    assertEquals(Set.of(), level.takeCrossings());
+  }
+
+  @Test
+  void aCrossingAfterATakeIsKeptAgain() {
+    final AwarenessLevel level = new AwarenessLevel();
+    level.add(10.0, 0);
+    level.takeCrossings();
+    level.add(40.0, 1);
+    assertEquals(Set.of(Crossing.HALF_WAY), level.takeCrossings());
+  }
 }

@@ -132,8 +132,8 @@ class PairTableTest {
     table.add("guard", ALEX, 10.0, 0);
     table.hold("eye", SAM, 100, 0);
     final List<String> seen = new ArrayList<>();
-    table.forEach(
-        (watcher, player, value, state) ->
+    table.forEachTakingCrossings(
+        (watcher, player, value, state, crossed) ->
             seen.add(
                 watcher + ":" + (player.equals(ALEX) ? "alex" : "sam") + ":" + value + ":" + state),
         1);
@@ -142,9 +142,21 @@ class PairTableTest {
     assertTrue(seen.contains("eye:sam:100.0:ALERTED"));
   }
 
+  @Test
+  void eachPairsCrossingsAreHandedOutOnce() {
+    table.add("guard", ALEX, 100.0, 0);
+    final List<Set<Crossing>> handed = new ArrayList<>();
+    table.forEachTakingCrossings(
+        (watcher, player, value, state, crossed) -> handed.add(crossed), 1);
+    table.forEachTakingCrossings(
+        (watcher, player, value, state, crossed) -> handed.add(crossed), 2);
+    assertEquals(
+        List.of(Set.of(Crossing.NOTICED, Crossing.HALF_WAY, Crossing.ALERTED), Set.of()), handed);
+  }
+
   private int pairs() {
     final List<String> seen = new ArrayList<>();
-    table.forEach((watcher, player, value, state) -> seen.add(watcher), 0);
+    table.forEachTakingCrossings((watcher, player, value, state, crossed) -> seen.add(watcher), 0);
     return seen.size();
   }
 }
