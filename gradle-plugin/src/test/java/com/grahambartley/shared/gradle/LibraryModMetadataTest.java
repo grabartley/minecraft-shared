@@ -2,6 +2,7 @@ package com.grahambartley.shared.gradle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -9,10 +10,13 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class LibraryModMetadataTest {
 
@@ -158,6 +162,45 @@ class LibraryModMetadataTest {
     assertThrows(
         IllegalStateException.class,
         () -> LibraryModMetadata.readFromJar(new ByteArrayInputStream(jar)));
+  }
+
+  @Test
+  void mainWritesTheSourceWithLibraryMetadata(@TempDir Path dir) throws IOException {
+    Path source = dir.resolve("source.json");
+    Path target = dir.resolve("out/fabric.mod.json");
+    Files.writeString(source, SOURCE);
+
+    LibraryModMetadata.main(new String[] {"write", "guns", source.toString(), target.toString()});
+
+    assertEquals(built("guns"), json(Files.readString(target)));
+  }
+
+  @Test
+  void mainVerifyFailsOnAJarMissingTheMetadataNamingTheModule(@TempDir Path dir)
+      throws IOException {
+    Path jar = dir.resolve("guns.jar");
+    Files.write(jar, jar("fabric.mod.json", SOURCE));
+
+    IllegalStateException thrown =
+        assertThrows(
+            IllegalStateException.class,
+            () -> LibraryModMetadata.main(new String[] {"verify", "guns", jar.toString()}));
+    assertTrue(thrown.getMessage().contains("guns: the built fabric.mod.json is not named"));
+  }
+
+  @Test
+  void mainVerifyPassesOnACorrectJar(@TempDir Path dir) throws IOException {
+    Path jar = dir.resolve("guns.jar");
+    Files.write(jar, jar("fabric.mod.json", built("guns").toString()));
+
+    LibraryModMetadata.main(new String[] {"verify", "guns", jar.toString()});
+  }
+
+  @Test
+  void mainRefusesTheWrongArguments() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> LibraryModMetadata.main(new String[] {"verify", "guns"}));
   }
 
   private static JsonObject built(String module) {

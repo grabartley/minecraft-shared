@@ -4,6 +4,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.io.InputStream;
@@ -118,19 +119,27 @@ public final class LibraryModMetadata {
   }
 
   public static void main(String[] args) throws IOException {
-    String module = args[1];
-    switch (args[0]) {
-      case "write" -> write(module, Path.of(args[2]), Path.of(args[3]));
-      case "verify" -> verify(module, Path.of(args[2]));
-      default -> throw new IllegalArgumentException("Unknown action " + args[0]);
+    if (args.length == 4 && args[0].equals("write")) {
+      write(args[1], Path.of(args[2]), Path.of(args[3]));
+    } else if (args.length == 3 && args[0].equals("verify")) {
+      verify(args[1], Path.of(args[2]));
+    } else {
+      throw new IllegalArgumentException(
+          "Usage: write <module> <source> <target> | verify <module> <jar>");
     }
   }
 
   private static void write(String module, Path source, Path target) throws IOException {
-    JsonObject built;
+    JsonElement root;
     try (Reader reader = Files.newBufferedReader(source, StandardCharsets.UTF_8)) {
-      built = withLibraryMetadata(module, JsonParser.parseReader(reader).getAsJsonObject());
+      root = JsonParser.parseReader(reader);
+    } catch (JsonParseException e) {
+      throw new IllegalStateException(module + ": " + source + " is not valid JSON", e);
     }
+    if (!root.isJsonObject()) {
+      throw new IllegalStateException(module + ": " + source + " does not hold a JSON object");
+    }
+    JsonObject built = withLibraryMetadata(module, root.getAsJsonObject());
     Files.createDirectories(target.getParent());
     Files.writeString(
         target,
