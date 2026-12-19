@@ -28,7 +28,6 @@ subprojects {
 				excludeGroupByRegex 'net\\.fabricmc(\\..*)?'
 				excludeGroupByRegex 'remapped(\\..*)?'
 				excludeGroup 'net.minecraft'
-				excludeGroup 'software.bernie.geckolib'
 			}
 		}
 	}

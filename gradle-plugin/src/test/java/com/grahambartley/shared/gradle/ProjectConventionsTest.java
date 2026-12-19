@@ -8,8 +8,11 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.jar.JarEntry;
+import java.util.jar.JarOutputStream;
 import org.gradle.api.JavaVersion;
 import org.gradle.api.Project;
+import org.gradle.api.artifacts.Configuration;
 import org.gradle.api.artifacts.repositories.MavenArtifactRepository;
 import org.gradle.api.plugins.BasePluginExtension;
 import org.gradle.api.plugins.JavaPluginExtension;
@@ -17,6 +20,8 @@ import org.gradle.api.tasks.compile.JavaCompile;
 import org.gradle.jvm.tasks.Jar;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ProjectConventionsTest {
 
@@ -62,6 +67,49 @@ class ProjectConventionsTest {
                 URI.create(ProjectConventions.SHARED_MAVEN),
                 URI.create(ProjectConventions.GECKOLIB_MAVEN))),
         urls.toString());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "com.grahambartley.shared, false",
+    "software.bernie.geckolib, false",
+    "com.example, true"
+  })
+  void sharedAndGeckolibComeOnlyFromTheirOwnMavens(String group, boolean resolved)
+      throws IOException {
+    Project project = ModProjects.applied(folder);
+    project.getGradle().getStartParameter().setOffline(true);
+    Path local = folder.resolve("local-maven");
+    publish(local, group, "lib", "1.0");
+    project.getRepositories().maven(repository -> repository.setUrl(local.toUri()));
+    Configuration configuration =
+        project
+            .getConfigurations()
+            .detachedConfiguration(project.getDependencies().create(group + ":lib:1.0"));
+    configuration.setTransitive(false);
+
+    assertEquals(resolved, !configuration.getResolvedConfiguration().hasError());
+  }
+
+  private static void publish(Path repository, String group, String name, String version)
+      throws IOException {
+    Path folder = repository.resolve(group.replace('.', '/')).resolve(name).resolve(version);
+    Files.createDirectories(folder);
+    String file = name + "-" + version;
+    Files.writeString(
+        folder.resolve(file + ".pom"),
+        "<project><modelVersion>4.0.0</modelVersion><groupId>"
+            + group
+            + "</groupId>"
+            + "<artifactId>"
+            + name
+            + "</artifactId><version>"
+            + version
+            + "</version></project>");
+    try (JarOutputStream jar =
+        new JarOutputStream(Files.newOutputStream(folder.resolve(file + ".jar")))) {
+      jar.putNextEntry(new JarEntry("empty"));
+    }
   }
 
   @Test
