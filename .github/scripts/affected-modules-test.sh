@@ -66,7 +66,9 @@ new_repo
 expect "no change" "$none"
 expect "docs only" "$docs" docs/design.md README.md
 expect "repo metadata" "$none" .claude/settings.json .github/CODEOWNERS .github/FUNDING.yml LICENSE
-expect "root .gitignore" "$docs" .gitignore
+expect "root .gitignore" "$none" .gitignore
+expect "module .gitignore" 'modules=["guns"] root-format=false publish=true runtime=true plugin=false ' guns/.gitignore
+expect "test mod gradle file" 'modules=["gradle-plugin"] root-format=true publish=true runtime=false plugin=true ' gradle-plugin/test-mod/build.gradle
 expect "one runtime module" 'modules=["gore"] root-format=false publish=true runtime=true plugin=false ' gore/src/main/java/A.java
 expect "library module" 'modules=["common"] root-format=false publish=true runtime=false plugin=false ' common/src/main/java/A.java
 expect "two modules" 'modules=["common","guns"] root-format=false publish=true runtime=true plugin=false ' guns/a common/b

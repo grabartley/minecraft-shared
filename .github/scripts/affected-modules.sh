@@ -40,7 +40,7 @@ else
 		[ -n "$file" ] || continue
 
 		case "$file" in
-		*.gradle | *.md | .gitignore) root_format=true ;;
+		*.gradle | *.md) root_format=true ;;
 		esac
 
 		case "$file" in

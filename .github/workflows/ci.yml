@@ -91,7 +91,7 @@ jobs:
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
-      - name: Check formatting of Gradle files, Markdown and .gitignore (Spotless)
+      - name: Check formatting of Gradle files and Markdown (Spotless)
         run: ./gradlew :spotlessCheck --configure-on-demand --configuration-cache --build-cache
 
   unit-tests:
