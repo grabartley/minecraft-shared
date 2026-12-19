@@ -111,14 +111,50 @@ configure(runtimeModules.collect { project(":${it}") } + project(':test-server')
 		}
 	}
 
+	configurations {
+		buildChecks {
+			canBeConsumed = false
+			transitive = false
+		}
+	}
+
 	dependencies {
 		minecraft "com.mojang:minecraft:${minecraft_version}"
 		mappings "net.fabricmc:yarn:${yarn_mappings}:v2"
 		modImplementation "net.fabricmc:fabric-loader:${loader_version}"
 		testImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
+		buildChecks project(':gradle-plugin')
+		buildChecks "com.google.code.gson:gson:${gson_version}"
+	}
+
+	def moduleName = name
+	def modJsonSource = file('src/main/resources/fabric.mod.json')
+	def modJsonWithLibraryMetadata = layout.buildDirectory.file('generated/library-metadata/fabric.mod.json')
+	def writeLibraryMetadata = tasks.register('writeLibraryMetadata', JavaExec) {
+		group = 'build'
+		description = 'Adds the GB name, the library badge and the GB Library parent to fabric.mod.json.'
+		inputs.file(modJsonSource)
+		outputs.file(modJsonWithLibraryMetadata)
+		classpath = configurations.buildChecks
+		mainClass = 'com.grahambartley.shared.gradle.LibraryModMetadata'
+		args 'write', moduleName, modJsonSource.absolutePath, modJsonWithLibraryMetadata.get().asFile.absolutePath
+	}
+
+	def verifyLibraryMetadata = tasks.register('verifyLibraryMetadata', JavaExec) {
+		group = 'verification'
+		description = 'Fails if the built jar lacks the GB name, the library badge or the GB Library parent.'
+		def jar = tasks.named('remapJar').flatMap { it.archiveFile }
+		inputs.file(jar)
+		classpath = configurations.buildChecks
+		mainClass = 'com.grahambartley.shared.gradle.LibraryModMetadata'
+		argumentProviders.add({ ['verify', moduleName, jar.get().asFile.absolutePath] } as CommandLineArgumentProvider)
+	}
+	tasks.named('check') {
+		dependsOn verifyLibraryMetadata
 	}
 
 	processResources {
+		from(writeLibraryMetadata)
 		def templateProperties = [
 			version: project.version.toString(),
 			modId: modId,
@@ -128,8 +164,13 @@ configure(runtimeModules.collect { project(":${it}") } + project(':test-server')
 		]
 		inputs.properties templateProperties
 
+		def generatedModJson = modJsonWithLibraryMetadata.get().asFile
 		filesMatching('fabric.mod.json') {
-			expand templateProperties
+			if (it.file != generatedModJson) {
+				it.exclude()
+			} else {
+				expand templateProperties
+			}
 		}
 	}
 }
@@ -174,22 +215,12 @@ configure(project(':gradle-plugin')) {
 }
 
 configure(runtimeModules.collect { project(":${it}") }) {
-	configurations {
-		remappedNamesCheck {
-			canBeConsumed = false
-			transitive = false
-		}
-	}
-	dependencies {
-		remappedNamesCheck project(':gradle-plugin')
-	}
-
 	def verifyRemappedNames = tasks.register('verifyRemappedNames', JavaExec) {
 		group = 'verification'
 		description = 'Fails if the remapped jar still names a Minecraft class in a string.'
 		def jar = tasks.named('remapJar').flatMap { it.archiveFile }
 		inputs.file(jar)
-		classpath = configurations.remappedNamesCheck
+		classpath = configurations.buildChecks
 		mainClass = 'com.grahambartley.shared.gradle.UnmappedNames'
 		argumentProviders.add({ [jar.get().asFile.absolutePath] } as CommandLineArgumentProvider)
 	}

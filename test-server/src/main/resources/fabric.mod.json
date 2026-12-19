@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "id": "${modId}",
   "version": "${version}",
-  "name": "Shared Test Server",
   "description": "Loads every runtime module together for gametests and the dedicated server smoke boot. Never published.",
   "authors": [
     "Vit\u00f3ria Vedana",

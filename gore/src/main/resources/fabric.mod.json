@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "id": "${modId}",
   "version": "${version}",
-  "name": "Shared Gore",
   "description": "Body state, hit zones, lost limbs, bleeding, wounds, crawling, blood, the gore level option and the body data formats.",
   "authors": [
     "Vit\u00f3ria Vedana",
