@@ -7,7 +7,6 @@ import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.UUID;
 import net.minecraft.network.ClientConnection;
-import net.minecraft.network.DisconnectionInfo;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerManager;
@@ -45,6 +44,10 @@ public final class TestPlayers {
     if (server.isHost(profile)) {
       throw new IllegalArgumentException(
           profile.getName() + " is the host's name, and the server stops when the host leaves");
+    }
+    if (server.getPlayerManager().getPlayer(profile.getId()) != null) {
+      throw new IllegalArgumentException(
+          "A player with the id " + profile.getId() + " is already on the server");
     }
     ClientConnection connection = new ClientConnection(NetworkSide.SERVERBOUND);
     JoinedPlayer joined =
@@ -113,9 +116,10 @@ public final class TestPlayers {
     if (players.isOperator(profile)) {
       TestOperators.remove(players, profile);
     }
-    ServerPlayerEntity current = players.getPlayer(profile.getId());
-    if (current != null) {
-      current.networkHandler.onDisconnected(new DisconnectionInfo(LEFT_REASON));
+    if (players.getPlayer(profile.getId()) != null) {
+      ClientConnection connection = JoinedPlayers.of(profile).connection();
+      connection.disconnect(LEFT_REASON);
+      connection.handleDisconnection();
     }
   }
 

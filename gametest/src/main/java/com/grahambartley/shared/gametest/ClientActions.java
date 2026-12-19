@@ -1,5 +1,6 @@
 package com.grahambartley.shared.gametest;
 
+import com.grahambartley.shared.gametest.mixin.ServerPlayNetworkHandlerAccessor;
 import java.util.List;
 import net.fabricmc.fabric.impl.networking.RegistrationPayload;
 import net.minecraft.network.message.ChatVisibility;
@@ -8,7 +9,6 @@ import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.TeleportConfirmC2SPacket;
-import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
 import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
@@ -37,14 +37,11 @@ public final class ClientActions {
   }
 
   public static void confirmTeleports(ServerPlayerEntity player) {
-    List<PlayerPositionLookS2CPacket> teleports =
-        ReceivedPackets.ofType(player, PlayerPositionLookS2CPacket.class);
-    if (teleports.isEmpty()) {
-      return;
-    }
-    int latest = teleports.getLast().getTeleportId();
-    if (JoinedPlayers.of(player.getGameProfile()).confirmsTeleport(latest)) {
-      player.networkHandler.onTeleportConfirm(new TeleportConfirmC2SPacket(latest));
+    ServerPlayNetworkHandlerAccessor handler =
+        (ServerPlayNetworkHandlerAccessor) player.networkHandler;
+    if (handler.getPendingTeleportPos() != null) {
+      player.networkHandler.onTeleportConfirm(
+          new TeleportConfirmC2SPacket(handler.getPendingTeleportId()));
     }
   }
 

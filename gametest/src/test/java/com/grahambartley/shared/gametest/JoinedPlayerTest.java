@@ -1,9 +1,7 @@
 package com.grahambartley.shared.gametest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -30,16 +28,6 @@ class JoinedPlayerTest {
     JoinedPlayer joined = joined(true);
     assertSame(PROFILE, joined.profile());
     assertSame(channel, joined.channel());
-  }
-
-  @Test
-  @DisplayName("a teleport is confirmed once, and a new teleport can be confirmed after it")
-  void teleportsConfirmedOnce() {
-    JoinedPlayer joined = joined(true);
-    assertTrue(joined.confirmsTeleport(1));
-    assertFalse(joined.confirmsTeleport(1));
-    assertTrue(joined.confirmsTeleport(2));
-    assertFalse(joined.confirmsTeleport(2));
   }
 
   @Test

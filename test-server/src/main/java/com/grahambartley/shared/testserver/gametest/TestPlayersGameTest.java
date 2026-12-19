@@ -8,9 +8,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.packet.s2c.play.HealthUpdateS2CPacket;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -31,6 +34,12 @@ public final class TestPlayersGameTest implements FabricGameTest {
 
   private static UUID leftAtTheEnd;
   private static UUID respawnedPlayer;
+  private static final Set<UUID> DISCONNECTED = new HashSet<>();
+
+  static {
+    ServerPlayConnectionEvents.DISCONNECT.register(
+        (handler, server) -> DISCONNECTED.add(handler.player.getUuid()));
+  }
 
   @GameTest(
       templateName = PlayerArena.TEMPLATE,
@@ -188,11 +197,33 @@ public final class TestPlayersGameTest implements FabricGameTest {
     context.assertTrue(players(context).getPlayer(leaving.getUuid()) == null, "the player left");
     context.assertTrue(leaving.isRemoved(), "the player is out of the world");
     context.assertTrue(
+        DISCONNECTED.contains(leaving.getUuid()), "Fabric's disconnect event fired for the player");
+    context.assertTrue(
         ReceivedPackets.chatKeys(staying).contains("multiplayer.player.left"),
         "the other player is told, as in a real disconnect");
     context.assertTrue(
         players(context).getPlayer(staying.getUuid()) == staying, "the other player stays");
     TestPlayers.finish(context, staying);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "TestPlayersGameTest.joiningWithAnIdAlreadyOnTheServerIsRefused")
+  public void joiningWithAnIdAlreadyOnTheServerIsRefused(TestContext context) {
+    UUID id = UUID.randomUUID();
+    ServerPlayerEntity first =
+        TestPlayers.join(context, TestPlayerSpec.at(PlayerArena.STAND).withId(id));
+    try {
+      TestPlayers.join(context, TestPlayerSpec.at(PlayerArena.BESIDE).withId(id));
+      context.assertTrue(false, "a second player with the same id is refused");
+    } catch (IllegalArgumentException expected) {
+      context.assertEquals(
+          expected.getMessage(),
+          "A player with the id " + id + " is already on the server",
+          "the refusal says why");
+    }
+    context.assertTrue(players(context).getPlayer(id) == first, "the first player stays");
+    TestPlayers.finish(context, first);
   }
 
   @GameTest(

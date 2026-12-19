@@ -5,7 +5,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
+import net.minecraft.network.ClientConnection;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -19,7 +19,6 @@ final class JoinedPlayer {
   private final List<Identifier> channelsAtJoin;
   private final boolean runsPlayerTick;
   private final List<Runnable> beforeEachTick = new ArrayList<>();
-  private OptionalInt lastConfirmedTeleport = OptionalInt.empty();
 
   JoinedPlayer(
       GameProfile profile,
@@ -46,6 +45,10 @@ final class JoinedPlayer {
     return channel;
   }
 
+  ClientConnection connection() {
+    return channel.pipeline().get(ClientConnection.class);
+  }
+
   Optional<ServerPlayerEntity> current() {
     return Optional.ofNullable(server.getPlayerManager().getPlayer(profile.getId()));
   }
@@ -65,13 +68,5 @@ final class JoinedPlayer {
     if (runsPlayerTick) {
       playerTick.run();
     }
-  }
-
-  boolean confirmsTeleport(int teleportId) {
-    if (lastConfirmedTeleport.isPresent() && lastConfirmedTeleport.getAsInt() == teleportId) {
-      return false;
-    }
-    lastConfirmedTeleport = OptionalInt.of(teleportId);
-    return true;
   }
 }

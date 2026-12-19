@@ -1,6 +1,7 @@
 package com.grahambartley.shared.testserver.gametest;
 
 import com.grahambartley.shared.gametest.TestPlayerItems;
+import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.ItemStack;
@@ -73,6 +74,22 @@ public final class TestPlayerItemsGameTest implements FabricGameTest {
 
     context.assertEquals(player.getInventory().getStack(0).getCount(), 64, "four stone fit");
     context.assertEquals(stone.getCount(), 10, "the given stack is unchanged");
+    TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "TestPlayerItemsGameTest.giveSaysWhenNotAllFitsForACreativePlayer")
+  public void giveSaysWhenNotAllFitsForACreativePlayer(TestContext context) {
+    ServerPlayerEntity player =
+        TestPlayers.join(context, TestPlayerSpec.at(PlayerArena.STAND).creative());
+    TestPlayerItems.fillInventory(player);
+    player.getInventory().setStack(0, new ItemStack(Items.STONE, 60));
+
+    context.assertFalse(
+        TestPlayerItems.give(player, new ItemStack(Items.STONE, 10)), "not all of the stone fits");
+
+    context.assertEquals(player.getInventory().getStack(0).getCount(), 64, "four stone fit");
     TestPlayers.finish(context, player);
   }
 }

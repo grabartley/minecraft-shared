@@ -173,4 +173,20 @@ public final class ClientActionsGameTest implements FabricGameTest {
         "the living player was not respawned");
     TestPlayers.finish(context, player);
   }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "ClientActionsGameTest.aTeleportIsConfirmedAfterItsPacketWasForgotten")
+  public void aTeleportIsConfirmedAfterItsPacketWasForgotten(TestContext context) {
+    ServerPlayerEntity player = TestPlayers.join(context, PlayerArena.STAND);
+    Vec3d target = Vec3d.ofBottomCenter(context.getAbsolutePos(PlayerArena.BESIDE));
+    player.networkHandler.requestTeleport(target.x, target.y, target.z, 0.0F, 0.0F);
+    ReceivedPackets.forget(player);
+
+    ClientActions.confirmTeleports(player);
+    player.networkHandler.onPlayerMove(new PlayerMoveC2SPacket.LookAndOnGround(TURNED, 0.0F, true));
+
+    context.assertEquals(player.getYaw(), TURNED, "the server takes the client turning again");
+    TestPlayers.finish(context, player);
+  }
 }

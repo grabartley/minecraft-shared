@@ -45,8 +45,8 @@ ServerPlayerEntity player =
 | `at(BlockPos)` | Stands the player on the bottom centre of that block |
 | `at(Vec3d)` | Stands the player at that exact point |
 | `facing(yaw, pitch)`, `facing(Direction)` | Faces the player. Yaw turns with the structure's rotation |
-| `named(String)` | Names the player, 1 to 16 characters. Without it, players are named `gb-test-1`, `gb-test-2` and so on. The host's name is refused, since the server stops when the host leaves |
-| `withId(UUID)` | Gives the player a fixed id, for example to load saved data |
+| `named(String)` | Names the player, 1 to 16 characters. Without it, players are named `gb-test-1`, `gb-test-2` and so on. The host's name is refused, since an integrated server stops when the host leaves. A dedicated server has no host |
+| `withId(UUID)` | Gives the player a fixed id, for example to load saved data. Joining with an id already on the server is refused |
 | `inGameMode(GameMode)`, `creative()` | Sets the game mode. Players join in survival by default |
 | `operator()` | Makes the player an operator. The entry goes in the server's operator list in memory and is never written to `ops.json` |
 | `declaring(Identifier...)` | Declares the client's networking channels as it joins, before any join event runs |
@@ -59,7 +59,7 @@ A player that joins:
 - runs the player tick each game tick, as a connected client does. It runs at the start of the server tick, before the world ticks and before the test's own tasks, so a test always sees the same order. `TestPlayers.beforeEachTick` adds work that runs just before it.
 - leaves when its test passes, fails or is retried, before the next batch starts, even if it respawned. Leaving is a real disconnect: Fabric's disconnect event fires and the other players see the left message.
 
-`TestPlayers.leave` disconnects players early, `TestPlayers.finish` disconnects them and completes the test, and `TestPlayers.leaveAll` disconnects every player this module joined. `TestPlayers.setOperator` adds or removes a player from the operator list after it joined. Leaving removes the player from the operator list.
+`TestPlayers.leave` disconnects players early, `TestPlayers.finish` disconnects them and completes the test, and `TestPlayers.leaveAll` disconnects every player this module joined, including players from other tests in the same batch, so it belongs in batch hooks rather than in a test that shares its batch. `TestPlayers.setOperator` adds or removes a player from the operator list after it joined. Leaving removes the player from the operator list.
 
 ## Moving And Facing
 
@@ -95,7 +95,7 @@ A player made with Minecraft's own mock player methods is not connected through 
 | `useOn(context, player, pos, side)` | Uses the main hand on a block face, as a right click does |
 | `command` | Runs a command as the player, with the player's own permissions |
 | `setChatVisibility` | Changes the player's chat setting |
-| `confirmTeleports` | Confirms the server's latest teleport. Joining already confirms the first one |
+| `confirmTeleports` | Confirms the teleport the server is waiting on, if there is one. Joining already confirms the first one |
 | `respawn` | Respawns a dead player as the respawn button does and returns the new player entity. It refuses a living player, as the game does |
 
 ## Advancements

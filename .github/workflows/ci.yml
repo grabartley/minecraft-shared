@@ -196,7 +196,7 @@ jobs:
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
-      - name: Run gametests with every runtime module loaded
+      - name: Run gametests with every runtime and test module loaded
         id: gametests
         timeout-minutes: 18
         run: ./gradlew :test-server:runGametest --no-daemon --stacktrace

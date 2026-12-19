@@ -1,5 +1,6 @@
 package com.grahambartley.shared.gametest;
 
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -19,9 +20,20 @@ public final class TestPlayerItems {
   }
 
   public static boolean give(ServerPlayerEntity player, ItemStack stack) {
-    ItemStack left = stack.copy();
-    player.getInventory().insertStack(left);
-    return left.isEmpty();
+    int before = countOf(player.getInventory(), stack);
+    player.getInventory().insertStack(stack.copy());
+    return countOf(player.getInventory(), stack) - before == stack.getCount();
+  }
+
+  private static int countOf(PlayerInventory inventory, ItemStack stack) {
+    int count = 0;
+    for (int slot = 0; slot < inventory.size(); slot++) {
+      ItemStack held = inventory.getStack(slot);
+      if (ItemStack.areItemsAndComponentsEqual(held, stack)) {
+        count += held.getCount();
+      }
+    }
+    return count;
   }
 
   public static void fillInventory(ServerPlayerEntity player) {
