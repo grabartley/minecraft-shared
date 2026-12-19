@@ -1,11 +1,12 @@
 package com.grahambartley.shared.testserver.awareness;
 
 import com.grahambartley.shared.awareness.network.AwarenessPayload;
-import com.grahambartley.shared.testserver.TestPlayers;
+import com.grahambartley.shared.gametest.ReceivedPackets;
+import com.grahambartley.shared.gametest.TestPlayerSpec;
+import com.grahambartley.shared.gametest.TestPlayers;
 import java.util.List;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.ZombieEntity;
-import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -26,17 +27,13 @@ final class AwarenessKit {
   }
 
   static ServerPlayerEntity listener(final TestContext context) {
-    final ServerPlayerEntity player = TestPlayers.join(context, PLAYER);
-    TestPlayers.declareChannels(player, AwarenessPayload.ID.id());
-    return player;
+    return TestPlayers.join(context, TestPlayerSpec.at(PLAYER).declaring(AwarenessPayload.ID.id()));
   }
 
   static List<AwarenessPayload> received(final ServerPlayerEntity player) {
-    return TestPlayers.sent(player).stream()
-        .filter(CustomPayloadS2CPacket.class::isInstance)
-        .map(packet -> ((CustomPayloadS2CPacket) packet).payload())
-        .filter(AwarenessPayload.class::isInstance)
-        .map(AwarenessPayload.class::cast)
-        .toList();
+    final List<AwarenessPayload> payloads =
+        ReceivedPackets.payloads(player, AwarenessPayload.class);
+    ReceivedPackets.forget(player);
+    return payloads;
   }
 }

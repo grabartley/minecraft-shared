@@ -5,7 +5,7 @@ import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.api.Watcher;
 import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.grahambartley.shared.awareness.level.Crossing;
-import com.grahambartley.shared.testserver.TestPlayers;
+import com.grahambartley.shared.gametest.TestPlayers;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.mob.ZombieEntity;
@@ -13,7 +13,6 @@ import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 public final class AwarenessStoreGameTest implements FabricGameTest {
@@ -196,7 +195,7 @@ public final class AwarenessStoreGameTest implements FabricGameTest {
         START + 1,
         () -> {
           context.assertEquals(channel.value(guard, player), 30.0, "the value before leaving");
-          player.networkHandler.disconnect(Text.literal("left"));
+          TestPlayers.leave(player);
           context.assertFalse(
               context.getWorld().getServer().getPlayerManager().getPlayerList().contains(player),
               "the player left");

@@ -7,7 +7,9 @@ import com.grahambartley.shared.awareness.network.AwarenessPayload;
 import com.grahambartley.shared.awareness.network.AwarenessSync;
 import com.grahambartley.shared.awareness.network.WatcherRef;
 import com.grahambartley.shared.awareness.network.WireEntry;
-import com.grahambartley.shared.testserver.TestPlayers;
+import com.grahambartley.shared.gametest.ClientActions;
+import com.grahambartley.shared.gametest.TestPlayerSpec;
+import com.grahambartley.shared.gametest.TestPlayers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -15,7 +17,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
@@ -391,7 +392,12 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
   public void removesEveryWatcherOnARespawnInAnotherDimension(final TestContext context) {
     final AwarenessChannel channel = AwarenessFixtures.shown();
     final ZombieEntity zombie = AwarenessKit.guard(context, AwarenessKit.GUARD);
-    final ServerPlayerEntity player = AwarenessKit.listener(context);
+    final ServerPlayerEntity player =
+        TestPlayers.join(
+            context,
+            TestPlayerSpec.at(AwarenessKit.PLAYER)
+                .declaring(AwarenessPayload.ID.id())
+                .withoutJoinProtection());
     final AtomicReference<ServerPlayerEntity> respawned = new AtomicReference<>(player);
     context.runAtTick(START, () -> channel.add(Watcher.of(zombie), player, 20.0));
     context.runAtTick(
@@ -399,12 +405,8 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
         () -> {
           AwarenessKit.received(player);
           player.setSpawnPoint(World.NETHER, NETHER_SPAWN, 0.0F, true, false);
-          respawned.set(
-              context
-                  .getWorld()
-                  .getServer()
-                  .getPlayerManager()
-                  .respawnPlayer(player, false, Entity.RemovalReason.KILLED));
+          player.kill();
+          respawned.set(ClientActions.respawn(player));
         });
     final List<AwarenessPayload> received =
         collect(context, player, START + SETTLE + 1, START + 2 * SETTLE);
