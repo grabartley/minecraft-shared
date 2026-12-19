@@ -8,7 +8,7 @@ import com.grahambartley.shared.awareness.level.Crossing;
 import com.grahambartley.shared.gametest.TestPlayers;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
@@ -156,14 +156,14 @@ public final class AwarenessStoreGameTest implements FabricGameTest {
       tickLimit = START + 5)
   public void aWatcherThatIsRemovedIsForgotten(final TestContext context) {
     final AwarenessChannel channel = AwarenessFixtures.shown();
-    final ZombieEntity zombie = AwarenessKit.guard(context, AwarenessKit.GUARD);
-    final Watcher guard = Watcher.of(zombie);
+    final HuskEntity husk = AwarenessKit.guard(context, AwarenessKit.GUARD);
+    final Watcher guard = Watcher.of(husk);
     final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
     context.runAtTick(
         START,
         () -> {
           channel.add(guard, player, 60.0);
-          zombie.discard();
+          husk.discard();
         });
     context.runAtTick(
         START + 1,
@@ -173,7 +173,9 @@ public final class AwarenessStoreGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = EMPTY_STRUCTURE)
+  @GameTest(
+      templateName = EMPTY_STRUCTURE,
+      batchId = "AwarenessStoreGameTest.theNoticeSoundsAreRegistered")
   public void theNoticeSoundsAreRegistered(final TestContext context) {
     for (final String sound : List.of("notice_tick", "notice_tone", "notice_sting")) {
       context.assertTrue(

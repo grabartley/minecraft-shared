@@ -29,13 +29,15 @@ public final class AwarenessSightGameTest implements FabricGameTest {
         context.getWorld(), context.getAbsolute(FROM), context.getAbsolute(TO));
   }
 
-  @GameTest(templateName = AwarenessKit.ARENA)
+  @GameTest(templateName = AwarenessKit.ARENA, batchId = "AwarenessSightGameTest.anOpenLineIsClear")
   public void anOpenLineIsClear(final TestContext context) {
     context.assertTrue(clear(context, false), "nothing in the way");
     context.complete();
   }
 
-  @GameTest(templateName = AwarenessKit.ARENA)
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessSightGameTest.glassInTheTagLetsSightThrough")
   public void glassInTheTagLetsSightThrough(final TestContext context) {
     context.setBlockState(WALL, Blocks.GLASS);
     context.assertTrue(clear(context, true), "glass the mod lets sight through");
@@ -43,28 +45,36 @@ public final class AwarenessSightGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = AwarenessKit.ARENA)
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessSightGameTest.aSolidBlockStopsSight")
   public void aSolidBlockStopsSight(final TestContext context) {
     context.setBlockState(WALL, Blocks.STONE);
     context.assertFalse(clear(context, true), "stone in the way");
     context.complete();
   }
 
-  @GameTest(templateName = AwarenessKit.ARENA)
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessSightGameTest.aBlockWithNoCollisionDoesNotStopSight")
   public void aBlockWithNoCollisionDoesNotStopSight(final TestContext context) {
     context.setBlockState(WALL, Blocks.TALL_GRASS);
     context.assertTrue(clear(context, false), "grass in the way");
     context.complete();
   }
 
-  @GameTest(templateName = AwarenessKit.ARENA)
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessSightGameTest.tintedGlassStopsSight")
   public void tintedGlassStopsSight(final TestContext context) {
     context.setBlockState(WALL, Blocks.TINTED_GLASS);
     context.assertFalse(clear(context, true), "tinted glass is not in the see-through tag");
     context.complete();
   }
 
-  @GameTest(templateName = AwarenessKit.ARENA)
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessSightGameTest.aChannelSeesThroughItsOwnTag")
   public void aChannelSeesThroughItsOwnTag(final TestContext context) {
     context.setBlockState(WALL, Blocks.GLASS);
     context.assertTrue(
@@ -74,7 +84,9 @@ public final class AwarenessSightGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = AwarenessKit.ARENA)
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessSightGameTest.aChannelsOwnRuleStopsSightWithNoBlockInTheWay")
   public void aChannelsOwnRuleStopsSightWithNoBlockInTheWay(final TestContext context) {
     context.setBlockState(WALL, Blocks.COBWEB);
     context.assertTrue(clear(context, false), "a cobweb has no collision shape");

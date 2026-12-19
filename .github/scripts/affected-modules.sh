@@ -61,10 +61,14 @@ else
 fi
 
 dependencies_of() {
-	local file
+	local file dependency
 	for file in "$1/build.gradle" "$1/build.gradle.kts"; do
 		[ -f "$file" ] || continue
-		grep -oE "project\((path:[[:space:]]*)?['\"]:[^'\"]+['\"]" "$file" | grep -oE "['\"]:[^'\"]+['\"]" | tr -d "'\"" | sed "s/^://" || true
+		for dependency in $(grep -oE "project\((path:[[:space:]]*)?['\"]:[^'\"]+['\"]" "$file" | grep -oE "['\"]:[^'\"]+['\"]" | tr -d "'\"" | sed "s/^://" || true); do
+			if is_module "$dependency"; then
+				echo "$dependency"
+			fi
+		done
 	done
 }
 

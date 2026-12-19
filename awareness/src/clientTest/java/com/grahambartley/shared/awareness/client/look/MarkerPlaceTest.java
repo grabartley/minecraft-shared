@@ -1,5 +1,6 @@
 package com.grahambartley.shared.awareness.client.look;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
@@ -36,5 +37,24 @@ class MarkerPlaceTest {
   private static void assertNear(final Vec3d expected, final Vec3d actual) {
     assertTrue(
         expected.distanceTo(actual) < 1.0e-9, () -> "expected " + expected + " got " + actual);
+  }
+
+  @Test
+  void aFullFacingWinsOverAHorizontalOne() {
+    assertEquals(
+        Optional.of(Direction.DOWN),
+        MarkerPlace.facing(Optional.of(Direction.DOWN), Optional.of(Direction.NORTH)));
+  }
+
+  @Test
+  void aHorizontalFacingIsUsedWhenThereIsNoFullOne() {
+    assertEquals(
+        Optional.of(Direction.EAST),
+        MarkerPlace.facing(Optional.empty(), Optional.of(Direction.EAST)));
+  }
+
+  @Test
+  void aBlockWithNoFacingHasNone() {
+    assertEquals(Optional.empty(), MarkerPlace.facing(Optional.empty(), Optional.empty()));
   }
 }

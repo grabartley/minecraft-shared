@@ -2,6 +2,7 @@ package com.grahambartley.shared.awareness.client.look;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import org.joml.Vector2f;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -65,11 +66,11 @@ class WedgeGeometryTest {
 
   @Test
   void theChevronSitsInsideTheWedgeNearItsBase() {
-    final float[] ahead = WedgeGeometry.chevronCentre(CX, CY, 0.0F, 10.0F);
-    assertEquals(CX, ahead[0], EPS);
-    assertEquals(CY - 40.0F, ahead[1], EPS);
-    final float[] left = WedgeGeometry.chevronCentre(CX, CY, -90.0F, 10.0F);
-    assertEquals(CX - 40.0F, left[0], EPS);
-    assertEquals(CY, left[1], EPS);
+    final Vector2f ahead = WedgeGeometry.chevronCentre(CX, CY, 0.0F, 10.0F);
+    assertEquals(CX, ahead.x, EPS);
+    assertEquals(CY - 40.0F, ahead.y, EPS);
+    final Vector2f left = WedgeGeometry.chevronCentre(CX, CY, -90.0F, 10.0F);
+    assertEquals(CX - 40.0F, left.x, EPS);
+    assertEquals(CY, left.y, EPS);
   }
 }

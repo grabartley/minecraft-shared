@@ -18,6 +18,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
+import org.joml.Vector2f;
 
 final class WedgeHud {
 
@@ -48,7 +49,7 @@ final class WedgeHud {
       drawWedge(context, wedge, watcher.state(), alpha);
       final Chevron chevron = Chevron.of(watcher.eyes().y - playerEyes.y);
       if (chevron != Chevron.NONE) {
-        final float[] at = WedgeGeometry.chevronCentre(centreX, centreY, yaw, length);
+        final Vector2f at = WedgeGeometry.chevronCentre(centreX, centreY, yaw, length);
         drawChevron(context, chevron, at, alpha);
       }
     }
@@ -75,12 +76,12 @@ final class WedgeHud {
   }
 
   private static void drawChevron(
-      final DrawContext context, final Chevron chevron, final float[] at, final float alpha) {
+      final DrawContext context, final Chevron chevron, final Vector2f at, final float alpha) {
     final Identifier sprite = chevron == Chevron.UP ? Sprites.CHEVRON_UP : Sprites.CHEVRON_DOWN;
     RenderSystem.enableBlend();
     context.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
     context.getMatrices().push();
-    context.getMatrices().translate(Math.round(at[0]), Math.round(at[1]), 0.0F);
+    context.getMatrices().translate(Math.round(at.x), Math.round(at.y), 0.0F);
     context.drawGuiTexture(
         sprite,
         -Sprites.CHEVRON_WIDTH / 2,

@@ -21,4 +21,9 @@ public final class MarkerPlace {
             Vec3d.of(facing.orElse(Direction.UP).getVector())
                 .multiply(HALF_BLOCK + MarkerLook.HEAD_GAP));
   }
+
+  public static Optional<Direction> facing(
+      final Optional<Direction> facing, final Optional<Direction> horizontalFacing) {
+    return facing.or(() -> horizontalFacing);
+  }
 }

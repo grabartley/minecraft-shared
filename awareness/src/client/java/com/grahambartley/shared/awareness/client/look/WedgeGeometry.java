@@ -1,6 +1,7 @@
 package com.grahambartley.shared.awareness.client.look;
 
 import com.grahambartley.shared.awareness.level.AwarenessLevel;
+import org.joml.Vector2f;
 
 public final class WedgeGeometry {
 
@@ -44,12 +45,11 @@ public final class WedgeGeometry {
         baseY + acrossY * half);
   }
 
-  public static float[] chevronCentre(
+  public static Vector2f chevronCentre(
       final float centreX, final float centreY, final float yawDegrees, final float length) {
     final double radians = Math.toRadians(yawDegrees);
     final float along = RING_RADIUS + length * CHEVRON_AT;
-    return new float[] {
-      centreX + (float) Math.sin(radians) * along, centreY - (float) Math.cos(radians) * along
-    };
+    return new Vector2f(
+        centreX + (float) Math.sin(radians) * along, centreY - (float) Math.cos(radians) * along);
   }
 }

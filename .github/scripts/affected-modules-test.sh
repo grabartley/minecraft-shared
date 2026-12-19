@@ -32,6 +32,7 @@ new_repo() {
 	done
 	echo "implementation project(path: ':config', configuration: 'namedElements')" >awareness/build.gradle
 	echo 'implementation project(":awareness")' >stealth/build.gradle
+	echo 'runtimeOnly project(":${name}")' >>stealth/build.gradle
 	mkdir -p docs
 	echo "" >build.gradle
 	echo "" >README.md

@@ -65,12 +65,7 @@ public final class WatcherPlaces {
   }
 
   private static Optional<Direction> facing(final BlockState state) {
-    if (state.contains(Properties.FACING)) {
-      return Optional.of(state.get(Properties.FACING));
-    }
-    if (state.contains(Properties.HORIZONTAL_FACING)) {
-      return Optional.of(state.get(Properties.HORIZONTAL_FACING));
-    }
-    return Optional.empty();
+    return MarkerPlace.facing(
+        state.getOrEmpty(Properties.FACING), state.getOrEmpty(Properties.HORIZONTAL_FACING));
   }
 }
