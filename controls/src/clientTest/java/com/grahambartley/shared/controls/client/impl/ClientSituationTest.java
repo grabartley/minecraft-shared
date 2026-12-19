@@ -19,6 +19,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,11 @@ class ClientSituationTest {
   static void bindTag() {
     Registries.ITEM.populateTags(
         Map.of(BLADES, List.of(Registries.ITEM.getEntry(Items.DIAMOND_SWORD))));
+  }
+
+  @AfterAll
+  static void unbindTag() {
+    Registries.ITEM.clearTags();
   }
 
   @Test

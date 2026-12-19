@@ -43,9 +43,12 @@ abstract class KeyBindingMixin {
         .pressTarget((InputUtil.Key) key, pressed, (KeyBinding) original.call(bindings, key));
   }
 
-  @Inject(method = "updatePressedStates", at = @At("TAIL"))
-  private static void gbControls$keepOnlyTheChosenBindingPressed(final CallbackInfo info) {
-    KeyDispatch.client().afterPressedStatesUpdated();
+  @WrapOperation(
+      method = "updatePressedStates",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/option/KeyBinding;setPressed(Z)V"))
+  private static void gbControls$refreshOnlyTheChosenBinding(
+      final KeyBinding binding, final boolean keyDown, final Operation<Void> original) {
+    original.call(binding, KeyDispatch.client().refreshedState(binding, keyDown));
   }
 
   @Inject(method = "unpressAll", at = @At("TAIL"))

@@ -1,12 +1,18 @@
 package com.grahambartley.shared.guns.client;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.shared.controls.client.Conditions;
 import com.grahambartley.shared.controls.client.impl.ClientSituation;
+import com.grahambartley.shared.controls.impl.Candidate;
+import com.grahambartley.shared.controls.impl.KeyChoice;
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestItems;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import org.junit.jupiter.api.DisplayName;
@@ -33,6 +39,22 @@ class ReloadKeyTest {
         ReloadKey.HOLDING_GUN.holds(
             holding(new ItemStack(Items.CROSSBOW), new ItemStack(Items.BOW))));
     assertFalse(ReloadKey.HOLDING_GUN.holds(holding(ItemStack.EMPTY, ItemStack.EMPTY)));
+  }
+
+  @Test
+  @DisplayName(
+      "on a shared key, reload beats a binding that only needs the world while a gun is held")
+  void reloadBeatsAWorldBinding() {
+    final List<Candidate<String>> onKey =
+        List.of(
+            new Candidate<>("power", Set.of(Conditions.inWorld())),
+            new Candidate<>("reload", ReloadKey.CONDITIONS));
+    assertEquals(
+        Optional.of("reload"),
+        KeyChoice.choose(onKey, holding(new ItemStack(TestItems.PISTOL), ItemStack.EMPTY), null));
+    assertEquals(
+        Optional.of("power"),
+        KeyChoice.choose(onKey, holding(ItemStack.EMPTY, ItemStack.EMPTY), null));
   }
 
   private static ClientSituation holding(final ItemStack main, final ItemStack off) {

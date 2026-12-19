@@ -55,7 +55,7 @@ On a key press, every binding on that key whose conditions hold is a candidate. 
 
 When no binding on the key holds, nothing gets the press.
 
-Holding a key follows the same choice. The binding that got the press stays pressed until the key is let go, even if the situation changes while the key is down, so a held binding such as push to talk never sticks and never hands over to another binding mid press. When a screen closes and Minecraft reads which keys are down, only the chosen binding on each key is pressed.
+Holding a key follows the same choice. The binding that got the press stays pressed until the key is let go, even if the situation changes while the key is down, so a held binding such as push to talk never sticks and never hands over to another binding mid press. On Windows and Linux, Minecraft also reads which keys are down when a screen closes. Only the chosen binding on each key is pressed then, and a toggle binding such as toggle sneak that lost the key keeps its state.
 
 Inside the module, `KeyChoice` and `Specificity` hold these rules with no Minecraft client code, and `KeyDispatch` applies them to Minecraft's own key handling.
 

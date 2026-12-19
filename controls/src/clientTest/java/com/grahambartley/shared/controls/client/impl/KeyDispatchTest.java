@@ -12,7 +12,6 @@ import com.grahambartley.shared.controls.client.Conditions;
 import com.grahambartley.shared.controls.impl.FakeSituation;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,6 +20,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.option.StickyKeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,14 +37,12 @@ class KeyDispatchTest {
   private final List<KeyBinding> bindings = new ArrayList<>();
   private final Map<KeyBinding, Set<Condition>> conditions = new HashMap<>();
   private final Map<InputUtil.Key, KeyBinding> vanillaPicks = new HashMap<>();
-  private final Set<InputUtil.Key> down = new HashSet<>();
   private final KeyDispatch dispatch =
       new KeyDispatch(
           situation::get,
           binding -> conditions.getOrDefault(binding, Set.of()),
           () -> bindings,
-          vanillaPicks::get,
-          down::contains);
+          vanillaPicks::get);
 
   private final KeyBinding firstPower = bind(GLFW.GLFW_KEY_R, Conditions.inWorld());
   private final KeyBinding reload =
@@ -90,47 +88,55 @@ class KeyDispatchTest {
   }
 
   @Test
-  @DisplayName("after vanilla presses every binding on a held key, only the chosen one stays")
-  void pressedStatesSettle() {
+  @DisplayName("when Minecraft re-reads a held key, only the chosen binding on it is pressed")
+  void refreshPressesOnlyTheChosen() {
     situation.set(FakeSituation.worldHolding(FakeSituation.GUNS));
-    down.add(R);
-    firstPower.setPressed(true);
-    reload.setPressed(true);
-    dispatch.afterPressedStatesUpdated();
+    refresh(true);
     assertTrue(reload.isPressed());
     assertFalse(firstPower.isPressed());
-    release(R);
+    refresh(false);
     assertFalse(reload.isPressed());
   }
 
   @Test
-  @DisplayName("a binding left pressed on a key that is up, such as toggle sneak, is left alone")
-  void pressedStatesLeaveKeysThatAreUp() {
-    firstPower.setPressed(true);
-    dispatch.afterPressedStatesUpdated();
-    assertTrue(firstPower.isPressed());
+  @DisplayName("when Minecraft re-reads a key, a toggle binding that lost the key keeps its state")
+  void refreshLeavesALosingToggleAlone() {
+    final KeyBinding sneak =
+        new StickyKeyBinding(
+            "key.gb_controls.test.sneak",
+            GLFW.GLFW_KEY_R,
+            "key.categories.gb_controls.test",
+            () -> true);
+    bindings.add(sneak);
+    conditions.put(sneak, Set.of());
+    situation.set(FakeSituation.worldHolding(FakeSituation.GUNS));
+    refresh(true);
+    assertTrue(reload.isPressed());
+    assertFalse(sneak.isPressed());
+    refresh(false);
+    situation.set(FakeSituation.nowhere());
+    refresh(true);
+    assertTrue(sneak.isPressed());
+    refresh(false);
+    assertTrue(sneak.isPressed());
   }
 
   @Test
-  @DisplayName("on a key where no binding has conditions, pressed states stay as vanilla set them")
-  void pressedStatesLeaveUnconditionedKeys() {
+  @DisplayName("on a key where no binding has conditions, every binding follows the key")
+  void refreshFollowsUnconditionedKeys() {
     final KeyBinding one = bind(GLFW.GLFW_KEY_V);
     final KeyBinding two = bind(GLFW.GLFW_KEY_V);
-    down.add(V);
-    one.setPressed(true);
-    two.setPressed(true);
-    dispatch.afterPressedStatesUpdated();
-    assertTrue(one.isPressed());
-    assertTrue(two.isPressed());
+    assertTrue(dispatch.refreshedState(one, true));
+    assertTrue(dispatch.refreshedState(two, true));
+    assertFalse(dispatch.refreshedState(one, false));
   }
 
   @Test
-  @DisplayName("a key no longer down is forgotten when pressed states update")
-  void pressedStatesForgetReleasedKeys() {
+  @DisplayName("a key Minecraft reads as up is forgotten, so the next press chooses again")
+  void refreshForgetsReleasedKeys() {
     situation.set(FakeSituation.worldHolding(FakeSituation.GUNS));
     press(R);
-    reload.setPressed(false);
-    dispatch.afterPressedStatesUpdated();
+    refresh(false);
     situation.set(FakeSituation.world());
     assertSame(firstPower, press(R));
   }
@@ -248,6 +254,12 @@ class KeyDispatchTest {
       target.setPressed(true);
     }
     return dispatch.countTarget(key, vanillaPicks.get(key));
+  }
+
+  private void refresh(final boolean keyDown) {
+    for (final KeyBinding binding : bindings) {
+      binding.setPressed(dispatch.refreshedState(binding, keyDown));
+    }
   }
 
   private void release(final InputUtil.Key key) {

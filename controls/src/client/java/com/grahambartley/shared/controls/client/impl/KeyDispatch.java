@@ -7,19 +7,14 @@ import com.grahambartley.shared.controls.impl.Candidate;
 import com.grahambartley.shared.controls.impl.HeldKeys;
 import com.grahambartley.shared.controls.impl.KeyChoice;
 import com.grahambartley.shared.controls.impl.Specificity;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.jetbrains.annotations.Nullable;
@@ -31,29 +26,23 @@ public final class KeyDispatch {
           ClientSituation::now,
           BindingConditions::of,
           () -> KeyBindingAccessor.gbControls$keysById().values(),
-          key -> KeyBindingAccessor.gbControls$keyToBindings().get(key),
-          key ->
-              InputUtil.isKeyPressed(
-                  MinecraftClient.getInstance().getWindow().getHandle(), key.getCode()));
+          key -> KeyBindingAccessor.gbControls$keyToBindings().get(key));
 
   private final Supplier<Situation> situation;
   private final Function<KeyBinding, Set<Condition>> conditions;
   private final Supplier<Collection<KeyBinding>> bindings;
   private final Function<InputUtil.Key, KeyBinding> vanillaPicks;
-  private final Predicate<InputUtil.Key> keyDown;
   private final HeldKeys<InputUtil.Key, KeyBinding> held = new HeldKeys<>();
 
   KeyDispatch(
       final Supplier<Situation> situation,
       final Function<KeyBinding, Set<Condition>> conditions,
       final Supplier<Collection<KeyBinding>> bindings,
-      final Function<InputUtil.Key, KeyBinding> vanillaPicks,
-      final Predicate<InputUtil.Key> keyDown) {
+      final Function<InputUtil.Key, KeyBinding> vanillaPicks) {
     this.situation = situation;
     this.conditions = conditions;
     this.bindings = bindings;
     this.vanillaPicks = vanillaPicks;
-    this.keyDown = keyDown;
   }
 
   public static KeyDispatch client() {
@@ -76,7 +65,7 @@ public final class KeyDispatch {
   public boolean allows(final KeyBinding binding) {
     final InputUtil.Key key = boundKey(binding);
     final List<Candidate<KeyBinding>> onKey = candidatesOn(key);
-    if (onKey.stream().allMatch(candidate -> candidate.conditions().isEmpty())) {
+    if (unconditioned(onKey)) {
       return true;
     }
     return countTarget(key, vanillaPicks.apply(key)) == binding;
@@ -86,40 +75,31 @@ public final class KeyDispatch {
     return Specificity.tie(conditions.apply(first), conditions.apply(second));
   }
 
-  public void afterPressedStatesUpdated() {
-    final Map<InputUtil.Key, List<KeyBinding>> byKey = new LinkedHashMap<>();
-    for (final KeyBinding binding : bindings.get()) {
-      final InputUtil.Key key = boundKey(binding);
-      if (key.getCategory() == InputUtil.Type.KEYSYM && !InputUtil.UNKNOWN_KEY.equals(key)) {
-        byKey.computeIfAbsent(key, ignored -> new ArrayList<>()).add(binding);
-      }
+  public boolean refreshedState(final KeyBinding binding, final boolean keyDown) {
+    final InputUtil.Key key = boundKey(binding);
+    if (unconditioned(candidatesOn(key))) {
+      return keyDown;
     }
-    byKey.forEach(this::settle);
+    if (!keyDown) {
+      held.release(key);
+      return false;
+    }
+    return held.press(key, () -> choose(key, vanillaPicks.apply(key)))
+        .filter(holder -> holder == binding)
+        .isPresent();
   }
 
   public void afterUnpressAll() {
     held.clear();
   }
 
-  private void settle(final InputUtil.Key key, final List<KeyBinding> onKey) {
-    if (onKey.stream().allMatch(binding -> conditions.apply(binding).isEmpty())) {
-      return;
-    }
-    if (!keyDown.test(key)) {
-      held.release(key);
-      return;
-    }
-    final Optional<KeyBinding> holder = held.press(key, () -> choose(key, vanillaPicks.apply(key)));
-    for (final KeyBinding binding : onKey) {
-      if (binding.isPressed() && holder.filter(chosen -> chosen == binding).isEmpty()) {
-        binding.setPressed(false);
-      }
-    }
-  }
-
   private Optional<KeyBinding> choose(
       final InputUtil.Key key, @Nullable final KeyBinding vanillaPick) {
     return KeyChoice.choose(candidatesOn(key), situation.get(), vanillaPick);
+  }
+
+  private static boolean unconditioned(final List<Candidate<KeyBinding>> onKey) {
+    return onKey.stream().allMatch(candidate -> candidate.conditions().isEmpty());
   }
 
   private List<Candidate<KeyBinding>> candidatesOn(final InputUtil.Key key) {
