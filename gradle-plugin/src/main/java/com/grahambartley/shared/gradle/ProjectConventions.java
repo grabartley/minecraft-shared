@@ -36,22 +36,8 @@ final class ProjectConventions {
         .getArchivesName()
         .set(archivesName != null ? archivesName : mod.getId());
 
-    project
-        .getRepositories()
-        .maven(
-            repository -> {
-              repository.setName("Minecraft Shared");
-              repository.setUrl(SHARED_MAVEN);
-              repository.content(content -> content.includeGroup("com.grahambartley.shared"));
-            });
-    project
-        .getRepositories()
-        .maven(
-            repository -> {
-              repository.setName("GeckoLib");
-              repository.setUrl(GECKOLIB_MAVEN);
-              repository.content(content -> content.includeGroup("software.bernie.geckolib"));
-            });
+    onlySource(project, "Minecraft Shared", SHARED_MAVEN, "com.grahambartley.shared");
+    onlySource(project, "GeckoLib", GECKOLIB_MAVEN, "software.bernie.geckolib");
 
     JavaPluginExtension java = project.getExtensions().getByType(JavaPluginExtension.class);
     java.withSourcesJar();
@@ -74,5 +60,23 @@ final class ProjectConventions {
                 jar.from(license, spec -> spec.rename(name -> name + "_" + suffix));
               }
             });
+  }
+
+  private static void onlySource(Project project, String name, String url, String group) {
+    project
+        .getRepositories()
+        .exclusiveContent(
+            exclusive ->
+                exclusive
+                    .forRepository(
+                        () ->
+                            project
+                                .getRepositories()
+                                .maven(
+                                    repository -> {
+                                      repository.setName(name);
+                                      repository.setUrl(url);
+                                    }))
+                    .filter(filter -> filter.includeGroup(group)));
   }
 }
