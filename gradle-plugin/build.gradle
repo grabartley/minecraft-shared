@@ -12,6 +12,15 @@ repositories {
 			includeGroupByRegex 'net\\.fabricmc(\\..*)?'
 		}
 	}
+	exclusiveContent {
+		forRepository {
+			gradlePluginPortal()
+		}
+		filter {
+			includeGroup 'com.modrinth.minotaur'
+			includeGroup 'net.darkhax.curseforgegradle'
+		}
+	}
 	gradlePluginPortal()
 }
 
