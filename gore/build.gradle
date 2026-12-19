@@ -1,10 +1,14 @@
 description = 'Body state, hit zones, lost limbs, bleeding, wounds, crawling, blood, the gore level option and the body data formats.'
 
 repositories {
-	maven {
-		name = 'GeckoLib'
-		url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
-		content {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'GeckoLib'
+				url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+			}
+		}
+		filter {
 			includeGroup 'software.bernie.geckolib'
 		}
 	}

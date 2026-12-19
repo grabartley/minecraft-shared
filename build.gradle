@@ -23,7 +23,13 @@ subprojects {
 	apply plugin: 'com.diffplug.spotless'
 
 	repositories {
-		mavenCentral()
+		mavenCentral {
+			content {
+				excludeGroupByRegex 'net\\.fabricmc(\\..*)?'
+				excludeGroupByRegex 'remapped(\\..*)?'
+				excludeGroup 'net.minecraft'
+			}
+		}
 	}
 
 	java {

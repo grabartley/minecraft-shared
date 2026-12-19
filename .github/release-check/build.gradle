@@ -6,22 +6,46 @@ def libraryVersion = providers.gradleProperty('libraryVersion').get()
 def modules = providers.gradleProperty('modules').get().split(',') as List<String>
 
 repositories {
-	maven {
-		name = 'shared'
-		url = providers.gradleProperty('mavenUrl').get()
-		content {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'shared'
+				url = providers.gradleProperty('mavenUrl').get()
+			}
+		}
+		filter {
 			includeGroup 'com.grahambartley.shared'
 		}
 	}
-	maven {
-		name = 'Fabric'
-		url = 'https://maven.fabricmc.net/'
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Fabric'
+				url = 'https://maven.fabricmc.net/'
+			}
+		}
+		filter {
+			includeGroupByRegex 'net\\.fabricmc(\\..*)?'
+		}
 	}
-	maven {
-		name = 'GeckoLib'
-		url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
-		content {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'GeckoLib'
+				url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+			}
+		}
+		filter {
 			includeGroup 'software.bernie.geckolib'
+		}
+	}
+	exclusiveContent {
+		forRepository {
+			gradlePluginPortal()
+		}
+		filter {
+			includeGroup 'com.modrinth.minotaur'
+			includeGroup 'net.darkhax.curseforgegradle'
 		}
 	}
 	mavenCentral()
