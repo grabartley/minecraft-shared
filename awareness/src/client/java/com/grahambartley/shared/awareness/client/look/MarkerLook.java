@@ -1,5 +1,7 @@
 package com.grahambartley.shared.awareness.client.look;
 
+import com.grahambartley.shared.awareness.level.AwarenessLevel;
+
 public final class MarkerLook {
 
   public static final int WIDTH = 9;
@@ -17,7 +19,7 @@ public final class MarkerLook {
     if (value <= 0) {
       return 0;
     }
-    return Math.min(FILL_ROWS, (int) Math.ceil(FILL_ROWS * value / 100.0));
+    return Math.min(FILL_ROWS, (int) Math.ceil(FILL_ROWS * value / AwarenessLevel.MAX));
   }
 
   public static float popScale(final float ticksSinceAlert) {

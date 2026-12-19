@@ -3,6 +3,7 @@ package com.grahambartley.shared.awareness.client.hud;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.api.AwarenessChannels;
 import com.grahambartley.shared.awareness.client.look.MarkerLook;
+import com.grahambartley.shared.awareness.client.look.MarkerPlace;
 import com.grahambartley.shared.awareness.client.look.WedgeGeometry;
 import com.grahambartley.shared.awareness.client.track.TrackedWatcher;
 import com.grahambartley.shared.awareness.network.WatcherRef;
@@ -27,7 +28,6 @@ public final class WatcherPlaces {
       final Vec3d camera,
       final Collection<TrackedWatcher> watchers,
       final float now) {
-    final Vec3d playerEyes = player.getEyePos();
     for (final TrackedWatcher watcher : watchers) {
       final Optional<Vec3d> marker = markerAt(world, watcher.ref(), 1.0F);
       if (marker.isEmpty()) {
@@ -53,18 +53,10 @@ public final class WatcherPlaces {
         final Entity found = world.getEntityById(entity.networkId());
         yield found == null
             ? Optional.empty()
-            : Optional.of(
-                found
-                    .getLerpedPos(tickDelta)
-                    .add(0.0, found.getHeight() + MarkerLook.HEAD_GAP, 0.0));
+            : Optional.of(MarkerPlace.aboveHead(found.getLerpedPos(tickDelta), found.getHeight()));
       }
-      case WatcherRef.BlockRef block -> {
-        final BlockState state = world.getBlockState(block.at());
-        final Vec3d centre = Vec3d.ofCenter(block.at());
-        final Direction facing = facing(state);
-        yield Optional.of(
-            centre.add(Vec3d.of(facing.getVector()).multiply(0.5 + MarkerLook.HEAD_GAP)));
-      }
+      case WatcherRef.BlockRef block ->
+          Optional.of(MarkerPlace.inFrontOf(block.at(), facing(world.getBlockState(block.at()))));
     };
   }
 
@@ -76,13 +68,13 @@ public final class WatcherPlaces {
     };
   }
 
-  private static Direction facing(final BlockState state) {
+  private static Optional<Direction> facing(final BlockState state) {
     if (state.contains(Properties.FACING)) {
-      return state.get(Properties.FACING);
+      return Optional.of(state.get(Properties.FACING));
     }
     if (state.contains(Properties.HORIZONTAL_FACING)) {
-      return state.get(Properties.HORIZONTAL_FACING);
+      return Optional.of(state.get(Properties.HORIZONTAL_FACING));
     }
-    return Direction.UP;
+    return Optional.empty();
   }
 }

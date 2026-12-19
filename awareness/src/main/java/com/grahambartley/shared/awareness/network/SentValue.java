@@ -2,9 +2,9 @@ package com.grahambartley.shared.awareness.network;
 
 import com.grahambartley.shared.awareness.level.AwarenessLevel;
 
-public final class WireValue {
+public final class SentValue {
 
-  private WireValue() {}
+  private SentValue() {}
 
   public static int of(final double value) {
     if (!(value > 0.0)) {

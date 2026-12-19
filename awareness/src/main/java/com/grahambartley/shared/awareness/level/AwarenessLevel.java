@@ -31,7 +31,7 @@ public final class AwarenessLevel {
     }
     final double before = value;
     value = Math.clamp(target, 0.0, MAX);
-    if (value > 0.0) {
+    if (value > 0.0 && value >= before) {
       lastNotice = now;
     }
     if (value < MAX) {

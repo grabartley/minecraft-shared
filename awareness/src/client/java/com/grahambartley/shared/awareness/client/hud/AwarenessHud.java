@@ -16,16 +16,23 @@ public final class AwarenessHud {
     final MinecraftClient client = MinecraftClient.getInstance();
     if (client.player == null
         || client.world == null
-        || client.options.hudHidden
-        || client.getDebugHud().shouldShowDebugHud()
         || !ProjectionCapture.captured()
         || watchers.all().isEmpty()) {
+      return;
+    }
+    final HudParts parts =
+        HudParts.of(
+            client.options.hudHidden,
+            client.getDebugHud().shouldShowDebugHud(),
+            AwarenessOptions.wedges(),
+            AwarenessOptions.markers());
+    if (!parts.any()) {
       return;
     }
     client.getProfiler().push(Awareness.MOD_ID);
     final float tickDelta = counter.getTickDelta(false);
     final float now = watchers.now() + tickDelta;
-    if (AwarenessOptions.wedges()) {
+    if (parts.wedges()) {
       WedgeHud.draw(
           context,
           watchers.all(),
@@ -33,7 +40,7 @@ public final class AwarenessHud {
           ProjectionCapture.cameraYaw(),
           now);
     }
-    if (AwarenessOptions.markers()) {
+    if (parts.markers()) {
       MarkerHud.draw(
           context,
           client.world,

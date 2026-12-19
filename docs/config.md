@@ -114,7 +114,7 @@ Set and reset are hidden from players who cannot run them. A choice takes the op
 
 A value out of range, off its step or against a rule is refused with the same reason the screen shows. It is never clamped. Every change is announced to the other operators online as "Changed <mod> settings: <setting> to <value>".
 
-Client settings get their own command root, `/<root>client` by default, that runs on the client and never touches the server.
+Client settings get their own command root, `/<root>client` by default, that runs on the client and never touches the server. A spec can name it with `clientCommandRoot(root)`. A shared module that only has client settings uses this to give players a short command, as `awareness` does with `/awareness`.
 
 ## Sync
 

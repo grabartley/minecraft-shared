@@ -47,9 +47,18 @@ class EasedValueTest {
   void anAngleTurnsTheShortWayRound() {
     final EasedValue yaw = EasedValue.angle(170.0F);
     yaw.aim(-170.0F, 0.0F);
-    assertEquals(190.0F, yaw.target(), 1.0e-4F);
     final float midWay = yaw.at(2.0F);
     assertTrue(midWay > 170.0F && midWay < 190.0F);
+    assertEquals(190.0F, yaw.at(4.0F), 1.0e-4F);
+  }
+
+  @Test
+  void aimingAnAngleAtTheSameTargetAgainKeepsTheEaseGoing() {
+    final EasedValue yaw = EasedValue.angle(170.0F);
+    yaw.aim(-170.0F, 0.0F);
+    yaw.aim(-170.0F, 1.0F);
+    yaw.aim(190.0F, 2.0F);
+    assertEquals(190.0F, yaw.at(4.0F), 1.0e-4F);
   }
 
   @ParameterizedTest

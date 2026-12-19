@@ -16,7 +16,7 @@ class MarkerLookTest {
   }
 
   @Test
-  void anyNoticeShowsAtLeastOneRowAndOnlyFullShowsAllOfThem() {
+  void anyNoticeShowsAtLeastOneRowAndTheFillNeverShrinksAsTheValueRises() {
     for (int value = 1; value <= 100; value++) {
       final int rows = MarkerLook.fillRows(value);
       assertTrue(rows >= 1 && rows <= MarkerLook.FILL_ROWS);

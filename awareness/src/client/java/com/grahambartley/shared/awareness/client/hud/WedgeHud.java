@@ -6,6 +6,7 @@ import com.grahambartley.shared.awareness.client.look.Triangle;
 import com.grahambartley.shared.awareness.client.look.WedgeGeometry;
 import com.grahambartley.shared.awareness.client.look.WedgeLook;
 import com.grahambartley.shared.awareness.client.look.WedgeOrder;
+import com.grahambartley.shared.awareness.client.look.WedgePixels;
 import com.grahambartley.shared.awareness.client.track.TrackedWatcher;
 import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -20,8 +21,6 @@ import org.joml.Matrix4f;
 
 final class WedgeHud {
 
-  private static final float OUTLINE = 1.0F;
-
   private WedgeHud() {}
 
   static void draw(
@@ -35,9 +34,9 @@ final class WedgeHud {
             watchers.stream().filter(TrackedWatcher::placed).toList(),
             TrackedWatcher::value,
             TrackedWatcher::distance);
-    final float centreX = context.getScaledWindowWidth() / 2.0F;
-    final float centreY = context.getScaledWindowHeight() / 2.0F;
-    for (final TrackedWatcher watcher : shown) {
+    final int centreX = context.getScaledWindowWidth() / 2;
+    final int centreY = context.getScaledWindowHeight() / 2;
+    for (final TrackedWatcher watcher : shown.reversed()) {
       final float yaw = WedgeGeometry.relativeYaw(watcher.yaw(now), cameraYaw);
       final float length = watcher.length(now);
       final float alpha =
@@ -64,77 +63,15 @@ final class WedgeHud {
     final VertexConsumer buffer = context.getVertexConsumers().getBuffer(RenderLayer.getGui());
     final int fill =
         WedgeLook.argb(WedgeLook.fillColour(state), WedgeLook.fillAlpha(state) * alpha);
-    if (!WedgeLook.outlined(state)) {
-      triangle(buffer, matrix, wedge, fill);
-      context.draw();
-      return;
-    }
-    final Triangle inner = wedge.inset(OUTLINE);
-    triangle(buffer, matrix, inner, fill);
     final int outline = WedgeLook.argb(WedgeLook.WHITE, alpha);
-    band(
-        buffer,
-        matrix,
-        wedge.tipX(),
-        wedge.tipY(),
-        wedge.leftX(),
-        wedge.leftY(),
-        inner.leftX(),
-        inner.leftY(),
-        inner.tipX(),
-        inner.tipY(),
-        outline);
-    band(
-        buffer,
-        matrix,
-        wedge.leftX(),
-        wedge.leftY(),
-        wedge.rightX(),
-        wedge.rightY(),
-        inner.rightX(),
-        inner.rightY(),
-        inner.leftX(),
-        inner.leftY(),
-        outline);
-    band(
-        buffer,
-        matrix,
-        wedge.rightX(),
-        wedge.rightY(),
-        wedge.tipX(),
-        wedge.tipY(),
-        inner.tipX(),
-        inner.tipY(),
-        inner.rightX(),
-        inner.rightY(),
-        outline);
+    for (final WedgePixels.Run run : WedgePixels.runs(wedge, WedgeLook.outlined(state))) {
+      final int colour = run.cell() == WedgePixels.Cell.OUTLINE ? outline : fill;
+      buffer.vertex(matrix, run.fromX(), run.y(), 0.0F).color(colour);
+      buffer.vertex(matrix, run.fromX(), run.y() + 1, 0.0F).color(colour);
+      buffer.vertex(matrix, run.toX(), run.y() + 1, 0.0F).color(colour);
+      buffer.vertex(matrix, run.toX(), run.y(), 0.0F).color(colour);
+    }
     context.draw();
-  }
-
-  private static void triangle(
-      final VertexConsumer buffer, final Matrix4f matrix, final Triangle t, final int colour) {
-    buffer.vertex(matrix, t.tipX(), t.tipY(), 0.0F).color(colour);
-    buffer.vertex(matrix, t.leftX(), t.leftY(), 0.0F).color(colour);
-    buffer.vertex(matrix, t.rightX(), t.rightY(), 0.0F).color(colour);
-    buffer.vertex(matrix, t.rightX(), t.rightY(), 0.0F).color(colour);
-  }
-
-  private static void band(
-      final VertexConsumer buffer,
-      final Matrix4f matrix,
-      final float ax,
-      final float ay,
-      final float bx,
-      final float by,
-      final float cx,
-      final float cy,
-      final float dx,
-      final float dy,
-      final int colour) {
-    buffer.vertex(matrix, ax, ay, 0.0F).color(colour);
-    buffer.vertex(matrix, bx, by, 0.0F).color(colour);
-    buffer.vertex(matrix, cx, cy, 0.0F).color(colour);
-    buffer.vertex(matrix, dx, dy, 0.0F).color(colour);
   }
 
   private static void drawChevron(

@@ -37,10 +37,6 @@ public final class AwarenessChannel {
     return id;
   }
 
-  public FallRule fall() {
-    return table.fall();
-  }
-
   public Optional<TagKey<Block>> seeThrough() {
     return seeThrough;
   }

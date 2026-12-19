@@ -1,8 +1,8 @@
 package com.grahambartley.shared.awareness.level;
 
-public record FallRule(int quietTicks, double fallPerTick) {
+import net.minecraft.SharedConstants;
 
-  public static final int TICKS_PER_SECOND = 20;
+public record FallRule(int quietTicks, double fallPerTick) {
 
   public FallRule {
     if (quietTicks < 0) {
@@ -14,6 +14,6 @@ public record FallRule(int quietTicks, double fallPerTick) {
   }
 
   public static FallRule of(final int quietTicks, final double fallPerSecond) {
-    return new FallRule(quietTicks, fallPerSecond / TICKS_PER_SECOND);
+    return new FallRule(quietTicks, fallPerSecond / SharedConstants.TICKS_PER_SECOND);
   }
 }

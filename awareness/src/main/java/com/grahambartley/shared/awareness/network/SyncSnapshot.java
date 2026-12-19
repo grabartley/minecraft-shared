@@ -23,7 +23,7 @@ public final class SyncSnapshot {
           .table()
           .forEach(
               (watcher, player, value, state) -> {
-                final int wireValue = WireValue.of(value);
+                final int wireValue = SentValue.of(value);
                 if (wireValue == 0) {
                   return;
                 }

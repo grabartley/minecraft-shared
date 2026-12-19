@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public record SyncPlan(List<WireEntry> updates, List<WatcherRef> removals) {
+public record SyncPlan(List<WatcherRef> removals, List<WireEntry> updates) {
 
   public static SyncPlan between(
       final Map<WatcherRef, WireEntry> sent, final Map<WatcherRef, WireEntry> now) {
@@ -17,11 +17,11 @@ public record SyncPlan(List<WireEntry> updates, List<WatcherRef> removals) {
             updates.add(entry);
           }
         });
-    return new SyncPlan(List.copyOf(updates), List.copyOf(removals));
+    return new SyncPlan(List.copyOf(removals), List.copyOf(updates));
   }
 
   public static SyncPlan removeAll(final Map<WatcherRef, WireEntry> sent) {
-    return new SyncPlan(List.of(), List.copyOf(sent.keySet()));
+    return new SyncPlan(List.copyOf(sent.keySet()), List.of());
   }
 
   public SyncPlan then(final SyncPlan next) {
@@ -29,7 +29,7 @@ public record SyncPlan(List<WireEntry> updates, List<WatcherRef> removals) {
     allRemovals.addAll(next.removals);
     final List<WireEntry> allUpdates = new ArrayList<>(updates);
     allUpdates.addAll(next.updates);
-    return new SyncPlan(List.copyOf(allUpdates), List.copyOf(allRemovals));
+    return new SyncPlan(List.copyOf(allRemovals), List.copyOf(allUpdates));
   }
 
   public boolean empty() {

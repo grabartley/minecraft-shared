@@ -62,8 +62,8 @@ class SyncPlanTest {
 
   @Test
   void thenKeepsBothPlansInOrder() {
-    final SyncPlan first = new SyncPlan(List.of(entry(GUARD, 1)), List.of(EYE));
-    final SyncPlan second = new SyncPlan(List.of(entry(EYE, 2)), List.of(GUARD));
+    final SyncPlan first = new SyncPlan(List.of(EYE), List.of(entry(GUARD, 1)));
+    final SyncPlan second = new SyncPlan(List.of(GUARD), List.of(entry(EYE, 2)));
     final SyncPlan joined = first.then(second);
     assertEquals(List.of(entry(GUARD, 1), entry(EYE, 2)), joined.updates());
     assertEquals(List.of(EYE, GUARD), joined.removals());

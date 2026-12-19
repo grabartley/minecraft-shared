@@ -51,7 +51,7 @@ class AwarenessSyncTest {
 
   @Test
   void aSmallPlanIsSentWhole() {
-    final SyncPlan plan = new SyncPlan(List.of(entry(GUARD, 1)), List.of(EYE));
+    final SyncPlan plan = new SyncPlan(List.of(EYE), List.of(entry(GUARD, 1)));
     assertEquals(List.of(plan), AwarenessSync.split(plan, 4));
   }
 
@@ -61,7 +61,7 @@ class AwarenessSyncTest {
         IntStream.range(0, 5).mapToObj(id -> (WatcherRef) new WatcherRef.EntityRef(id)).toList();
     final List<WireEntry> updates =
         IntStream.range(100, 107).mapToObj(id -> entry(new WatcherRef.EntityRef(id), 9)).toList();
-    final List<SyncPlan> parts = AwarenessSync.split(new SyncPlan(updates, removals), 2);
+    final List<SyncPlan> parts = AwarenessSync.split(new SyncPlan(removals, updates), 2);
     final List<WatcherRef> allRemovals = new ArrayList<>();
     final List<WireEntry> allUpdates = new ArrayList<>();
     boolean updatesStarted = false;

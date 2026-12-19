@@ -16,16 +16,16 @@ The test server's `AwarenessFixtures` is a worked example. It registers one chan
 
 ## Values And States
 
-Each pair of a watcher and a player has one value from 0 to 100. Its state follows from the value:
+Each pair of a watcher and a player has one value from 0 to `AwarenessLevel.MAX`. Its state follows from the value:
 
 | State | When |
 | --- | --- |
 | Calm | The value is 0. The pair is forgotten. |
 | Suspicious | Above 0 and rising, held, or still inside the quiet time |
 | Searching | Above 0 and falling |
-| Alerted | 100 |
+| Alerted | `AwarenessLevel.MAX` |
 
-A value starts to fall once nothing has raised it for the channel's quiet time and any hold has run out. It then falls at the channel's rate until it reaches 0. `FallRule.of(quietTicks, fallPerSecond)` sets both, so each mod passes its own numbers.
+A value starts to fall once no `add` or `set` has raised it or set it again for the channel's quiet time and any hold has run out. It then falls at the channel's rate until it reaches 0. `FallRule.of(quietTicks, fallPerSecond)` sets both, so each mod passes its own numbers.
 
 ## Channels
 
@@ -33,7 +33,7 @@ A channel is one mod's set of watchers, with its own fall rule. Register it once
 
 ```java
 public static final AwarenessChannel GUARDS =
-		AwarenessChannel.builder(Identifier.of(MOD_ID, "guards"), FallRule.of(40, 10.0))
+		AwarenessChannel.builder(Identifier.of(MOD_ID, "guards"), FallRule.of(QUIET_TICKS, FALL_PER_SECOND))
 				.seeThrough(MyTags.SEE_THROUGH)
 				.indicators(server -> MyConfig.indicatorsOn(server))
 				.register();
@@ -48,9 +48,9 @@ Watchers are named with `Watcher.of(entity)` or `Watcher.of(world, pos)`. A chan
 | Call | What it does |
 | --- | --- |
 | `add(watcher, player, amount)` | Raises the value by an amount of 0 or more |
-| `set(watcher, player, value)` | Sets the value, clamped to 0 to 100. A value below 100 ends any hold. |
-| `hold(watcher, player, ticks)` | Sets 100 and holds it there for a time. A shorter hold never cuts a longer one. |
-| `holdUntilReleased(watcher, player)` | Sets 100 and holds it until `release` |
+| `set(watcher, player, value)` | Sets the value, clamped to 0 to `MAX`. A value below `MAX` ends any hold. Setting a lower value does not restart the quiet time. |
+| `hold(watcher, player, ticks)` | Sets `MAX` and holds it there for a time. A shorter hold never cuts a longer one. |
+| `holdUntilReleased(watcher, player)` | Sets `MAX` and holds it until `release` |
 | `release(watcher, player)` | Ends a hold. The value then falls after the quiet time. |
 | `clear(watcher)`, `clear(watcher, player)` | Forgets a watcher, or one pair |
 | `value`, `state`, `held` | Reads one pair |
@@ -65,12 +65,12 @@ A watcher entity that is removed from the world for good, such as one that dies 
 | Event | Fires when the value |
 | --- | --- |
 | `NOTICED` | Rises above 0 |
-| `HALF_WAY` | Reaches 50 from below |
-| `ALERTED` | Reaches 100 from below |
+| `HALF_WAY` | Reaches `AwarenessLevel.HALF` from below |
+| `ALERTED` | Reaches `AwarenessLevel.MAX` from below |
 
 ## What Players Get
 
-Each player gets only the watchers in range of them, in the same dimension, from channels with indicators on. Entities are sent by entity id and blocks by position. Values are rounded down, but anything above 0 is sent as at least 1. The server sends only what changed, at most once every 2 ticks, and removes a watcher that falls to 0, dies, leaves range, or that the player can no longer see because they changed dimension. If two channels track the same watcher, the higher one is sent. A player without the module installed is sent nothing. The rules are in `SyncSnapshot`, `WatcherResolver`, `WireValue` and `AwarenessSync`.
+Each player gets only the watchers in range of them, in the same dimension, from channels with indicators on. Entities are sent by entity id and blocks by position. Values are rounded down, but anything above 0 is sent as at least 1. The server sends only what changed, no more often than `AwarenessSync.INTERVAL_TICKS`, and removes a watcher that falls to 0, dies, unloads or leaves range, every watcher when the player changes dimension, and every watcher of a channel whose indicators are turned off. If two channels track the same watcher, the higher one is sent. A player without the module installed is sent nothing. The rules are in `SyncSnapshot`, `WatcherResolver`, `SentValue` and `AwarenessSync`.
 
 On that player's screen:
 

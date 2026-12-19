@@ -77,6 +77,24 @@ class AwarenessLevelTest {
   }
 
   @Test
+  void loweringTheValueDoesNotRestartTheQuietTime() {
+    final AwarenessLevel level = new AwarenessLevel();
+    level.add(60.0, 100);
+    level.set(40.0, 130);
+    assertTrue(level.falling(140, FALL));
+    assertEquals(AwarenessState.SEARCHING, level.state(140, FALL));
+  }
+
+  @Test
+  void settingTheSameValueAgainRestartsTheQuietTime() {
+    final AwarenessLevel level = new AwarenessLevel();
+    level.set(40.0, 100);
+    level.set(40.0, 130);
+    assertFalse(level.falling(140, FALL));
+    assertTrue(level.falling(170, FALL));
+  }
+
+  @Test
   void reachingOneHundredIsAlerted() {
     final AwarenessLevel level = new AwarenessLevel();
     level.add(150.0, 0);

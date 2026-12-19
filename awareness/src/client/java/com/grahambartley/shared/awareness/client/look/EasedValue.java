@@ -3,6 +3,7 @@ package com.grahambartley.shared.awareness.client.look;
 public final class EasedValue {
 
   public static final float TICKS = 4.0F;
+  private static final float SAME_ANGLE = 1.0e-3F;
 
   private final boolean angle;
   private float from;
@@ -24,11 +25,11 @@ public final class EasedValue {
   }
 
   public void aim(final float next, final float now) {
-    final float current = at(now);
-    final float aimed = angle ? current + wrap(next - current) : next;
-    if (aimed == target) {
+    if (angle ? Math.abs(wrap(next - target)) < SAME_ANGLE : next == target) {
       return;
     }
+    final float current = at(now);
+    final float aimed = angle ? current + wrap(next - current) : next;
     from = current;
     target = aimed;
     since = now;
@@ -36,10 +37,6 @@ public final class EasedValue {
 
   public float at(final float now) {
     return from + (target - from) * Ease.out((now - since) / TICKS);
-  }
-
-  public float target() {
-    return target;
   }
 
   static float wrap(final float degrees) {

@@ -13,6 +13,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 public final class AwarenessStoreGameTest implements FabricGameTest {
@@ -180,5 +181,29 @@ public final class AwarenessStoreGameTest implements FabricGameTest {
           Registries.SOUND_EVENT.containsId(Awareness.id(sound)), sound + " is registered");
     }
     context.complete();
+  }
+
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessStoreGameTest.forgetsAPlayerWhoLeaves",
+      tickLimit = START + 4)
+  public void forgetsAPlayerWhoLeaves(final TestContext context) {
+    final AwarenessChannel channel = AwarenessFixtures.shown();
+    final Watcher guard = Watcher.of(AwarenessKit.guard(context, AwarenessKit.GUARD));
+    final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
+    context.runAtTick(START, () -> channel.add(guard, player, 30.0));
+    context.runAtTick(
+        START + 1,
+        () -> {
+          context.assertEquals(channel.value(guard, player), 30.0, "the value before leaving");
+          player.networkHandler.disconnect(Text.literal("left"));
+          context.assertFalse(
+              context.getWorld().getServer().getPlayerManager().getPlayerList().contains(player),
+              "the player left");
+          context.assertEquals(channel.value(guard, player), 0.0, "the value after leaving");
+          context.assertEquals(
+              channel.state(guard, player), AwarenessState.CALM, "the state after leaving");
+          context.complete();
+        });
   }
 }

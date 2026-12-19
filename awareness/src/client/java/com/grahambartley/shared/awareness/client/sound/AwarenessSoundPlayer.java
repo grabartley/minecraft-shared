@@ -16,6 +16,7 @@ public final class AwarenessSoundPlayer {
   public static final float TONE_VOLUME = 0.4F;
   public static final float STING_VOLUME = 1.0F;
 
+  private final ToneSwitch toneSwitch = new ToneSwitch();
   private ToneSound tone;
 
   public void play(final List<Cue> cues) {
@@ -27,18 +28,25 @@ public final class AwarenessSoundPlayer {
     }
   }
 
-  public void tone(final boolean on) {
+  public void tone(final boolean wanted, final long now) {
     final SoundManager sounds = MinecraftClient.getInstance().getSoundManager();
-    if (on && (tone == null || !sounds.isPlaying(tone))) {
-      stopTone();
-      tone = new ToneSound();
-      sounds.play(tone);
-    } else if (!on) {
-      stopTone();
+    switch (toneSwitch.next(wanted, tone != null && sounds.isPlaying(tone), now)) {
+      case START -> {
+        stopSound();
+        tone = new ToneSound();
+        sounds.play(tone);
+      }
+      case STOP -> stopSound();
+      case NOTHING -> {}
     }
   }
 
   public void stopTone() {
+    toneSwitch.reset();
+    stopSound();
+  }
+
+  private void stopSound() {
     if (tone != null) {
       tone.stop();
       tone = null;

@@ -7,15 +7,13 @@ import com.grahambartley.shared.config.spec.Setting;
 
 public final class AwarenessConfig {
 
-  public static final String COMMAND_ROOT = "awareness";
-
   public static final Setting<Boolean> MARKERS = Setting.bool("awarenessMarkers", true);
   public static final Setting<Boolean> WEDGES = Setting.bool("awarenessWedges", true);
 
   public static final ConfigSpec SPEC =
       ConfigSpec.builder(Awareness.MOD_ID)
           .add(ConfigSection.client("hud", MARKERS, WEDGES).jsonKey(""))
-          .clientCommandRoot(COMMAND_ROOT)
+          .clientCommandRoot("awareness")
           .build();
 
   private AwarenessConfig() {}

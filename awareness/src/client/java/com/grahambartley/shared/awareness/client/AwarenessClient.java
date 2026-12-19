@@ -1,5 +1,6 @@
 package com.grahambartley.shared.awareness.client;
 
+import com.grahambartley.shared.awareness.Awareness;
 import com.grahambartley.shared.awareness.client.hud.AwarenessHud;
 import com.grahambartley.shared.awareness.client.hud.ProjectionCapture;
 import com.grahambartley.shared.awareness.client.hud.WatcherPlaces;
@@ -45,6 +46,7 @@ public final class AwarenessClient implements ClientModInitializer {
     if (client.world == null || client.player == null) {
       return;
     }
+    client.getProfiler().push(Awareness.MOD_ID);
     WATCHERS.tick();
     WatcherPlaces.update(
         client.world,
@@ -52,7 +54,8 @@ public final class AwarenessClient implements ClientModInitializer {
         client.gameRenderer.getCamera().getPos(),
         WATCHERS.all(),
         WATCHERS.now());
-    SOUNDS.tone(WATCHERS.toneOn());
+    SOUNDS.tone(WATCHERS.toneOn(), WATCHERS.now());
+    client.getProfiler().pop();
   }
 
   private static void followWorld(final MinecraftClient client) {

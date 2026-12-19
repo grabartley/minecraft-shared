@@ -63,10 +63,6 @@ public final class AwarenessSync {
     RESET.clear();
   }
 
-  public static Map<WatcherRef, WireEntry> sent(final ServerPlayerEntity player) {
-    return Map.copyOf(SENT.getOrDefault(player.getUuid(), Map.of()));
-  }
-
   public static SyncPlan plan(
       final Map<WatcherRef, WireEntry> sent,
       final Map<WatcherRef, WireEntry> now,
@@ -84,12 +80,12 @@ public final class AwarenessSync {
     for (int i = 0; i < plan.removals().size(); i += max) {
       parts.add(
           new SyncPlan(
-              List.of(), plan.removals().subList(i, Math.min(i + max, plan.removals().size()))));
+              plan.removals().subList(i, Math.min(i + max, plan.removals().size())), List.of()));
     }
     for (int i = 0; i < plan.updates().size(); i += max) {
       parts.add(
           new SyncPlan(
-              plan.updates().subList(i, Math.min(i + max, plan.updates().size())), List.of()));
+              List.of(), plan.updates().subList(i, Math.min(i + max, plan.updates().size()))));
     }
     return parts;
   }

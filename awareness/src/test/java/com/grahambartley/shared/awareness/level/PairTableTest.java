@@ -54,14 +54,14 @@ class PairTableTest {
     }
     assertEquals(0.0, table.value("guard", ALEX));
     assertEquals(48.5, table.value("eye", ALEX), 1.0e-9);
-    assertEquals(1, table.size());
+    assertEquals(1, pairs());
   }
 
   @Test
   void settingZeroRemovesThePair() {
     table.add("guard", ALEX, 10.0, 0);
     table.set("guard", ALEX, 0.0, 1);
-    assertEquals(0, table.size());
+    assertEquals(0, pairs());
   }
 
   @Test
@@ -78,7 +78,7 @@ class PairTableTest {
   @Test
   void releasingAnUnknownPairDoesNothing() {
     table.release("guard", ALEX);
-    assertEquals(0, table.size());
+    assertEquals(0, pairs());
   }
 
   @Test
@@ -100,7 +100,7 @@ class PairTableTest {
     assertEquals(0.0, table.value("guard", ALEX));
     assertEquals(20.0, table.value("guard", SAM));
     table.clear("guard", SAM);
-    assertEquals(0, table.size());
+    assertEquals(0, pairs());
   }
 
   @Test
@@ -109,7 +109,7 @@ class PairTableTest {
     table.add("eye", ALEX, 10.0, 0);
     table.add("eye", SAM, 10.0, 0);
     table.clearPlayer(ALEX);
-    assertEquals(1, table.size());
+    assertEquals(1, pairs());
     assertEquals(10.0, table.value("eye", SAM));
   }
 
@@ -117,7 +117,7 @@ class PairTableTest {
   void clearAllEmptiesTheTable() {
     table.add("guard", ALEX, 10.0, 0);
     table.clearAll();
-    assertEquals(0, table.size());
+    assertEquals(0, pairs());
   }
 
   @Test
@@ -140,5 +140,11 @@ class PairTableTest {
     assertEquals(2, seen.size());
     assertTrue(seen.contains("guard:alex:10.0:SUSPICIOUS"));
     assertTrue(seen.contains("eye:sam:100.0:ALERTED"));
+  }
+
+  private int pairs() {
+    final List<String> seen = new ArrayList<>();
+    table.forEach((watcher, player, value, state) -> seen.add(watcher), 0);
+    return seen.size();
   }
 }

@@ -1,6 +1,7 @@
 package com.grahambartley.shared.awareness.client.track;
 
 import com.grahambartley.shared.awareness.client.look.Fade;
+import com.grahambartley.shared.awareness.level.AwarenessLevel;
 import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.grahambartley.shared.awareness.network.AwarenessPayload;
 import com.grahambartley.shared.awareness.network.WatcherRef;
@@ -18,8 +19,6 @@ import java.util.Set;
 public final class ClientWatchers {
 
   public static final int TICK_COOLDOWN = 60;
-  public static final int TONE_FROM = 50;
-  public static final int TONE_TO = 99;
 
   private final Map<WatcherRef, TrackedWatcher> tracked = new LinkedHashMap<>();
   private final Map<WatcherRef, Long> lastTick = new HashMap<>();
@@ -57,7 +56,9 @@ public final class ClientWatchers {
     return tracked.values().stream()
         .anyMatch(
             watcher ->
-                !watcher.removed() && watcher.value() >= TONE_FROM && watcher.value() <= TONE_TO);
+                !watcher.removed()
+                    && watcher.value() >= AwarenessLevel.HALF
+                    && watcher.value() < AwarenessLevel.MAX);
   }
 
   private void remove(final WatcherRef ref) {

@@ -69,7 +69,7 @@ class AwarenessPayloadTest {
         new WireEntry(CHANNEL, new WatcherRef.EntityRef(1), 10, AwarenessState.SUSPICIOUS);
     final WatcherRef gone = new WatcherRef.EntityRef(2);
     final AwarenessPayload payload =
-        AwarenessPayload.of(new SyncPlan(List.of(entry), List.of(gone)));
+        AwarenessPayload.of(new SyncPlan(List.of(gone), List.of(entry)));
     assertEquals(List.of(entry), payload.updates());
     assertEquals(List.of(gone), payload.removals());
   }

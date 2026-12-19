@@ -1,5 +1,7 @@
 package com.grahambartley.shared.awareness.client.look;
 
+import com.grahambartley.shared.awareness.level.AwarenessLevel;
+
 public final class WedgeGeometry {
 
   public static final float RING_RADIUS = 36.0F;
@@ -7,11 +9,12 @@ public final class WedgeGeometry {
   public static final float MIN_LENGTH = 6.0F;
   public static final float GROWTH = 12.0F;
   public static final float CHEVRON_AT = 0.4F;
+  private static final float FULL = (float) AwarenessLevel.MAX;
 
   private WedgeGeometry() {}
 
   public static float length(final float value) {
-    return MIN_LENGTH + GROWTH * Math.clamp(value, 0.0F, 100.0F) / 100.0F;
+    return MIN_LENGTH + GROWTH * Math.clamp(value, 0.0F, FULL) / FULL;
   }
 
   public static float worldYaw(final double dx, final double dz) {

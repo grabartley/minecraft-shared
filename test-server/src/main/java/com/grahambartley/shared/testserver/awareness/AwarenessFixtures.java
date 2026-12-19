@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.block.Block;
 import net.minecraft.registry.RegistryKeys;
@@ -25,9 +26,11 @@ public final class AwarenessFixtures implements ModInitializer {
       TagKey.of(RegistryKeys.BLOCK, Identifier.of(ConfigFixtures.MOD_ID, "see_through"));
 
   private static final Map<UUID, List<Crossing>> CROSSINGS = new ConcurrentHashMap<>();
+  private static final AtomicBoolean SWITCHED_ON = new AtomicBoolean(true);
 
   private static AwarenessChannel shown;
   private static AwarenessChannel hidden;
+  private static AwarenessChannel switchable;
 
   public static AwarenessChannel shown() {
     return shown;
@@ -35,6 +38,14 @@ public final class AwarenessFixtures implements ModInitializer {
 
   public static AwarenessChannel hidden() {
     return hidden;
+  }
+
+  public static AwarenessChannel switchable() {
+    return switchable;
+  }
+
+  public static void switchIndicators(final boolean on) {
+    SWITCHED_ON.set(on);
   }
 
   public static List<Crossing> crossings(final ServerPlayerEntity player) {
@@ -50,6 +61,10 @@ public final class AwarenessFixtures implements ModInitializer {
     hidden =
         AwarenessChannel.builder(Identifier.of(ConfigFixtures.MOD_ID, "hidden_watchers"), FALL)
             .indicators(server -> false)
+            .register();
+    switchable =
+        AwarenessChannel.builder(Identifier.of(ConfigFixtures.MOD_ID, "switchable_watchers"), FALL)
+            .indicators(server -> SWITCHED_ON.get())
             .register();
     AwarenessEvents.NOTICED.register(
         (channel, watcher, player) -> record(player, Crossing.NOTICED));

@@ -17,10 +17,6 @@ public final class PairTable<W> {
     this.fall = fall;
   }
 
-  public FallRule fall() {
-    return fall;
-  }
-
   public Set<Crossing> add(
       final W watcher, final UUID player, final double amount, final long now) {
     return change(watcher, player, level -> level.add(amount, now));
@@ -121,10 +117,6 @@ public final class PairTable<W> {
             byPlayer.forEach(
                 (player, level) ->
                     visitor.visit(watcher, player, level.value(), level.state(now, fall))));
-  }
-
-  public int size() {
-    return levels.values().stream().mapToInt(Map::size).sum();
   }
 
   private AwarenessLevel level(final W watcher, final UUID player) {

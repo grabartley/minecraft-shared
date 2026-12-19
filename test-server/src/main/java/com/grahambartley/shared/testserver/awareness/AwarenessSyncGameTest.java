@@ -11,7 +11,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
@@ -24,6 +27,7 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
 
   private static final int START = 2;
   private static final int SETTLE = 4;
+  private static final BlockPos NETHER_SPAWN = new BlockPos(0, 130, 0);
 
   private static List<AwarenessPayload> collect(
       final TestContext context, final ServerPlayerEntity player, final int from, final int to) {
@@ -77,12 +81,13 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessSyncGameTest.sendsAtMostEveryTwoTicksAndOnlyOnChange",
+      batchId = "AwarenessSyncGameTest.sendsEveryOtherTickWhileTheValueChangesThenStops",
       tickLimit = START + 40)
-  public void sendsAtMostEveryTwoTicksAndOnlyOnChange(final TestContext context) {
+  public void sendsEveryOtherTickWhileTheValueChangesThenStops(final TestContext context) {
     final AwarenessChannel channel = AwarenessFixtures.shown();
     final Watcher guard = Watcher.of(AwarenessKit.guard(context, AwarenessKit.GUARD));
     final ServerPlayerEntity player = AwarenessKit.listener(context);
+    final List<Integer> addedAt = new ArrayList<>();
     final List<Integer> sentAt = new ArrayList<>();
     final AtomicInteger lastValue = new AtomicInteger();
     context.runAtTick(START, () -> AwarenessKit.received(player));
@@ -98,22 +103,20 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
             }
             if (rising) {
               channel.add(guard, player, 1.0);
+              addedAt.add(server);
             }
           });
     }
     context.runAtTick(
         START + 37,
         () -> {
-          context.assertTrue(sentAt.size() >= 6, "payloads while rising: " + sentAt);
-          for (int i = 1; i < sentAt.size(); i++) {
-            context.assertTrue(
-                sentAt.get(i) - sentAt.get(i - 1) >= 2, "two ticks apart: " + sentAt);
-          }
+          final List<Integer> everyOtherTick =
+              IntStream.rangeClosed(addedAt.getFirst(), addedAt.getLast() + 1)
+                  .filter(tick -> tick % 2 == 0)
+                  .boxed()
+                  .toList();
+          context.assertEquals(sentAt, everyOtherTick, "the ticks the guard was sent on");
           context.assertEquals(lastValue.get(), 12, "the last change reached the player");
-          final int last = sentAt.getLast();
-          context.assertTrue(
-              last <= context.getWorld().getServer().getTicks() - 20,
-              "nothing sent once the value stopped changing: " + sentAt);
           TestPlayers.finish(context, player);
         });
   }
@@ -319,6 +322,83 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
               "removals after leaving the dimension");
           context.assertEquals(updates(received), List.of(), "updates after leaving");
           TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessSyncGameTest.removesEveryWatcherWhenIndicatorsAreTurnedOff",
+      tickLimit = START + 3 * SETTLE + 2)
+  public void removesEveryWatcherWhenIndicatorsAreTurnedOff(final TestContext context) {
+    final AwarenessChannel channel = AwarenessFixtures.switchable();
+    final ZombieEntity zombie = AwarenessKit.guard(context, AwarenessKit.GUARD);
+    final ServerPlayerEntity player = AwarenessKit.listener(context);
+    final WatcherRef ref = new WatcherRef.EntityRef(zombie.getId());
+    context.runAtTick(
+        START,
+        () -> {
+          AwarenessFixtures.switchIndicators(true);
+          channel.add(Watcher.of(zombie), player, 20.0);
+        });
+    context.runAtTick(
+        START + SETTLE,
+        () -> {
+          AwarenessKit.received(player);
+          AwarenessFixtures.switchIndicators(false);
+        });
+    final List<AwarenessPayload> off =
+        collect(context, player, START + SETTLE + 1, START + 2 * SETTLE);
+    context.runAtTick(START + 2 * SETTLE, () -> AwarenessFixtures.switchIndicators(true));
+    final List<AwarenessPayload> on =
+        collect(context, player, START + 2 * SETTLE + 1, START + 3 * SETTLE);
+    context.runAtTick(
+        START + 3 * SETTLE + 1,
+        () -> {
+          context.assertEquals(removals(off), List.of(ref), "removed when turned off");
+          context.assertEquals(updates(off), List.of(), "updates while off");
+          context.assertEquals(
+              updates(on).stream().map(WireEntry::watcher).toList(),
+              List.of(ref),
+              "sent again when turned back on");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessSyncGameTest.removesEveryWatcherOnARespawnInAnotherDimension",
+      tickLimit = START + 2 * SETTLE + 2)
+  public void removesEveryWatcherOnARespawnInAnotherDimension(final TestContext context) {
+    final AwarenessChannel channel = AwarenessFixtures.shown();
+    final ZombieEntity zombie = AwarenessKit.guard(context, AwarenessKit.GUARD);
+    final ServerPlayerEntity player = AwarenessKit.listener(context);
+    final AtomicReference<ServerPlayerEntity> respawned = new AtomicReference<>(player);
+    context.runAtTick(START, () -> channel.add(Watcher.of(zombie), player, 20.0));
+    context.runAtTick(
+        START + SETTLE,
+        () -> {
+          AwarenessKit.received(player);
+          player.setSpawnPoint(World.NETHER, NETHER_SPAWN, 0.0F, true, false);
+          respawned.set(
+              context
+                  .getWorld()
+                  .getServer()
+                  .getPlayerManager()
+                  .respawnPlayer(player, false, Entity.RemovalReason.KILLED));
+        });
+    final List<AwarenessPayload> received =
+        collect(context, player, START + SETTLE + 1, START + 2 * SETTLE);
+    context.runAtTick(
+        START + 2 * SETTLE + 1,
+        () -> {
+          context.assertEquals(
+              respawned.get().getWorld().getRegistryKey(), World.NETHER, "the respawn world");
+          context.assertEquals(
+              removals(received),
+              List.of(new WatcherRef.EntityRef(zombie.getId())),
+              "removals after the respawn");
+          context.assertEquals(updates(received), List.of(), "updates after the respawn");
+          TestPlayers.finish(context, respawned.get());
         });
   }
 }
