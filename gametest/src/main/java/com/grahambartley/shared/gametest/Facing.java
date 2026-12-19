@@ -2,6 +2,7 @@ package com.grahambartley.shared.gametest;
 
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 
 final class Facing {
 
@@ -18,11 +19,13 @@ final class Facing {
   }
 
   static float rotateYaw(float yaw, BlockRotation rotation) {
-    return switch (rotation) {
-      case NONE -> yaw;
-      case CLOCKWISE_90 -> yaw + QUARTER_TURN;
-      case CLOCKWISE_180 -> yaw + 2 * QUARTER_TURN;
-      case COUNTERCLOCKWISE_90 -> yaw - QUARTER_TURN;
-    };
+    float turn =
+        switch (rotation) {
+          case NONE -> 0.0F;
+          case CLOCKWISE_90 -> QUARTER_TURN;
+          case CLOCKWISE_180 -> 2 * QUARTER_TURN;
+          case COUNTERCLOCKWISE_90 -> -QUARTER_TURN;
+        };
+    return MathHelper.wrapDegrees(yaw + turn);
   }
 }

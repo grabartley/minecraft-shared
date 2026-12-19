@@ -1,5 +1,6 @@
 package com.grahambartley.shared.gametest;
 
+import com.google.common.collect.Iterables;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -14,11 +15,7 @@ public final class TestAdvancements {
   }
 
   public static int criteriaEarned(ServerPlayerEntity player, Identifier advancement) {
-    int earned = 0;
-    for (String ignored : progress(player, advancement).getObtainedCriteria()) {
-      earned++;
-    }
-    return earned;
+    return Iterables.size(progress(player, advancement).getObtainedCriteria());
   }
 
   private static AdvancementProgress progress(ServerPlayerEntity player, Identifier id) {

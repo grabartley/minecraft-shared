@@ -1,12 +1,15 @@
 package com.grahambartley.shared.testserver.gametest;
 
 import com.grahambartley.shared.gametest.ClientActions;
+import com.grahambartley.shared.gametest.TestPlayerItems;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeverBlock;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.message.ChatVisibility;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -23,6 +26,7 @@ public final class ClientActionsGameTest implements FabricGameTest {
   private static final Identifier CHANNEL = Identifier.of("grahambartley_test_server", "probe");
   private static final BlockPos LEVER = PlayerArena.STAND.north(2);
   private static final float TURNED = 90.0F;
+  private static final int CLOCKWISE_90 = 1;
 
   @GameTest(
       templateName = PlayerArena.TEMPLATE,
@@ -59,6 +63,21 @@ public final class ClientActionsGameTest implements FabricGameTest {
     ClientActions.useOn(context, player, LEVER, Direction.UP);
 
     context.assertTrue(context.getBlockState(LEVER).get(LeverBlock.POWERED), "the lever is on");
+    TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "ClientActionsGameTest.useOnTurnsTheSideWithARotatedTestStructure",
+      rotation = CLOCKWISE_90)
+  public void useOnTurnsTheSideWithARotatedTestStructure(TestContext context) {
+    context.setBlockState(LEVER, Blocks.STONE);
+    ServerPlayerEntity player = TestPlayers.join(context, PlayerArena.STAND);
+    TestPlayerItems.hold(player, new ItemStack(Items.STONE));
+
+    ClientActions.useOn(context, player, LEVER, Direction.EAST);
+
+    context.expectBlock(Blocks.STONE, LEVER.east());
     TestPlayers.finish(context, player);
   }
 

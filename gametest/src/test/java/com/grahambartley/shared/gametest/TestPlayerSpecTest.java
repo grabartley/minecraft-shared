@@ -39,7 +39,7 @@ class TestPlayerSpecTest {
 
   @Test
   @DisplayName(
-      "the defaults are a survival player facing south, with join protection and no extras")
+      "the defaults are a ticking survival player facing south, with join protection and no extras")
   void defaults() {
     assertEquals(0.0F, base.yaw());
     assertEquals(0.0F, base.pitch());
@@ -49,6 +49,7 @@ class TestPlayerSpecTest {
     assertFalse(base.isOperator());
     assertEquals(List.of(), base.channels());
     assertTrue(base.hasJoinProtection());
+    assertTrue(base.runsPlayerTick());
   }
 
   @Test
@@ -61,7 +62,8 @@ class TestPlayerSpecTest {
             .creative()
             .operator()
             .declaring(Identifier.of("a", "b"))
-            .withoutJoinProtection();
+            .withoutJoinProtection()
+            .withoutPlayerTick();
 
     assertEquals(90.0F, changed.yaw());
     assertEquals(30.0F, changed.pitch());
@@ -71,11 +73,13 @@ class TestPlayerSpecTest {
     assertTrue(changed.isOperator());
     assertEquals(List.of(Identifier.of("a", "b")), changed.channels());
     assertFalse(changed.hasJoinProtection());
+    assertFalse(changed.runsPlayerTick());
     assertEquals(changed.position(), base.position());
 
     assertEquals(GameMode.SURVIVAL, base.gameMode());
     assertFalse(base.isOperator());
     assertTrue(base.hasJoinProtection());
+    assertTrue(base.runsPlayerTick());
   }
 
   @Test

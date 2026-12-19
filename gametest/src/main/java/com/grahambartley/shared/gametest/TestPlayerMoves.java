@@ -3,6 +3,7 @@ package com.grahambartley.shared.gametest;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
@@ -47,9 +48,9 @@ public final class TestPlayerMoves {
     player.setVelocity(Vec3d.ZERO);
     player.setHeadYaw(player.getYaw());
     player.setBodyYaw(player.getYaw());
-    player.setOnGround(
-        !player
-            .getWorld()
-            .isSpaceEmpty(player, player.getBoundingBox().offset(0.0, -GROUND_PROBE, 0.0)));
+    Box body = player.getBoundingBox();
+    Box underFeet =
+        new Box(body.minX, body.minY - GROUND_PROBE, body.minZ, body.maxX, body.minY, body.maxZ);
+    player.setOnGround(!player.getWorld().isSpaceEmpty(player, underFeet));
   }
 }

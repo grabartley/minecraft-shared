@@ -14,35 +14,19 @@ public final class TestPlayerSpec {
 
   static final int MAX_NAME_LENGTH = 16;
 
-  private final Vec3d position;
-  private final float yaw;
-  private final float pitch;
-  private final Optional<String> name;
-  private final Optional<UUID> id;
-  private final GameMode gameMode;
-  private final boolean operator;
-  private final List<Identifier> channels;
-  private final boolean joinProtection;
+  private Vec3d position;
+  private float yaw;
+  private float pitch;
+  private Optional<String> name = Optional.empty();
+  private Optional<UUID> id = Optional.empty();
+  private GameMode gameMode = GameMode.SURVIVAL;
+  private boolean operator;
+  private List<Identifier> channels = List.of();
+  private boolean joinProtection = true;
+  private boolean playerTick = true;
 
-  private TestPlayerSpec(
-      Vec3d position,
-      float yaw,
-      float pitch,
-      Optional<String> name,
-      Optional<UUID> id,
-      GameMode gameMode,
-      boolean operator,
-      List<Identifier> channels,
-      boolean joinProtection) {
+  private TestPlayerSpec(Vec3d position) {
     this.position = position;
-    this.yaw = yaw;
-    this.pitch = pitch;
-    this.name = name;
-    this.id = id;
-    this.gameMode = gameMode;
-    this.operator = operator;
-    this.channels = channels;
-    this.joinProtection = joinProtection;
   }
 
   public static TestPlayerSpec at(BlockPos relative) {
@@ -50,21 +34,14 @@ public final class TestPlayerSpec {
   }
 
   public static TestPlayerSpec at(Vec3d relative) {
-    return new TestPlayerSpec(
-        Objects.requireNonNull(relative, "position"),
-        0.0F,
-        0.0F,
-        Optional.empty(),
-        Optional.empty(),
-        GameMode.SURVIVAL,
-        false,
-        List.of(),
-        true);
+    return new TestPlayerSpec(Objects.requireNonNull(relative, "position"));
   }
 
   public TestPlayerSpec facing(float newYaw, float newPitch) {
-    return new TestPlayerSpec(
-        position, newYaw, newPitch, name, id, gameMode, operator, channels, joinProtection);
+    TestPlayerSpec copy = copy();
+    copy.yaw = newYaw;
+    copy.pitch = newPitch;
+    return copy;
   }
 
   public TestPlayerSpec facing(Direction direction) {
@@ -77,42 +54,21 @@ public final class TestPlayerSpec {
       throw new IllegalArgumentException(
           "A player name has 1 to " + MAX_NAME_LENGTH + " characters, not \"" + newName + "\"");
     }
-    return new TestPlayerSpec(
-        position,
-        yaw,
-        pitch,
-        Optional.of(newName),
-        id,
-        gameMode,
-        operator,
-        channels,
-        joinProtection);
+    TestPlayerSpec copy = copy();
+    copy.name = Optional.of(newName);
+    return copy;
   }
 
   public TestPlayerSpec withId(UUID newId) {
-    return new TestPlayerSpec(
-        position,
-        yaw,
-        pitch,
-        name,
-        Optional.of(Objects.requireNonNull(newId, "id")),
-        gameMode,
-        operator,
-        channels,
-        joinProtection);
+    TestPlayerSpec copy = copy();
+    copy.id = Optional.of(Objects.requireNonNull(newId, "id"));
+    return copy;
   }
 
   public TestPlayerSpec inGameMode(GameMode newGameMode) {
-    return new TestPlayerSpec(
-        position,
-        yaw,
-        pitch,
-        name,
-        id,
-        Objects.requireNonNull(newGameMode, "gameMode"),
-        operator,
-        channels,
-        joinProtection);
+    TestPlayerSpec copy = copy();
+    copy.gameMode = Objects.requireNonNull(newGameMode, "gameMode");
+    return copy;
   }
 
   public TestPlayerSpec creative() {
@@ -120,17 +76,41 @@ public final class TestPlayerSpec {
   }
 
   public TestPlayerSpec operator() {
-    return new TestPlayerSpec(
-        position, yaw, pitch, name, id, gameMode, true, channels, joinProtection);
+    TestPlayerSpec copy = copy();
+    copy.operator = true;
+    return copy;
   }
 
   public TestPlayerSpec declaring(Identifier... newChannels) {
-    return new TestPlayerSpec(
-        position, yaw, pitch, name, id, gameMode, operator, List.of(newChannels), joinProtection);
+    TestPlayerSpec copy = copy();
+    copy.channels = List.of(newChannels);
+    return copy;
   }
 
   public TestPlayerSpec withoutJoinProtection() {
-    return new TestPlayerSpec(position, yaw, pitch, name, id, gameMode, operator, channels, false);
+    TestPlayerSpec copy = copy();
+    copy.joinProtection = false;
+    return copy;
+  }
+
+  public TestPlayerSpec withoutPlayerTick() {
+    TestPlayerSpec copy = copy();
+    copy.playerTick = false;
+    return copy;
+  }
+
+  private TestPlayerSpec copy() {
+    TestPlayerSpec copy = new TestPlayerSpec(position);
+    copy.yaw = yaw;
+    copy.pitch = pitch;
+    copy.name = name;
+    copy.id = id;
+    copy.gameMode = gameMode;
+    copy.operator = operator;
+    copy.channels = channels;
+    copy.joinProtection = joinProtection;
+    copy.playerTick = playerTick;
+    return copy;
   }
 
   Vec3d position() {
@@ -167,5 +147,9 @@ public final class TestPlayerSpec {
 
   boolean hasJoinProtection() {
     return joinProtection;
+  }
+
+  boolean runsPlayerTick() {
+    return playerTick;
   }
 }

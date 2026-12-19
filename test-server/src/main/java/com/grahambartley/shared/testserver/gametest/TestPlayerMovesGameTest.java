@@ -7,12 +7,14 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 public final class TestPlayerMovesGameTest implements FabricGameTest {
 
   private static final int CLOCKWISE_90 = 1;
+  private static final float WEST_YAW = 90.0F;
 
   @GameTest(
       templateName = PlayerArena.TEMPLATE,
@@ -70,21 +72,57 @@ public final class TestPlayerMovesGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = PlayerArena.TEMPLATE,
-      batchId = "TestPlayerMovesGameTest.facingTurnsWithARotatedTestStructure",
+      batchId = "TestPlayerMovesGameTest.joiningTurnsWithARotatedTestStructure",
       rotation = CLOCKWISE_90)
-  public void facingTurnsWithARotatedTestStructure(TestContext context) {
+  public void joiningTurnsWithARotatedTestStructure(TestContext context) {
     ServerPlayerEntity player =
-        TestPlayers.join(context, TestPlayerSpec.at(PlayerArena.STAND).facing(Direction.EAST));
+        TestPlayers.join(
+            context, TestPlayerSpec.at(new Vec3d(3.25, 2.0, 5.75)).facing(Direction.EAST));
 
-    Direction expected = context.getRotation().rotate(Direction.EAST);
     context.assertEquals(
         Direction.fromRotation(player.getYaw()),
-        expected,
+        context.getRotation().rotate(Direction.EAST),
         "the player faces east in the structure");
     context.assertEquals(
-        player.getPos(),
-        Vec3d.ofBottomCenter(context.getAbsolutePos(PlayerArena.STAND)),
-        "the position turns with the structure");
+        context.getRelativePos(player.getBlockPos()),
+        new BlockPos(3, 2, 5),
+        "the player stands on the same block of the structure");
+    TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "TestPlayerMovesGameTest.faceTurnsWithARotatedTestStructure",
+      rotation = CLOCKWISE_90)
+  public void faceTurnsWithARotatedTestStructure(TestContext context) {
+    ServerPlayerEntity player = TestPlayers.join(context, PlayerArena.STAND);
+
+    TestPlayerMoves.face(context, player, Direction.NORTH);
+
+    context.assertEquals(
+        Direction.fromRotation(player.getYaw()),
+        context.getRotation().rotate(Direction.NORTH),
+        "the player faces north in the structure");
+    TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "TestPlayerMovesGameTest.moveToTurnsWithARotatedTestStructure",
+      rotation = CLOCKWISE_90)
+  public void moveToTurnsWithARotatedTestStructure(TestContext context) {
+    ServerPlayerEntity player = TestPlayers.join(context, PlayerArena.STAND);
+
+    TestPlayerMoves.moveTo(context, player, new Vec3d(5.75, 2.0, 3.25), WEST_YAW, 0.0F);
+
+    context.assertEquals(
+        Direction.fromRotation(player.getYaw()),
+        context.getRotation().rotate(Direction.WEST),
+        "the player faces west in the structure");
+    context.assertEquals(
+        context.getRelativePos(player.getBlockPos()),
+        new BlockPos(5, 2, 3),
+        "the player stands on the same block of the structure");
     TestPlayers.finish(context, player);
   }
 }

@@ -3,6 +3,10 @@ package com.grahambartley.shared.testserver.gametest;
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -22,7 +26,7 @@ public final class TestPlayersGameTest implements FabricGameTest {
   private static final String LEAVES_AT_THE_END =
       "TestPlayersGameTest.aPlayerLeavesWhenItsTestEnds";
 
-  private static volatile UUID leftAtTheEnd;
+  private static UUID leftAtTheEnd;
 
   @GameTest(
       templateName = PlayerArena.TEMPLATE,
@@ -52,7 +56,7 @@ public final class TestPlayersGameTest implements FabricGameTest {
     ServerPlayerEntity player =
         TestPlayers.join(
             context,
-            TestPlayerSpec.at(new Vec3d(4.25, 1.0, 4.75))
+            TestPlayerSpec.at(new Vec3d(4.25, 2.0, 4.75))
                 .named("Alex")
                 .creative()
                 .facing(Direction.EAST)
@@ -60,9 +64,10 @@ public final class TestPlayersGameTest implements FabricGameTest {
 
     context.assertEquals(player.getGameProfile().getName(), "Alex", "name");
     context.assertEquals(player.interactionManager.getGameMode(), GameMode.CREATIVE, "game mode");
-    context.assertEquals(player.getYaw(), 270.0F, "the player faces east");
     context.assertEquals(
-        player.getPos(), context.getAbsolute(new Vec3d(4.25, 1.0, 4.75)), "exact position");
+        Direction.fromRotation(player.getYaw()), Direction.EAST, "the player faces east");
+    context.assertEquals(
+        player.getPos(), context.getAbsolute(new Vec3d(4.25, 2.0, 4.75)), "exact position");
     context.assertTrue(players(context).isOperator(player.getGameProfile()), "operator");
     context.assertTrue(player.hasPermissionLevel(TestPlayers.OPERATOR_LEVEL), "permission");
     TestPlayers.finish(context, player);
@@ -77,6 +82,9 @@ public final class TestPlayersGameTest implements FabricGameTest {
 
     TestPlayers.setOperator(player, true);
     context.assertTrue(player.hasPermissionLevel(TestPlayers.OPERATOR_LEVEL), "made operator");
+    context.assertFalse(
+        savedOperators(context).contains(player.getUuidAsString()),
+        "the operator is never written to ops.json");
 
     TestPlayers.setOperator(player, false);
     context.assertFalse(player.hasPermissionLevel(1), "no longer an operator");
@@ -91,10 +99,12 @@ public final class TestPlayersGameTest implements FabricGameTest {
     ServerPlayerEntity player = TestPlayers.join(context, PlayerArena.STAND);
     context.assertFalse(hurt(context, player), "a player who just joined is protected");
     context.runAtTick(
+        TestPlayers.READY - 1,
+        () -> context.assertFalse(hurt(context, player), "still protected the tick before"));
+    context.runAtTick(
         TestPlayers.READY,
         () -> {
-          context.assertTrue(
-              hurt(context, player), "the protection is over once the player is ready");
+          context.assertTrue(hurt(context, player), "READY is the first tick it can be hurt");
           TestPlayers.finish(context, player);
         });
   }
@@ -116,16 +126,46 @@ public final class TestPlayersGameTest implements FabricGameTest {
   public void aJoinedPlayerTicksAndRunsItsActionsEachTick(TestContext context) {
     ServerPlayerEntity player = TestPlayers.join(context, PlayerArena.STAND);
     AtomicInteger runs = new AtomicInteger();
+    long joinedAt = context.getWorld().getTime();
     TestPlayers.beforeEachTick(player, runs::incrementAndGet);
     ReceivedPackets.forget(player);
 
     context.runAtTick(
         5,
         () -> {
-          context.assertTrue(runs.get() >= 4, "the action ran each tick, ran " + runs.get());
+          context.assertEquals(
+              (long) runs.get(),
+              context.getWorld().getTime() - joinedAt,
+              "the action runs once for each server tick since the player joined");
           context.assertFalse(
               ReceivedPackets.ofType(player, HealthUpdateS2CPacket.class).isEmpty(),
               "the player ticked and told its client about its health");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "TestPlayersGameTest.aPlayerWithoutPlayerTickStillRunsItsActions",
+      tickLimit = 20)
+  public void aPlayerWithoutPlayerTickStillRunsItsActions(TestContext context) {
+    ServerPlayerEntity player =
+        TestPlayers.join(context, TestPlayerSpec.at(PlayerArena.STAND).withoutPlayerTick());
+    AtomicInteger runs = new AtomicInteger();
+    long joinedAt = context.getWorld().getTime();
+    TestPlayers.beforeEachTick(player, runs::incrementAndGet);
+    ReceivedPackets.forget(player);
+
+    context.runAtTick(
+        5,
+        () -> {
+          context.assertEquals(
+              (long) runs.get(),
+              context.getWorld().getTime() - joinedAt,
+              "the action still runs once for each server tick");
+          context.assertTrue(
+              ReceivedPackets.ofType(player, HealthUpdateS2CPacket.class).isEmpty(),
+              "the player did not tick, so it sent no health update");
           TestPlayers.finish(context, player);
         });
   }
@@ -194,6 +234,15 @@ public final class TestPlayersGameTest implements FabricGameTest {
 
   private static boolean hurt(TestContext context, ServerPlayerEntity player) {
     return player.damage(context.getWorld().getDamageSources().generic(), 1.0F);
+  }
+
+  private static String savedOperators(TestContext context) {
+    Path file = players(context).getOpList().getFile().toPath();
+    try {
+      return Files.exists(file) ? Files.readString(file) : "";
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
   }
 
   private static PlayerManager players(TestContext context) {

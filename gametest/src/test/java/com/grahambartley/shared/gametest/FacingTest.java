@@ -29,10 +29,18 @@ class FacingTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"NONE, 30", "CLOCKWISE_90, 120", "CLOCKWISE_180, 210", "COUNTERCLOCKWISE_90, -60"})
-  @DisplayName("a yaw turns with the test structure's rotation")
-  void rotateYaw(BlockRotation rotation, float expected) {
-    assertEquals(expected, Facing.rotateYaw(30.0F, rotation));
+  @CsvSource({
+    "30, NONE, 30",
+    "30, CLOCKWISE_90, 120",
+    "30, CLOCKWISE_180, -150",
+    "30, COUNTERCLOCKWISE_90, -60",
+    "170, CLOCKWISE_90, -100",
+    "-170, COUNTERCLOCKWISE_90, 100",
+    "450, NONE, 90"
+  })
+  @DisplayName("a yaw turns with the test structure's rotation and stays between -180 and 180")
+  void rotateYaw(float yaw, BlockRotation rotation, float expected) {
+    assertEquals(expected, Facing.rotateYaw(yaw, rotation));
   }
 
   @ParameterizedTest

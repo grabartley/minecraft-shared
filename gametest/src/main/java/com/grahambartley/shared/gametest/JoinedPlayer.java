@@ -1,9 +1,9 @@
 package com.grahambartley.shared.gametest;
 
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
-import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.util.Identifier;
 
@@ -11,16 +11,22 @@ final class JoinedPlayer {
 
   private final EmbeddedChannel channel;
   private final List<Identifier> channelsAtJoin;
-  private final List<Runnable> beforeEachTick = new CopyOnWriteArrayList<>();
+  private final boolean runsPlayerTick;
+  private final List<Runnable> beforeEachTick = new ArrayList<>();
   private OptionalInt lastConfirmedTeleport = OptionalInt.empty();
 
-  JoinedPlayer(EmbeddedChannel channel, List<Identifier> channelsAtJoin) {
+  JoinedPlayer(EmbeddedChannel channel, List<Identifier> channelsAtJoin, boolean runsPlayerTick) {
     this.channel = channel;
     this.channelsAtJoin = List.copyOf(channelsAtJoin);
+    this.runsPlayerTick = runsPlayerTick;
   }
 
   EmbeddedChannel channel() {
     return channel;
+  }
+
+  boolean runsPlayerTick() {
+    return runsPlayerTick;
   }
 
   void declareChannelsAtJoin(ServerPlayNetworkHandler handler) {
@@ -34,7 +40,7 @@ final class JoinedPlayer {
   }
 
   void runBeforeTick() {
-    beforeEachTick.forEach(Runnable::run);
+    List.copyOf(beforeEachTick).forEach(Runnable::run);
   }
 
   boolean confirmsTeleport(int teleportId) {
