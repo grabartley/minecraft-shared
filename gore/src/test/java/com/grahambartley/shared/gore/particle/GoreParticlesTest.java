@@ -26,6 +26,6 @@ class GoreParticlesTest {
   @MethodSource("particles")
   @DisplayName("each blood particle is registered under the module's namespace and its own name")
   void registered(final SimpleParticleType type, final String path) {
-    assertEquals(Identifier.of("grahambartley_gore", path), Registries.PARTICLE_TYPE.getId(type));
+    assertEquals(Identifier.of("gb_gore", path), Registries.PARTICLE_TYPE.getId(type));
   }
 }

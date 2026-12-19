@@ -17,7 +17,7 @@ import net.minecraft.util.Identifier;
 
 public final class GoreFixtures implements ModInitializer {
 
-  public static final String MOD_ID = "grahambartley_test_server";
+  public static final String MOD_ID = "gb_test_server";
   public static final String STAGGERED = MOD_ID + ".staggered";
   public static final String LEGACY_SETTINGS = MOD_ID + "/server-config.json";
   public static final String LEGACY_SECTION = "dismemberment";

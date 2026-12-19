@@ -49,8 +49,8 @@ public final class GoreMigrationGameTest implements FabricGameTest {
   static final int BLEED_TICKS = 1200;
   static final int GASH_TICKS = 200;
   static final Regrow REGROW = new Regrow(600, 24000);
-  static final String LEGACY_BODY = "\"grahambartley_test_server:body\"";
-  static final String MODULE_BODY = "\"grahambartley_gore:body\"";
+  static final String LEGACY_BODY = "\"gb_test_server:body\"";
+  static final String MODULE_BODY = "\"gb_gore:body\"";
 
   private static String lostLeg(final long lostAt) {
     return "{parts:{left_leg:{condition:\"missing\",lost_at:"
@@ -83,7 +83,7 @@ public final class GoreMigrationGameTest implements FabricGameTest {
         + attribute
         + "\",base:"
         + base
-        + "d,modifiers:[{id:\"grahambartley_test_server:"
+        + "d,modifiers:[{id:\"gb_test_server:"
         + id
         + "\",amount:-0.4d,operation:\"add_multiplied_total\"}]}";
   }

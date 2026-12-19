@@ -22,9 +22,9 @@
     ]
   },
   "mixins": [
-    "grahambartley_guns.mixins.json",
+    "gb_guns.mixins.json",
     {
-      "config": "grahambartley_guns.client.mixins.json",
+      "config": "gb_guns.client.mixins.json",
       "environment": "client"
     }
   ],

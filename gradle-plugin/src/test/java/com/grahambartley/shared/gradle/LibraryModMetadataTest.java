@@ -20,9 +20,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 class LibraryModMetadataTest {
 
-  private static final String SOURCE = "{\"id\": \"grahambartley_guns\", \"version\": \"1\"}";
+  private static final String SOURCE = "{\"id\": \"gb_guns\", \"version\": \"1\"}";
   private static final String PARENT =
-      "{\"id\": \"grahambartley_shared\", \"name\": \"GB Library\", \"description\": \"Shared"
+      "{\"id\": \"gb_library\", \"name\": \"GB Library\", \"description\": \"Shared"
           + " code used by Graham Bartley's mods.\", \"badges\": [\"library\"]}";
 
   @Test
@@ -33,6 +33,16 @@ class LibraryModMetadataTest {
   @Test
   void dashesInAFolderBecomeSpaces() {
     assertEquals("GB Test Server", LibraryModMetadata.nameOf("test-server"));
+  }
+
+  @Test
+  void theIdIsGbAndTheFolderName() {
+    assertEquals("gb_guns", LibraryModMetadata.idOf("guns"));
+  }
+
+  @Test
+  void dashesInAFolderBecomeUnderscoresInTheId() {
+    assertEquals("gb_test_server", LibraryModMetadata.idOf("test-server"));
   }
 
   @Test
@@ -73,7 +83,7 @@ class LibraryModMetadataTest {
   void writingAddsTheNameBadgeAndParent() {
     JsonObject expected =
         json(
-            "{\"id\": \"grahambartley_guns\", \"version\": \"1\", \"name\": \"GB Guns\","
+            "{\"id\": \"gb_guns\", \"version\": \"1\", \"name\": \"GB Guns\","
                 + " \"custom\": {\"modmenu\": {\"badges\": [\"library\"], \"parent\": "
                 + PARENT
                 + "}}}");
@@ -101,10 +111,22 @@ class LibraryModMetadataTest {
   }
 
   @Test
-  void aBuiltFileWithTheWrongNameFails() {
+  void aBuiltFileOfAnotherModuleFailsOnIdAndName() {
     assertEquals(
-        List.of("gore: the built fabric.mod.json is not named \"GB Gore\""),
+        List.of(
+            "gore: the built fabric.mod.json does not have the id \"gb_gore\"",
+            "gore: the built fabric.mod.json is not named \"GB Gore\""),
         LibraryModMetadata.builtProblems("gore", built("guns")));
+  }
+
+  @Test
+  void aBuiltFileWithTheOldIdFails() {
+    JsonObject built = built("guns");
+    built.addProperty("id", "grahambartley_guns");
+
+    assertEquals(
+        List.of("guns: the built fabric.mod.json does not have the id \"gb_guns\""),
+        LibraryModMetadata.builtProblems("guns", built));
   }
 
   @Test

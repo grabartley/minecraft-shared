@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 
 public final class Gore {
 
-  public static final String MOD_ID = "grahambartley_gore";
+  public static final String MOD_ID = "gb_gore";
   public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
   private Gore() {}

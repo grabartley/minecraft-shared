@@ -78,7 +78,7 @@ public final class ConfigGameTest implements FabricGameTest {
     ReceivedPackets.take(watcher);
     ReceivedPackets.take(bystander);
 
-    ClientActions.command(editor, "grahambartley_test_server general radius 32");
+    ClientActions.command(editor, "gb_test_server general radius 32");
 
     context.assertEquals(WorldConfigs.value(ConfigFixtures.RADIUS), 32, "the radius in memory");
     context.assertEquals(saved(server, ConfigFixtures.RADIUS), 32, "the radius in the file");
@@ -127,7 +127,7 @@ public final class ConfigGameTest implements FabricGameTest {
     final ServerPlayerEntity editor = operator(context);
     ReceivedPackets.take(editor);
 
-    ClientActions.command(editor, "grahambartley_test_server general radius 900");
+    ClientActions.command(editor, "gb_test_server general radius 900");
     final List<Text> errors = chat(ReceivedPackets.take(editor));
     final ConfigReplyPayload reply = screenEdit(editor, ConfigFixtures.RADIUS, 900);
 
@@ -154,7 +154,7 @@ public final class ConfigGameTest implements FabricGameTest {
     final ServerPlayerEntity player = TestPlayers.join(context, STAND);
 
     final ConfigReplyPayload reply = screenEdit(player, ConfigFixtures.CHANCE, 50.0);
-    final String command = "grahambartley_test_server general chance 50";
+    final String command = "gb_test_server general chance 50";
     final boolean commandParses =
         !server
             .getCommandManager()

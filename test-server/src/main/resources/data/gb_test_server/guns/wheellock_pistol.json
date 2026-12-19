@@ -1,0 +1,38 @@
+{
+  "hands": "one",
+  "action": "semi",
+  "feed": "muzzle",
+  "ammo": "#gb_test_server:balls",
+  "charge": "minecraft:gunpowder",
+  "water": "lose_round",
+  "failure": "misfire",
+  "reload_steps": [
+    {"name": "prime", "action": "spend_charge"},
+    {"name": "seat", "action": "seat_round"},
+    {"name": "ram"}
+  ],
+  "stats": {
+    "damage": 9,
+    "true_range": 16,
+    "spent_range": 32,
+    "speed": 5,
+    "gravity": 0,
+    "steady_spread": 1,
+    "moving_spread": 6,
+    "settle_ticks": 10,
+    "shaken_ticks": 20,
+    "heard_at": 48,
+    "smoke": 8,
+    "sparks": 6,
+    "flash_width": 0.05,
+    "reload_ticks": 130,
+    "charge_shots": 20,
+    "clean_shots": 10,
+    "fouled_shots": 8,
+    "fouled_reload_percent": 33,
+    "failure_start": 10,
+    "failure_step": 10,
+    "failure_max": 60,
+    "cleaning_ticks": 60
+  }
+}

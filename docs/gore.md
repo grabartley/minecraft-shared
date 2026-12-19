@@ -1,10 +1,10 @@
 # Gore
 
-The `gore` module (mod id `grahambartley_gore`) runs lost limbs, bleeding, wounds, crawling and blood in our mods. It keeps each body's state, works out which part a hit lands on, cuts parts off, bleeds the body, slows it down for what it lost, makes a legless body crawl, and draws wounds, severed pieces and blood on the client.
+The `gore` module (mod id `gb_gore`) runs lost limbs, bleeding, wounds, crawling and blood in our mods. It keeps each body's state, works out which part a hit lands on, cuts parts off, bleeds the body, slows it down for what it lost, makes a legless body crawl, and draws wounds, severed pieces and blood on the client.
 
 Which mobs can lose parts is each mod's data. The module ships none, so a mod that adds no body rules only maims players.
 
-The test server's fixtures are worked examples: body rules for zombies, husks, zombie villagers, vindicators, evokers and piglin brutes in `test-server/src/main/resources/data/minecraft/grahambartley_gore/body_rule/`, and a migration fixture in the test server's own namespace.
+The test server's fixtures are worked examples: body rules for zombies, husks, zombie villagers, vindicators, evokers and piglin brutes in `test-server/src/main/resources/data/minecraft/gb_gore/body_rule/`, and a migration fixture in the test server's own namespace.
 
 ## Adding Gore To A Mod
 
@@ -14,11 +14,11 @@ The test server's fixtures are worked examples: body rules for zombies, husks, z
 4. Add the mod's weapons, projectiles and damage types to the module's [tags](#tags) where the defaults do not cover them.
 5. Add any [hooks](#hooks) the mod needs.
 6. A mod that already had gore adds the steps in [Moving A Mod Onto The Module](#moving-a-mod-onto-the-module).
-7. The module ships its own lines in 7 languages. A mod rewords any of them by adding the same keys to its own `assets/grahambartley_gore/lang/` files.
+7. The module ships its own lines in 7 languages. A mod rewords any of them by adding the same keys to its own `assets/gb_gore/lang/` files.
 
 ## What Happens To A Body
 
-Each living entity can carry a body, the `grahambartley_gore:body` attachment. It is saved with the entity and synced to every client. A body records each lost part, when it was lost, how long its wound bleeds, and an open gash. A part is whole, missing, or replaced by a fitted limb such as Nightborn's silver limb.
+Each living entity can carry a body, the `gb_gore:body` attachment. It is saved with the entity and synced to every client. A body records each lost part, when it was lost, how long its wound bleeds, and an open gash. A part is whole, missing, or replaced by a fitted limb such as Nightborn's silver limb.
 
 ### Losing A Part
 
@@ -31,7 +31,7 @@ Every hit that does damage is read as a blow. A hit cuts a part off when all of 
 - No part came off the victim in the last 10 seconds.
 - A roll lands under `severChance` percent, times the body rule's `chance_scale`.
 
-A blow is severing when the attacker's [cutting](#body-rules) allows it, or when its damage type is in `grahambartley_gore:severing`. It is barred when its damage type is in `grahambartley_gore:never_severs`, when the projectile is in `grahambartley_gore:never_severing_shots`, when a player hits with an empty hand, when nothing struck it and it was no explosion, or when the attacker cuts only `marked` blows and this one is not.
+A blow is severing when the attacker's [cutting](#body-rules) allows it, or when its damage type is in `gb_gore:severing`. It is barred when its damage type is in `gb_gore:never_severs`, when the projectile is in `gb_gore:never_severing_shots`, when a player hits with an empty hand, when nothing struck it and it was no explosion, or when the attacker cuts only `marked` blows and this one is not.
 
 Where the hit landed picks the part:
 
@@ -48,15 +48,15 @@ A part that comes off sprays blood, throws the piece, plays a cut sound and open
 
 ### Bleeding
 
-A fresh wound bleeds for `bleedSeconds`, losing 1 health every `bleedPulseSeconds`. Bleeding never takes a body below 2 health, so it weakens but does not kill on its own. A player stops the bleeding by using an item in `grahambartley_gore:sears_wounds` (a torch, a soul torch or flint and steel), which costs up to 2 health, never below 1. Flint and steel also loses one point of durability. Torches have no durability and are not used up.
+A fresh wound bleeds for `bleedSeconds`, losing 1 health every `bleedPulseSeconds`. Bleeding never takes a body below 2 health, so it weakens but does not kill on its own. A player stops the bleeding by using an item in `gb_gore:sears_wounds` (a torch, a soul torch or flint and steel), which costs up to 2 health, never below 1. Flint and steel also loses one point of durability. Torches have no durability and are not used up.
 
-Entity types in `grahambartley_gore:bloodless` never bleed or spray blood. By default these are skeletons, armour stands, the wither, iron and snow golems, blazes, breezes, slimes, magma cubes, vexes, allays and shulkers.
+Entity types in `gb_gore:bloodless` never bleed or spray blood. By default these are skeletons, armour stands, the wither, iron and snow golems, blazes, breezes, slimes, magma cubes, vexes, allays and shulkers.
 
 ### Limb Costs
 
-Lost parts cost the body speed, jump, attack speed, reach and step height, through five attribute modifiers, `grahambartley_gore:lost_limb_speed`, `_jump`, `_attack_speed`, `_reach` and `_step`. The costs come from the [limb costs](#limb-costs) data. A body that is flying with an elytra, or that a mod says is aloft, pays no leg costs.
+Lost parts cost the body speed, jump, attack speed, reach and step height, through five attribute modifiers, `gb_gore:lost_limb_speed`, `_jump`, `_attack_speed`, `_reach` and `_step`. The costs come from the [limb costs](#limb-costs) data. A body that is flying with an elytra, or that a mod says is aloft, pays no leg costs.
 
-A lost arm drops what its hand held. A mob drops it only when it could drop that item on death, so a mob's spawn gear is not handed out. A player who loses the main arm moves the off hand's item into the main hand and fights with the other arm. A body with one arm holds nothing in its off hand: a player's off hand item goes back to the inventory, or to the ground when there is no room. A body cannot use an item in `grahambartley_gore:two_handed` (a bow or crossbow by default) unless it has both arms and at least one leg. This holds for players and for vanilla mobs that shoot a bow or crossbow, such as skeletons, strays, pillagers and piglins. Eating and drinking still work. A mob with no arms cannot attack, unless its body rule says `bites_without_arms` and it still has a head.
+A lost arm drops what its hand held. A mob drops it only when it could drop that item on death, so a mob's spawn gear is not handed out. A player who loses the main arm moves the off hand's item into the main hand and fights with the other arm. A body with one arm holds nothing in its off hand: a player's off hand item goes back to the inventory, or to the ground when there is no room. A body cannot use an item in `gb_gore:two_handed` (a bow or crossbow by default) unless it has both arms and at least one leg. This holds for players and for vanilla mobs that shoot a bow or crossbow, such as skeletons, strays, pillagers and piglins. Eating and drinking still work. A mob with no arms cannot attack, unless its body rule says `bites_without_arms` and it still has a head.
 
 ### Crawling
 
@@ -68,11 +68,11 @@ A body with one leg hobbles. `Hobbling.of(entity, limbSwing)` says which leg it 
 
 ## Data Files
 
-Data packs hold three kinds of file, each read from `data/<namespace>/grahambartley_gore/<folder>/<name>.json`. All three are synced to clients.
+Data packs hold three kinds of file, each read from `data/<namespace>/gb_gore/<folder>/<name>.json`. All three are synced to clients.
 
 ### Body Rules
 
-A body rule says whether a mob type can lose parts and how it cuts others. Its id is the entity type's id, so a rule for zombies is `data/minecraft/grahambartley_gore/body_rule/zombie.json`. An entity type with no rule cannot be maimed and cuts with its weapon. A rule that names no entity type is logged at start up and ignored.
+A body rule says whether a mob type can lose parts and how it cuts others. Its id is the entity type's id, so a rule for zombies is `data/minecraft/gb_gore/body_rule/zombie.json`. An entity type with no rule cannot be maimed and cuts with its weapon. A rule that names no entity type is logged at start up and ignored.
 
 ```json
 {
@@ -87,7 +87,7 @@ A body rule says whether a mob type can lose parts and how it cuts others. Its i
 | `maimable` | required | Whether the mob can lose parts |
 | `only_when_staggered` | `false` | Only a staggered mob can lose parts, not one that is badly hurt |
 | `chance_scale` | `1` | Multiplier on `severChance`, from 0 to 1 |
-| `cutting` | `weapon` | How this mob's own blows cut: `weapon` (melee with an item in `grahambartley_gore:severing_weapons`), `all` (any melee blow) or `marked` (only blows whose damage type is in `grahambartley_gore:severing`, and nothing else ever cuts) |
+| `cutting` | `weapon` | How this mob's own blows cut: `weapon` (melee with an item in `gb_gore:severing_weapons`), `all` (any melee blow) or `marked` (only blows whose damage type is in `gb_gore:severing`, and nothing else ever cuts) |
 | `bites_without_arms` | `false` | The mob still attacks with no arms while it has a head |
 | `stands_when_maimed` | `false` | Carried for mods that make maimed mobs flee, to say this one stands and fights |
 
@@ -95,7 +95,7 @@ A mob that cannot be maimed takes none of `only_when_staggered`, `chance_scale` 
 
 ### Body Zones
 
-`grahambartley_gore:humanoid` in `body_zones` sets where on a body each part sits, as shares of the body's height and half width. The module ships it with these values.
+`gb_gore:humanoid` in `body_zones` sets where on a body each part sits, as shares of the body's height and half width. The module ships it with these values.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ A mob that cannot be maimed takes none of `only_when_staggered`, `chance_scale` 
 
 ### Limb Costs
 
-`grahambartley_gore:humanoid` in `limb_costs` sets what each loss costs. Each loss can set `movement_speed`, `jump_strength`, `attack_speed` and `reach` as a share from -1 to 0, `step_height` in blocks from 0 to 1, and `sprint` (false stops sprinting). Costs add up, and no share goes below -1.
+`gb_gore:humanoid` in `limb_costs` sets what each loss costs. Each loss can set `movement_speed`, `jump_strength`, `attack_speed` and `reach` as a share from -1 to 0, `step_height` in blocks from 0 to 1, and `sprint` (false stops sprinting). Costs add up, and no share goes below -1.
 
 | Loss | Shipped cost |
 | --- | --- |
@@ -126,15 +126,15 @@ A mob that cannot be maimed takes none of `only_when_staggered`, `chance_scale` 
 
 | Tag | Default | Use |
 | --- | --- | --- |
-| item `grahambartley_gore:severing_weapons` | `#minecraft:swords`, `#minecraft:axes` | Weapons that cut for a body whose cutting is `weapon` |
-| item `grahambartley_gore:sears_wounds` | torch, soul torch, flint and steel | Items that stop bleeding |
-| item `grahambartley_gore:two_handed` | bow, crossbow | Items that need both arms and a leg |
-| damage type `grahambartley_gore:severing` | none | Blows that always cut |
-| damage type `grahambartley_gore:never_severs` | the module's bleeding and searing, `#minecraft:is_fire`, `#minecraft:is_fall` | Blows that never cut |
-| damage type `grahambartley_gore:weapon_blows` | `minecraft:player_attack`, `minecraft:mob_attack` | Damage types that count as melee |
-| entity type `grahambartley_gore:shots` | `grahambartley_guns:bullet` when the guns module is loaded | Projectiles whose hit sprays blood from where they entered |
-| entity type `grahambartley_gore:never_severing_shots` | `grahambartley_guns:bullet` when the guns module is loaded | Projectiles that never cut |
-| entity type `grahambartley_gore:bloodless` | see [Bleeding](#bleeding) | Bodies that never bleed or spray |
+| item `gb_gore:severing_weapons` | `#minecraft:swords`, `#minecraft:axes` | Weapons that cut for a body whose cutting is `weapon` |
+| item `gb_gore:sears_wounds` | torch, soul torch, flint and steel | Items that stop bleeding |
+| item `gb_gore:two_handed` | bow, crossbow | Items that need both arms and a leg |
+| damage type `gb_gore:severing` | none | Blows that always cut |
+| damage type `gb_gore:never_severs` | the module's bleeding and searing, `#minecraft:is_fire`, `#minecraft:is_fall` | Blows that never cut |
+| damage type `gb_gore:weapon_blows` | `minecraft:player_attack`, `minecraft:mob_attack` | Damage types that count as melee |
+| entity type `gb_gore:shots` | `gb_guns:bullet` when the guns module is loaded | Projectiles whose hit sprays blood from where they entered |
+| entity type `gb_gore:never_severing_shots` | `gb_guns:bullet` when the guns module is loaded | Projectiles that never cut |
+| entity type `gb_gore:bloodless` | see [Bleeding](#bleeding) | Bodies that never bleed or spray |
 
 The module adds its bleeding and searing damage types to the vanilla tags that let them pass armour, shields, enchantments, effects, resistance and the hurt cooldown, and that stop knockback.
 
@@ -151,7 +151,7 @@ The module adds its bleeding and searing damage types to the vanilla tags that l
 | `BLEED_PULSE` | Handle a bleed pulse instead of the health loss. A vampire loses blood instead |
 | `ALOFT` | Say a body is off the ground, so it pays no leg costs and does not crawl. Nightborn's bat and mist forms, and levitation |
 | `CUT` | Hear each part that comes off, with the body before and after and whether the part was replaced. Nightborn's flee choice, silver limb shedding and regrowth |
-| `SPRAY` | Choose the blood a hit sprays. By default a projectile in `grahambartley_gore:shots` sprays `Spray.SHOT` and nothing else sprays on a plain hit. Nightborn's bite, stake and silver sprays, and HeistCraft's pellet scatter |
+| `SPRAY` | Choose the blood a hit sprays. By default a projectile in `gb_gore:shots` sprays `Spray.SHOT` and nothing else sprays on a plain hit. Nightborn's bite, stake and silver sprays, and HeistCraft's pellet scatter |
 
 A mod also calls the module directly:
 
@@ -193,7 +193,7 @@ Mobs built on the villager model, such as villagers, witches and wandering trade
 
 A mod draws lost parts on its own GeckoLib model in four steps.
 
-1. Add a client resource `assets/<namespace>/grahambartley_gore/rig_body/<geo>.json`, named after the model's `geo/entity/<geo>.geo.json`. It maps the model's bones to body parts and says where the wounds sit. The module's own `player_wide.json` and `player_slim.json` are full examples.
+1. Add a client resource `assets/<namespace>/gb_gore/rig_body/<geo>.json`, named after the model's `geo/entity/<geo>.geo.json`. It maps the model's bones to body parts and says where the wounds sit. The module's own `player_wide.json` and `player_slim.json` are full examples.
 2. In the renderer's `renderCubesOfBone`, draw a bone's cubes only when `WoundedRigs.drawsCubes(entity, geo, bone)` is true, so a lost part is not drawn. A model that also draws fitted or regrowing limbs first asks `WoundedRigs.drawsLimb(geo, bone, stack, buffer, light, overlay)`, which draws the bone for the limb pass and returns true when it did. Nightborn's `HunterRenderer`, `VampireRenderer` and `PlayerRigRenderer` do both. Its `RestlessDeadRenderer` only uses `drawsCubes`.
 3. Add a `WoundLayer` to the renderer for the stumps and wounds, and a `LimbLayer` for each [`LIMBS`](#hooks) pass it draws.
 4. A renderer that scales its model implements `DrawScale` and returns the scale as a `PieceScale`, so thrown pieces match the body.
@@ -234,11 +234,11 @@ A mod draws lost parts on its own GeckoLib model in four steps.
 
 Each player picks how much gore they see: `full`, `reduced` or `off`. It changes only what that player's own screen draws, never what happens in the world, and it is never sent to the server. Reduced draws half the blood, dried and darker, and dried wounds. Off draws no blood and no severed pieces, and wraps each stump. When the level changes, blood already drawn is taken away if it would now look different, and severed pieces are taken away at off. Drops still falling when the level changes vanish without leaving a mark, so nothing drawn at the old level stays.
 
-The level is kept in `config/grahambartley_gore/client.json`. A player sets it with the client command `/gorelevel <full|reduced|off>`. A mod's settings screen reads and sets it with `GoreOptions.level()` and `GoreOptions.set(level)`, labelled with the module's `grahambartley_gore.client.gore` keys.
+The level is kept in `config/gb_gore/client.json`. A player sets it with the client command `/gorelevel <full|reduced|off>`. A mod's settings screen reads and sets it with `GoreOptions.level()` and `GoreOptions.set(level)`, labelled with the module's `gb_gore.client.gore` keys.
 
 ## Settings
 
-Each world keeps its gore settings in `<world>/grahambartley_gore/gore-settings.json`:
+Each world keeps its gore settings in `<world>/gb_gore/gore-settings.json`:
 
 | Setting | Default | Range | Meaning |
 | --- | --- | --- | --- |

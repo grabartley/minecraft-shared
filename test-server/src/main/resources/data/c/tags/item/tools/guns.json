@@ -1,9 +1,9 @@
 {
   "values": [
-    "grahambartley_test_server:wheellock_pistol",
-    "grahambartley_test_server:musketoon",
-    "grahambartley_test_server:service_pistol",
-    "grahambartley_test_server:submachine_gun",
-    "grahambartley_test_server:burst_rifle"
+    "gb_test_server:wheellock_pistol",
+    "gb_test_server:musketoon",
+    "gb_test_server:service_pistol",
+    "gb_test_server:submachine_gun",
+    "gb_test_server:burst_rifle"
   ]
 }

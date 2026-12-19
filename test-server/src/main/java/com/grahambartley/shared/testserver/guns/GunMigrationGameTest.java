@@ -18,16 +18,16 @@ public final class GunMigrationGameTest implements FabricGameTest {
   static final int START = TestPlayers.READY;
 
   static final String SAVED_LOADED_GUN =
-      "{id:\"grahambartley_test_server:wheellock_pistol\",count:1,components:{"
+      "{id:\"gb_test_server:wheellock_pistol\",count:1,components:{"
           + "\"minecraft:damage\":12,"
-          + "\"grahambartley_test_server:legacy_gun\":{powder:19,"
-          + "round:{id:\"grahambartley_test_server:iron_ball\",count:1},"
+          + "\"gb_test_server:legacy_gun\":{powder:19,"
+          + "round:{id:\"gb_test_server:iron_ball\",count:1},"
           + "steps:3,fouling:4,sparks:7}}}";
 
   static final String SAVED_HALF_LOADED_GUN =
-      "{id:\"grahambartley_test_server:wheellock_pistol\",count:1,components:{"
-          + "\"grahambartley_test_server:legacy_gun\":{powder:19,"
-          + "round:{id:\"grahambartley_test_server:silver_ball\",count:1},"
+      "{id:\"gb_test_server:wheellock_pistol\",count:1,components:{"
+          + "\"gb_test_server:legacy_gun\":{powder:19,"
+          + "round:{id:\"gb_test_server:silver_ball\",count:1},"
           + "steps:2,fouling:9}}}";
 
   private static ItemStack saved(final TestContext context, final String snbt) {

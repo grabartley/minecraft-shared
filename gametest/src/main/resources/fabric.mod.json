@@ -19,7 +19,7 @@
     ]
   },
   "mixins": [
-    "grahambartley_gametest.mixins.json"
+    "gb_gametest.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${loaderVersion}",

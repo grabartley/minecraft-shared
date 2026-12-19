@@ -36,7 +36,7 @@ class DecalFadeTest {
         }) {
       try (InputStream in =
           DecalFadeTest.class.getResourceAsStream(
-              "/assets/grahambartley_gore/textures/particle/" + name + ".png")) {
+              "/assets/gb_gore/textures/particle/" + name + ".png")) {
         final BufferedImage image = ImageIO.read(in);
         for (int y = 0; y < image.getHeight(); y++) {
           for (int x = 0; x < image.getWidth(); x++) {

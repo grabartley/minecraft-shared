@@ -1,0 +1,17 @@
+{
+  "block.gb_guns.muzzle_flash": "Дульная вспышка",
+  "entity.gb_guns.bullet": "Пуля",
+  "item.gb_guns.rounds": "Патроны: %s / %s",
+  "item.gb_guns.ammo": "В патроннике: %s",
+  "item.gb_guns.no_magazine": "Нет магазина",
+  "item.gb_guns.charge": "Заряд: %s из %s выстрелов",
+  "item.gb_guns.jammed": "Заклинило",
+  "item.gb_guns.mod": "%s: %s",
+  "commands.gb_guns.unknown_gun": "Нет оружия с именем %s",
+  "commands.gb_guns.unknown_stat": "Нет параметра оружия с именем %s",
+  "commands.gb_guns.none": "У %s нет изменённых настроек",
+  "commands.gb_guns.value": "%s %s: %s",
+  "commands.gb_guns.set": "%s %s: установлено %s",
+  "commands.gb_guns.reset": "%s %s: сброшено до %s",
+  "commands.gb_guns.reset_gun": "Все настройки %s сброшены"
+}

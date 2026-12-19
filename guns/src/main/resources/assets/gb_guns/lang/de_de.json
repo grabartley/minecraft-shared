@@ -1,0 +1,17 @@
+{
+  "block.gb_guns.muzzle_flash": "Mündungsfeuer",
+  "entity.gb_guns.bullet": "Kugel",
+  "item.gb_guns.rounds": "Patronen: %s / %s",
+  "item.gb_guns.ammo": "Im Lauf: %s",
+  "item.gb_guns.no_magazine": "Kein Magazin",
+  "item.gb_guns.charge": "Ladung: %s von %s Schüssen",
+  "item.gb_guns.jammed": "Ladehemmung",
+  "item.gb_guns.mod": "%s: %s",
+  "commands.gb_guns.unknown_gun": "Keine Waffe namens %s",
+  "commands.gb_guns.unknown_stat": "Kein Waffenwert namens %s",
+  "commands.gb_guns.none": "%s hat keine geänderten Einstellungen",
+  "commands.gb_guns.value": "%s %s: %s",
+  "commands.gb_guns.set": "%s %s auf %s gesetzt",
+  "commands.gb_guns.reset": "%s %s auf %s zurückgesetzt",
+  "commands.gb_guns.reset_gun": "Alle Einstellungen von %s zurückgesetzt"
+}

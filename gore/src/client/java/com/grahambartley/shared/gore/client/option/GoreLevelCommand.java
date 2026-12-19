@@ -9,8 +9,8 @@ import net.minecraft.text.Text;
 public final class GoreLevelCommand {
 
   static final String NAME = "gorelevel";
-  static final String CURRENT = "commands.grahambartley_gore.gorelevel.current";
-  static final String SET = "commands.grahambartley_gore.gorelevel.set";
+  static final String CURRENT = "commands.gb_gore.gorelevel.current";
+  static final String SET = "commands.gb_gore.gorelevel.set";
 
   private GoreLevelCommand() {}
 

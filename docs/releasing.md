@@ -79,7 +79,7 @@ Then the mod states the range of the module it accepts in its `fabric.mod.json`,
 
 ```json
 "depends": {
-	"grahambartley_guns": ">=1.4.0 <2.0.0"
+	"gb_guns": ">=1.4.0 <2.0.0"
 }
 ```
 

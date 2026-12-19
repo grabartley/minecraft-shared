@@ -26,6 +26,6 @@ class HolderSpeedTest {
   @Test
   @DisplayName("the speed change has one id, so it replaces itself rather than stacking")
   void oneModifier() {
-    assertEquals("grahambartley_guns:holder_speed", HolderSpeed.MODIFIER.toString());
+    assertEquals("gb_guns:holder_speed", HolderSpeed.MODIFIER.toString());
   }
 }

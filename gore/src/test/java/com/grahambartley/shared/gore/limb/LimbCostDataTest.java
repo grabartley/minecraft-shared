@@ -15,8 +15,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class LimbCostDataTest {
 
-  private static final Path COSTS =
-      Path.of("src/main/resources/data/grahambartley_gore/grahambartley_gore/limb_costs");
+  private static final Path COSTS = Path.of("src/main/resources/data/gb_gore/gb_gore/limb_costs");
 
   @ParameterizedTest(name = "{0}")
   @ValueSource(strings = {"humanoid"})

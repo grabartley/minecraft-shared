@@ -22,7 +22,7 @@
     ]
   },
   "mixins": [
-    "grahambartley_config.mixins.json"
+    "gb_config.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${loaderVersion}",

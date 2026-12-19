@@ -29,7 +29,7 @@ import net.minecraft.util.math.Vec3d;
 
 final class GoreKit {
 
-  static final String ARENA = "grahambartley_test_server:gun_arena";
+  static final String ARENA = "gb_test_server:gun_arena";
   static final int START = TestPlayers.READY;
 
   static final GoreSettings CERTAIN = new GoreSettings(true, true, 100, 15, 50, 35, 60, 3);

@@ -56,10 +56,9 @@ class WoundLookTest {
   @MethodSource("looks")
   @DisplayName("every look the module draws ships its texture in the module's namespace")
   void ships(final WoundLook look) {
-    assertEquals("grahambartley_gore", look.texture().getNamespace());
+    assertEquals("gb_gore", look.texture().getNamespace());
     assertTrue(
         Files.exists(
-            Path.of("src/main/resources/assets/grahambartley_gore")
-                .resolve(look.texture().getPath())));
+            Path.of("src/main/resources/assets/gb_gore").resolve(look.texture().getPath())));
   }
 }

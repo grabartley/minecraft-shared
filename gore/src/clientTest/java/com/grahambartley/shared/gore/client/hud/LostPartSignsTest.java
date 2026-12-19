@@ -24,7 +24,7 @@ class LostPartSignsTest {
   })
   @DisplayName("each lost part has its own shipped icon and a sign in every language")
   void lostPartSign(final BodyPart part, final String sprite) throws IOException {
-    assertEquals("grahambartley_gore", LostPartSigns.sprite(part).getNamespace());
+    assertEquals("gb_gore", LostPartSigns.sprite(part).getNamespace());
     assertEquals(sprite, LostPartSigns.sprite(part).getPath());
     assertTrue(
         Files.exists(Translations.ASSETS.resolve("textures/gui/sprites/" + sprite + ".png")),

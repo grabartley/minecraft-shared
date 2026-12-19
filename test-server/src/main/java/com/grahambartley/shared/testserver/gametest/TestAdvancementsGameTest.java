@@ -12,7 +12,7 @@ import net.minecraft.util.Identifier;
 public final class TestAdvancementsGameTest implements FabricGameTest {
 
   private static final Identifier ROOT = Identifier.ofVanilla("story/root");
-  private static final Identifier MISSING = Identifier.of("grahambartley_test_server", "missing");
+  private static final Identifier MISSING = Identifier.of("gb_test_server", "missing");
 
   @GameTest(
       templateName = PlayerArena.TEMPLATE,

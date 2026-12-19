@@ -15,8 +15,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class BodyZoneDataTest {
 
-  private static final Path ZONES =
-      Path.of("src/main/resources/data/grahambartley_gore/grahambartley_gore/body_zones");
+  private static final Path ZONES = Path.of("src/main/resources/data/gb_gore/gb_gore/body_zones");
 
   @ParameterizedTest(name = "{0}")
   @ValueSource(strings = {"humanoid"})

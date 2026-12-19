@@ -24,8 +24,9 @@ import java.util.zip.ZipInputStream;
 public final class LibraryModMetadata {
 
   static final String NAME_PREFIX = "GB ";
+  static final String ID_PREFIX = "gb_";
   static final String LIBRARY_BADGE = "library";
-  static final String PARENT_ID = "grahambartley_shared";
+  static final String PARENT_ID = "gb_library";
   static final String PARENT_NAME = "GB Library";
   static final String PARENT_DESCRIPTION = "Shared code used by Graham Bartley's mods.";
   private static final String FABRIC_MOD_JSON = "fabric.mod.json";
@@ -36,6 +37,10 @@ public final class LibraryModMetadata {
   private static final String PARENT = "parent";
 
   private LibraryModMetadata() {}
+
+  public static String idOf(String module) {
+    return ID_PREFIX + module.replace('-', '_');
+  }
 
   public static String nameOf(String module) {
     return NAME_PREFIX
@@ -86,6 +91,12 @@ public final class LibraryModMetadata {
 
   public static List<String> builtProblems(String module, JsonObject built) {
     List<String> problems = new ArrayList<>();
+    String expectedId = idOf(module);
+    JsonElement id = built.get("id");
+    if (id == null || !id.isJsonPrimitive() || !expectedId.equals(id.getAsString())) {
+      problems.add(
+          module + ": the built fabric.mod.json does not have the id \"" + expectedId + "\"");
+    }
     String expectedName = nameOf(module);
     JsonElement name = built.get(NAME);
     if (name == null || !name.isJsonPrimitive() || !expectedName.equals(name.getAsString())) {

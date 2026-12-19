@@ -18,7 +18,7 @@ import net.minecraft.util.Identifier;
 
 public final class GunFixtures implements ModInitializer {
 
-  public static final String MOD_ID = "grahambartley_test_server";
+  public static final String MOD_ID = "gb_test_server";
 
   public static final ItemMatch PISTOL_ROUNDS =
       ItemMatch.tag(TagKey.of(RegistryKeys.ITEM, id("pistol_rounds")));

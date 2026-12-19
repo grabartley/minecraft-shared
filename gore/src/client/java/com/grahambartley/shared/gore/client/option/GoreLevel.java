@@ -9,7 +9,7 @@ public enum GoreLevel {
   REDUCED,
   OFF;
 
-  public static final String OPTION_KEY = "grahambartley_gore.client.gore";
+  public static final String OPTION_KEY = "gb_gore.client.gore";
   public static final String TOOLTIP_KEY = OPTION_KEY + ".tooltip";
 
   public String id() {

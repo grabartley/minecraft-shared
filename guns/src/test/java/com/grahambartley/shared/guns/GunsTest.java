@@ -11,6 +11,6 @@ class GunsTest {
   @Test
   @DisplayName("ids live under the module's own mod id")
   void id() {
-    assertEquals(Identifier.of("grahambartley_guns", "gun"), Guns.id("gun"));
+    assertEquals(Identifier.of("gb_guns", "gun"), Guns.id("gun"));
   }
 }

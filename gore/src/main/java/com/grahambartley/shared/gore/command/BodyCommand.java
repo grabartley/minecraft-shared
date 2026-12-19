@@ -20,7 +20,7 @@ public final class BodyCommand {
 
   static final String TARGETS = "targets";
   static final String PART = "part";
-  static final String PREFIX = "commands.grahambartley_gore.body.";
+  static final String PREFIX = "commands.gb_gore.body.";
 
   private BodyCommand() {}
 

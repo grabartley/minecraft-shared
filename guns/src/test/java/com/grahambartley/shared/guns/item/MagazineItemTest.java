@@ -103,7 +103,7 @@ class MagazineItemTest {
         TestItems.magazine(4), Item.TooltipContext.DEFAULT, tooltip, TooltipType.BASIC);
     assertEquals(1, tooltip.size());
     final TranslatableTextContent line = (TranslatableTextContent) tooltip.getFirst().getContent();
-    assertEquals("item.grahambartley_guns.rounds", line.getKey());
+    assertEquals("item.gb_guns.rounds", line.getKey());
     assertEquals(List.of(4, TestItems.MAGAZINE_CAPACITY), List.of(line.getArgs()));
   }
 }

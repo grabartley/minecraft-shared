@@ -26,7 +26,7 @@ import net.minecraft.world.GameMode;
 
 public final class ClientActionsGameTest implements FabricGameTest {
 
-  private static final Identifier CHANNEL = Identifier.of("grahambartley_test_server", "probe");
+  private static final Identifier CHANNEL = Identifier.of("gb_test_server", "probe");
   private static final BlockPos LEVER = PlayerArena.STAND.north(2);
   private static final float TURNED = 90.0F;
   private static final int CLOCKWISE_90 = 1;

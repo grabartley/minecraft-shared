@@ -1,0 +1,44 @@
+{
+  "hands": "one",
+  "action": "semi",
+  "feed": "magazine",
+  "ammo": "#gb_test_server:pistol_rounds",
+  "magazines": "gb_test_server:service_magazine",
+  "aims": true,
+  "water": "jam",
+  "failure": "jam",
+  "reload_steps": [
+    {"name": "drop"},
+    {"name": "insert", "action": "swap_magazine"},
+    {"name": "rack", "action": "chamber", "only_when_chamber_empty": true}
+  ],
+  "stats": {
+    "damage": 6,
+    "fire_interval": 4,
+    "true_range": 24,
+    "spent_range": 48,
+    "speed": 8,
+    "gravity": 0.01,
+    "steady_spread": 1,
+    "moving_spread": 5,
+    "settle_ticks": 10,
+    "shaken_ticks": 20,
+    "zoom": 1.15,
+    "recoil": 2,
+    "recoil_settle_ticks": 6,
+    "reload_ticks": 24,
+    "empty_reload_ticks": 32,
+    "heard_at": 48,
+    "clean_shots": 60,
+    "fouled_shots": 0,
+    "failure_start": 2,
+    "failure_step": 1,
+    "failure_max": 15,
+    "clear_ticks": 20,
+    "cleaning_ticks": 60
+  },
+  "mod_slots": {
+    "muzzle": ["gb_test_server:suppressor"],
+    "magazine": ["gb_test_server:extended_magazine"]
+  }
+}

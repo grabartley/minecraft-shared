@@ -22,9 +22,9 @@
     ]
   },
   "mixins": [
-    "grahambartley_gore.mixins.json",
+    "gb_gore.mixins.json",
     {
-      "config": "grahambartley_gore.client.mixins.json",
+      "config": "gb_gore.client.mixins.json",
       "environment": "client"
     }
   ],

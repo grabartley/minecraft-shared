@@ -11,6 +11,6 @@ class GoreTest {
   @Test
   @DisplayName("ids live under the module's own mod id")
   void id() {
-    assertEquals(Identifier.of("grahambartley_gore", "body"), Gore.id("body"));
+    assertEquals(Identifier.of("gb_gore", "body"), Gore.id("body"));
   }
 }

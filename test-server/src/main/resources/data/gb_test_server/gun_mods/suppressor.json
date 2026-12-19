@@ -1,0 +1,10 @@
+{
+  "items": "gb_test_server:suppressor",
+  "slot": "muzzle",
+  "changes": {
+    "heard_at": {"set": 8},
+    "suppressed": {"set": 1},
+    "damage": {"multiply": 0.95}
+  },
+  "worn": "gb_test_server:worn_suppressor"
+}

@@ -41,8 +41,7 @@ class GoreOptionsFileTest {
   @Test
   @DisplayName("the option lives in the module's own folder of the config directory")
   void file() {
-    assertEquals(
-        config.resolve("grahambartley_gore").resolve("client.json"), GoreOptionsFile.file(config));
+    assertEquals(config.resolve("gb_gore").resolve("client.json"), GoreOptionsFile.file(config));
   }
 
   @Test
@@ -82,7 +81,7 @@ class GoreOptionsFileTest {
   @Test
   @DisplayName("a broken file is kept as it is and gore is drawn at Full")
   void brokenFileKept() throws IOException {
-    put("grahambartley_gore/client.json", "{\"gore\": ");
+    put("gb_gore/client.json", "{\"gore\": ");
     assertEquals(GoreLevel.FULL, GoreOptionsFile.load(config, OLD));
     assertEquals(
         "{\"gore\": ", Files.readString(GoreOptionsFile.file(config), StandardCharsets.UTF_8));

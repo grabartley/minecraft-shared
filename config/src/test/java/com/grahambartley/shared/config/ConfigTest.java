@@ -20,8 +20,8 @@ class ConfigTest {
   @Test
   @DisplayName("module keys and ids live under the module id")
   void keys() {
-    assertEquals("grahambartley_config.reason.range", Config.key("reason.range"));
-    assertEquals("grahambartley_config:sync", Config.id("sync").toString());
+    assertEquals("gb_config.reason.range", Config.key("reason.range"));
+    assertEquals("gb_config:sync", Config.id("sync").toString());
   }
 
   @ParameterizedTest

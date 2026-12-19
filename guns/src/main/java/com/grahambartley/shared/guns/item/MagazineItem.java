@@ -98,10 +98,7 @@ public class MagazineItem extends Item {
       final List<Text> tooltip,
       final TooltipType type) {
     tooltip.add(
-        Text.translatable(
-                "item.grahambartley_guns.rounds",
-                GunComponents.magazine(magazine).count(),
-                capacity)
+        Text.translatable("item.gb_guns.rounds", GunComponents.magazine(magazine).count(), capacity)
             .formatted(Formatting.GRAY));
   }
 }

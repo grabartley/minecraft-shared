@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 
 public final class Config {
 
-  public static final String MOD_ID = "grahambartley_config";
+  public static final String MOD_ID = "gb_config";
   public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
   private Config() {}

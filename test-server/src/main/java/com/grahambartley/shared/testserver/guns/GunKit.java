@@ -35,8 +35,8 @@ import net.minecraft.util.math.Vec3d;
 
 final class GunKit {
 
-  static final String ARENA = "grahambartley_test_server:gun_arena";
-  static final String LANE = "grahambartley_test_server:gun_lane";
+  static final String ARENA = "gb_test_server:gun_arena";
+  static final String LANE = "gb_test_server:gun_lane";
   static final int FLIGHT_TICKS = 10;
   static final int SPREAD_TICKS = 20;
 
