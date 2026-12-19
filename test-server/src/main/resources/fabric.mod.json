@@ -61,6 +61,7 @@
     "gb_gore": "*",
     "gb_config": "*",
     "gb_awareness": "*",
+    "gb_controls": "*",
     "gb_gametest": "*"
   }
 }

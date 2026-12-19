@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "${modId}",
+  "version": "${version}",
+  "description": "Key bindings that share a key, where the binding whose conditions are the most specific gets the press, for Graham Bartley's mods.",
+  "authors": [
+    "Vit\u00f3ria Vedana",
+    "Graham Bartley"
+  ],
+  "contact": {
+    "sources": "https://github.com/grabartley/minecraft-shared",
+    "issues": "https://github.com/grabartley/minecraft-shared/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "mixins": [
+    {
+      "config": "gb_controls.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": ">=${fabricVersion}"
+  }
+}

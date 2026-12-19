@@ -9,17 +9,19 @@ The test server's fixtures are worked examples. They reproduce Nightborn's wheel
 1. Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says, including the version range in `depends`.
 2. Register the mod's gun, round and magazine items under its own namespace, as [Items](#items) says.
 3. Add a data file for each gun in `data/<namespace>/guns/`, and add each gun item to `c:tools/guns`, so other mods can tell it is a gun.
-4. To let players reload with a key, register a key in the mod's own key category with the default the mod wants, and hand it to the module from the mod's client entrypoint. Without one, players reload by holding use. A mod that has no reload key, such as Nightborn, leaves its own keys free.
+4. Nest the [`controls`](controls.md) module too, at the same version. Guns registers its keys through it.
+5. To let players reload with a key, make a key in the mod's own key category with the default the mod wants, and register it with `ReloadKey.register` from the mod's client entrypoint. Without one, players reload by holding use. A mod that has no reload key, such as Nightborn, leaves its own keys free.
 
 ```java
-KeyBinding reload = KeyBindingHelper.registerKeyBinding(
+KeyBinding reload = ReloadKey.register(
 	new KeyBinding("key.heistcraft.reload", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.category.heistcraft"));
-ReloadKey.watch(reload);
 ```
 
-5. Add any [hooks](#hooks) the mod needs, such as `GunHolder` on mobs that carry guns.
-6. A mod that already had guns adds the steps in [Moving A Mod Onto The Module](#moving-a-mod-onto-the-module).
-7. The module ships its own lines in 7 languages. A mod rewords any of them by adding the same keys to its own `assets/gb_guns/lang/` files.
+`ReloadKey.register` registers the key through `controls` with the conditions `inWorld()` and `holding(c:tools/guns)`. So with a gun held, reload gets the key over a binding on the same key that only needs the world, such as Nightborn's first power on R, and without a gun that binding gets it. `ReloadKey.watch`, which took a key the mod had registered itself with no conditions, still works and is deprecated.
+
+6. Add any [hooks](#hooks) the mod needs, such as `GunHolder` on mobs that carry guns.
+7. A mod that already had guns adds the steps in [Moving A Mod Onto The Module](#moving-a-mod-onto-the-module).
+8. The module ships its own lines in 7 languages. A mod rewords any of them by adding the same keys to its own `assets/gb_guns/lang/` files.
 
 ## Items
 

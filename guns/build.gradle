@@ -2,4 +2,5 @@ description = 'Gun shots, aiming, recoil, ammo, reloading, wear and the gun data
 
 dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+	implementation project(path: ':controls', configuration: 'namedElements')
 }

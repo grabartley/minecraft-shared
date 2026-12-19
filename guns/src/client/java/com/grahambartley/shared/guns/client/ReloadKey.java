@@ -1,5 +1,8 @@
 package com.grahambartley.shared.guns.client;
 
+import com.grahambartley.shared.controls.Conditions;
+import com.grahambartley.shared.controls.client.Controls;
+import com.grahambartley.shared.guns.data.GunTags;
 import com.grahambartley.shared.guns.item.GunItem;
 import com.grahambartley.shared.guns.network.ReloadPayload;
 import java.util.List;
@@ -15,7 +18,19 @@ public final class ReloadKey {
 
   private ReloadKey() {}
 
+  public static KeyBinding register(final KeyBinding key) {
+    final KeyBinding registered =
+        Controls.register(key, Conditions.inWorld(), Conditions.holding(GunTags.GUNS));
+    track(registered);
+    return registered;
+  }
+
+  @Deprecated
   public static void watch(final KeyBinding key) {
+    track(key);
+  }
+
+  private static void track(final KeyBinding key) {
     if (!KEYS.contains(key)) {
       KEYS.add(key);
     }

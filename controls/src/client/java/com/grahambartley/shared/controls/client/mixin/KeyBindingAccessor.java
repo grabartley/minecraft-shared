@@ -1,0 +1,21 @@
+package com.grahambartley.shared.controls.client.mixin;
+
+import java.util.Map;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
+
+@Mixin(KeyBinding.class)
+public interface KeyBindingAccessor {
+
+  @Accessor("KEYS_BY_ID")
+  static Map<String, KeyBinding> gbControls$keysById() {
+    throw new AssertionError();
+  }
+
+  @Accessor("KEY_TO_BINDINGS")
+  static Map<InputUtil.Key, KeyBinding> gbControls$keyToBindings() {
+    throw new AssertionError();
+  }
+}

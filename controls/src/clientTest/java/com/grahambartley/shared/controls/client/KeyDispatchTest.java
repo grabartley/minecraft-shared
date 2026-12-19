@@ -1,0 +1,184 @@
+package com.grahambartley.shared.controls.client;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.grahambartley.shared.controls.Condition;
+import com.grahambartley.shared.controls.Conditions;
+import com.grahambartley.shared.controls.FakeSituation;
+import com.grahambartley.shared.controls.Situation;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.lwjgl.glfw.GLFW;
+
+class KeyDispatchTest {
+
+  private static final AtomicInteger IDS = new AtomicInteger();
+  private static final InputUtil.Key R = InputUtil.Type.KEYSYM.createFromCode(GLFW.GLFW_KEY_R);
+  private static final InputUtil.Key V = InputUtil.Type.KEYSYM.createFromCode(GLFW.GLFW_KEY_V);
+
+  private final AtomicReference<Situation> situation = new AtomicReference<>(FakeSituation.world());
+  private final List<KeyBinding> bindings = new ArrayList<>();
+  private final Map<KeyBinding, Set<Condition>> conditions = new HashMap<>();
+  private final Map<InputUtil.Key, KeyBinding> vanillaPicks = new HashMap<>();
+  private final KeyDispatch dispatch =
+      new KeyDispatch(
+          situation::get,
+          binding -> conditions.getOrDefault(binding, Set.of()),
+          () -> bindings,
+          vanillaPicks::get);
+
+  private final KeyBinding firstPower = bind(GLFW.GLFW_KEY_R, Conditions.inWorld());
+  private final KeyBinding reload =
+      bind(GLFW.GLFW_KEY_R, Conditions.inWorld(), Conditions.holding(FakeSituation.GUNS));
+
+  @Test
+  @DisplayName("two bindings on R: reload gets the press with a gun held")
+  void reloadWithGun() {
+    situation.set(FakeSituation.worldHolding(FakeSituation.GUNS));
+    assertSame(reload, press(R));
+    assertTrue(reload.isPressed());
+    assertFalse(firstPower.isPressed());
+  }
+
+  @Test
+  @DisplayName("two bindings on R: the first power gets the press with no gun held")
+  void powerWithoutGun() {
+    assertSame(firstPower, press(R));
+    assertTrue(firstPower.isPressed());
+    assertFalse(reload.isPressed());
+  }
+
+  @Test
+  @DisplayName("a held binding is released even when the choice changes while it is held")
+  void heldReleases() {
+    situation.set(FakeSituation.worldHolding(FakeSituation.GUNS));
+    press(R);
+    situation.set(FakeSituation.world());
+    assertSame(reload, press(R));
+    release(R);
+    assertFalse(reload.isPressed());
+    assertFalse(firstPower.isPressed());
+    assertSame(firstPower, press(R));
+  }
+
+  @Test
+  @DisplayName("nothing is pressed when no binding on the key applies")
+  void nothingApplies() {
+    situation.set(FakeSituation.nowhere());
+    assertNull(press(R));
+    assertFalse(firstPower.isPressed());
+    assertFalse(reload.isPressed());
+  }
+
+  @Test
+  @DisplayName("after vanilla presses every binding on a held key, only the chosen one stays")
+  void pressedStatesSettle() {
+    situation.set(FakeSituation.worldHolding(FakeSituation.GUNS));
+    firstPower.setPressed(true);
+    reload.setPressed(true);
+    dispatch.afterPressedStatesUpdated();
+    assertTrue(reload.isPressed());
+    assertFalse(firstPower.isPressed());
+    release(R);
+    assertFalse(reload.isPressed());
+  }
+
+  @Test
+  @DisplayName("a key no longer down is forgotten when pressed states update")
+  void pressedStatesForgetReleasedKeys() {
+    situation.set(FakeSituation.worldHolding(FakeSituation.GUNS));
+    press(R);
+    reload.setPressed(false);
+    dispatch.afterPressedStatesUpdated();
+    situation.set(FakeSituation.world());
+    assertSame(firstPower, press(R));
+  }
+
+  @Test
+  @DisplayName("unpressing every key forgets what was held")
+  void unpressAllForgets() {
+    situation.set(FakeSituation.worldHolding(FakeSituation.GUNS));
+    press(R);
+    reload.setPressed(false);
+    dispatch.afterUnpressAll();
+    situation.set(FakeSituation.world());
+    assertSame(firstPower, press(R));
+  }
+
+  @Test
+  @DisplayName("in its screen a screen binding matches and a binding with no conditions does not")
+  void screenBindingMatches() {
+    final KeyBinding quickStack = bind(GLFW.GLFW_KEY_V, Conditions.screen(HandledScreen.class));
+    final KeyBinding talk = bind(GLFW.GLFW_KEY_V);
+    situation.set(FakeSituation.inScreen(HandledScreen.class));
+    assertTrue(dispatch.allows(quickStack));
+    assertFalse(dispatch.allows(talk));
+    situation.set(FakeSituation.inScreen(Screen.class));
+    assertFalse(dispatch.allows(quickStack));
+    assertTrue(dispatch.allows(talk));
+    assertSame(talk, press(V));
+  }
+
+  @Test
+  @DisplayName("bindings on a key with no conditions on it always match, as in vanilla")
+  void noConditionsAlwaysMatch() {
+    final KeyBinding one = bind(GLFW.GLFW_KEY_V);
+    final KeyBinding two = bind(GLFW.GLFW_KEY_V);
+    situation.set(FakeSituation.nowhere());
+    assertTrue(dispatch.allows(one));
+    assertTrue(dispatch.allows(two));
+    assertSame(two, press(V));
+  }
+
+  @Test
+  @DisplayName("only equally specific bindings that can meet are ties")
+  void ties() {
+    assertFalse(dispatch.ties(reload, firstPower));
+    assertTrue(dispatch.ties(firstPower, bind(GLFW.GLFW_KEY_R, Conditions.inWorld())));
+    assertTrue(dispatch.ties(bind(GLFW.GLFW_KEY_V), bind(GLFW.GLFW_KEY_V)));
+    assertFalse(
+        dispatch.ties(firstPower, bind(GLFW.GLFW_KEY_R, Conditions.screen(HandledScreen.class))));
+  }
+
+  private KeyBinding bind(final int code, final Condition... declared) {
+    final KeyBinding binding =
+        new KeyBinding(
+            "key.gb_controls.test_" + IDS.incrementAndGet(),
+            InputUtil.Type.KEYSYM,
+            code,
+            "key.categories.gb_controls.test");
+    bindings.add(binding);
+    conditions.put(binding, Set.of(declared));
+    vanillaPicks.put(InputUtil.Type.KEYSYM.createFromCode(code), binding);
+    return binding;
+  }
+
+  private KeyBinding press(final InputUtil.Key key) {
+    final KeyBinding target = dispatch.pressTarget(key, true, vanillaPicks.get(key));
+    if (target != null) {
+      target.setPressed(true);
+    }
+    return dispatch.countTarget(key, vanillaPicks.get(key));
+  }
+
+  private void release(final InputUtil.Key key) {
+    final KeyBinding target = dispatch.pressTarget(key, false, vanillaPicks.get(key));
+    if (target != null) {
+      target.setPressed(false);
+    }
+  }
+}
