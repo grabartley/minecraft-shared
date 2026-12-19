@@ -298,7 +298,7 @@ tasks.register('publishedModules') {
 
 spotless {
 	format 'misc', {
-		target '*.gradle', '*/*.gradle', '.github/release-check/*.gradle', '**/*.md', '**/.gitignore'
+		target '**/*.gradle', '**/*.md', '.gitignore'
 		targetExclude '.claude/**', '**/build/**', '.gradle/**'
 		trimTrailingWhitespace()
 		leadingSpacesToTabs()

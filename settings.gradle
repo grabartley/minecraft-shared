@@ -9,6 +9,8 @@ pluginManagement {
 	}
 }
 
+org.apache.tools.ant.DirectoryScanner.removeDefaultExclude('**/.gitignore')
+
 rootProject.name = 'minecraft-shared'
 
 include 'common'
