@@ -55,7 +55,7 @@ public final class ConfigGameTest implements FabricGameTest {
   private static final BlockPos STAND = new BlockPos(0, 1, 0);
   private static final int REQUEST = 7;
   private static final String ANNOUNCEMENT =
-      "Changed Shared Test Server settings: Radius to 32 blocks";
+      "Changed GB Test Server settings: Radius to 32 blocks";
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = LOAD_ORDER)
   public void worldSettingsAreOpenWhenBiomesAreModified(final TestContext context) {

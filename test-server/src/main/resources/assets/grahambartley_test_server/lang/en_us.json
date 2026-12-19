@@ -1,5 +1,5 @@
 {
-  "config.grahambartley_test_server.title": "Shared Test Server",
+  "config.grahambartley_test_server.title": "GB Test Server",
   "config.grahambartley_test_server.general.title": "General",
   "config.grahambartley_test_server.general.description": "World settings that every setting kind is tested with.",
   "config.grahambartley_test_server.general.enabled": "Enabled",

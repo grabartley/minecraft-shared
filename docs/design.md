@@ -24,6 +24,14 @@ Each runtime module's mod id is `grahambartley_` followed by the module name, fo
 
 A runtime module that needs another mod, such as `gore` needing GeckoLib to draw, lists it under `depends` and does not nest it. The mod that uses the module depends on it too.
 
+### Names And Mod Menu
+
+Every module that is a Fabric mod is named `GB ` followed by its folder name in title case, with dashes turned into spaces: `GB Config`, `GB Gore`, `GB Guns`, `GB Test Server`. Players see this name in Fabric's error screens and in Mod Menu. This is a hard rule for every future module too.
+
+Every module also carries the Mod Menu `library` badge and names the same parent, `grahambartley_shared`, called "GB Library". Mod Menu hides library mods unless the player turns on its "Show libraries" setting, and then shows one "GB Library" entry that lists every module inside it. The parent is not a real mod: Mod Menu makes one from the details the modules give. A module cannot name a real mod such as HeistCraft as its parent, since several mods can nest the same module and Fabric loads only one copy.
+
+The build sets the name, badge and parent, in `LibraryModMetadata` in `gradle-plugin`, which the root build runs through `writeLibraryMetadata` before `processResources`. A module's own `fabric.mod.json` must not set `name` or `custom`: the build fails, naming the module, if it does. `verifyLibraryMetadata`, part of every module's `check`, reads the built jar and fails if the name, badge or parent is missing, so a new module gets all of this with no extra step. Mod ids do not change with the name.
+
 ### Build Modules
 
 A build module runs only while a mod is built: a Gradle plugin, a check, or a tool that writes files. A mod uses it from its build script, and nothing from it ends up in the mod's jar.

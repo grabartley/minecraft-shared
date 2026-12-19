@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "id": "${modId}",
   "version": "${version}",
-  "name": "Shared Config",
   "description": "Settings in sections, their JSON files, operator commands, sync to players and one config screen for Graham Bartley's mods.",
   "authors": [
     "Vit\u00f3ria Vedana",
