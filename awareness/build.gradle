@@ -1,0 +1,6 @@
+description = 'Awareness of a player by a watcher: the value and its states, the sync to the player, the marker and wedge drawing, their sounds and their client options.'
+
+dependencies {
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+	implementation project(path: ':config', configuration: 'namedElements')
+}

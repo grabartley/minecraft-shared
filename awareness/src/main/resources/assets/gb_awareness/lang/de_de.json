@@ -1,0 +1,12 @@
+{
+  "config.gb_awareness.title": "Aufmerksamkeit",
+  "config.gb_awareness.hud.title": "Aufmerksamkeitsanzeige",
+  "config.gb_awareness.hud.description": "Wie du siehst, wer dich gleich bemerkt.",
+  "config.gb_awareness.hud.awarenessMarkers": "Markierungen",
+  "config.gb_awareness.hud.awarenessMarkers.description": "Zeigt eine Markierung über jedem Beobachter, der dich gleich bemerkt.",
+  "config.gb_awareness.hud.awarenessWedges": "Keile",
+  "config.gb_awareness.hud.awarenessWedges.description": "Zeigt um das Fadenkreuz einen Keil, der auf jeden Beobachter zeigt, der dich gleich bemerkt.",
+  "subtitles.gb_awareness.notice_tick": "Jemand bemerkt dich",
+  "subtitles.gb_awareness.notice_tone": "Jemand beobachtet dich",
+  "subtitles.gb_awareness.notice_sting": "Du wurdest entdeckt"
+}

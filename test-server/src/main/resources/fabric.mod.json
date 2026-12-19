@@ -13,7 +13,8 @@
     "main": [
       "com.grahambartley.shared.testserver.guns.GunFixtures",
       "com.grahambartley.shared.testserver.gore.GoreFixtures",
-      "com.grahambartley.shared.testserver.config.ConfigFixtures"
+      "com.grahambartley.shared.testserver.config.ConfigFixtures",
+      "com.grahambartley.shared.testserver.awareness.AwarenessFixtures"
     ],
     "fabric-gametest": [
       "com.grahambartley.shared.testserver.RuntimeModulesGameTest",
@@ -42,7 +43,10 @@
       "com.grahambartley.shared.testserver.gore.GoreLimbCostGameTest",
       "com.grahambartley.shared.testserver.gore.GoreArcherGameTest",
       "com.grahambartley.shared.testserver.gore.GoreCrawlGameTest",
-      "com.grahambartley.shared.testserver.gore.GoreMigrationGameTest"
+      "com.grahambartley.shared.testserver.gore.GoreMigrationGameTest",
+      "com.grahambartley.shared.testserver.awareness.AwarenessStoreGameTest",
+      "com.grahambartley.shared.testserver.awareness.AwarenessSyncGameTest",
+      "com.grahambartley.shared.testserver.awareness.AwarenessSightGameTest"
     ]
   },
   "mixins": [
@@ -56,6 +60,7 @@
     "gb_guns": "*",
     "gb_gore": "*",
     "gb_config": "*",
+    "gb_awareness": "*",
     "gb_gametest": "*"
   }
 }

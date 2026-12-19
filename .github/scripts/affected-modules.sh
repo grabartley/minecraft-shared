@@ -60,6 +60,35 @@ else
 	done <<<"$changed"
 fi
 
+dependencies_of() {
+	local file dependency
+	for file in "$1/build.gradle" "$1/build.gradle.kts"; do
+		[ -f "$file" ] || continue
+		for dependency in $(grep -oE "project\((path:[[:space:]]*)?['\"]:[^'\"]+['\"]" "$file" | grep -oE "['\"]:[^'\"]+['\"]" | tr -d "'\"" | sed "s/^://" || true); do
+			if is_module "$dependency"; then
+				echo "$dependency"
+			fi
+		done
+	done
+}
+
+if [ "$all" != true ]; then
+	grew=true
+	while [ "$grew" = true ]; do
+		grew=false
+		for module in $modules; do
+			[[ "$affected" == *" $module "* ]] && continue
+			for dependency in $(dependencies_of "$module"); do
+				if [[ "$affected" == *" $dependency "* ]]; then
+					affected="$affected $module "
+					grew=true
+					break
+				fi
+			done
+		done
+	done
+fi
+
 selected=""
 publish=false
 runtime=false

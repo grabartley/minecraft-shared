@@ -1,0 +1,12 @@
+{
+  "config.gb_awareness.title": "Alerta",
+  "config.gb_awareness.hud.title": "Indicadores de alerta",
+  "config.gb_awareness.hud.description": "Cómo ves quién está a punto de notarte.",
+  "config.gb_awareness.hud.awarenessMarkers": "Marcadores",
+  "config.gb_awareness.hud.awarenessMarkers.description": "Muestra un marcador sobre cada vigilante que está a punto de notarte.",
+  "config.gb_awareness.hud.awarenessWedges": "Cuñas",
+  "config.gb_awareness.hud.awarenessWedges.description": "Muestra alrededor de la mira una cuña que apunta a cada vigilante que está a punto de notarte.",
+  "subtitles.gb_awareness.notice_tick": "Alguien te nota",
+  "subtitles.gb_awareness.notice_tone": "Alguien te vigila",
+  "subtitles.gb_awareness.notice_sting": "Te han descubierto"
+}

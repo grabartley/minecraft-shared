@@ -21,14 +21,17 @@ new_repo() {
 		include "guns", ':gore'
 		include('test-server')
 		include 'gradle-plugin'
+		include 'awareness', 'stealth'
 	EOF
-	for module in common config guns gore test-server gradle-plugin; do
+	for module in common config guns gore test-server gradle-plugin awareness stealth; do
 		mkdir -p "$module/src/main/resources"
 		echo "" >"$module/build.gradle"
 	done
-	for module in config guns gore test-server; do
+	for module in config guns gore test-server awareness stealth; do
 		echo "{}" >"$module/src/main/resources/fabric.mod.json"
 	done
+	echo "implementation project(path: ':config', configuration: 'namedElements')" >awareness/build.gradle
+	echo 'implementation project(":awareness")' >stealth/build.gradle
 	mkdir -p docs
 	echo "" >build.gradle
 	echo "" >README.md
@@ -60,7 +63,7 @@ expect() {
 
 none='modules=[] root-format=false publish=false runtime=false plugin=false '
 docs='modules=[] root-format=true publish=false runtime=false plugin=false '
-everything='modules=["common","config","guns","gore","test-server","gradle-plugin"] root-format=false publish=true runtime=true plugin=true '
+everything='modules=["common","config","guns","gore","test-server","gradle-plugin","awareness","stealth"] root-format=false publish=true runtime=true plugin=true '
 
 new_repo
 expect "no change" "$none"
@@ -76,10 +79,12 @@ expect "test-server" 'modules=["test-server"] root-format=false publish=false ru
 expect "module readme" 'modules=["guns"] root-format=true publish=true runtime=true plugin=false ' guns/README.md
 expect "checkstyle rules" "$everything" gradle-plugin/src/main/resources/com/grahambartley/shared/gradle/checkstyle.xml
 expect "plugin module" 'modules=["gradle-plugin"] root-format=false publish=true runtime=false plugin=true ' gradle-plugin/test-mod/src/main/java/A.java
-expect "config module" 'modules=["config"] root-format=false publish=true runtime=true plugin=false ' config/src/main/java/A.java
+expect "a module and every module that depends on it" 'modules=["config","awareness","stealth"] root-format=false publish=true runtime=true plugin=false ' config/src/main/java/A.java
+expect "a dependent module alone" 'modules=["stealth"] root-format=false publish=true runtime=true plugin=false ' stealth/src/main/java/A.java
+expect "a dependent module and what depends on it" 'modules=["awareness","stealth"] root-format=false publish=true runtime=true plugin=false ' awareness/src/main/java/A.java
 expect "workflow" "$everything" .github/workflows/ci.yml
 expect "unknown folder" "$everything" tools/a
-expect "root gradle file" 'modules=["common","config","guns","gore","test-server","gradle-plugin"] root-format=true publish=true runtime=true plugin=true ' build.gradle
+expect "root gradle file" 'modules=["common","config","guns","gore","test-server","gradle-plugin","awareness","stealth"] root-format=true publish=true runtime=true plugin=true ' build.gradle
 
 git checkout -q -B change main
 git mv gore/build.gradle guns/moved.gradle
@@ -93,7 +98,7 @@ else
 fi
 
 actual=$(GITHUB_OUTPUT= bash "$script" --all | tr '\n' ' ')
-if [ "$actual" = 'modules=["common","config","guns","gore","test-server","gradle-plugin"] root-format=true publish=true runtime=true plugin=true ' ]; then
+if [ "$actual" = 'modules=["common","config","guns","gore","test-server","gradle-plugin","awareness","stealth"] root-format=true publish=true runtime=true plugin=true ' ]; then
 	echo "ok   --all"
 else
 	echo "FAIL --all: $actual"
@@ -112,7 +117,7 @@ fi
 
 new_repo
 echo "rootProject.name = 'fixture'" >settings.gradle
-rm -rf common config guns gore test-server gradle-plugin
+rm -rf common config guns gore test-server gradle-plugin awareness stealth
 if GITHUB_OUTPUT= bash "$script" --all >/dev/null 2>&1; then
 	echo "FAIL an empty module list was not caught"
 	failures=$((failures + 1))

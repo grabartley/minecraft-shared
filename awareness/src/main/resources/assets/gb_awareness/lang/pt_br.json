@@ -1,0 +1,12 @@
+{
+  "config.gb_awareness.title": "Atenção",
+  "config.gb_awareness.hud.title": "Indicadores de atenção",
+  "config.gb_awareness.hud.description": "Como você vê quem está perto de te notar.",
+  "config.gb_awareness.hud.awarenessMarkers": "Marcadores",
+  "config.gb_awareness.hud.awarenessMarkers.description": "Mostra um marcador acima de cada vigia que está perto de te notar.",
+  "config.gb_awareness.hud.awarenessWedges": "Setas",
+  "config.gb_awareness.hud.awarenessWedges.description": "Mostra ao redor da mira uma seta que aponta para cada vigia que está perto de te notar.",
+  "subtitles.gb_awareness.notice_tick": "Alguém te nota",
+  "subtitles.gb_awareness.notice_tone": "Alguém está te observando",
+  "subtitles.gb_awareness.notice_sting": "Você foi visto"
+}

@@ -1,0 +1,12 @@
+{
+  "config.gb_awareness.title": "警觉",
+  "config.gb_awareness.hud.title": "警觉显示",
+  "config.gb_awareness.hud.description": "如何看到谁快要发现你。",
+  "config.gb_awareness.hud.awarenessMarkers": "标记",
+  "config.gb_awareness.hud.awarenessMarkers.description": "在每个快要发现你的监视者头顶显示标记。",
+  "config.gb_awareness.hud.awarenessWedges": "楔形指示",
+  "config.gb_awareness.hud.awarenessWedges.description": "在准星周围显示指向每个快要发现你的监视者的楔形。",
+  "subtitles.gb_awareness.notice_tick": "有人注意到你",
+  "subtitles.gb_awareness.notice_tone": "有人在注视你",
+  "subtitles.gb_awareness.notice_sting": "你被发现了"
+}
