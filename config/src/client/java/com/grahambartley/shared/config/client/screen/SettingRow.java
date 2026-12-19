@@ -45,10 +45,6 @@ public final class SettingRow extends ConfigListWidget.Row {
     this.tooltip = tooltip;
   }
 
-  public ClickableWidget control() {
-    return control;
-  }
-
   @Override
   public int height() {
     return ConfigLayout.settingHeight(label.size(), hint.size(), description.size());

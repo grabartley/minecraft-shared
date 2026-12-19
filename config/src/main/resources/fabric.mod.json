@@ -22,6 +22,9 @@
       "com.grahambartley.shared.config.client.ConfigClient"
     ]
   },
+  "mixins": [
+    "grahambartley_config.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=${loaderVersion}",
     "minecraft": "~1.21.1",

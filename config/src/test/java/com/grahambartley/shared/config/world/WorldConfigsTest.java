@@ -41,6 +41,25 @@ class WorldConfigsTest {
   }
 
   @Test
+  @DisplayName(
+      "ensuring the open world is open keeps what it loaded, and opens a world when none is")
+  void ensureOpen(@TempDir final Path other) throws IOException {
+    final TestSpecs specs = new TestSpecs("world_ensure");
+    ConfigRegistry.register(specs.spec);
+    WorldConfigs.ensureOpen(world);
+    assertEquals(Optional.of(world.toAbsolutePath().normalize()), WorldConfigs.world());
+    Files.writeString(
+        world.resolve("world_ensure/server-config.json"),
+        "{\"schemaVersion\": 1, \"general\": {\"delay\": 70}}");
+
+    WorldConfigs.ensureOpen(world);
+    assertEquals(40, WorldConfigs.value(specs.delay));
+
+    WorldConfigs.ensureOpen(other);
+    assertEquals(Optional.of(other.toAbsolutePath().normalize()), WorldConfigs.world());
+  }
+
+  @Test
   @DisplayName("a spec registered after the world opened loads on first use")
   void lateSpec() {
     WorldConfigs.open(world);

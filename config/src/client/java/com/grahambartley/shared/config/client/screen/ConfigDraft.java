@@ -113,10 +113,6 @@ public final class ConfigDraft {
     return changes(false);
   }
 
-  public boolean changed() {
-    return !edits.isEmpty();
-  }
-
   public List<Problem> problems() {
     final List<Problem> problems = new ArrayList<>();
     unreadable.forEach((setting, reason) -> problems.add(new Problem(setting, reason)));

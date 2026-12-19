@@ -20,7 +20,7 @@ public final class ConfigMod implements ModInitializer {
             ConfigRegistry.specs()
                 .forEach(spec -> ServerConfigCommands.register(dispatcher, spec)));
     ServerLifecycleEvents.SERVER_STARTING.register(
-        server -> WorldConfigs.open(server.getSavePath(WorldSavePath.ROOT)));
+        server -> WorldConfigs.ensureOpen(server.getSavePath(WorldSavePath.ROOT)));
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> WorldConfigs.close());
     ServerPlayConnectionEvents.JOIN.register(
         (handler, sender, server) -> ConfigSync.sendAll(handler.getPlayer()));

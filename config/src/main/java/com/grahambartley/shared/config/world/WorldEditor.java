@@ -38,7 +38,7 @@ public final class WorldEditor {
     return outcome;
   }
 
-  public static Text changeMessage(
+  private static Text changeMessage(
       final ConfigSpec spec, final Setting<?> setting, final ConfigValues values) {
     return Text.translatable(
         Config.key("changed"),

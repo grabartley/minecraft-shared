@@ -44,6 +44,8 @@ import net.minecraft.util.math.BlockPos;
 public final class ConfigGameTest implements FabricGameTest {
 
   private static final String SCREEN_EDIT = "ConfigGameTest.aScreenEditSavesSyncsAndReplies";
+  private static final String LOAD_ORDER =
+      "ConfigGameTest.worldSettingsAreOpenWhenBiomesAreModified";
   private static final String COMMAND_EDIT = "ConfigGameTest.aCommandEditSavesSyncsAndAnnounces";
   private static final String SAME_REFUSAL = "ConfigGameTest.aBadValueIsRefusedTheSameBothWays";
   private static final String READ_ONLY = "ConfigGameTest.aPlayerWhoIsNotAnOperatorCannotEdit";
@@ -54,6 +56,15 @@ public final class ConfigGameTest implements FabricGameTest {
   private static final int REQUEST = 7;
   private static final String ANNOUNCEMENT =
       "Changed Shared Test Server settings: Radius to 32 blocks";
+
+  @GameTest(templateName = EMPTY_STRUCTURE, batchId = LOAD_ORDER)
+  public void worldSettingsAreOpenWhenBiomesAreModified(final TestContext context) {
+    context.assertEquals(
+        ConfigFixtures.openDuringBiomes(),
+        Optional.of(true),
+        "world settings are loaded before biome modifications run");
+    context.complete();
+  }
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = COMMAND_EDIT)
   public void aCommandEditSavesSyncsAndAnnounces(final TestContext context) {
@@ -76,12 +87,10 @@ public final class ConfigGameTest implements FabricGameTest {
         chat(seen).stream().map(Text::getString).toList(),
         List.of(ANNOUNCEMENT),
         "another operator is told about the change");
-    context.assertFalse(
-        chat(TestPlayers.sent(editor)).stream()
-            .map(Text::getString)
-            .toList()
-            .contains(ANNOUNCEMENT),
-        "the editor is not told about their own change");
+    context.assertEquals(
+        chat(TestPlayers.sent(editor)).stream().map(Text::getString).toList(),
+        List.of("Set Radius to 32 blocks"),
+        "the editor gets the command reply and no announcement");
     context.assertEquals(
         chat(TestPlayers.sent(bystander)),
         List.of(),

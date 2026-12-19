@@ -101,16 +101,18 @@ public final class IdentifierListScreen extends Screen {
             .active =
         editable;
     layout.forEachChild(this::addDrawableChild);
-    initTabNavigation();
+    position();
     list.setScrollAmount(scroll);
   }
 
   @Override
   protected void initTabNavigation() {
-    if (layout != null) {
-      layout.refreshPositions();
-      list.position(width, layout);
-    }
+    clearAndInit();
+  }
+
+  private void position() {
+    layout.refreshPositions();
+    list.position(width, layout);
   }
 
   private void toggle(final Identifier id, final boolean on) {

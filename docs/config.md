@@ -78,7 +78,7 @@ World settings live in `<world>/<modid>/server-config.json`. Client settings liv
 }
 ```
 
-- World settings load each time a server starts, before it creates or ticks any world. Data packs and registries load before that, so code that runs while they load sees the defaults. Client settings load when the client starts.
+- World settings load each time a world's save is opened, before the server starts, so code that runs while data packs, registries and biome changes load already sees them. Client settings load when the client starts.
 - Saves are atomic: the module writes a temporary file and moves it over the real one.
 - A missing file is written with the defaults.
 - A file that does not parse, or whose root is not an object, is kept as `<name>.broken.<timestamp>.json`, and the defaults load with a warning.

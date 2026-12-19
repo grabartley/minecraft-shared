@@ -10,9 +10,9 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.impl.networking.RegistrationPayload;
-import net.fabricmc.fabric.impl.networking.server.ServerNetworkingImpl;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
+import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.OperatorEntry;
 import net.minecraft.server.network.ConnectedClientData;
@@ -73,8 +73,9 @@ public final class TestPlayers {
 
   public static void declareChannels(
       final ServerPlayerEntity player, final Identifier... channels) {
-    ServerNetworkingImpl.getAddon(player.networkHandler)
-        .handle(new RegistrationPayload(RegistrationPayload.REGISTER, List.of(channels)));
+    player.networkHandler.onCustomPayload(
+        new CustomPayloadC2SPacket(
+            new RegistrationPayload(RegistrationPayload.REGISTER, List.of(channels))));
   }
 
   public static void makeOperator(final ServerPlayerEntity player) {

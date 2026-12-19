@@ -126,26 +126,20 @@ class ConfigSpecTest {
   @Test
   @DisplayName("an old place a setting moved from must not overlap a live or another old place")
   void movedPaths() {
-    assertThrows(
-        IllegalArgumentException.class,
-        () ->
-            ConfigSpec.builder("m")
-                .section("a", Setting.bool("x", true), Setting.bool("y", true).moved("a", "x"))
-                .build());
-    assertThrows(
-        IllegalArgumentException.class,
-        () ->
-            ConfigSpec.builder("m")
-                .section("a", Setting.bool("x", true).moved("old", "flag"))
-                .section("b", Setting.bool("y", true).moved("old", "flag"))
-                .build());
-    assertThrows(
-        IllegalArgumentException.class,
-        () ->
-            ConfigSpec.builder("m")
-                .section("a", Setting.bool("x", true))
-                .section("b", Setting.bool("y", true).moved("a.x", "y"))
-                .build());
+    assertOverlap(
+        "JSON paths 'a.x' and 'a.x' overlap in one file",
+        ConfigSpec.builder("m")
+            .section("a", Setting.bool("x", true), Setting.bool("y", true).moved("a", "x")));
+    assertOverlap(
+        "JSON paths 'old.flag' and 'old.flag' overlap in one file",
+        ConfigSpec.builder("m")
+            .section("a", Setting.bool("x", true).moved("old", "flag"))
+            .section("b", Setting.bool("y", true).moved("old", "flag")));
+    assertOverlap(
+        "JSON paths 'a.x' and 'a.x.y' overlap in one file",
+        ConfigSpec.builder("m")
+            .section("a", Setting.bool("x", true))
+            .section("b", Setting.bool("y", true).moved("a.x", "y")));
 
     final Setting<Boolean> moved = Setting.bool("y", true).moved("old", "flag");
     ConfigSpec.builder("m")
@@ -153,5 +147,10 @@ class ConfigSpecTest {
         .add(ConfigSection.client("c", Setting.bool("flag", true)).jsonKey("old"))
         .build();
     assertEquals("old.flag", moved.movedFrom().orElseThrow().path().toString());
+  }
+
+  private static void assertOverlap(final String message, final ConfigSpec.Builder builder) {
+    assertEquals(
+        message, assertThrows(IllegalArgumentException.class, builder::build).getMessage());
   }
 }

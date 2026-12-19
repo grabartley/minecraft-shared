@@ -116,6 +116,18 @@ class ConfigDraftTest {
     assertEquals(80, draft.get(specs.delay));
     assertFalse(draft.edited(specs.delay));
     assertEquals(false, draft.get(specs.enabled));
-    assertFalse(draft.changed());
+    assertTrue(draft.worldChanges().isEmpty());
+  }
+
+  @Test
+  @DisplayName("an edit the server did not touch survives a live change to another row")
+  void rebaseKeepsOtherEdits() {
+    final ConfigDraft draft = draft(true);
+    draft.set(specs.delay, 80);
+    draft.rebase(client, world.with(specs.enabled, false));
+    assertEquals(80, draft.get(specs.delay));
+    assertTrue(draft.edited(specs.delay));
+    assertEquals(false, draft.get(specs.enabled));
+    assertEquals(Map.of(specs.delay, 80), draft.worldChanges());
   }
 }

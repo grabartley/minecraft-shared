@@ -27,6 +27,12 @@ public final class WorldConfigs {
         .forEach(spec -> STORES.put(spec.modId(), StoredConfig.load(file(spec, root))));
   }
 
+  public static synchronized void ensureOpen(final Path worldRoot) {
+    if (!worldRoot.toAbsolutePath().normalize().equals(world)) {
+      open(worldRoot);
+    }
+  }
+
   public static synchronized void close() {
     STORES.clear();
     world = null;

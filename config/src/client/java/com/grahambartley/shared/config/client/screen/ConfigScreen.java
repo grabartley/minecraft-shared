@@ -40,7 +40,6 @@ public final class ConfigScreen extends Screen {
   private Text failure;
   private int pending = ConfigReplyPayload.UNKNOWN_REQUEST;
   private Runnable unlisten = () -> {};
-  private boolean shownAgain;
   private ConfigListWidget list;
   private ThreePartsLayoutWidget layout;
   private TextWidget message;
@@ -68,7 +67,6 @@ public final class ConfigScreen extends Screen {
   public void onDisplayed() {
     unlisten.run();
     unlisten = SyncedConfigs.listen(this::synced);
-    shownAgain = layout != null;
   }
 
   @Override
@@ -93,22 +91,19 @@ public final class ConfigScreen extends Screen {
     rows();
     footer();
     layout.forEachChild(this::addDrawableChild);
-    initTabNavigation();
+    position();
     list.setScrollAmount(scroll);
     refresh();
   }
 
   @Override
   protected void initTabNavigation() {
-    if (shownAgain) {
-      shownAgain = false;
-      clearAndInit();
-      return;
-    }
-    if (layout != null) {
-      layout.refreshPositions();
-      list.position(width, layout);
-    }
+    clearAndInit();
+  }
+
+  private void position() {
+    layout.refreshPositions();
+    list.position(width, layout);
   }
 
   private void rows() {
