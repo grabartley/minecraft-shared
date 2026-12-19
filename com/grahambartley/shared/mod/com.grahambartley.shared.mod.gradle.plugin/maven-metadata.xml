@@ -3,15 +3,16 @@
   <groupId>com.grahambartley.shared.mod</groupId>
   <artifactId>com.grahambartley.shared.mod.gradle.plugin</artifactId>
   <versioning>
-    <latest>0.8.0+1.21.1</latest>
-    <release>0.8.0+1.21.1</release>
+    <latest>0.9.0+1.21.1</latest>
+    <release>0.9.0+1.21.1</release>
     <versions>
       <version>0.6.0+1.21.1</version>
       <version>0.7.0+1.21.1</version>
       <version>0.7.1+1.21.1</version>
       <version>0.7.2+1.21.1</version>
       <version>0.8.0+1.21.1</version>
+      <version>0.9.0+1.21.1</version>
     </versions>
-    <lastUpdated>20261219010528</lastUpdated>
+    <lastUpdated>20261219050032</lastUpdated>
   </versioning>
 </metadata>
