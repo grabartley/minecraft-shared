@@ -62,7 +62,7 @@ public final class GunTargetsGameTest implements FabricGameTest {
   }
 
   private static ItemStack loaded() {
-    return GunKit.magazineFed(GunFixtures.SERVICE_PISTOL, GunFixtures.SERVICE_MAGAZINE, 0);
+    return GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0);
   }
 
   private static <T extends MobEntity> void landsOn(

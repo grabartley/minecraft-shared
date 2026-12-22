@@ -7,6 +7,7 @@ import com.grahambartley.shared.guns.fire.Blooms;
 import com.grahambartley.shared.guns.fire.GunEntities;
 import com.grahambartley.shared.guns.network.GunDataPayload;
 import com.grahambartley.shared.guns.network.RecoilPayload;
+import com.grahambartley.shared.guns.network.ReloadStepPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -18,8 +19,11 @@ public final class GunsClient implements ClientModInitializer {
 
   @Override
   public void onInitializeClient() {
+    ReloadKey.register();
     InteractKey.register();
     GunActionKeys.register();
+    AmmoCounter.register();
+    RefusalLine.register();
     EntityRendererRegistry.register(GunEntities.BULLET, FlyingItemEntityRenderer::new);
     ClientPlayNetworking.registerGlobalReceiver(
         GunDataPayload.ID, (payload, context) -> GunDefinitions.client(payload.data()));
@@ -31,6 +35,8 @@ public final class GunsClient implements ClientModInitializer {
             Blooms.set(context.player(), payload.bloom());
           }
         });
+    ClientPlayNetworking.registerGlobalReceiver(
+        ReloadStepPayload.ID, (payload, context) -> AmmoCounter.reload(context.player(), payload));
     ClientPlayConnectionEvents.DISCONNECT.register(
         (handler, client) -> {
           GunDefinitions.client(GunData.EMPTY);
@@ -39,6 +45,7 @@ public final class GunsClient implements ClientModInitializer {
           GunInput.reset();
           ScopeSway.reset();
           LoweredGun.reset();
+          AmmoCounter.reset();
           GunReadiness.clear();
           Blooms.clear();
         });
@@ -55,6 +62,8 @@ public final class GunsClient implements ClientModInitializer {
           ClientAim.tick(client);
           ScopeSway.tick(client);
           LoweredGun.tick(client);
+          AmmoCounter.tick(client);
+          RefusalLine.tick(client);
         });
   }
 }

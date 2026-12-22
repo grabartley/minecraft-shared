@@ -30,13 +30,13 @@ class GunTooltipTest {
   }
 
   @Test
-  @DisplayName("an empty magazine gun shows its rounds and that it has no magazine")
-  void noMagazine() {
+  @DisplayName("an empty magazine gun shows only its rounds")
+  void emptyGun() {
     final List<Text> lines =
         GunTooltip.lines(
             TestGuns.servicePistol(), TestGuns.servicePistol().stats(), GunState.EMPTY);
-    assertEquals(List.of("rounds", "no_magazine"), keys(lines));
-    assertEquals(Formatting.DARK_GRAY.getColorValue(), lines.get(1).getStyle().getColor().getRgb());
+    assertEquals(List.of("rounds"), keys(lines));
+    assertEquals(Formatting.GRAY.getColorValue(), lines.getFirst().getStyle().getColor().getRgb());
   }
 
   @Test
@@ -54,13 +54,13 @@ class GunTooltipTest {
   }
 
   @Test
-  @DisplayName("a gun that scales its magazines shows the scaled capacity")
-  void scaledMagazine() {
-    final GunState state = GunState.EMPTY.withMagazine(TestItems.magazine(12));
-    final GunStats extended = TestGuns.servicePistol().stats().with(GunStat.MAGAZINE_SCALE, 1.5);
+  @DisplayName("a gun with a magazine mod shows the changed capacity")
+  void changedCapacity() {
+    final GunState state = GunState.EMPTY.withFeed(TestItems.feed(12));
+    final GunStats extended = TestGuns.servicePistol().stats().with(GunStat.CAPACITY, 18);
     final List<Text> lines = GunTooltip.lines(TestGuns.servicePistol(), extended, state);
     final TranslatableTextContent rounds = (TranslatableTextContent) lines.getFirst().getContent();
-    assertEquals(List.of(12, 19), List.of(rounds.getArgs()));
+    assertEquals(List.of(12, 18), List.of(rounds.getArgs()));
   }
 
   @Test
@@ -68,7 +68,7 @@ class GunTooltipTest {
   void jammedWithMod() {
     final GunState state =
         GunState.EMPTY
-            .withMagazine(TestItems.magazine(3))
+            .withFeed(TestItems.feed(3))
             .withJammed(true)
             .withMods(Map.of("muzzle", new ItemStack(TestItems.SUPPRESSOR)));
     final List<Text> lines =

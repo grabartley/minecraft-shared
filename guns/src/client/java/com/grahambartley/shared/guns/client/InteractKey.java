@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.client;
 
+import com.grahambartley.shared.guns.control.GunKeyNames;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -7,7 +8,7 @@ import org.lwjgl.glfw.GLFW;
 
 public final class InteractKey {
 
-  public static final String ID = "key.gb_guns.interact";
+  public static final String ID = GunKeyNames.INTERACT;
 
   private static KeyBinding key;
 

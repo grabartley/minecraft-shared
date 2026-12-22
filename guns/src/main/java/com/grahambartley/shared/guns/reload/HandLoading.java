@@ -1,0 +1,64 @@
+package com.grahambartley.shared.guns.reload;
+
+import com.grahambartley.shared.guns.data.GunSpec;
+import com.grahambartley.shared.guns.data.GunStats;
+import com.grahambartley.shared.guns.data.StepAction;
+import com.grahambartley.shared.guns.fire.GunNoise;
+import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.rule.ReloadPlan;
+import com.grahambartley.shared.guns.state.GunComponents;
+import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.guns.state.Stacks;
+import java.util.Optional;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+
+public final class HandLoading {
+
+  private HandLoading() {}
+
+  public static boolean fill(
+      final PlayerEntity player, final ItemStack gun, final ItemStack rounds) {
+    final Optional<ResolvedGun> resolved = ResolvedGun.of(player, gun, false);
+    if (resolved.isEmpty()) {
+      return false;
+    }
+    final GunSpec spec = resolved.get().spec();
+    final GunState state = GunComponents.state(gun);
+    final int used = taken(spec, resolved.get().stats(), state, rounds);
+    if (used == 0) {
+      return false;
+    }
+    GunComponents.set(gun, loaded(state, rounds.copyWithCount(used)));
+    rounds.decrementUnlessCreative(used, player);
+    spec.steps().stream()
+        .filter(step -> isLoading(step.action()))
+        .findFirst()
+        .ifPresent(step -> GunNoise.play(player, step.sound(false)));
+    return true;
+  }
+
+  static int taken(
+      final GunSpec spec, final GunStats stats, final GunState state, final ItemStack rounds) {
+    if (!spec.cycles() || !spec.ammo().matches(rounds)) {
+      return 0;
+    }
+    return Math.min(rounds.getCount(), ReloadPlan.room(stats, state) + (state.chambered() ? 0 : 1));
+  }
+
+  static GunState loaded(final GunState state, final ItemStack rounds) {
+    final GunState rested = state.withProgress(0);
+    if (rested.chambered()) {
+      return rested.withFeed(Stacks.pushed(rested.feed(), rounds));
+    }
+    final GunState chambered = rested.withChamber(rounds);
+    return rounds.getCount() == 1
+        ? chambered
+        : chambered.withFeed(
+            Stacks.pushed(rested.feed(), rounds.copyWithCount(rounds.getCount() - 1)));
+  }
+
+  private static boolean isLoading(final StepAction action) {
+    return action == StepAction.SWAP_MAGAZINE || action == StepAction.INSERT_ROUND;
+  }
+}

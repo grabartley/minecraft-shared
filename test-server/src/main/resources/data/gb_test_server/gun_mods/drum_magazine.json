@@ -2,7 +2,7 @@
   "items": "gb_test_server:drum_magazine",
   "slot": "magazine",
   "changes": {
-    "magazine_scale": {"set": 2},
+    "capacity": {"multiply": 2},
     "reload_ticks": {"multiply": 1.5},
     "empty_reload_ticks": {"multiply": 1.5},
     "holder_speed": {"set": 0.9}

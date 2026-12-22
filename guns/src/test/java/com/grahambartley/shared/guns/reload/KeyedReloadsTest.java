@@ -1,11 +1,9 @@
 package com.grahambartley.shared.guns.reload;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestItems;
-import java.util.Optional;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.item.ItemStack;
@@ -26,27 +24,9 @@ class KeyedReloadsTest {
   }
 
   @Test
-  @DisplayName("the reload key reloads the gun in the main hand first")
-  void mainHandFirst() {
-    assertEquals(
-        Optional.of(Hand.MAIN_HAND),
-        KeyedReloads.gunHand(
-            holding(new ItemStack(TestItems.PISTOL), new ItemStack(TestItems.PISTOL))));
-  }
-
-  @Test
-  @DisplayName("the reload key finds a gun held in the other hand")
-  void offHand() {
-    assertEquals(
-        Optional.of(Hand.OFF_HAND),
-        KeyedReloads.gunHand(holding(new ItemStack(Items.TORCH), new ItemStack(TestItems.PISTOL))));
-  }
-
-  @Test
   @DisplayName("a holder with no gun has nothing to reload")
   void noGun() {
     final ArmorStandEntity holder = holding(new ItemStack(Items.TORCH), ItemStack.EMPTY);
-    assertEquals(Optional.empty(), KeyedReloads.gunHand(holder));
     assertFalse(KeyedReloads.start(holder));
     assertFalse(KeyedReloads.reloading(holder));
   }

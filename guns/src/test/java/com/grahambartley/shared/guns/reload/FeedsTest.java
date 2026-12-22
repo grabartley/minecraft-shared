@@ -11,8 +11,10 @@ import com.grahambartley.shared.guns.TestItems;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
-import com.grahambartley.shared.guns.state.GunComponents;
+import com.grahambartley.shared.guns.data.StatChange;
+import com.grahambartley.shared.guns.data.StatChanges;
 import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.guns.state.Stacks;
 import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -29,15 +31,8 @@ class FeedsTest {
     return new ItemStack(Items.IRON_NUGGET);
   }
 
-  private static GunState magazineFed(final boolean chambered, final int rounds) {
-    final GunState state = GunState.EMPTY.withMagazine(TestItems.magazine(rounds));
-    return chambered ? state.withChamber(ball()) : state;
-  }
-
-  private static GunState handFed(final boolean chambered, final int rounds) {
-    final GunState state =
-        GunState.EMPTY.withFeed(
-            rounds == 0 ? List.of() : List.of(new ItemStack(Items.IRON_NUGGET, rounds)));
+  private static GunState fed(final boolean chambered, final int rounds) {
+    final GunState state = GunState.EMPTY.withFeed(TestItems.feed(rounds));
     return chambered ? state.withChamber(ball()) : state;
   }
 
@@ -48,7 +43,7 @@ class FeedsTest {
     final GunState loaded = GunState.EMPTY.withCharge(19).withChamber(ball());
     assertEquals(1, Feeds.loaded(spec, loaded));
     assertEquals(0, Feeds.loaded(spec, GunState.EMPTY));
-    assertEquals(1, Feeds.capacity(spec, spec.stats(), loaded));
+    assertEquals(1, Feeds.capacity(spec, spec.stats()));
     assertTrue(Feeds.full(spec, spec.stats(), loaded));
     assertFalse(Feeds.full(spec, spec.stats(), loaded.withProgress(1)));
     assertFalse(Feeds.full(spec, spec.stats(), GunState.EMPTY));
@@ -57,45 +52,37 @@ class FeedsTest {
 
   @ParameterizedTest
   @CsvSource({"false, 0, 0", "true, 0, 1", "false, 5, 5", "true, 12, 13"})
-  @DisplayName("a magazine gun counts its chamber and its magazine")
+  @DisplayName(
+      "a magazine gun counts its chamber and its magazine, and the chambered round is extra")
   void magazineLoaded(final boolean chambered, final int rounds, final int loaded) {
     final GunSpec spec = TestGuns.servicePistol();
-    final GunState state = magazineFed(chambered, rounds);
+    final GunState state = fed(chambered, rounds);
     assertEquals(loaded, Feeds.loaded(spec, state));
-    assertEquals(TestItems.MAGAZINE_CAPACITY + 1, Feeds.capacity(spec, spec.stats(), state));
+    assertEquals(TestGuns.PISTOL_CAPACITY, Feeds.capacity(spec, spec.stats()));
   }
 
   @Test
   @DisplayName("a magazine gun is full only with a full magazine and a round chambered")
   void magazineFull() {
     final GunSpec spec = TestGuns.servicePistol();
-    assertTrue(Feeds.full(spec, spec.stats(), magazineFed(true, TestItems.MAGAZINE_CAPACITY)));
-    assertFalse(Feeds.full(spec, spec.stats(), magazineFed(false, TestItems.MAGAZINE_CAPACITY)));
-    assertFalse(Feeds.full(spec, spec.stats(), magazineFed(true, TestItems.MAGAZINE_CAPACITY - 1)));
+    assertTrue(Feeds.full(spec, spec.stats(), fed(true, TestGuns.PISTOL_CAPACITY)));
+    assertFalse(Feeds.full(spec, spec.stats(), fed(false, TestGuns.PISTOL_CAPACITY)));
+    assertFalse(Feeds.full(spec, spec.stats(), fed(true, TestGuns.PISTOL_CAPACITY - 1)));
     assertFalse(Feeds.full(spec, spec.stats(), GunState.EMPTY.withChamber(ball())));
     assertFalse(
-        Feeds.full(
-            spec, spec.stats(), magazineFed(true, TestItems.MAGAZINE_CAPACITY).withProgress(1)));
+        Feeds.full(spec, spec.stats(), fed(true, TestGuns.PISTOL_CAPACITY).withProgress(1)));
   }
 
   @Test
   @DisplayName("chambering from a magazine takes its top round")
   void chambersFromMagazine() {
     final GunSpec spec = TestGuns.servicePistol();
-    final GunState chambered = Feeds.chamberNext(spec, magazineFed(false, 3));
+    final GunState chambered = Feeds.chamberNext(spec, fed(false, 3));
     assertTrue(chambered.chambered());
-    assertEquals(2, Feeds.magazineRounds(chambered.magazine()));
+    assertEquals(2, Stacks.count(chambered.feed()));
     assertSame(chambered, Feeds.chamberNext(spec, chambered));
-    final GunState dry = magazineFed(false, 0);
+    final GunState dry = fed(false, 0);
     assertSame(dry, Feeds.chamberNext(spec, dry));
-  }
-
-  @Test
-  @DisplayName("chambering a magazine gun leaves the magazine it came from untouched")
-  void chamberingCopiesMagazine() {
-    final GunState before = magazineFed(false, 3);
-    Feeds.chamberNext(TestGuns.servicePistol(), before);
-    assertEquals(3, GunComponents.magazine(before.magazine()).count());
   }
 
   @ParameterizedTest
@@ -104,9 +91,9 @@ class FeedsTest {
   void handFedLoaded(
       final boolean chambered, final int rounds, final int loaded, final boolean full) {
     final GunSpec spec = TestGuns.shotgun();
-    final GunState state = handFed(chambered, rounds);
+    final GunState state = fed(chambered, rounds);
     assertEquals(loaded, Feeds.loaded(spec, state));
-    assertEquals(6, Feeds.capacity(spec, spec.stats(), state));
+    assertEquals(5, Feeds.capacity(spec, spec.stats()));
     assertEquals(full, Feeds.full(spec, spec.stats(), state));
   }
 
@@ -114,37 +101,40 @@ class FeedsTest {
   @DisplayName("chambering by hand takes a round from the tube")
   void chambersByHand() {
     final GunSpec spec = TestGuns.shotgun();
-    final GunState chambered = Feeds.chamberNext(spec, handFed(false, 2));
+    final GunState chambered = Feeds.chamberNext(spec, fed(false, 2));
     assertTrue(chambered.chambered());
     assertEquals(2, Feeds.loaded(spec, chambered));
-    final GunState dry = handFed(false, 0);
+    final GunState dry = fed(false, 0);
     assertSame(dry, Feeds.chamberNext(spec, dry));
   }
 
+  @ParameterizedTest(name = "capacity times {0}: {1} rounds")
+  @CsvSource({"1, 12", "1.5, 18", "2, 24"})
+  @DisplayName("a magazine mod that multiplies the capacity changes what the gun holds")
+  void magazineMods(final double times, final int capacity) {
+    final GunSpec spec = TestGuns.servicePistol();
+    final GunStats stats =
+        spec.stats().apply(List.of(StatChanges.of(GunStat.CAPACITY, StatChange.multiply(times))));
+    assertEquals(capacity, Feeds.capacity(spec, stats));
+    assertTrue(Feeds.full(spec, stats, fed(true, capacity)));
+    assertFalse(Feeds.full(spec, stats, fed(true, capacity - 1)));
+  }
+
   @Test
-  @DisplayName("a magazine's rounds are counted from its contents")
-  void magazineRounds() {
-    assertEquals(7, Feeds.magazineRounds(TestItems.magazine(7)));
-    assertEquals(0, Feeds.magazineRounds(ItemStack.EMPTY));
+  @DisplayName("a gun with no rack step counts its chamber as part of its capacity")
+  void revolverCapacity() {
+    final GunSpec spec = TestGuns.revolver();
+    assertEquals(6, Feeds.capacity(spec, spec.stats()));
   }
 
-  @ParameterizedTest(name = "scale {0}: {1} rounds")
-  @CsvSource({"1, 12", "1.5, 18", "2, 24", "0.5, 6"})
-  @DisplayName("a magazine holds its own capacity times the gun's magazine scale")
-  void magazineCapacity(final double scale, final int capacity) {
-    final GunStats stats = GunStats.DEFAULTS.with(GunStat.MAGAZINE_SCALE, scale);
-    assertEquals(capacity, Feeds.magazineCapacity(stats, TestItems.magazine(0)));
-    assertEquals(
-        capacity + 1,
-        Feeds.capacity(
-            TestGuns.servicePistol(), stats, GunState.EMPTY.withMagazine(TestItems.magazine(0))));
-  }
-
-  @ParameterizedTest(name = "scale {0}: {1}")
-  @CsvSource({"1, false", "0.5, false", "1.5, true"})
-  @DisplayName("only a scale above one lets a magazine take more than it was made for")
-  void scalesMagazines(final double scale, final boolean scales) {
-    assertEquals(
-        scales, Feeds.scalesMagazines(GunStats.DEFAULTS.with(GunStat.MAGAZINE_SCALE, scale)));
+  @Test
+  @DisplayName("a pushed round goes in the feed, or straight in the chamber with no rack step")
+  void pushed() {
+    final GunState racked = Feeds.pushed(TestGuns.servicePistol(), GunState.EMPTY, ball());
+    assertFalse(racked.chambered());
+    assertEquals(1, Stacks.count(racked.feed()));
+    final GunState direct = Feeds.pushed(TestGuns.revolver(), GunState.EMPTY, ball());
+    assertTrue(direct.chambered());
+    assertEquals(List.of(), direct.feed());
   }
 }

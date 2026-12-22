@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.client;
 
+import com.grahambartley.shared.guns.control.GunKeyNames;
 import com.grahambartley.shared.guns.network.GunActionPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
@@ -9,8 +10,8 @@ import org.lwjgl.glfw.GLFW;
 
 public final class GunActionKeys {
 
-  public static final String INSPECT = "key.gb_guns.inspect";
-  public static final String BASH = "key.gb_guns.bash";
+  public static final String INSPECT = GunKeyNames.INSPECT;
+  public static final String BASH = GunKeyNames.BASH;
 
   private static KeyBinding inspect;
   private static KeyBinding bash;

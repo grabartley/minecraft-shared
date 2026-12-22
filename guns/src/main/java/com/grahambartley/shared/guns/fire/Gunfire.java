@@ -9,10 +9,10 @@ import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.data.WaterRule;
+import com.grahambartley.shared.guns.item.GunItem;
 import com.grahambartley.shared.guns.item.GunMods;
 import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.reload.Feeds;
-import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.rule.Muzzle;
 import com.grahambartley.shared.guns.rule.RecoilKick;
 import com.grahambartley.shared.guns.rule.ReloadPlan;
@@ -73,7 +73,7 @@ public final class Gunfire {
     if (!ReloadPlan.fireable(spec, state) || !GunReadiness.ready(shooter, hand, stats)) {
       return Outcome.NOT_READY;
     }
-    KeyedReloads.stop(shooter);
+    GunItem.stopReloading(shooter);
     final Vec3d muzzle = muzzle(shooter, hand);
     if (state.soaked() && spec.water() == WaterRule.JAM) {
       return jam(shooter, hand, gun, spec, state.withSoaked(false));

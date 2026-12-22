@@ -14,6 +14,7 @@ import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.WaterRule;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.guns.state.Stacks;
 import java.util.Map;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -136,11 +137,11 @@ class GunItemTest {
   @DisplayName("clearing a cycling gun throws the jammed round away and chambers the next")
   void clearsCycling() {
     final GunState jammed =
-        GunState.EMPTY.withChamber(ball()).withMagazine(TestItems.magazine(4)).withJammed(true);
+        GunState.EMPTY.withChamber(ball()).withFeed(TestItems.feed(4)).withJammed(true);
     final GunState cleared = GunItem.cleared(TestGuns.servicePistol(), jammed);
     assertFalse(cleared.jammed());
     assertTrue(cleared.chambered());
-    assertEquals(3, GunComponents.magazine(cleared.magazine()).count());
+    assertEquals(3, Stacks.count(cleared.feed()));
   }
 
   @Test
@@ -156,7 +157,10 @@ class GunItemTest {
     final ItemStack gun = new ItemStack(TestItems.PISTOL);
     GunComponents.set(gun, GunState.EMPTY.withCharge(5).withChamber(ball()).withProgress(2));
     GunItem.soak(gun, soaking(TestGuns.wheellock(), WaterRule.LOSE_ROUND));
-    assertEquals(GunState.EMPTY.withCharge(5), GunComponents.state(gun));
+    final GunState washed = GunComponents.state(gun);
+    assertFalse(washed.chambered());
+    assertEquals(0, washed.progress());
+    assertEquals(5, washed.charge());
   }
 
   @Test

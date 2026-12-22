@@ -71,11 +71,11 @@ public final class GunHandlingGameTest implements FabricGameTest {
   }
 
   private static ItemStack pistol() {
-    return GunKit.magazineFed(GunFixtures.SERVICE_PISTOL, GunFixtures.SERVICE_MAGAZINE, 11);
+    return GunKit.chambered(GunFixtures.SERVICE_PISTOL, 11);
   }
 
   private static ItemStack submachineGun() {
-    return GunKit.magazineFed(GunFixtures.SUBMACHINE_GUN, GunFixtures.SMG_MAGAZINE, 11);
+    return GunKit.chambered(GunFixtures.SUBMACHINE_GUN, 11);
   }
 
   private static ItemStack musketoon() {

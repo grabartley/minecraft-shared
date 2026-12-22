@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
-import com.grahambartley.shared.guns.TestItems;
 import java.util.List;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BundleContentsComponent;
@@ -77,20 +76,6 @@ class CarriedSupplyTest {
   }
 
   @Test
-  @DisplayName("the fullest magazine is taken wherever it is carried")
-  void takesFullest() {
-    final PlayerInventory inventory =
-        inventory(TestItems.magazine(3), TestItems.magazine(9), TestItems.magazine(5));
-    final CarriedSupply supply = new CarriedSupply(inventory, List.of(), false);
-    final ItemStack taken =
-        supply
-            .takeFullest(stack -> stack.isOf(TestItems.MAGAZINE), Feeds::magazineRounds)
-            .orElseThrow();
-    assertEquals(9, Feeds.magazineRounds(taken));
-    assertTrue(inventory.getStack(1).isEmpty());
-  }
-
-  @Test
   @DisplayName("a creative holder takes copies and nothing leaves the inventory")
   void creativeTakesCopies() {
     final PlayerInventory inventory = inventory(new ItemStack(Items.IRON_NUGGET, 4));
@@ -111,5 +96,31 @@ class CarriedSupplyTest {
     assertFalse(supply.has(CarriedSupplyTest::ball));
     supply.give(new ItemStack(Items.IRON_NUGGET, 2));
     assertEquals(2, balls(inventory, ItemStack.EMPTY));
+  }
+
+  @Test
+  @DisplayName("counting adds up worn carriers and loose stacks and leaves them where they are")
+  void counts() {
+    final ItemStack pouch = pouch(3);
+    final PlayerInventory inventory =
+        inventory(
+            new ItemStack(Items.IRON_NUGGET, 5),
+            new ItemStack(Items.GOLD_NUGGET, 7),
+            new ItemStack(Items.IRON_NUGGET, 2));
+    final CarriedSupply supply = new CarriedSupply(inventory, List.of(pouch), false);
+    assertEquals(10, supply.count(CarriedSupplyTest::ball));
+    assertEquals(10, balls(inventory, pouch));
+  }
+
+  @Test
+  @DisplayName("the first match is what a reload would take, copied and left in place")
+  void first() {
+    final PlayerInventory inventory =
+        inventory(new ItemStack(Items.GOLD_NUGGET, 7), new ItemStack(Items.IRON_NUGGET, 2));
+    final CarriedSupply supply = new CarriedSupply(inventory, List.of(), false);
+    final ItemStack first = supply.first(CarriedSupplyTest::ball).orElseThrow();
+    assertTrue(ItemStack.areEqual(new ItemStack(Items.IRON_NUGGET), first));
+    assertEquals(2, balls(inventory, ItemStack.EMPTY));
+    assertTrue(supply.first(stack -> stack.isOf(Items.CLOCK)).isEmpty());
   }
 }

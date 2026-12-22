@@ -54,13 +54,36 @@ public final class ReloadPlan {
   }
 
   public static boolean loadsChamber(final GunSpec spec, final GunState state) {
-    return spec.feed() == Feed.BY_HAND
-        && !state.chambered()
-        && spec.steps().stream().noneMatch(step -> step.action() == StepAction.CHAMBER);
+    return spec.cycles() && !state.chambered() && !spec.racks();
+  }
+
+  public static int insertable(final GunSpec spec, final GunStats stats, final GunState state) {
+    return room(stats, state) + (loadsChamber(spec, state) ? 1 : 0);
+  }
+
+  public static boolean racks(final GunSpec spec, final GunState state) {
+    return spec.racks() && !state.chambered() && !state.feed().isEmpty();
   }
 
   public static int room(final GunStats stats, final GunState state) {
     return Math.max(0, stats.integer(GunStat.CAPACITY) - Stacks.count(state.feed()));
+  }
+
+  public static int stepsLeft(
+      final GunSpec spec,
+      final GunStats stats,
+      final GunState state,
+      final int rounds,
+      final boolean allAtOnce) {
+    final List<ReloadStep> pass = pass(spec, state);
+    final boolean oneByOne =
+        !allAtOnce && pass.stream().anyMatch(step -> step.action() == StepAction.INSERT_ROUND);
+    return pass.size()
+        + (oneByOne ? Math.max(0, Math.min(rounds, insertable(spec, stats, state)) - 1) : 0);
+  }
+
+  public static int ticksLeft(final int usedTicks, final int stepTicks) {
+    return stepTicks - usedTicks % stepTicks;
   }
 
   public static int totalTicks(final GunStats stats, final boolean chamberEmpty) {

@@ -28,7 +28,7 @@ public final class GunStats {
         stats.put(stat.get(), entry.getValue());
       } else if (!GunStat.renamedTo(entry.getKey()).isEmpty()) {
         renamed.put(entry.getKey(), entry.getValue());
-      } else {
+      } else if (!GunStat.removed(entry.getKey())) {
         return DataResult.error(() -> "Unknown gun stat " + entry.getKey());
       }
     }

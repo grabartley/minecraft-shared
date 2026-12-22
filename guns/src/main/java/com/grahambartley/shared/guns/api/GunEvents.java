@@ -10,6 +10,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
@@ -63,6 +64,11 @@ public final class GunEvents {
   @FunctionalInterface
   public interface IdleInteract {
     void interacted(PlayerEntity player, ItemStack gun);
+  }
+
+  @FunctionalInterface
+  public interface ModRefused {
+    void refused(PlayerEntity player, ItemStack gun, ItemStack mod, Text reason);
   }
 
   public static final String SHOT = "shot";
@@ -134,6 +140,16 @@ public final class GunEvents {
               (player, gun) -> {
                 for (final IdleInteract listener : listeners) {
                   listener.interacted(player, gun);
+                }
+              });
+
+  public static final Event<ModRefused> MOD_REFUSED =
+      EventFactory.createArrayBacked(
+          ModRefused.class,
+          listeners ->
+              (player, gun, mod, reason) -> {
+                for (final ModRefused listener : listeners) {
+                  listener.refused(player, gun, mod, reason);
                 }
               });
 

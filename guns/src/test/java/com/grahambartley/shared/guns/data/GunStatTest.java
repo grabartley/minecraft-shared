@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
@@ -40,6 +41,14 @@ class GunStatTest {
         List.of(GunStat.AIMED_SPREAD, GunStat.HIP_SPREAD), GunStat.renamedTo("steady_spread"));
     assertEquals(List.of(), GunStat.renamedTo("damage"));
     assertEquals(Optional.empty(), GunStat.byKey("steady_spread"));
+  }
+
+  @Test
+  @DisplayName("the old magazine scale key is known as removed, and other keys are not")
+  void removed() {
+    assertTrue(GunStat.removed("magazine_scale"));
+    assertFalse(GunStat.removed("capacity"));
+    assertFalse(GunStat.removed("bayonet"));
   }
 
   @ParameterizedTest(name = "{0} of {1}: {2}")

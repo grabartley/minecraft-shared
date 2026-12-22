@@ -14,8 +14,11 @@ import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.Gunfire;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Unsteadiness;
+import com.grahambartley.shared.guns.network.GunNetworking;
+import com.grahambartley.shared.guns.network.ReloadStepPayload;
 import com.grahambartley.shared.guns.reload.Charging;
 import com.grahambartley.shared.guns.reload.Feeds;
+import com.grahambartley.shared.guns.reload.HandLoading;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.reload.Reloader;
 import com.grahambartley.shared.guns.rule.GunControls;
@@ -70,6 +73,13 @@ public class GunItem extends RangedWeaponItem {
         || holder.isUsingItem()
             && holder.getActiveItem().getItem() instanceof GunItem
             && GunHolds.is(holder, GunHolds.Hold.RELOAD);
+  }
+
+  public static void stopReloading(final LivingEntity holder) {
+    KeyedReloads.stop(holder);
+    if (reloading(holder)) {
+      holder.stopUsingItem();
+    }
   }
 
   public static void attacking(final LivingEntity holder, final Hand attackingHand) {
@@ -289,6 +299,9 @@ public class GunItem extends RangedWeaponItem {
   @Override
   public void onStoppedUsing(
       final ItemStack stack, final World world, final LivingEntity user, final int remaining) {
+    if (!world.isClient() && GunHolds.is(user, GunHolds.Hold.RELOAD)) {
+      GunNetworking.reloadStep(user, ReloadStepPayload.ENDED);
+    }
     GunHolds.release(user);
   }
 
@@ -334,10 +347,14 @@ public class GunItem extends RangedWeaponItem {
       final ClickType click,
       final PlayerEntity player,
       final StackReference cursorReference) {
-    if (click != ClickType.RIGHT || cursor.isEmpty() || !slot.canTakePartial(player)) {
+    if (cursor.isEmpty() || !slot.canTakePartial(player)) {
       return false;
     }
-    return Charging.fill(player, stack, cursor);
+    if (click == ClickType.RIGHT
+        && (Charging.fill(player, stack, cursor) || HandLoading.fill(player, stack, cursor))) {
+      return true;
+    }
+    return ModDrops.drop(player, stack, cursor, cursorReference);
   }
 
   @Override

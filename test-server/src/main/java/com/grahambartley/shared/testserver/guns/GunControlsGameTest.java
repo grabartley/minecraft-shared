@@ -57,7 +57,7 @@ public final class GunControlsGameTest implements FabricGameTest {
   }
 
   private static ItemStack pistol() {
-    return GunKit.magazineFed(GunFixtures.SERVICE_PISTOL, GunFixtures.SERVICE_MAGAZINE, 11);
+    return GunKit.chambered(GunFixtures.SERVICE_PISTOL, 11);
   }
 
   private static void door(final TestContext context) {
@@ -200,10 +200,7 @@ public final class GunControlsGameTest implements FabricGameTest {
     final double[] hipSpeed = new double[1];
     context.runAtTick(
         START - 1,
-        () ->
-            player.setStackInHand(
-                Hand.MAIN_HAND,
-                GunKit.magazineFed(GunFixtures.BURST_RIFLE, GunFixtures.SMG_MAGAZINE, 29)));
+        () -> player.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.BURST_RIFLE, 29)));
     context.runAtTick(
         START,
         () -> {
@@ -274,11 +271,8 @@ public final class GunControlsGameTest implements FabricGameTest {
         START,
         () -> {
           player.setStackInHand(
-              Hand.MAIN_HAND,
-              GunKit.gun(
-                  GunFixtures.SERVICE_PISTOL,
-                  GunState.EMPTY.withMagazine(GunKit.magazine(GunFixtures.SERVICE_MAGAZINE, 0))));
-          player.getInventory().insertStack(GunKit.magazine(GunFixtures.SERVICE_MAGAZINE, 12));
+              Hand.MAIN_HAND, GunKit.gun(GunFixtures.SERVICE_PISTOL, GunState.EMPTY));
+          player.getInventory().insertStack(GunKit.rounds(12));
           GunKit.pull(player);
           context.assertFalse(KeyedReloads.reloading(player), "the first pull only clicks");
           GunKit.pull(player);

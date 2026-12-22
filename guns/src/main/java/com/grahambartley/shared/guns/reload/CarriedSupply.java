@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
-import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -45,16 +44,12 @@ public final class CarriedSupply implements GunSupply {
     return found(wanted).findFirst().map(this::taken);
   }
 
-  @Override
-  public Optional<ItemStack> takeFullest(
-      final Predicate<ItemStack> wanted, final ToIntFunction<ItemStack> fullness) {
-    Found best = null;
-    for (final Found found : found(wanted).toList()) {
-      if (best == null || fullness.applyAsInt(found.stack()) > fullness.applyAsInt(best.stack())) {
-        best = found;
-      }
-    }
-    return Optional.ofNullable(best).map(this::taken);
+  public int count(final Predicate<ItemStack> wanted) {
+    return found(wanted).mapToInt(found -> found.stack().getCount()).sum();
+  }
+
+  public Optional<ItemStack> first(final Predicate<ItemStack> wanted) {
+    return found(wanted).findFirst().map(found -> found.stack().copyWithCount(1));
   }
 
   @Override

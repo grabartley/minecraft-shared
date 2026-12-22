@@ -25,9 +25,7 @@ public final class BurstRifleGameTest implements FabricGameTest {
     context.runAtTick(
         START - 1,
         () -> {
-          player.setStackInHand(
-              Hand.MAIN_HAND,
-              GunKit.magazineFed(GunFixtures.BURST_RIFLE, GunFixtures.SMG_MAGAZINE, 29));
+          player.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.BURST_RIFLE, 29));
           player.setPitch(90.0F);
         });
     final List<Long> shots = GunKit.shotTicks(context, player, START, START + 20, false);

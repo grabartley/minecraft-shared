@@ -82,4 +82,24 @@ class StacksTest {
     assertEquals(List.of(), Stacks.popped(List.of()));
     assertTrue(Stacks.top(List.of()).isEmpty());
   }
+
+  @Test
+  @DisplayName("a push past a full stack starts another one")
+  void pushedPastFull() {
+    final List<ItemStack> spilled = Stacks.pushed(List.of(iron(60)), iron(10));
+    assertTrue(Stacks.same(List.of(iron(64), iron(6)), spilled));
+  }
+
+  @Test
+  @DisplayName("a split keeps the top rounds and hands back the ones beneath, losing none")
+  void splits() {
+    final List<ItemStack> rounds = List.of(iron(5), gold(4));
+    assertTrue(Stacks.same(List.of(iron(2), gold(4)), Stacks.topmost(rounds, 6)));
+    assertTrue(Stacks.same(List.of(iron(3)), Stacks.beneath(rounds, 6)));
+    assertTrue(Stacks.same(List.of(gold(3)), Stacks.topmost(rounds, 3)));
+    assertTrue(Stacks.same(List.of(iron(5), gold(1)), Stacks.beneath(rounds, 3)));
+    assertTrue(Stacks.same(rounds, Stacks.topmost(rounds, 20)));
+    assertEquals(List.of(), Stacks.beneath(rounds, 20));
+    assertEquals(List.of(), Stacks.topmost(rounds, 0));
+  }
 }

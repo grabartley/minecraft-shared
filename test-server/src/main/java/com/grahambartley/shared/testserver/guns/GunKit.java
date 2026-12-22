@@ -12,7 +12,6 @@ import com.grahambartley.shared.guns.fire.BulletEntity;
 import com.grahambartley.shared.guns.fire.Gunfire;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Unsteadiness;
-import com.grahambartley.shared.guns.item.MagazineItem;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
@@ -72,20 +71,16 @@ final class GunKit {
     return gun(item, GunState.EMPTY.withCharge(charge).withChamber(new ItemStack(round)));
   }
 
-  static ItemStack magazine(final Item item, final int rounds) {
-    final ItemStack magazine = new ItemStack(item);
-    if (rounds > 0) {
-      MagazineItem.fill(magazine, new ItemStack(GunFixtures.PISTOL_ROUND, rounds), rounds);
-    }
-    return magazine;
+  static ItemStack rounds(final int count) {
+    return new ItemStack(GunFixtures.PISTOL_ROUND, count);
   }
 
-  static ItemStack magazineFed(final Item item, final Item magazine, final int rounds) {
+  static ItemStack chambered(final Item item, final int inFeed) {
     return gun(
         item,
         GunState.EMPTY
-            .withChamber(new ItemStack(GunFixtures.PISTOL_ROUND))
-            .withMagazine(magazine(magazine, rounds)));
+            .withChamber(rounds(1))
+            .withFeed(inFeed == 0 ? List.of() : List.of(rounds(inFeed))));
   }
 
   static ItemStack box(final ItemStack... held) {

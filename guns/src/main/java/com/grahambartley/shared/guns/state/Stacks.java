@@ -59,10 +59,15 @@ public final class Stacks {
 
   public static List<ItemStack> pushed(final List<ItemStack> stacks, final ItemStack round) {
     final List<ItemStack> next = new ArrayList<>(copies(stacks));
+    int left = round.getCount();
     if (!next.isEmpty() && ItemStack.areItemsAndComponentsEqual(next.getLast(), round)) {
-      next.getLast().increment(round.getCount());
-    } else {
-      next.add(round.copy());
+      final ItemStack top = next.getLast();
+      final int merged = Math.clamp(top.getMaxCount() - top.getCount(), 0, left);
+      top.increment(merged);
+      left -= merged;
+    }
+    if (left > 0) {
+      next.add(round.copyWithCount(left));
     }
     return List.copyOf(next);
   }
@@ -77,6 +82,26 @@ public final class Stacks {
       next.removeLast();
     }
     return List.copyOf(next);
+  }
+
+  public static List<ItemStack> topmost(final List<ItemStack> stacks, final int most) {
+    return split(stacks, most, true);
+  }
+
+  public static List<ItemStack> beneath(final List<ItemStack> stacks, final int most) {
+    return split(stacks, most, false);
+  }
+
+  private static List<ItemStack> split(
+      final List<ItemStack> stacks, final int most, final boolean top) {
+    final List<ItemStack> parts = new ArrayList<>();
+    int room = Math.max(0, most);
+    for (final ItemStack stack : stacks.reversed()) {
+      final int kept = Math.min(room, stack.getCount());
+      room -= kept;
+      parts.add(stack.copyWithCount(top ? kept : stack.getCount() - kept));
+    }
+    return copies(parts.reversed());
   }
 
   public static ItemStack top(final List<ItemStack> stacks) {

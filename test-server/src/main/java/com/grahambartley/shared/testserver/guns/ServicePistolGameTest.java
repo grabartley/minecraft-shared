@@ -5,6 +5,7 @@ import com.grahambartley.shared.guns.fire.Gunfire;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.guns.state.Stacks;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.passive.IronGolemEntity;
@@ -22,7 +23,7 @@ public final class ServicePistolGameTest implements FabricGameTest {
   static final int CLEAN_SHOTS = 60;
 
   private static ItemStack loaded(final int inMagazine) {
-    return GunKit.magazineFed(GunFixtures.SERVICE_PISTOL, GunFixtures.SERVICE_MAGAZINE, inMagazine);
+    return GunKit.chambered(GunFixtures.SERVICE_PISTOL, inMagazine);
   }
 
   @GameTest(
@@ -87,7 +88,7 @@ public final class ServicePistolGameTest implements FabricGameTest {
         START,
         () -> {
           player.setStackInHand(Hand.MAIN_HAND, loaded(3));
-          player.getInventory().insertStack(GunKit.magazine(GunFixtures.SERVICE_MAGAZINE, 12));
+          player.getInventory().insertStack(GunKit.rounds(12));
           context.assertTrue(KeyedReloads.start(player), "the reload key starts a reload");
         });
     context.runAtTick(
@@ -99,14 +100,9 @@ public final class ServicePistolGameTest implements FabricGameTest {
           context.assertFalse(KeyedReloads.reloading(player), "the reload is done by 26 ticks");
           final GunState state = GunComponents.state(player.getMainHandStack());
           context.assertTrue(state.chambered(), "the chambered round stays");
+          context.assertEquals(Stacks.count(state.feed()), 12, "the rounds in the new magazine");
           context.assertEquals(
-              GunComponents.magazine(state.magazine()).count(),
-              12,
-              "the rounds in the new magazine");
-          context.assertEquals(
-              GunComponents.magazine(GunKit.carried(player, GunFixtures.SERVICE_MAGAZINE)).count(),
-              3,
-              "the rounds in the returned magazine");
+              player.getInventory().count(GunFixtures.PISTOL_ROUND), 3, "the loose rounds left");
           TestPlayers.finish(context, player);
         });
   }
@@ -122,11 +118,8 @@ public final class ServicePistolGameTest implements FabricGameTest {
         START,
         () -> {
           player.setStackInHand(
-              Hand.MAIN_HAND,
-              GunKit.gun(
-                  GunFixtures.SERVICE_PISTOL,
-                  GunState.EMPTY.withMagazine(GunKit.magazine(GunFixtures.SERVICE_MAGAZINE, 0))));
-          player.getInventory().insertStack(GunKit.magazine(GunFixtures.SERVICE_MAGAZINE, 12));
+              Hand.MAIN_HAND, GunKit.gun(GunFixtures.SERVICE_PISTOL, GunState.EMPTY));
+          player.getInventory().insertStack(GunKit.rounds(12));
           context.assertTrue(KeyedReloads.start(player), "the reload key starts a reload");
         });
     context.runAtTick(
@@ -138,10 +131,7 @@ public final class ServicePistolGameTest implements FabricGameTest {
           context.assertFalse(KeyedReloads.reloading(player), "the reload is done by 35 ticks");
           final GunState state = GunComponents.state(player.getMainHandStack());
           context.assertTrue(state.chambered(), "racking chambers a round");
-          context.assertEquals(
-              GunComponents.magazine(state.magazine()).count(),
-              11,
-              "the rounds left after racking");
+          context.assertEquals(Stacks.count(state.feed()), 11, "the rounds left after racking");
           TestPlayers.finish(context, player);
         });
   }
@@ -158,7 +148,7 @@ public final class ServicePistolGameTest implements FabricGameTest {
         START,
         () -> {
           player.setStackInHand(Hand.OFF_HAND, loaded(3));
-          player.getInventory().insertStack(GunKit.magazine(GunFixtures.SERVICE_MAGAZINE, 12));
+          player.getInventory().insertStack(GunKit.rounds(12));
           context.assertTrue(KeyedReloads.start(player), "the reload key starts a reload");
         });
     context.runAtTick(
@@ -252,9 +242,7 @@ public final class ServicePistolGameTest implements FabricGameTest {
           context.assertFalse(state.jammed(), "the jam is cleared by 25 ticks");
           context.assertTrue(state.chambered(), "the next round is chambered");
           context.assertEquals(
-              GunComponents.magazine(state.magazine()).count(),
-              10,
-              "the rounds left after clearing the jam");
+              Stacks.count(state.feed()), 10, "the rounds left after clearing the jam");
           TestPlayers.finish(context, player);
         });
   }

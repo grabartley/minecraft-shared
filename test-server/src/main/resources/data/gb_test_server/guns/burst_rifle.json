@@ -3,7 +3,6 @@
   "action": "burst",
   "feed": "magazine",
   "ammo": "#gb_test_server:pistol_rounds",
-  "magazines": "gb_test_server:smg_magazine",
   "water": "jam",
   "failure": "jam",
   "reload_steps": [
@@ -29,6 +28,7 @@
     "shaken_ticks": 20,
     "recoil": 1,
     "recoil_settle_ticks": 6,
+    "capacity": 30,
     "reload_ticks": 36,
     "empty_reload_ticks": 48,
     "heard_at": 56,

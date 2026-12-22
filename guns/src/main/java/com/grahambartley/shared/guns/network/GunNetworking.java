@@ -8,11 +8,13 @@ import com.grahambartley.shared.guns.control.Triggers;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.item.GunItem;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.rule.RecoilKick;
 import java.util.Arrays;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
@@ -24,6 +26,7 @@ public final class GunNetworking {
   public static void register() {
     PayloadTypeRegistry.playS2C().register(GunDataPayload.ID, GunDataPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(RecoilPayload.ID, RecoilPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(ReloadStepPayload.ID, ReloadStepPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(ReloadPayload.ID, ReloadPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(AimPayload.ID, AimPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(TriggerPayload.ID, TriggerPayload.CODEC);
@@ -60,6 +63,13 @@ public final class GunNetworking {
     }
   }
 
+  public static void reloadStep(final LivingEntity holder, final ReloadStepPayload payload) {
+    if (holder instanceof ServerPlayerEntity player
+        && ServerPlayNetworking.canSend(player, ReloadStepPayload.ID)) {
+      ServerPlayNetworking.send(player, payload);
+    }
+  }
+
   private static void trigger(
       final TriggerPayload payload, final ServerPlayNetworking.Context context) {
     if (payload.pulled()) {
@@ -77,7 +87,7 @@ public final class GunNetworking {
   }
 
   static void reloadKey(final ServerPlayerEntity player) {
-    if (KeyedReloads.start(player)) {
+    if (GunItem.reloading(player) || KeyedReloads.start(player)) {
       return;
     }
     Arrays.stream(Hand.values())

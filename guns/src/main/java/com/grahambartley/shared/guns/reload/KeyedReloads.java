@@ -2,7 +2,9 @@ package com.grahambartley.shared.guns.reload;
 
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
-import com.grahambartley.shared.guns.item.GunItem;
+import com.grahambartley.shared.guns.network.GunNetworking;
+import com.grahambartley.shared.guns.network.ReloadStepPayload;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map;
@@ -31,19 +33,27 @@ public final class KeyedReloads {
   private KeyedReloads() {}
 
   public static boolean start(final LivingEntity holder) {
-    final Optional<Hand> hand = gunHand(holder);
-    if (hand.isEmpty() || holder.isUsingItem() || RELOADING.containsKey(holder)) {
+    if (holder.isUsingItem() || RELOADING.containsKey(holder)) {
       return false;
     }
-    final ItemStack gun = holder.getStackInHand(hand.get());
-    if (!ResolvedGun.of(holder, hand.get(), gun)
-            .map(resolved -> resolved.stats().flag(GunStat.KEY_RELOADS))
-            .orElse(false)
-        || !Reloader.canStart(holder, hand.get(), gun)) {
-      return false;
-    }
-    RELOADING.put(holder, new Keyed(hand.get(), gun));
-    return true;
+    final Optional<Keyed> keyed =
+        Arrays.stream(Hand.values()).flatMap(hand -> keyed(holder, hand).stream()).findFirst();
+    keyed.ifPresent(started -> RELOADING.put(holder, started));
+    return keyed.isPresent();
+  }
+
+  private static Optional<Keyed> keyed(final LivingEntity holder, final Hand hand) {
+    final ItemStack gun = holder.getStackInHand(hand);
+    return reloadsByKey(holder, hand, gun) && Reloader.canStart(holder, hand, gun)
+        ? Optional.of(new Keyed(hand, gun))
+        : Optional.empty();
+  }
+
+  private static boolean reloadsByKey(
+      final LivingEntity holder, final Hand hand, final ItemStack gun) {
+    return ResolvedGun.of(holder, hand, gun)
+        .map(resolved -> resolved.stats().flag(GunStat.KEY_RELOADS))
+        .orElse(false);
   }
 
   public static boolean reloading(final LivingEntity holder) {
@@ -51,7 +61,9 @@ public final class KeyedReloads {
   }
 
   public static void stop(final LivingEntity holder) {
-    RELOADING.remove(holder);
+    if (RELOADING.remove(holder) != null) {
+      GunNetworking.reloadStep(holder, ReloadStepPayload.ENDED);
+    }
   }
 
   public static void attacking(final LivingEntity holder, final Hand attackingHand) {
@@ -66,8 +78,11 @@ public final class KeyedReloads {
       final Iterator<Map.Entry<LivingEntity, Keyed>> entries = RELOADING.entrySet().iterator();
       while (entries.hasNext()) {
         final Map.Entry<LivingEntity, Keyed> entry = entries.next();
-        if (!advanced(entry.getKey(), entry.getValue())) {
+        final Optional<Keyed> next = next(entry.getKey(), entry.getValue());
+        if (next.isEmpty()) {
           entries.remove();
+        } else {
+          entry.setValue(next.get());
         }
       }
     }
@@ -77,24 +92,19 @@ public final class KeyedReloads {
     RELOADING.clear();
   }
 
-  private static boolean advanced(final LivingEntity holder, final Keyed keyed) {
+  private static Optional<Keyed> next(final LivingEntity holder, final Keyed keyed) {
     if (!holder.isAlive()
         || holder.isRemoved()
         || holder.isSprinting()
         || holder.getStackInHand(keyed.hand) != keyed.gun) {
-      return false;
+      GunNetworking.reloadStep(holder, ReloadStepPayload.ENDED);
+      return Optional.empty();
     }
     final boolean going = Reloader.tick(holder, keyed.hand, keyed.gun, keyed.used);
     keyed.used++;
-    return going;
-  }
-
-  static Optional<Hand> gunHand(final LivingEntity holder) {
-    for (final Hand hand : Hand.values()) {
-      if (holder.getStackInHand(hand).getItem() instanceof GunItem) {
-        return Optional.of(hand);
-      }
+    if (going) {
+      return Optional.of(keyed);
     }
-    return Optional.empty();
+    return keyed.hand == Hand.MAIN_HAND ? keyed(holder, Hand.OFF_HAND) : Optional.empty();
   }
 }
