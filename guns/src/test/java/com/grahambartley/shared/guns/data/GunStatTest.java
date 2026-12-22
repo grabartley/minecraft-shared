@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,16 @@ class GunStatTest {
         GunStat.values().length,
         Arrays.stream(GunStat.values()).map(GunStat::key).distinct().count());
     assertEquals(Optional.empty(), GunStat.byKey("bayonet"));
+  }
+
+  @Test
+  @DisplayName(
+      "the old steady spread key now sets the aimed and hip spread, and other keys rename nothing")
+  void renamed() {
+    assertEquals(
+        List.of(GunStat.AIMED_SPREAD, GunStat.HIP_SPREAD), GunStat.renamedTo("steady_spread"));
+    assertEquals(List.of(), GunStat.renamedTo("damage"));
+    assertEquals(Optional.empty(), GunStat.byKey("steady_spread"));
   }
 
   @ParameterizedTest(name = "{0} of {1}: {2}")

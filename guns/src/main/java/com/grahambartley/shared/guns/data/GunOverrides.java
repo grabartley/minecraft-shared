@@ -12,7 +12,7 @@ public record GunOverrides(Map<Identifier, Map<GunStat, Double>> guns) {
   public static final GunOverrides NONE = new GunOverrides(Map.of());
 
   public static final Codec<GunOverrides> CODEC =
-      Codec.unboundedMap(Identifier.CODEC, Codec.unboundedMap(GunStats.STAT_CODEC, Codec.DOUBLE))
+      Codec.unboundedMap(Identifier.CODEC, GunStats.statMap(Codec.DOUBLE))
           .xmap(GunOverrides::new, GunOverrides::guns);
 
   public GunOverrides {

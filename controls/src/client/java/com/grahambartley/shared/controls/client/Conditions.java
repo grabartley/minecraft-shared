@@ -1,6 +1,7 @@
 package com.grahambartley.shared.controls.client;
 
 import com.grahambartley.shared.controls.Condition;
+import com.grahambartley.shared.controls.impl.HoldingInMainHand;
 import com.grahambartley.shared.controls.impl.HoldingItem;
 import com.grahambartley.shared.controls.impl.HoldingTag;
 import com.grahambartley.shared.controls.impl.InWorld;
@@ -27,5 +28,9 @@ public final class Conditions {
 
   public static Condition holdingItem(final Class<? extends Item> type) {
     return new HoldingItem(type);
+  }
+
+  public static Condition holdingInMainHand(final Class<? extends Item> type) {
+    return new HoldingInMainHand(type);
   }
 }

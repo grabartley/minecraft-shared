@@ -9,8 +9,7 @@ public record StatChanges(Map<GunStat, StatChange> changes) {
   public static final StatChanges NONE = new StatChanges(Map.of());
 
   public static final Codec<StatChanges> CODEC =
-      Codec.unboundedMap(GunStats.STAT_CODEC, StatChange.CODEC)
-          .xmap(StatChanges::new, StatChanges::changes);
+      GunStats.statMap(StatChange.CODEC).xmap(StatChanges::new, StatChanges::changes);
 
   public StatChanges {
     final EnumMap<GunStat, StatChange> copy = new EnumMap<>(GunStat.class);

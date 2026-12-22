@@ -80,7 +80,7 @@ public final class GunMigrationGameTest implements FabricGameTest {
         () -> {
           player.setStackInHand(Hand.MAIN_HAND, saved(context, SAVED_LOADED_GUN));
           player.setPitch(90.0F);
-          GunKit.press(player, Hand.MAIN_HAND);
+          GunKit.pull(player);
           final ItemStack gun = player.getMainHandStack();
           context.assertFalse(gun.contains(GunFixtures.LEGACY_GUN), "using it moves the state");
           context.assertFalse(GunComponents.state(gun).chambered(), "the saved ball is fired");

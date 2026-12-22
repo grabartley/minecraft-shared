@@ -15,6 +15,19 @@ class GunOverridesTest {
   private static final Identifier MUSKET = Identifier.of("test", "musket");
 
   @Test
+  @DisplayName("an override of the old steady spread overrides the aimed and hip spread")
+  void renamedKey() {
+    assertEquals(
+        Map.of(PISTOL, Map.of(GunStat.AIMED_SPREAD, 2.0, GunStat.HIP_SPREAD, 2.0)),
+        GunOverrides.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString("{\"test:pistol\": {\"steady_spread\": 2}}"))
+            .getOrThrow()
+            .guns());
+  }
+
+  @Test
   @DisplayName("overrides read from json by gun and stat")
   void reads() {
     final GunOverrides overrides =

@@ -39,6 +39,8 @@ class GunEventsTest {
     GunEvents.STATS.register(
         (holder, gun, spec, stats) ->
             listening ? stats.with(GunStat.DAMAGE, stats.get(GunStat.DAMAGE) * 10) : stats);
+    GunEvents.IDLE_INTERACT.register((player, gun) -> heard("first idle " + gun.getItem()));
+    GunEvents.IDLE_INTERACT.register((player, gun) -> heard("second idle " + gun.getItem()));
     GunEvents.WORN_SUPPLIES.register(
         player -> listening ? List.of(new ItemStack(Items.BUNDLE)) : List.of());
     GunEvents.WORN_SUPPLIES.register(
@@ -98,6 +100,13 @@ class GunEventsTest {
             .invoker()
             .modify(null, ItemStack.EMPTY, TestGuns.wheellock(), stats)
             .get(GunStat.DAMAGE));
+  }
+
+  @Test
+  @DisplayName("every idle interact listener hears the gun in the order they registered")
+  void idleInteract() {
+    GunEvents.IDLE_INTERACT.invoker().interacted(null, new ItemStack(Items.STICK));
+    assertEquals(List.of("first idle minecraft:stick", "second idle minecraft:stick"), HEARD);
   }
 
   @Test

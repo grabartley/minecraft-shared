@@ -56,6 +56,11 @@ public record ClientSituation(boolean playing, @Nullable Screen current, List<It
     return inEitherHand(stack -> type.isInstance(stack.getItem()));
   }
 
+  @Override
+  public boolean holdingInMainHand(final Class<? extends Item> type) {
+    return !hands.isEmpty() && type.isInstance(hands.getFirst().getItem());
+  }
+
   private boolean worldGetsKeys() {
     return current == null || current instanceof GameMenuScreen menu && !menu.shouldShowMenu();
   }

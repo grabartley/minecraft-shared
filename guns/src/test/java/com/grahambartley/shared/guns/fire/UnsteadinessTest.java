@@ -20,7 +20,8 @@ class UnsteadinessTest {
       GunStats.DEFAULTS
           .with(GunStat.SETTLE_TICKS, 10)
           .with(GunStat.SHAKEN_TICKS, 20)
-          .with(GunStat.STEADY_SPREAD, 1)
+          .with(GunStat.AIMED_SPREAD, 1)
+          .with(GunStat.HIP_SPREAD, 3)
           .with(GunStat.MOVING_SPREAD, 6);
 
   private static final class Holder extends ArmorStandEntity {
@@ -28,7 +29,6 @@ class UnsteadinessTest {
 
     private Holder() {
       super(EntityType.ARMOR_STAND, null);
-      age = 100;
     }
 
     @Override
@@ -37,57 +37,80 @@ class UnsteadinessTest {
     }
   }
 
-  private static Holder standing() {
-    return new Holder();
+  private static Holder settled(final long at) {
+    final Holder holder = new Holder();
+    Unsteadiness.watch(holder, STATS, at - 100);
+    Unsteadiness.watch(holder, STATS, at);
+    return holder;
   }
 
-  @ParameterizedTest(name = "{0} ticks still: {1}")
-  @CsvSource({"0, 1", "5, 0.5", "10, 0", "40, 0"})
-  @DisplayName("a holder who stands still settles from fully shaken to steady")
-  void settles(final long still, final double share) {
-    final Holder holder = standing();
+  @ParameterizedTest(name = "aimed share {0}: {1}")
+  @CsvSource({"0, 3", "0.5, 2", "1, 1"})
+  @DisplayName("standing still, spread moves evenly from hip to aimed as the gun is raised")
+  void stillSpread(final double aimShare, final float spread) {
+    final Holder holder = settled(1_000);
+    assertEquals(spread, Unsteadiness.spread(holder, STATS, aimShare, 1_000), 1.0E-5F);
+  }
+
+  @ParameterizedTest(name = "{0} ticks after the first look: {1}")
+  @CsvSource({"0, 6", "5, 4.5", "10, 3", "40, 3"})
+  @DisplayName("a holder first seen settles from the moving spread to the hip spread")
+  void settles(final long later, final float spread) {
+    final Holder holder = new Holder();
     Unsteadiness.watch(holder, STATS, 1_000);
-    assertEquals(share, Unsteadiness.share(holder, STATS, false, 1_000 + still), 1.0E-9);
+    assertEquals(spread, Unsteadiness.spread(holder, STATS, 0.0, 1_000 + later), 1.0E-5F);
   }
 
   @Test
-  @DisplayName("moving shakes the holder again")
-  void movingShakes() {
-    final Holder holder = standing();
-    Unsteadiness.watch(holder, STATS, 0);
-    Unsteadiness.watch(holder, STATS, 20);
+  @DisplayName("moving from the hip uses the moving spread")
+  void movingHip() {
+    final Holder holder = settled(20);
     holder.setPosition(1, 0, 0);
-    assertEquals(1.0, Unsteadiness.share(holder, STATS, false, 21), 1.0E-9);
+    assertEquals(6.0F, Unsteadiness.spread(holder, STATS, 0.0, 21), 1.0E-5F);
   }
 
   @Test
-  @DisplayName("a holder off the ground never settles")
-  void airborneShakes() {
-    final Holder holder = standing();
+  @DisplayName("walking while aimed doubles the aimed spread, never past hip")
+  void walkingAimed() {
+    final Holder holder = settled(20);
+    holder.setPosition(0.2, 0, 0);
+    assertEquals(2.0F, Unsteadiness.spread(holder, STATS, 1.0, 21), 1.0E-5F);
+    final GunStats tight = STATS.with(GunStat.HIP_SPREAD, 1.5);
+    final Holder other = new Holder();
+    Unsteadiness.watch(other, tight, 0);
+    Unsteadiness.watch(other, tight, 100);
+    other.setPosition(0.2, 0, 0);
+    assertEquals(1.5F, Unsteadiness.spread(other, tight, 1.0, 101), 1.0E-5F);
+  }
+
+  @Test
+  @DisplayName("stopping after a walk while aimed is steady again at once")
+  void stopAimed() {
+    final Holder holder = settled(20);
+    holder.setPosition(0.2, 0, 0);
+    Unsteadiness.watch(holder, STATS, 21);
+    assertEquals(1.0F, Unsteadiness.spread(holder, STATS, 1.0, 22), 1.0E-5F);
+  }
+
+  @Test
+  @DisplayName("jumping uses the moving spread, aimed or not")
+  void airborne() {
+    final Holder holder = settled(20);
     holder.grounded = false;
-    Unsteadiness.watch(holder, STATS, 0);
-    assertEquals(1.0, Unsteadiness.share(holder, STATS, false, 30), 1.0E-9);
+    assertEquals(6.0F, Unsteadiness.spread(holder, STATS, 1.0, 21), 1.0E-5F);
+    assertEquals(6.0F, Unsteadiness.spread(holder, STATS, 0.0, 22), 1.0E-5F);
   }
 
   @Test
-  @DisplayName("being hurt shakes the holder for the shaken ticks")
-  void hurtShakes() {
-    final Holder holder = standing();
-    holder.setAttacker(standing());
-    Unsteadiness.watch(holder, STATS, 0);
-    holder.age += 19;
-    assertEquals(1.0, Unsteadiness.share(holder, STATS, false, 19), 1.0E-9);
-    holder.age += 1;
-    Unsteadiness.watch(holder, STATS, 20);
-    assertEquals(0.5, Unsteadiness.share(holder, STATS, false, 24), 1.0E-9);
-  }
-
-  @Test
-  @DisplayName("aiming while sneaking is steady at once on a gun that aims")
-  void aimedSneaking() {
-    final Holder holder = standing();
-    holder.setSneaking(true);
-    assertEquals(0.0, Unsteadiness.share(holder, STATS, true, 0), 1.0E-9);
-    assertEquals(1.0, Unsteadiness.share(holder, STATS, false, 0), 1.0E-9);
+  @DisplayName("a hit shakes the holder for 20 ticks, then the spread settles over the settle time")
+  void hit() {
+    final Holder holder = settled(100);
+    holder.hurtTime = 10;
+    Unsteadiness.watch(holder, STATS, 101);
+    holder.hurtTime = 0;
+    Unsteadiness.watch(holder, STATS, 120);
+    assertEquals(6.0F, Unsteadiness.spread(holder, STATS, 1.0, 120), 1.0E-5F);
+    assertEquals(3.5F, Unsteadiness.spread(holder, STATS, 1.0, 125), 1.0E-5F);
+    assertEquals(1.0F, Unsteadiness.spread(holder, STATS, 1.0, 130), 1.0E-5F);
   }
 }

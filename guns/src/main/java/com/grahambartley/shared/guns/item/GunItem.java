@@ -17,12 +17,14 @@ import com.grahambartley.shared.guns.reload.Charging;
 import com.grahambartley.shared.guns.reload.Feeds;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.reload.Reloader;
+import com.grahambartley.shared.guns.rule.GunControls;
 import com.grahambartley.shared.guns.rule.ReloadPlan;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -39,6 +41,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
@@ -100,6 +103,9 @@ public class GunItem extends RangedWeaponItem {
       return TypedActionResult.pass(stack);
     }
     GunComponents.migrate(stack);
+    if (hand == Hand.MAIN_HAND && HeldGuns.mainUse(user) != GunControls.MainUse.HANDLE) {
+      return TypedActionResult.pass(stack);
+    }
     final GunSpec spec = resolved.get().spec();
     final GunState state = GunComponents.state(stack);
     if (state.jammed()) {
@@ -129,17 +135,12 @@ public class GunItem extends RangedWeaponItem {
       }
       return TypedActionResult.fail(stack);
     }
-    final GunStats stats = resolved.stats();
-    final FireAction action = resolved.spec().action();
-    final int shots = action == FireAction.BURST ? stats.integer(GunStat.BURST_SHOTS) : 1;
-    final int gap = stats.integer(GunStat.BURST_GAP);
     if (world instanceof ServerWorld server) {
-      if (Gunfire.fire(server, user, hand, stack, 0.0F, null) == Gunfire.Outcome.FIRED) {
-        Bursts.start(server, user, hand, stack, shots - 1, gap);
-      }
+      shoot(server, user, hand, stack, resolved);
+    } else {
+      cool(user, stack, resolved);
     }
-    user.getItemCooldownManager()
-        .set(this, (shots - 1) * gap + stats.integer(GunStat.FIRE_INTERVAL));
+    final FireAction action = resolved.spec().action();
     if (action == FireAction.AUTOMATIC) {
       return held(user, hand, stack, GunHolds.Hold.AUTOMATIC);
     }
@@ -147,6 +148,42 @@ public class GunItem extends RangedWeaponItem {
       return held(user, hand, stack, GunHolds.Hold.TRIGGER);
     }
     return TypedActionResult.consume(stack);
+  }
+
+  public static Gunfire.Outcome shoot(
+      final ServerWorld world,
+      final PlayerEntity user,
+      final Hand hand,
+      final ItemStack stack,
+      final ResolvedGun resolved) {
+    final Gunfire.Outcome outcome = Gunfire.fire(world, user, hand, stack, 0.0F, null);
+    if (outcome == Gunfire.Outcome.FIRED) {
+      Bursts.start(
+          world,
+          user,
+          hand,
+          stack,
+          shots(resolved) - 1,
+          resolved.stats().integer(GunStat.BURST_GAP));
+    }
+    cool(user, stack, resolved);
+    return outcome;
+  }
+
+  private static void cool(
+      final PlayerEntity user, final ItemStack stack, final ResolvedGun resolved) {
+    final GunStats stats = resolved.stats();
+    user.getItemCooldownManager()
+        .set(
+            stack.getItem(),
+            (shots(resolved) - 1) * stats.integer(GunStat.BURST_GAP)
+                + stats.integer(GunStat.FIRE_INTERVAL));
+  }
+
+  private static int shots(final ResolvedGun resolved) {
+    return resolved.spec().action() == FireAction.BURST
+        ? resolved.stats().integer(GunStat.BURST_SHOTS)
+        : 1;
   }
 
   private static TypedActionResult<ItemStack> held(
@@ -163,6 +200,12 @@ public class GunItem extends RangedWeaponItem {
         .or(() -> GunDefinitions.client().gun(gun))
         .map(spec -> spec.repairedBy(ingredient))
         .orElse(false);
+  }
+
+  @Override
+  public boolean canMine(
+      final BlockState state, final World world, final BlockPos pos, final PlayerEntity miner) {
+    return false;
   }
 
   @Override
@@ -252,16 +295,15 @@ public class GunItem extends RangedWeaponItem {
       final Entity entity,
       final int slot,
       final boolean selected) {
-    if (!(world instanceof ServerWorld) || !(entity instanceof LivingEntity holder)) {
+    if (!(entity instanceof LivingEntity holder)) {
       return;
     }
-    GunComponents.migrate(stack);
-    final Optional<GunSpec> spec = spec(world);
-    if (spec.isEmpty()) {
-      return;
-    }
-    if (holder.isSubmergedInWater()) {
-      soak(stack, spec.get());
+    if (world instanceof ServerWorld) {
+      GunComponents.migrate(stack);
+      final Optional<GunSpec> spec = spec(world);
+      if (spec.isPresent() && holder.isSubmergedInWater()) {
+        soak(stack, spec.get());
+      }
     }
     for (final Hand hand : Hand.values()) {
       if (holder.getStackInHand(hand) == stack) {

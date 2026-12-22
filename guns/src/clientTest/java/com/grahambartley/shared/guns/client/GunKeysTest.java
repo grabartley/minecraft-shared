@@ -20,35 +20,45 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
-class ReloadKeyTest {
+class GunKeysTest {
 
   @Test
-  @DisplayName("the reload key applies while a gun is in either hand")
+  @DisplayName("the gun keys apply while a gun is in either hand")
   void gunHeld() {
     assertTrue(
-        ReloadKey.HOLDING_GUN.holds(holding(new ItemStack(TestItems.PISTOL), ItemStack.EMPTY)));
+        GunKeys.HOLDING_GUN.holds(holding(new ItemStack(TestItems.PISTOL), ItemStack.EMPTY)));
     assertTrue(
-        ReloadKey.HOLDING_GUN.holds(
+        GunKeys.HOLDING_GUN.holds(
             holding(new ItemStack(Items.TORCH), new ItemStack(TestItems.PISTOL))));
   }
 
   @Test
-  @DisplayName("the reload key does not apply to other ranged weapons or an empty hand")
+  @DisplayName("the gun keys do not apply to other ranged weapons or an empty hand")
   void noGun() {
     assertFalse(
-        ReloadKey.HOLDING_GUN.holds(
+        GunKeys.HOLDING_GUN.holds(
             holding(new ItemStack(Items.CROSSBOW), new ItemStack(Items.BOW))));
-    assertFalse(ReloadKey.HOLDING_GUN.holds(holding(ItemStack.EMPTY, ItemStack.EMPTY)));
+    assertFalse(GunKeys.HOLDING_GUN.holds(holding(ItemStack.EMPTY, ItemStack.EMPTY)));
+  }
+
+  @Test
+  @DisplayName("the interact key applies only while the gun is in the main hand")
+  void interactNeedsMainHand() {
+    assertTrue(
+        GunKeys.GUN_IN_MAIN_HAND.holds(holding(new ItemStack(TestItems.PISTOL), ItemStack.EMPTY)));
+    assertFalse(
+        GunKeys.GUN_IN_MAIN_HAND.holds(
+            holding(new ItemStack(Items.TORCH), new ItemStack(TestItems.PISTOL))));
   }
 
   @Test
   @DisplayName(
-      "on a shared key, reload beats a binding that only needs the world while a gun is held")
+      "on a shared key, a gun key beats a binding that only needs the world while a gun is held")
   void reloadBeatsAWorldBinding() {
     final List<Candidate<String>> onKey =
         List.of(
             new Candidate<>("power", Set.of(Conditions.inWorld())),
-            new Candidate<>("reload", ReloadKey.CONDITIONS));
+            new Candidate<>("reload", GunKeys.CONDITIONS));
     assertEquals(
         Optional.of("reload"),
         KeyChoice.choose(onKey, holding(new ItemStack(TestItems.PISTOL), ItemStack.EMPTY), null));

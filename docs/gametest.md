@@ -97,6 +97,7 @@ A player made with Minecraft's own mock player methods is not connected through 
 | `setChatVisibility` | Changes the player's chat setting |
 | `confirmTeleports` | Confirms the teleport the server is waiting on, if there is one. Joining already confirms the first one |
 | `respawn` | Respawns a dead player as the respawn button does and returns the new player entity. It refuses a living player, as the game does |
+| `sequenceToAcknowledge` | The block change sequence the server acknowledges on its next tick, or -1 when there is none. A client rolls back the block changes it predicted up to that sequence |
 
 ## Advancements
 

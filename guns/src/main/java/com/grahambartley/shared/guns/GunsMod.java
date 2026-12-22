@@ -1,5 +1,9 @@
 package com.grahambartley.shared.guns;
 
+import com.grahambartley.shared.config.ConfigRegistry;
+import com.grahambartley.shared.guns.control.Aims;
+import com.grahambartley.shared.guns.control.GunGuards;
+import com.grahambartley.shared.guns.control.Triggers;
 import com.grahambartley.shared.guns.data.GunDataLoader;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
@@ -11,6 +15,7 @@ import com.grahambartley.shared.guns.reload.Charging;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.settings.GunSettingsCommand;
 import com.grahambartley.shared.guns.settings.GunSettingsStore;
+import com.grahambartley.shared.guns.settings.GunsConfig;
 import com.grahambartley.shared.guns.state.GunComponents;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -30,8 +35,10 @@ public final class GunsMod implements ModInitializer {
     GunEntities.register();
     GunNetworking.register();
     UseItemCallback.EVENT.register(Charging::use);
+    GunGuards.register();
     CommandRegistrationCallback.EVENT.register(
         (dispatcher, registries, environment) -> GunSettingsCommand.register(dispatcher));
+    ConfigRegistry.register(GunsConfig.SPEC);
     ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new GunDataLoader());
     ServerLifecycleEvents.SERVER_STARTING.register(GunSettingsStore::load);
     ServerLifecycleEvents.END_DATA_PACK_RELOAD.register(
@@ -41,6 +48,8 @@ public final class GunsMod implements ModInitializer {
           GunDefinitions.overrides(GunOverrides.NONE);
           Bursts.clear();
           KeyedReloads.clear();
+          Aims.clear();
+          Triggers.clear();
         });
     ServerPlayConnectionEvents.JOIN.register(
         (handler, sender, server) -> GunNetworking.sync(handler.getPlayer()));
@@ -48,6 +57,8 @@ public final class GunsMod implements ModInitializer {
         server -> {
           Bursts.tick();
           KeyedReloads.tick();
+          Aims.tick();
+          Triggers.tick();
         });
   }
 }

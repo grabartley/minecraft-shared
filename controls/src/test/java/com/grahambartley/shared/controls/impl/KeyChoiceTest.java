@@ -73,7 +73,11 @@ class KeyChoiceTest {
   void tieKeepsVanilla() {
     final FakeSituation both =
         new FakeSituation(
-            true, Optional.empty(), Set.of(FakeSituation.GUNS, FakeSituation.SWORDS), Set.of());
+            true,
+            Optional.empty(),
+            Set.of(FakeSituation.GUNS, FakeSituation.SWORDS),
+            Set.of(),
+            Set.of());
     final List<Candidate<String>> onKey = List.of(RELOAD, SWING);
     assertEquals(List.of("reload", "swing"), KeyChoice.winners(onKey, both));
     assertEquals(Optional.of("swing"), KeyChoice.choose(onKey, both, "swing"));
@@ -85,7 +89,11 @@ class KeyChoiceTest {
   void tieWithoutVanilla() {
     final FakeSituation both =
         new FakeSituation(
-            true, Optional.empty(), Set.of(FakeSituation.GUNS, FakeSituation.SWORDS), Set.of());
+            true,
+            Optional.empty(),
+            Set.of(FakeSituation.GUNS, FakeSituation.SWORDS),
+            Set.of(),
+            Set.of());
     assertEquals(
         Optional.of("reload"),
         KeyChoice.choose(List.of(FIRST_POWER, RELOAD, SWING), both, "first power"));

@@ -85,7 +85,7 @@ public final class WheellockGameTest implements FabricGameTest {
               GunKit.muzzleLoaded(GunFixtures.WHEELLOCK_PISTOL, 19, GunFixtures.IRON_BALL));
           player.getInventory().insertStack(new ItemStack(GunFixtures.IRON_BALL, 3));
           player.setPitch(90.0F);
-          GunKit.press(player, Hand.MAIN_HAND);
+          GunKit.pull(player);
           final ItemStack gun = player.getMainHandStack();
           final GunState state = GunComponents.state(gun);
           context.assertFalse(state.chambered(), "the shot empties the gun");
@@ -255,13 +255,6 @@ public final class WheellockGameTest implements FabricGameTest {
         });
   }
 
-  private static GunOverrides straight() {
-    GunOverrides straight =
-        GunKit.override(GunOverrides.NONE, GunFixtures.WHEELLOCK_PISTOL, GunStat.STEADY_SPREAD, 0);
-    straight = GunKit.override(straight, GunFixtures.WHEELLOCK_PISTOL, GunStat.MOVING_SPREAD, 0);
-    return straight;
-  }
-
   private static GunOverrides misfiring() {
     GunOverrides misfiring =
         GunKit.override(
@@ -275,7 +268,7 @@ public final class WheellockGameTest implements FabricGameTest {
       batchId = "WheellockGameTest.aBallDeals9To16BlocksThenFallsAwayToNothingAt32",
       tickLimit = START + 45)
   public void aBallDeals9To16BlocksThenFallsAwayToNothingAt32(final TestContext context) {
-    GunKit.isolate(straight());
+    GunKit.isolate(GunKit.straight(GunFixtures.WHEELLOCK_PISTOL));
     final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 1));
     final int[] ranges = {8, 16, 24, 33};
     final float[] dealt =
@@ -300,17 +293,18 @@ public final class WheellockGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
-      batchId = "WheellockGameTest.spreadIsOneDegreeStillAndSixOnTheMove",
+      batchId = "WheellockGameTest.spreadIsThreeFromTheHipOneAimedAndSixOnTheMove",
       tickLimit = START + GunKit.SPREAD_TICKS)
-  public void spreadIsOneDegreeStillAndSixOnTheMove(final TestContext context) {
+  public void spreadIsThreeFromTheHipOneAimedAndSixOnTheMove(final TestContext context) {
     GunKit.isolate();
     GunKit.checkSpread(
         context,
         START,
         GunKit.muzzleLoaded(GunFixtures.WHEELLOCK_PISTOL, 19, GunFixtures.IRON_BALL),
-        1.0F,
+        3.0F,
         6.0F,
-        6.0F);
+        1.0F,
+        2.0F);
   }
 
   @GameTest(

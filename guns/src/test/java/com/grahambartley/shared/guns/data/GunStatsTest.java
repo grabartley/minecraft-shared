@@ -97,6 +97,23 @@ class GunStatsTest {
   }
 
   @Test
+  @DisplayName("an old steady spread fills both the aimed and hip spread, and a new key beats it")
+  void renamedKey() {
+    assertEquals(
+        new GunStats(Map.of(GunStat.AIMED_SPREAD, 1.5, GunStat.HIP_SPREAD, 1.5)),
+        GunStats.CODEC
+            .parse(JsonOps.INSTANCE, JsonParser.parseString("{\"steady_spread\": 1.5}"))
+            .getOrThrow());
+    assertEquals(
+        new GunStats(Map.of(GunStat.AIMED_SPREAD, 1.5, GunStat.HIP_SPREAD, 4.0)),
+        GunStats.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString("{\"hip_spread\": 4, \"steady_spread\": 1.5}"))
+            .getOrThrow());
+  }
+
+  @Test
   @DisplayName("an unknown stat key is an error")
   void unknownKey() {
     assertTrue(

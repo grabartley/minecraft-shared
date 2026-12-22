@@ -1,6 +1,9 @@
 package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.control.Aims;
+import com.grahambartley.shared.guns.control.Triggers;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.data.GunStat;
@@ -15,7 +18,11 @@ import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
@@ -38,7 +45,20 @@ final class GunKit {
   static final String ARENA = "gb_test_server:gun_arena";
   static final String LANE = "gb_test_server:gun_lane";
   static final int FLIGHT_TICKS = 10;
+  static final int SETTLE_TICKS = 10;
   static final int SPREAD_TICKS = 20;
+
+  private static final Map<UUID, List<Long>> SHOTS = new ConcurrentHashMap<>();
+
+  static {
+    GunEvents.FIRED.register(
+        shot -> {
+          final List<Long> shots = SHOTS.get(shot.shooter().getUuid());
+          if (shots != null) {
+            shots.add(shot.shooter().getWorld().getTime());
+          }
+        });
+  }
 
   private GunKit() {}
 
@@ -125,25 +145,28 @@ final class GunKit {
       final long from,
       final long until,
       final boolean pressEachTick) {
-    final List<Long> shots = new ArrayList<>();
-    final int[] seen = {-1};
+    final List<Long> shots = Collections.synchronizedList(new ArrayList<>());
     TestPlayers.beforeEachTick(
         player,
         () -> {
           final long tick = context.getTick();
-          if (tick < from || tick >= until) {
+          if (tick == from) {
+            SHOTS.put(player.getUuid(), shots);
+          }
+          if (tick >= until) {
+            SHOTS.remove(player.getUuid());
             return;
           }
-          final int damage = player.getMainHandStack().getDamage();
-          if (seen[0] >= 0 && damage > seen[0]) {
-            shots.add(tick);
-          }
-          seen[0] = damage;
-          if (pressEachTick) {
-            press(player, Hand.MAIN_HAND);
+          if (tick >= from && pressEachTick) {
+            pull(player);
           }
         });
     return shots;
+  }
+
+  static void pull(final ServerPlayerEntity player) {
+    Triggers.release(player);
+    Triggers.pull(player);
   }
 
   static void press(final ServerPlayerEntity player, final Hand hand) {
@@ -167,6 +190,8 @@ final class GunKit {
 
   static void isolate(final GunOverrides overrides) {
     KeyedReloads.clear();
+    Triggers.clear();
+    Aims.clear();
     GunDefinitions.overrides(overrides);
   }
 
@@ -213,43 +238,60 @@ final class GunKit {
     return dealt;
   }
 
+  static GunOverrides straight(final Item gun) {
+    GunOverrides straight = override(GunOverrides.NONE, gun, GunStat.AIMED_SPREAD, 0.0);
+    straight = override(straight, gun, GunStat.HIP_SPREAD, 0.0);
+    return override(straight, gun, GunStat.MOVING_SPREAD, 0.0);
+  }
+
   static void checkSpread(
       final TestContext context,
       final long start,
       final ItemStack gun,
-      final float steady,
+      final float hip,
       final float moving,
-      final float aimed) {
+      final float aimed,
+      final float walkingAimed) {
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(1, () -> player.setStackInHand(Hand.MAIN_HAND, gun));
     context.runAtEveryTick(() -> player.setOnGround(true));
     context.runAtTick(
         start,
         () -> {
-          context.assertEquals(spread(player), steady, "the spread of a settled shooter");
-          final BlockPos step = context.getAbsolutePos(new BlockPos(3, 2, 2));
-          player.refreshPositionAndAngles(step.getX() + 0.5, step.getY(), step.getZ() + 0.5, 0, 0);
+          context.assertEquals(spread(player), hip, "the spread of a settled hip shot");
+          step(context, player, 3);
         });
     context.runAtTick(
         start + 1,
         () -> {
-          context.assertEquals(spread(player), moving, "the spread of a moving shooter");
-          player.setSneaking(true);
-          context.assertEquals(spread(player), aimed, "the spread while sneaking");
-          player.setSneaking(false);
+          context.assertEquals(spread(player), moving, "the spread of a moving hip shot");
+          Aims.want(player, true);
         });
     context.runAtTick(
-        start + SPREAD_TICKS - 5,
+        start + 1 + SETTLE_TICKS,
         () -> {
-          context.assertEquals(spread(player), steady, "the spread after standing still");
+          context.assertEquals(Aims.share(player), 1.0, "the aim after settling");
+          context.assertEquals(spread(player), aimed, "the spread of a settled aimed shot");
+          step(context, player, 2);
+        });
+    context.runAtTick(
+        start + 2 + SETTLE_TICKS,
+        () -> {
+          context.assertEquals(spread(player), walkingAimed, "the spread of a walking aimed shot");
           TestPlayers.finish(context, player);
         });
+  }
+
+  private static void step(
+      final TestContext context, final ServerPlayerEntity player, final int x) {
+    final BlockPos to = context.getAbsolutePos(new BlockPos(x, 2, 2));
+    player.refreshPositionAndAngles(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 0, 0);
   }
 
   private static float spread(final ServerPlayerEntity player) {
     final ResolvedGun gun =
         ResolvedGun.of(player, Hand.MAIN_HAND, player.getMainHandStack()).orElseThrow();
-    return Unsteadiness.spread(player, gun.stats(), gun.spec().aims());
+    return Unsteadiness.spread(player, gun.stats(), Aims.share(player));
   }
 
   static void checkJamRamp(final TestContext context, final ServerPlayerEntity player) {

@@ -16,6 +16,7 @@ public final class GunsClient implements ClientModInitializer {
 
   @Override
   public void onInitializeClient() {
+    InteractKey.register();
     EntityRendererRegistry.register(GunEntities.BULLET, FlyingItemEntityRenderer::new);
     ClientPlayNetworking.registerGlobalReceiver(
         GunDataPayload.ID, (payload, context) -> GunDefinitions.client(payload.data()));
@@ -26,11 +27,16 @@ public final class GunsClient implements ClientModInitializer {
         (handler, client) -> {
           GunDefinitions.client(GunData.EMPTY);
           ViewKick.reset();
+          ClientAim.reset();
+          GunInput.reset();
         });
     ClientTickEvents.END_CLIENT_TICK.register(
         client -> {
           ViewKick.tick(client.player);
           ReloadKey.tick();
+          InteractKey.tick(client);
+          GunInput.tick(client);
+          ClientAim.tick(client);
         });
   }
 }

@@ -5,7 +5,14 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "AbstractClientPlayerEntityMixin",
-    "DrawContextMixin"
+    "ClientPlayerEntityMixin",
+    "ClientPlayerInteractionManagerAccessor",
+    "ClientWorldAccessor",
+    "DrawContextMixin",
+    "GameRendererAccessor",
+    "InGameHudMixin",
+    "MinecraftClientAccessor",
+    "MinecraftClientMixin"
   ],
   "injectors": {
     "defaultRequire": 1

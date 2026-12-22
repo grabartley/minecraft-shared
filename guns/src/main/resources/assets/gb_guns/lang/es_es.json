@@ -13,5 +13,12 @@
   "commands.gb_guns.value": "%s %s: %s",
   "commands.gb_guns.set": "%s %s establecido en %s",
   "commands.gb_guns.reset": "%s %s restablecido a %s",
-  "commands.gb_guns.reset_gun": "Se restablecieron todos los ajustes de %s"
+  "commands.gb_guns.reset_gun": "Se restablecieron todos los ajustes de %s",
+  "key.categories.gb_guns": "Armas",
+  "key.gb_guns.interact": "Interactuar",
+  "config.gb_guns.title": "Armas",
+  "config.gb_guns.controls.title": "Controles de armas",
+  "config.gb_guns.controls.description": "Cómo apuntas con las armas.",
+  "config.gb_guns.controls.aimToggle": "Alternar apuntado",
+  "config.gb_guns.controls.aimToggle.description": "Una pulsación de usar empieza a apuntar y la siguiente lo detiene. Si está desactivado, apuntas mientras mantienes usar."
 }

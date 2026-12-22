@@ -86,6 +86,18 @@ class ClientSituationTest {
   }
 
   @Test
+  @DisplayName("a main hand item class holds only for the item in the main hand")
+  void holdingInMainHand() {
+    final ClientSituation main = holding(new ItemStack(Items.DIAMOND_SWORD), ItemStack.EMPTY);
+    assertTrue(main.holdingInMainHand(SwordItem.class));
+    assertTrue(main.holdingInMainHand(ToolItem.class));
+    final ClientSituation off =
+        holding(new ItemStack(Items.STICK), new ItemStack(Items.DIAMOND_SWORD));
+    assertFalse(off.holdingInMainHand(SwordItem.class));
+    assertFalse(new ClientSituation(false, null, List.of()).holdingInMainHand(SwordItem.class));
+  }
+
+  @Test
   @DisplayName("a tag holds for an item in that tag in either hand")
   void holdingTag() {
     assertTrue(holding(new ItemStack(Items.DIAMOND_SWORD), ItemStack.EMPTY).holdingTag(BLADES));

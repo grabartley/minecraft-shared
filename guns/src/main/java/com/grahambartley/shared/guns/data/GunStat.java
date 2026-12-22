@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.data;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -15,11 +16,14 @@ public enum GunStat {
   QUARTER_RANGE("quarter_range", 0.0, 0.0, 512.0),
   SPENT_RANGE("spent_range", 32.0, 1.0, 1024.0),
   CONE("cone", 0.0, 0.0, 90.0),
-  STEADY_SPREAD("steady_spread", 0.0, 0.0, 90.0),
+  AIMED_SPREAD("aimed_spread", 0.0, 0.0, 90.0),
+  HIP_SPREAD("hip_spread", 0.0, 0.0, 90.0),
   MOVING_SPREAD("moving_spread", 0.0, 0.0, 90.0),
   SETTLE_TICKS("settle_ticks", 10.0, 0.0, 200.0),
   SHAKEN_TICKS("shaken_ticks", 20.0, 0.0, 200.0),
-  ZOOM("zoom", 1.0, 1.0, 16.0),
+  AIM_TICKS("aim_ticks", 4.0, 0.0, 100.0),
+  AIMED_SPEED("aimed_speed", 1.0, 0.1, 2.0),
+  ZOOM("zoom", 1.25, 1.0, 16.0),
   RECOIL("recoil", 0.0, 0.0, 90.0),
   RECOIL_SETTLE_TICKS("recoil_settle_ticks", 6.0, 0.0, 100.0),
   PUSH_BACK("push_back", 0.0, 0.0, 10.0),
@@ -61,6 +65,9 @@ public enum GunStat {
   private static final Map<String, GunStat> BY_NAME =
       Arrays.stream(values()).collect(Collectors.toMap(GunStat::key, Function.identity()));
 
+  private static final Map<String, List<GunStat>> RENAMED =
+      Map.of("steady_spread", List.of(AIMED_SPREAD, HIP_SPREAD));
+
   private final String key;
   private final double defaultValue;
   private final double min;
@@ -75,6 +82,10 @@ public enum GunStat {
 
   public static Optional<GunStat> byKey(final String key) {
     return Optional.ofNullable(BY_NAME.get(key));
+  }
+
+  public static List<GunStat> renamedTo(final String oldKey) {
+    return RENAMED.getOrDefault(oldKey, List.of());
   }
 
   public String key() {

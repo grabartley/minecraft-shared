@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.shared.controls.impl.FakeSituation;
+import com.grahambartley.shared.controls.impl.HoldingInMainHand;
 import com.grahambartley.shared.controls.impl.HoldingItem;
 import com.grahambartley.shared.controls.impl.HoldingTag;
 import com.grahambartley.shared.controls.impl.InWorld;
@@ -25,6 +26,8 @@ class ConditionsTest {
     assertEquals(new ScreenOpen(InventoryScreen.class), Conditions.screen(InventoryScreen.class));
     assertEquals(new HoldingTag(FakeSituation.GUNS), Conditions.holdingTag(FakeSituation.GUNS));
     assertEquals(new HoldingItem(SwordItem.class), Conditions.holdingItem(SwordItem.class));
+    assertEquals(
+        new HoldingInMainHand(SwordItem.class), Conditions.holdingInMainHand(SwordItem.class));
   }
 
   @Test
@@ -33,5 +36,6 @@ class ConditionsTest {
     assertThrows(NullPointerException.class, () -> Conditions.screen(null));
     assertThrows(NullPointerException.class, () -> Conditions.holdingTag((TagKey<Item>) null));
     assertThrows(NullPointerException.class, () -> Conditions.holdingItem(null));
+    assertThrows(NullPointerException.class, () -> Conditions.holdingInMainHand(null));
   }
 }

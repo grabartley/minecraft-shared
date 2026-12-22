@@ -13,5 +13,12 @@
   "commands.gb_guns.value": "%s %s: %s",
   "commands.gb_guns.set": "%s %s: установлено %s",
   "commands.gb_guns.reset": "%s %s: сброшено до %s",
-  "commands.gb_guns.reset_gun": "Все настройки %s сброшены"
+  "commands.gb_guns.reset_gun": "Все настройки %s сброшены",
+  "key.categories.gb_guns": "Оружие",
+  "key.gb_guns.interact": "Взаимодействие",
+  "config.gb_guns.title": "Оружие",
+  "config.gb_guns.controls.title": "Управление оружием",
+  "config.gb_guns.controls.description": "Как вы целитесь из оружия.",
+  "config.gb_guns.controls.aimToggle": "Прицел переключением",
+  "config.gb_guns.controls.aimToggle.description": "Одно нажатие «Использовать» начинает прицеливание, следующее его прекращает. Если выключено, вы целитесь, пока держите «Использовать»."
 }

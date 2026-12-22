@@ -34,7 +34,6 @@ class GunSpecTest {
           "feed": "magazine",
           "ammo": "#c:ammunition",
           "magazines": "test:magazine",
-          "aims": true,
           "water": "jam",
           "failure": "jam",
           "reload_steps": [
@@ -58,7 +57,6 @@ class GunSpecTest {
     assertEquals(new ItemMatch(Identifier.of("c", "ammunition"), true), spec.ammo());
     assertEquals(Optional.of(ItemMatch.item(Identifier.of("test", "magazine"))), spec.magazines());
     assertEquals(Optional.empty(), spec.charge());
-    assertTrue(spec.aims());
     assertEquals(WaterRule.JAM, spec.water());
     assertEquals(FailureKind.JAM, spec.failure());
     assertEquals(
@@ -91,7 +89,6 @@ class GunSpecTest {
     assertFalse(spec.twoHanded());
     assertEquals(FireAction.SEMI, spec.action());
     assertFalse(spec.cycles());
-    assertFalse(spec.aims());
     assertEquals(WaterRule.NONE, spec.water());
     assertEquals(FailureKind.MISFIRE, spec.failure());
     assertEquals(GunSounds.NONE, spec.sounds());
@@ -133,6 +130,22 @@ class GunSpecTest {
         GunSpec.CODEC
             .parse(JsonOps.INSTANCE, GunSpec.CODEC.encodeStart(JsonOps.INSTANCE, spec).getOrThrow())
             .getOrThrow());
+  }
+
+  @Test
+  @DisplayName("a gun file from before aiming moved to use still loads with its old fields")
+  void oldFields() {
+    final GunSpec spec =
+        parse(
+                """
+                {"feed": "muzzle", "ammo": "minecraft:iron_nugget", "aims": true,
+                 "reload_steps": [{"name": "seat", "action": "seat_round"}],
+                 "stats": {"steady_spread": 1.5, "moving_spread": 5}}
+                """)
+            .getOrThrow();
+    assertEquals(1.5, spec.stats().get(GunStat.AIMED_SPREAD));
+    assertEquals(1.5, spec.stats().get(GunStat.HIP_SPREAD));
+    assertEquals(5.0, spec.stats().get(GunStat.MOVING_SPREAD));
   }
 
   @Test

@@ -23,6 +23,13 @@ class HolderSpeedTest {
     assertEquals(change, HolderSpeed.change(factor).orElseThrow(), 1.0E-9);
   }
 
+  @ParameterizedTest(name = "aimed speed {0} at share {1}: {2}")
+  @CsvSource({"0.6, 0, 1", "0.6, 1, 0.6", "0.6, 0.5, 0.8", "1, 1, 1", "0.4, 2, 0.4"})
+  @DisplayName("raising the gun slows the holder evenly to the aimed speed")
+  void aimed(final double aimedSpeed, final double share, final double factor) {
+    assertEquals(factor, HolderSpeed.aimed(aimedSpeed, share), 1.0E-9);
+  }
+
   @Test
   @DisplayName("the speed change has one id, so it replaces itself rather than stacking")
   void oneModifier() {

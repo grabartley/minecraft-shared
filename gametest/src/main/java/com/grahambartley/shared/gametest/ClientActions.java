@@ -45,6 +45,10 @@ public final class ClientActions {
     }
   }
 
+  public static int sequenceToAcknowledge(ServerPlayerEntity player) {
+    return ((ServerPlayNetworkHandlerAccessor) player.networkHandler).getSequenceToAcknowledge();
+  }
+
   public static ServerPlayerEntity respawn(ServerPlayerEntity player) {
     if (player.getHealth() > 0.0F) {
       throw new IllegalArgumentException(

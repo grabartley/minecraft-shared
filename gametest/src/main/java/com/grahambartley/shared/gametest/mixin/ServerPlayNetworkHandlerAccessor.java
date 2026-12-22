@@ -13,4 +13,7 @@ public interface ServerPlayNetworkHandlerAccessor {
 
   @Accessor("requestedTeleportId")
   int getPendingTeleportId();
+
+  @Accessor("sequence")
+  int getSequenceToAcknowledge();
 }
