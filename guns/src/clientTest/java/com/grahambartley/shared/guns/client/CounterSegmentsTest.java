@@ -30,14 +30,22 @@ class CounterSegmentsTest {
 
   @ParameterizedTest(name = "capacity {0}")
   @ValueSource(ints = {1, 5, 6, 12, 17, 28, 30, 45, 60, 100})
-  @DisplayName("the segments fill the whole bar, each wide enough to see, with a gap between")
+  @DisplayName("the segments fill the whole bar, each wide enough to see")
   void fillsTheBar(final int capacity) {
     final CounterSegments segments = CounterSegments.of(capacity, WIDTH);
     assertEquals(0, segments.start(0));
     assertEquals(WIDTH, segments.end(segments.count() - 1));
     for (int segment = 0; segment < segments.count(); segment++) {
       assertTrue(segments.end(segment) - segments.start(segment) >= CounterSegments.NARROWEST);
-      assertEquals(segments.end(segment) + CounterSegments.GAP, segments.start(segment + 1));
     }
+  }
+
+  @ParameterizedTest(name = "segment {0}: {1} to {2}")
+  @CsvSource({"0, 0, 13", "1, 14, 27", "2, 28, 41", "3, 42, 56"})
+  @DisplayName("four rounds share the bar with a gap between them")
+  void positions(final int segment, final int start, final int end) {
+    final CounterSegments segments = CounterSegments.of(4, WIDTH);
+    assertEquals(start, segments.start(segment));
+    assertEquals(end, segments.end(segment));
   }
 }

@@ -23,6 +23,7 @@ public final class GunsClient implements ClientModInitializer {
     InteractKey.register();
     GunActionKeys.register();
     AmmoCounter.register();
+    CountedName.register();
     RefusalLine.register();
     EntityRendererRegistry.register(GunEntities.BULLET, FlyingItemEntityRenderer::new);
     ClientPlayNetworking.registerGlobalReceiver(

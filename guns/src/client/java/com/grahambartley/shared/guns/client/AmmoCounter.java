@@ -71,7 +71,7 @@ final class AmmoCounter {
                     ammo(count.get()),
                     keyReloads(player, hand),
                     HeldGuns.useReaches(player, hand)));
-            track.tick(held(player, hand), count.get().loaded());
+            track.tick(held(player, hand), count.get().loaded(), count.get().carried());
           }
         });
   }
@@ -134,17 +134,18 @@ final class AmmoCounter {
 
   @Nullable
   private static CounterPanel.Prompt prompt(final Shown shown, final KeyBinding use) {
-    if (!shown.count().empty()) {
-      return shown.count().low()
-          ? new CounterPanel.Prompt(null, label("low"), CounterPanel.RED)
-          : null;
-    }
-    if (shown.keyReloads() && ReloadKey.bound()) {
-      return new CounterPanel.Prompt(ReloadKey.binding(), label("reload"), CounterPanel.WHITE);
-    }
-    return shown.heldReloads()
-        ? new CounterPanel.Prompt(use, label("reload_held"), CounterPanel.WHITE)
-        : new CounterPanel.Prompt(null, label("empty"), CounterPanel.RED);
+    return switch (CounterStatus.of(
+        shown.count().empty(),
+        shown.count().low(),
+        shown.keyReloads() && ReloadKey.bound(),
+        shown.heldReloads())) {
+      case READY -> null;
+      case LOW -> new CounterPanel.Prompt(null, label("low"), CounterPanel.RED);
+      case PRESS_RELOAD ->
+          new CounterPanel.Prompt(ReloadKey.binding(), label("reload"), CounterPanel.WHITE);
+      case HOLD_USE -> new CounterPanel.Prompt(use, label("reload_held"), CounterPanel.WHITE);
+      case EMPTY -> new CounterPanel.Prompt(null, label("empty"), CounterPanel.RED);
+    };
   }
 
   private static Text label(final String key) {

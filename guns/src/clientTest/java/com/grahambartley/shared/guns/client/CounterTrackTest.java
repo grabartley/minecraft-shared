@@ -22,27 +22,30 @@ class CounterTrackTest {
   @DisplayName("the number pops when the rounds change, then settles")
   void pops() {
     final CounterTrack track = new CounterTrack();
-    track.tick(PISTOL, 5);
+    track.tick(PISTOL, 5, 0);
     assertEquals(0.0F, track.pop(0.0F));
-    track.tick(PISTOL, 4);
+    track.tick(PISTOL, 4, 0);
     assertEquals(1.0F, track.pop(0.0F));
     for (int tick = 0; tick < CounterTrack.POP_TICKS; tick++) {
-      track.tick(PISTOL, 4);
+      track.tick(PISTOL, 4, 0);
     }
     assertEquals(0.0F, track.pop(0.0F));
   }
 
   @Test
-  @DisplayName("a counter left alone fades back until the rounds change or a reload starts")
+  @DisplayName("a counter left alone fades back until its rounds change or a reload starts")
   void fadesBack() {
     final CounterTrack track = new CounterTrack();
     rest(track, 5);
     assertEquals(CounterTrack.RESTING, track.attention(0.0F));
-    track.tick(PISTOL, 4);
+    track.tick(PISTOL, 4, 0);
+    assertEquals(1.0F, track.attention(0.0F));
+    rest(track, 4);
+    track.tick(PISTOL, 4, 20);
     assertEquals(1.0F, track.attention(0.0F));
     rest(track, 4);
     track.step(PISTOL, 1, 10);
-    track.tick(PISTOL, 4);
+    track.tick(PISTOL, 4, 0);
     assertEquals(1.0F, track.attention(0.0F));
   }
 
@@ -51,7 +54,7 @@ class CounterTrackTest {
   void newGunIsSeen() {
     final CounterTrack track = new CounterTrack();
     rest(track, 5);
-    track.tick(RIFLE, 5);
+    track.tick(RIFLE, 5, 0);
     assertEquals(1.0F, track.attention(0.0F));
   }
 
@@ -59,8 +62,8 @@ class CounterTrackTest {
   @DisplayName("the rounds just fired are known only while the number pops")
   void before() {
     final CounterTrack track = new CounterTrack();
-    track.tick(PISTOL, 5);
-    track.tick(PISTOL, 3);
+    track.tick(PISTOL, 5, 0);
+    track.tick(PISTOL, 3, 0);
     assertEquals(5, track.before());
     rest(track, 3);
     assertEquals(3, track.before());
@@ -68,7 +71,7 @@ class CounterTrackTest {
 
   private static void rest(final CounterTrack track, final int loaded) {
     for (int tick = 0; tick <= CounterTrack.QUIET_TICKS + CounterTrack.FADE_TICKS; tick++) {
-      track.tick(PISTOL, loaded);
+      track.tick(PISTOL, loaded, 0);
     }
   }
 
@@ -76,11 +79,11 @@ class CounterTrackTest {
   @DisplayName("holding another gun with other rounds does not pop")
   void swapDoesNotPop() {
     final CounterTrack track = new CounterTrack();
-    track.tick(PISTOL, 5);
-    track.tick(RIFLE, 30);
+    track.tick(PISTOL, 5, 0);
+    track.tick(RIFLE, 30, 0);
     assertEquals(0.0F, track.pop(0.0F));
-    track.tick(PISTOL, 5);
-    track.tick(SAME_PISTOL_NEXT_SLOT, 9);
+    track.tick(PISTOL, 5, 0);
+    track.tick(SAME_PISTOL_NEXT_SLOT, 9, 0);
     assertEquals(0.0F, track.pop(0.0F));
   }
 
@@ -88,12 +91,12 @@ class CounterTrackTest {
   @DisplayName("the reload bar stays with its gun and ends when another is held")
   void barFollowsTheGun() {
     final CounterTrack track = new CounterTrack();
-    track.tick(PISTOL, 5);
+    track.tick(PISTOL, 5, 0);
     track.step(PISTOL, 1, 10);
-    track.tick(PISTOL, 5);
+    track.tick(PISTOL, 5, 0);
     assertTrue(track.reloading());
     assertEquals(0.1F, track.reloaded(0.0F), 1.0E-6F);
-    track.tick(SAME_PISTOL_NEXT_SLOT, 5);
+    track.tick(SAME_PISTOL_NEXT_SLOT, 5, 0);
     assertFalse(track.reloading());
   }
 
@@ -101,9 +104,9 @@ class CounterTrackTest {
   @DisplayName("a step that arrives before the new gun is seen keeps its bar")
   void earlyStep() {
     final CounterTrack track = new CounterTrack();
-    track.tick(PISTOL, 5);
+    track.tick(PISTOL, 5, 0);
     track.step(RIFLE, 1, 10);
-    track.tick(RIFLE, 30);
+    track.tick(RIFLE, 30, 0);
     assertTrue(track.reloading());
     assertEquals(0.0F, track.pop(0.0F));
   }

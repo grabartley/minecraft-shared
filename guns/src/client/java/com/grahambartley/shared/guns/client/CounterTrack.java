@@ -20,6 +20,7 @@ final class CounterTrack {
   @Nullable private Held held;
   private int loaded = UNSEEN;
   private int before;
+  private int carried;
   private int pop;
   private int quiet;
 
@@ -28,10 +29,11 @@ final class CounterTrack {
     bar.step(stepsLeft, stepTicks);
   }
 
-  void tick(final Held now, final int nowLoaded) {
+  void tick(final Held now, final int nowLoaded, final int nowCarried) {
     bar.tick();
     hold(now);
-    quiet = bar.active() || loaded != nowLoaded ? 0 : quiet + 1;
+    quiet = bar.active() || loaded != nowLoaded || carried != nowCarried ? 0 : quiet + 1;
+    carried = nowCarried;
     if (loaded != UNSEEN && loaded != nowLoaded) {
       before = loaded;
       pop = POP_TICKS;
