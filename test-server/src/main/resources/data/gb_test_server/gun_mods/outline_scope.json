@@ -1,0 +1,7 @@
+{
+  "items": "gb_test_server:outline_scope",
+  "slot": "sight",
+  "effects": {
+    "outline": {}
+  }
+}

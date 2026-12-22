@@ -5,6 +5,7 @@ import com.grahambartley.shared.guns.api.FireAction;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.api.Hands;
+import com.grahambartley.shared.guns.rule.BashRule;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -75,6 +76,9 @@ public record GunSpec(
   public GunSpec {
     steps = List.copyOf(steps);
     modSlots = Map.copyOf(modSlots);
+    if (hands == Hands.TWO && !stats.explicit().containsKey(GunStat.BASH_DAMAGE)) {
+      stats = stats.with(GunStat.BASH_DAMAGE, BashRule.TWO_HANDED_DAMAGE);
+    }
   }
 
   public GunSpec withStats(final GunStats next) {

@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.control;
 
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.effect.LightSwitch;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.mixin.ServerPlayNetworkHandlerAccessor;
 import com.grahambartley.shared.guns.network.InteractPayload;
@@ -32,10 +33,14 @@ public final class Interactions {
     if (payload.block().isPresent() && payload.sequence() >= 0) {
       player.networkHandler.updateSequence(payload.sequence());
     }
-    if (!HeldGuns.inMainHand(player) || player.isSpectator()) {
+    if (player.isSpectator()) {
       return;
     }
     player.updateLastActionTime();
+    if (!HeldGuns.inMainHand(player)) {
+      LightSwitch.toggle(player);
+      return;
+    }
     final ItemStack gun = player.getMainHandStack();
     final ActionResult result = EmptyHand.use(player, () -> use(player, payload));
     if (result.isAccepted()) {
@@ -44,10 +49,17 @@ public final class Interactions {
       }
       return;
     }
-    if (result != ActionResult.PASS) {
-      return;
+    final boolean idle = result == ActionResult.PASS;
+    if ((idle || offLimits(player, payload)) && !LightSwitch.toggle(player) && idle) {
+      GunEvents.IDLE_INTERACT.invoker().interacted(player, gun);
     }
-    GunEvents.IDLE_INTERACT.invoker().interacted(player, gun);
+  }
+
+  private static boolean offLimits(final ServerPlayerEntity player, final InteractPayload payload) {
+    return payload
+        .block()
+        .filter(hit -> !player.getServerWorld().canPlayerModifyAt(player, hit.getBlockPos()))
+        .isPresent();
   }
 
   public static ActionResult useEntity(

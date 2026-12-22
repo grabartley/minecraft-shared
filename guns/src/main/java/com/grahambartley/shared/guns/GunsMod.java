@@ -9,9 +9,12 @@ import com.grahambartley.shared.guns.control.Triggers;
 import com.grahambartley.shared.guns.data.GunDataLoader;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
+import com.grahambartley.shared.guns.effect.GunLights;
+import com.grahambartley.shared.guns.effect.HeldEffects;
 import com.grahambartley.shared.guns.fire.Bursts;
 import com.grahambartley.shared.guns.fire.GunBlocks;
 import com.grahambartley.shared.guns.fire.GunEntities;
+import com.grahambartley.shared.guns.fire.Subduing;
 import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.reload.Charging;
 import com.grahambartley.shared.guns.reload.Cleaning;
@@ -38,6 +41,7 @@ public final class GunsMod implements ModInitializer {
     GunEntities.register();
     GunNetworking.register();
     ControlHints.register();
+    Subduing.register();
     UseItemCallback.EVENT.register(Charging::use);
     GunGuards.register();
     CommandRegistrationCallback.EVENT.register(
@@ -47,6 +51,7 @@ public final class GunsMod implements ModInitializer {
     ServerLifecycleEvents.SERVER_STARTING.register(GunSettingsStore::load);
     ServerLifecycleEvents.END_DATA_PACK_RELOAD.register(
         (server, resources, success) -> GunNetworking.syncAll(server));
+    ServerLifecycleEvents.SERVER_STOPPING.register(server -> GunLights.clear());
     ServerLifecycleEvents.SERVER_STOPPED.register(
         server -> {
           GunDefinitions.overrides(GunOverrides.NONE);
@@ -64,6 +69,8 @@ public final class GunsMod implements ModInitializer {
           Triggers.tick();
           server.getPlayerManager().getPlayerList().forEach(Cleaning::watch);
           server.getPlayerManager().getPlayerList().forEach(ServerStances::follow);
+          server.getPlayerManager().getPlayerList().forEach(HeldEffects::tick);
+          GunLights.settle();
         });
   }
 }

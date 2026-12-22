@@ -95,7 +95,7 @@ public final class Shooting {
     }
     final Vec3d aim = aim(shooter, target);
     final ProjectileEntity shot =
-        discharge(world, shooter, hand, gun, state.chamber(), stats, aim, aimSpread);
+        discharge(world, shooter, muzzle, gun, state.chamber(), resolved.get(), aim, aimSpread);
     Blooms.shot(shooter, stats, Aims.share(shooter));
     final GunState fired =
         Feeds.chamberNext(
@@ -114,7 +114,13 @@ public final class Shooting {
         .invoker()
         .fired(
             new GunEvents.Shot(
-                shooter, hand, gun, state.chamber(), shot, stats.get(GunStat.HEARD_AT)));
+                shooter,
+                hand,
+                gun,
+                state.chamber(),
+                shot,
+                stats.get(GunStat.HEARD_AT),
+                resolved.get().effects().tracer().isPresent()));
     return GunShooting.Outcome.FIRED;
   }
 
@@ -152,18 +158,21 @@ public final class Shooting {
   private static ProjectileEntity discharge(
       final ServerWorld world,
       final LivingEntity shooter,
-      final Hand hand,
+      final Vec3d muzzle,
       final ItemStack gun,
       final ItemStack round,
-      final GunStats stats,
+      final ResolvedGun resolved,
       final Vec3d aim,
       final float aimSpread) {
+    final GunStats stats = resolved.stats();
     final float spread =
         Math.max(aimSpread, Unsteadiness.spread(shooter, stats, Aims.share(shooter)));
     if (stats.integer(GunStat.PELLETS) > 1) {
-      return Volley.fire(world, shooter, gun, round, aim, stats, spread);
+      return Volley.fire(world, shooter, muzzle, gun, round, resolved, aim, spread);
     }
-    final BulletEntity bullet = new BulletEntity(world, shooter, round, gun, Flight.of(stats));
+    final BulletEntity bullet =
+        new BulletEntity(world, shooter, round, gun, Flight.of(stats, resolved.effects()));
+    bullet.leaves(muzzle);
     bullet.setVelocity(aim.x, aim.y, aim.z, (float) stats.get(GunStat.SPEED), spread);
     world.spawnEntity(bullet);
     return bullet;

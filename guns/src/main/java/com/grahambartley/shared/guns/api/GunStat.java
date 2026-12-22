@@ -71,7 +71,8 @@ public enum GunStat {
   ARMOUR_SHARE("armour_share", 1.0, 0.0, 1.0),
   PIERCES_SHIELDS("pierces_shields", 0.0, 0.0, 1.0),
   LIMB_CHANCE("limb_chance", 1.0, 0.0, 10.0),
-  HEAD_DAMAGE("head_damage", 1.0, 1.0, 10.0);
+  HEAD_DAMAGE("head_damage", 1.0, 1.0, 10.0),
+  BASH_DAMAGE("bash_damage", 3.0, 0.0, 1000.0);
 
   private static final Map<String, GunStat> BY_NAME =
       Arrays.stream(values()).collect(Collectors.toMap(GunStat::key, Function.identity()));

@@ -8,6 +8,7 @@ import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.TestItems;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.data.GunData;
+import com.grahambartley.shared.guns.data.GunEffects;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.ModSpec;
 import com.grahambartley.shared.guns.data.StatChange;
@@ -44,7 +45,8 @@ class GunModsTest {
         TestItems.match(TestItems.SUPPRESSOR),
         MUZZLE,
         StatChanges.of(GunStat.HEARD_AT, StatChange.set(8)),
-        worn);
+        worn,
+        GunEffects.NONE);
   }
 
   private static GunData data(final GunSpec spec, final ModSpec mod) {

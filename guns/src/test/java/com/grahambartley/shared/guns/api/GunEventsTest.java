@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -52,6 +54,12 @@ class GunEventsTest {
                     + mod.getItem()
                     + " "
                     + reason.getString()));
+    GunEvents.SUBDUED.register((target, source) -> heard("first subdued"));
+    GunEvents.SUBDUED.register((target, source) -> heard("second subdued"));
+    GunEvents.BEAM.register(beam -> heard("first beam " + beam.to()));
+    GunEvents.BEAM.register(beam -> heard("second beam " + beam.to()));
+    GunEvents.LIGHT.register(light -> heard("first light " + light.block()));
+    GunEvents.LIGHT.register(light -> heard("second light " + light.block()));
     GunEvents.WORN_SUPPLIES.register(
         player -> listening ? List.of(new ItemStack(Items.BUNDLE)) : List.of());
     GunEvents.WORN_SUPPLIES.register(
@@ -96,6 +104,50 @@ class GunEventsTest {
         .fired(
             new GunEvents.Shot(null, Hand.MAIN_HAND, ItemStack.EMPTY, ItemStack.EMPTY, null, 48));
     assertEquals(List.of("first fired 48.0", "second fired 48.0"), HEARD);
+  }
+
+  @Test
+  @DisplayName("a shot made without saying so is no tracer")
+  void plainShot() {
+    assertFalse(
+        new GunEvents.Shot(null, Hand.MAIN_HAND, ItemStack.EMPTY, ItemStack.EMPTY, null, 48)
+            .tracer());
+  }
+
+  @Test
+  @DisplayName("every subdued listener hears it in the order they registered")
+  void subdued() {
+    GunEvents.SUBDUED.invoker().subdued(null, null);
+    assertEquals(List.of("first subdued", "second subdued"), HEARD);
+  }
+
+  @Test
+  @DisplayName("every beam listener hears where a laser lands in the order they registered")
+  void beam() {
+    GunEvents.BEAM
+        .invoker()
+        .shone(
+            new GunEvents.Beam(
+                null,
+                Hand.MAIN_HAND,
+                ItemStack.EMPTY,
+                Vec3d.ZERO,
+                new Vec3d(1, 2, 3),
+                null,
+                List.of()));
+    assertEquals(List.of("first beam (1.0, 2.0, 3.0)", "second beam (1.0, 2.0, 3.0)"), HEARD);
+  }
+
+  @Test
+  @DisplayName("every light listener hears the block a light falls on in the order they registered")
+  void light() {
+    final BlockPos block = new BlockPos(1, 2, 3);
+    GunEvents.LIGHT
+        .invoker()
+        .lit(
+            new GunEvents.Light(
+                null, Hand.MAIN_HAND, ItemStack.EMPTY, Vec3d.ZERO, Vec3d.ZERO, block, List.of()));
+    assertEquals(List.of("first light " + block, "second light " + block), HEARD);
   }
 
   @Test

@@ -1,5 +1,6 @@
 {
   "block.gb_guns.muzzle_flash": "Дульная вспышка",
+  "block.gb_guns.gun_light": "Свет фонаря оружия",
   "entity.gb_guns.bullet": "Пуля",
   "item.gb_guns.rounds": "Патроны: %s / %s",
   "item.gb_guns.ammo": "В патроннике: %s",
@@ -15,6 +16,7 @@
   "commands.gb_guns.set": "%s %s: установлено %s",
   "commands.gb_guns.reset": "%s %s: сброшено до %s",
   "commands.gb_guns.reset_gun": "Все настройки %s сброшены",
+  "subtitles.gb_guns.light_switch": "Щёлкает фонарь оружия",
   "key.categories.gb_guns": "Оружие",
   "key.gb_guns.reload": "Перезарядка",
   "key.gb_guns.interact": "Взаимодействие",

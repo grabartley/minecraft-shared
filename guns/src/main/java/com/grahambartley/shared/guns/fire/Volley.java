@@ -2,10 +2,14 @@ package com.grahambartley.shared.guns.fire;
 
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.rule.HitZone;
+import com.grahambartley.shared.guns.rule.Muzzle;
 import com.grahambartley.shared.guns.rule.PelletCone;
 import com.grahambartley.shared.guns.rule.Shove;
 import com.grahambartley.shared.guns.rule.VolleyHits;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.entity.Entity;
@@ -33,13 +37,16 @@ public final class Volley {
   public static BulletEntity fire(
       final ServerWorld world,
       final LivingEntity shooter,
+      final Vec3d muzzle,
       final ItemStack gun,
       final ItemStack round,
+      final ResolvedGun resolved,
       final Vec3d aim,
-      final GunStats stats,
       final float spread) {
     final Vec3d eye = shooter.getEyePos();
-    final Flight flight = Flight.of(stats);
+    final GunStats stats = resolved.stats();
+    final Flight flight = Flight.of(stats, resolved.effects());
+    final List<Vec3d> ends = new ArrayList<>();
     final VolleyHits<Entity> hits = new VolleyHits<>();
     for (int pellet = 0; pellet < stats.integer(GunStat.PELLETS); pellet++) {
       final Vec3d heading =
@@ -48,8 +55,15 @@ public final class Volley {
               PelletCone.halfAngle(stats.get(GunStat.CONE), spread),
               shooter.getRandom().nextDouble(),
               shooter.getRandom().nextDouble());
-      fly(world, shooter, eye, heading, flight, hits);
+      ends.add(fly(world, shooter, eye, heading, flight, hits));
     }
+    resolved
+        .effects()
+        .tracer()
+        .ifPresent(
+            tracer ->
+                GunNetworking.tracer(
+                    world, Muzzle.towards(eye, muzzle, nearest(eye, ends)), ends, tracer));
     final double speed = stats.get(GunStat.SPEED);
     BulletEntity first = null;
     for (final VolleyHits.Struck<Entity> struck : hits.struck()) {
@@ -71,7 +85,11 @@ public final class Volley {
     return first;
   }
 
-  private static void fly(
+  static Vec3d nearest(final Vec3d eye, final List<Vec3d> ends) {
+    return ends.stream().min(Comparator.comparingDouble(eye::squaredDistanceTo)).orElse(eye);
+  }
+
+  private static Vec3d fly(
       final ServerWorld world,
       final LivingEntity shooter,
       final Vec3d eye,
@@ -105,11 +123,12 @@ public final class Volley {
           struck,
           flight.throughBlocks(flight.onPart(flight.blow(reach), head), passed.size()),
           entity.getPos());
-      return;
+      return entity.getPos();
     }
     if (block.getType() != HitResult.Type.MISS) {
       BlockChips.chip(world, block.getBlockPos(), block.getPos(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
     }
+    return Rays.stop(block, end);
   }
 
   private static void knock(final LivingEntity target, final Vec3d heading, final double blocks) {

@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.mixin;
 
+import com.grahambartley.shared.guns.effect.HeldEffects;
 import com.grahambartley.shared.guns.item.Carried;
 import com.grahambartley.shared.guns.reload.Reloading;
 import net.minecraft.entity.Entity;
@@ -19,6 +20,7 @@ abstract class MobEntityMixin {
     final MobEntity mob = (MobEntity) (Object) this;
     if (!mob.getWorld().isClient()) {
       Carried.tickHands(mob);
+      HeldEffects.tick(mob);
     }
   }
 

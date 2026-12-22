@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.guns.api.GunStat;
@@ -19,7 +20,8 @@ class AmmoSpecTest {
     assertEquals(
         new AmmoSpec(
             new ItemMatch(Identifier.of("c", "ammunition/silver"), true),
-            StatChanges.of(GunStat.DAMAGE, StatChange.multiply(1.5))),
+            StatChanges.of(GunStat.DAMAGE, StatChange.multiply(1.5)),
+            GunEffects.NONE),
         AmmoSpec.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow());
   }
 
@@ -32,5 +34,17 @@ class AmmoSpecTest {
             .parse(JsonOps.INSTANCE, JsonParser.parseString("{\"items\": \"minecraft:arrow\"}"))
             .getOrThrow()
             .changes());
+  }
+
+  @Test
+  @DisplayName("an ammo file can give its round effects")
+  void effects() {
+    final String json = "{\"items\": \"minecraft:arrow\", \"effects\": {\"non_lethal\": true}}";
+    assertTrue(
+        AmmoSpec.CODEC
+            .parse(JsonOps.INSTANCE, JsonParser.parseString(json))
+            .getOrThrow()
+            .effects()
+            .nonLethal());
   }
 }

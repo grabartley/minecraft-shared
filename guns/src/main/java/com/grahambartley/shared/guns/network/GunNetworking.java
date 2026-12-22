@@ -6,20 +6,27 @@ import com.grahambartley.shared.guns.control.Inspections;
 import com.grahambartley.shared.guns.control.Interactions;
 import com.grahambartley.shared.guns.control.Triggers;
 import com.grahambartley.shared.guns.data.GunDefinitions;
+import com.grahambartley.shared.guns.data.GunEffects;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.reload.Reloading;
 import com.grahambartley.shared.guns.rule.RecoilKick;
+import com.grahambartley.shared.guns.rule.Segment;
 import java.util.Arrays;
+import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
 
 public final class GunNetworking {
+
+  static final double TRACER_SEEN_FROM = 128.0;
 
   private GunNetworking() {}
 
@@ -27,6 +34,7 @@ public final class GunNetworking {
     PayloadTypeRegistry.playS2C().register(GunDataPayload.ID, GunDataPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(RecoilPayload.ID, RecoilPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(ReloadStepPayload.ID, ReloadStepPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(TracerPayload.ID, TracerPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(ReloadPayload.ID, ReloadPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(AimPayload.ID, AimPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(SteadyPayload.ID, SteadyPayload.CODEC);
@@ -63,6 +71,24 @@ public final class GunNetworking {
       final double bloom) {
     if (ServerPlayNetworking.canSend(player, RecoilPayload.ID)) {
       ServerPlayNetworking.send(player, new RecoilPayload(kick, settleTicks, bloom));
+    }
+  }
+
+  public static void tracer(
+      final ServerWorld world,
+      final Vec3d from,
+      final List<Vec3d> ends,
+      final GunEffects.Tracer tracer) {
+    final TracerPayload payload = new TracerPayload(from, ends, tracer.ticks(), tracer.color());
+    for (final ServerPlayerEntity player : world.getPlayers()) {
+      if (ends.stream()
+              .anyMatch(
+                  end ->
+                      Segment.nearest(player.getEyePos(), from, end)
+                          .isInRange(player.getEyePos(), TRACER_SEEN_FROM))
+          && ServerPlayNetworking.canSend(player, TracerPayload.ID)) {
+        ServerPlayNetworking.send(player, payload);
+      }
     }
   }
 

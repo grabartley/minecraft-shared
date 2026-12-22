@@ -1,5 +1,6 @@
 {
   "block.gb_guns.muzzle_flash": "Fogonazo",
+  "block.gb_guns.gun_light": "Luz de arma",
   "entity.gb_guns.bullet": "Bala",
   "item.gb_guns.rounds": "Balas: %s / %s",
   "item.gb_guns.ammo": "En la recámara: %s",
@@ -15,6 +16,7 @@
   "commands.gb_guns.set": "%s %s establecido en %s",
   "commands.gb_guns.reset": "%s %s restablecido a %s",
   "commands.gb_guns.reset_gun": "Se restablecieron todos los ajustes de %s",
+  "subtitles.gb_guns.light_switch": "Clic de la luz del arma",
   "key.categories.gb_guns": "Armas",
   "key.gb_guns.reload": "Recargar",
   "key.gb_guns.interact": "Interactuar",

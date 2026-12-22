@@ -42,8 +42,8 @@ class GunKeysTest {
   }
 
   @Test
-  @DisplayName("the interact key applies only while the gun is in the main hand")
-  void interactNeedsMainHand() {
+  @DisplayName("the action keys apply only while the gun is in the main hand")
+  void actionsNeedMainHand() {
     assertTrue(
         GunKeys.GUN_IN_MAIN_HAND.holds(holding(new ItemStack(TestItems.PISTOL), ItemStack.EMPTY)));
     assertFalse(

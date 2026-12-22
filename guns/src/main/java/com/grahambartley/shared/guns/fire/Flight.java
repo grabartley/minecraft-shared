@@ -2,6 +2,7 @@ package com.grahambartley.shared.guns.fire;
 
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.guns.data.GunEffects;
 import com.grahambartley.shared.guns.rule.Falloff;
 import com.grahambartley.shared.guns.rule.Penetration;
 import com.mojang.serialization.Codec;
@@ -20,9 +21,10 @@ public record Flight(
     double headDamage,
     boolean piercesShields,
     int penetration,
-    double penetrationLoss) {
+    double penetrationLoss,
+    GunEffects effects) {
 
-  public static final Flight NONE = of(GunStats.DEFAULTS);
+  public static final Flight NONE = of(GunStats.DEFAULTS, GunEffects.NONE);
 
   public static final Codec<Flight> CODEC =
       RecordCodecBuilder.create(
@@ -50,10 +52,13 @@ public record Flight(
                       Codec.DOUBLE
                           .optionalFieldOf(
                               "penetration_loss", GunStat.PENETRATION_LOSS.defaultValue())
-                          .forGetter(Flight::penetrationLoss))
+                          .forGetter(Flight::penetrationLoss),
+                      GunEffects.CODEC
+                          .optionalFieldOf("effects", GunEffects.NONE)
+                          .forGetter(Flight::effects))
                   .apply(instance, Flight::new));
 
-  public static Flight of(final GunStats stats) {
+  public static Flight of(final GunStats stats, final GunEffects effects) {
     return new Flight(
         stats.get(GunStat.DAMAGE),
         stats.get(GunStat.TRUE_RANGE),
@@ -67,7 +72,8 @@ public record Flight(
         stats.get(GunStat.HEAD_DAMAGE),
         stats.flag(GunStat.PIERCES_SHIELDS),
         stats.integer(GunStat.PENETRATION),
-        stats.get(GunStat.PENETRATION_LOSS));
+        stats.get(GunStat.PENETRATION_LOSS),
+        effects);
   }
 
   public double blow(final double travelled) {

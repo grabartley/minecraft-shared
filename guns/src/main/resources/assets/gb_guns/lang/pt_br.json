@@ -1,5 +1,6 @@
 {
   "block.gb_guns.muzzle_flash": "Clarão do disparo",
+  "block.gb_guns.gun_light": "Luz da arma",
   "entity.gb_guns.bullet": "Bala",
   "item.gb_guns.rounds": "Munição: %s / %s",
   "item.gb_guns.ammo": "Na câmara: %s",
@@ -15,6 +16,7 @@
   "commands.gb_guns.set": "%s %s definido como %s",
   "commands.gb_guns.reset": "%s %s redefinido para %s",
   "commands.gb_guns.reset_gun": "Todas as configurações de %s foram redefinidas",
+  "subtitles.gb_guns.light_switch": "Luz da arma clica",
   "key.categories.gb_guns": "Armas",
   "key.gb_guns.reload": "Recarregar",
   "key.gb_guns.interact": "Interagir",

@@ -91,6 +91,9 @@ public final class GunInput {
 
   static void interact(final MinecraftClient client) {
     if (!controls(client)) {
+      if (InteractKey.offHandLight()) {
+        send(InteractPayload.NOTHING);
+      }
       return;
     }
     final ClientPlayerEntity player = client.player;
@@ -114,6 +117,7 @@ public final class GunInput {
   private static ActionResult interactBlock(
       final MinecraftClient client, final BlockHitResult block) {
     if (!client.world.getWorldBorder().contains(block.getBlockPos())) {
+      send(InteractPayload.block(block, InteractPayload.NOT_PREDICTED));
       return ActionResult.FAIL;
     }
     try (PendingUpdateManager prediction =

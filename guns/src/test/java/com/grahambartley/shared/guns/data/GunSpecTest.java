@@ -187,4 +187,24 @@ class GunSpecTest {
     assertEquals(spec.steps(), changed.steps());
     assertEquals(spec.charge(), changed.charge());
   }
+
+  @ParameterizedTest(name = "{0} hands, stats {1}: {2}")
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "one | {\"capacity\": 12} | 3",
+        "two | {\"capacity\": 12} | 4",
+        "one | {\"capacity\": 12, \"bash_damage\": 7} | 7",
+        "two | {\"capacity\": 12, \"bash_damage\": 3} | 3"
+      })
+  @DisplayName("a two-handed gun bashes for 4 and any other for 3, unless its file says otherwise")
+  void bashDamage(final String hands, final String stats, final double damage) {
+    final String json =
+        """
+        {"hands": "%s", "action": "semi", "feed": "magazine", "ammo": "minecraft:arrow",
+         "reload_steps": [{"name": "insert", "action": "swap_magazine"}], "stats": %s}
+        """
+            .formatted(hands, stats);
+    assertEquals(damage, parse(json).getOrThrow().stats().get(GunStat.BASH_DAMAGE));
+  }
 }

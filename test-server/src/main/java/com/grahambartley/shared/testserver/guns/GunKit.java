@@ -13,6 +13,7 @@ import com.grahambartley.shared.guns.fire.BulletEntity;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.fire.Unsteadiness;
+import com.grahambartley.shared.guns.item.GunMods;
 import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
@@ -81,6 +82,11 @@ final class GunKit {
         GunState.EMPTY
             .withChamber(rounds(1))
             .withFeed(inFeed == 0 ? List.of() : List.of(rounds(inFeed))));
+  }
+
+  static ItemStack fitted(final ItemStack gun, final Item mod) {
+    GunMods.fit(gun, new ItemStack(mod), GunDefinitions.server()).orElseThrow();
+    return gun;
   }
 
   static ItemStack box(final ItemStack... held) {

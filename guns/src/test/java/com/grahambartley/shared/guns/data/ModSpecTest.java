@@ -24,8 +24,23 @@ class ModSpecTest {
             ItemMatch.item(Identifier.of("test", "suppressor")),
             "muzzle",
             StatChanges.of(GunStat.HEARD_AT, StatChange.multiply(0.25)),
-            Optional.of(Identifier.of("test", "worn"))),
+            Optional.of(Identifier.of("test", "worn")),
+            GunEffects.NONE),
         ModSpec.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow());
+  }
+
+  @Test
+  @DisplayName("a mod file can give the gun effects")
+  void effects() {
+    final String json =
+        "{\"items\": \"test:optic\", \"slot\": \"sight\", \"effects\": {\"outline\": {\"range\": 20}}}";
+    assertEquals(
+        Optional.of(new GunEffects.Outline(20.0)),
+        ModSpec.CODEC
+            .parse(JsonOps.INSTANCE, JsonParser.parseString(json))
+            .getOrThrow()
+            .effects()
+            .outline());
   }
 
   @Test

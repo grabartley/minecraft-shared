@@ -1,11 +1,14 @@
 package com.grahambartley.shared.guns.client.mixin;
 
 import com.grahambartley.shared.guns.client.GunInput;
+import com.grahambartley.shared.guns.client.OutlineOptic;
 import com.grahambartley.shared.guns.item.SwapMovement;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.item.HeldItemRenderer;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.Hand;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -49,6 +52,11 @@ abstract class MinecraftClientMixin {
     if (GunInput.controls((MinecraftClient) (Object) this)) {
       info.setReturnValue(false);
     }
+  }
+
+  @ModifyReturnValue(method = "hasOutline", at = @At("RETURN"))
+  private boolean gbGuns$outlineCreatures(final boolean outlined, final Entity entity) {
+    return outlined || OutlineOptic.shows(player, entity);
   }
 
   @ModifyVariable(method = "handleBlockBreaking", at = @At("HEAD"), argsOnly = true)

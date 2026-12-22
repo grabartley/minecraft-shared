@@ -4,12 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.grahambartley.shared.controls.impl.AnyOf;
 import com.grahambartley.shared.controls.impl.FakeSituation;
 import com.grahambartley.shared.controls.impl.HoldingInMainHand;
 import com.grahambartley.shared.controls.impl.HoldingItem;
 import com.grahambartley.shared.controls.impl.HoldingTag;
 import com.grahambartley.shared.controls.impl.InWorld;
 import com.grahambartley.shared.controls.impl.ScreenOpen;
+import java.util.Set;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.item.Item;
 import net.minecraft.item.SwordItem;
@@ -28,6 +30,10 @@ class ConditionsTest {
     assertEquals(new HoldingItem(SwordItem.class), Conditions.holdingItem(SwordItem.class));
     assertEquals(
         new HoldingInMainHand(SwordItem.class), Conditions.holdingInMainHand(SwordItem.class));
+    assertEquals(
+        new AnyOf(Set.of(InWorld.INSTANCE, new HoldingItem(SwordItem.class))),
+        Conditions.anyOf(
+            Conditions.inWorld(), Conditions.holdingItem(SwordItem.class), Conditions.inWorld()));
   }
 
   @Test

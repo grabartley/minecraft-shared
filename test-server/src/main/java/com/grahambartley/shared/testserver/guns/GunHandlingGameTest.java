@@ -307,6 +307,14 @@ public final class GunHandlingGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
+      batchId = "GunHandlingGameTest.aBayonetRaisesTheBashToSix",
+      tickLimit = START + 5)
+  public void aBayonetRaisesTheBashToSix(final TestContext context) {
+    checkBash(context, GunKit.fitted(pistol(), GunFixtures.BAYONET), 6.0F);
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
       batchId = "GunHandlingGameTest.aBashKnocksTheTargetBackOnceLikeAPunch",
       tickLimit = START + 5)
   public void aBashKnocksTheTargetBackOnceLikeAPunch(final TestContext context) {
