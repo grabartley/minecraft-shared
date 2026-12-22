@@ -6,8 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 class BreathTest {
 
@@ -52,21 +50,48 @@ class BreathTest {
   }
 
   @Test
-  @DisplayName("letting go early starts a shorter recovery, so tapping cannot hold it forever")
+  @DisplayName("letting go early still needs the full recovery before the next hold")
   void earlyRelease() {
     final Breath breath = new Breath();
-    held(breath, true, 50);
+    held(breath, true, 10);
     held(breath, false, 1);
-    assertEquals(30, breath.recovering());
-    assertEquals(0, held(breath, true, 29));
+    assertEquals(RECOVERY, breath.recovering());
+    assertEquals(0, held(breath, true, RECOVERY - 1));
     assertTrue(breath.tick(true, BREATH, RECOVERY));
   }
 
-  @ParameterizedTest(name = "held {0}: {1} ticks")
-  @CsvSource({"1, 1", "50, 30", "99, 60", "100, 60", "200, 60"})
-  @DisplayName("recovery grows with how long the breath was held")
-  void recovery(final int held, final int recovery) {
-    assertEquals(recovery, Breath.recovery(held, BREATH, RECOVERY));
+  @Test
+  @DisplayName("leaving the scope mid hold starts the same recovery as letting go")
+  void leavingTheScope() {
+    final Breath breath = new Breath();
+    held(breath, true, 99);
+    breath.rest();
+    assertFalse(breath.holding());
+    assertEquals(RECOVERY, breath.recovering());
+    assertEquals(0, held(breath, true, RECOVERY - 1));
+  }
+
+  @Test
+  @DisplayName("out of the scope the recovery keeps counting down with the gun's own time")
+  void restsOutOfTheScope() {
+    final Breath breath = new Breath();
+    held(breath, true, 50);
+    for (int tick = 0; tick < RECOVERY; tick++) {
+      breath.rest();
+    }
+    assertEquals(1, breath.recovering());
+    breath.rest();
+    assertEquals(0, breath.recovering());
+    assertTrue(breath.tick(true, BREATH, RECOVERY));
+  }
+
+  @Test
+  @DisplayName("resting with no breath held starts no recovery")
+  void releaseWithoutHold() {
+    final Breath breath = new Breath();
+    breath.rest();
+    assertEquals(0, breath.recovering());
+    assertTrue(breath.tick(true, BREATH, RECOVERY));
   }
 
   @Test

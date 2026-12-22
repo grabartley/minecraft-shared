@@ -4,6 +4,7 @@ import com.grahambartley.shared.gametest.ClientActions;
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.control.Bashes;
 import com.grahambartley.shared.guns.control.Inspections;
 import com.grahambartley.shared.guns.control.Triggers;
@@ -27,14 +28,17 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public final class GunHandlingGameTest implements FabricGameTest {
 
@@ -46,6 +50,7 @@ public final class GunHandlingGameTest implements FabricGameTest {
   static final int DRAW_TICKS = 10;
   static final int SPRINT_TO_FIRE_TICKS = 4;
   static final double HALF_LOSS = 0.5;
+  static final double VANILLA_KNOCKBACK = 0.4F;
 
   private static final Map<UUID, List<String>> CUES = new ConcurrentHashMap<>();
 
@@ -301,6 +306,35 @@ public final class GunHandlingGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
+      batchId = "GunHandlingGameTest.aBashKnocksTheTargetBackOnceLikeAPunch",
+      tickLimit = START + 5)
+  public void aBashKnocksTheTargetBackOnceLikeAPunch(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = TestPlayers.join(context, FEET);
+    context.runAtTick(
+        START,
+        () -> {
+          final PigEntity pig = context.spawnEntity(EntityType.PIG, CLOSE);
+          pig.setAiDisabled(true);
+          pig.setVelocity(Vec3d.ZERO);
+          player.setStackInHand(Hand.MAIN_HAND, pistol());
+          player.lookAt(
+              EntityAnchorArgumentType.EntityAnchor.EYES, pig.getBoundingBox().getCenter());
+          context.assertTrue(Bashes.bash(player), "the bash goes off");
+          final Vec3d push = pig.getVelocity();
+          final Vec3d away = pig.getPos().subtract(player.getPos()).multiply(1.0, 0.0, 1.0);
+          context.assertTrue(
+              push.horizontalLength() > 0.0 && push.x * away.x + push.z * away.z > 0.0,
+              "the pig is pushed away from the player: " + push);
+          context.assertTrue(
+              Math.abs(push.horizontalLength() - VANILLA_KNOCKBACK) < 1.0E-6,
+              "the push is the one knockback any hit gives: " + push.horizontalLength());
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
       batchId = "GunHandlingGameTest.inspectingCuesOnlyWithAGunInTheMainHand",
       tickLimit = START + 5)
   public void inspectingCuesOnlyWithAGunInTheMainHand(final TestContext context) {
@@ -447,6 +481,45 @@ public final class GunHandlingGameTest implements FabricGameTest {
         () -> {
           context.assertEquals(
               fireHeld(context, player), Gunfire.Outcome.FIRED, "a shot once the gun is up");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.LANE,
+      batchId = "GunHandlingGameTest.aGunAimsOnlyAfterItsSprintToFireTime",
+      tickLimit = START + SPRINT_TO_FIRE_TICKS + 10)
+  public void aGunAimsOnlyAfterItsSprintToFireTime(final TestContext context) {
+    GunKit.isolate(
+        GunKit.override(
+            GunOverrides.NONE,
+            GunFixtures.SERVICE_PISTOL,
+            GunStat.SPRINT_TO_FIRE_TICKS,
+            SPRINT_TO_FIRE_TICKS));
+    final ServerPlayerEntity player = TestPlayers.join(context, SHOOTER);
+    final int sprintEnds = START + 3;
+    context.runAtTick(1, () -> player.setStackInHand(Hand.MAIN_HAND, pistol()));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setSprinting(true);
+          Aims.want(player, true);
+        });
+    context.runAtTick(
+        sprintEnds,
+        () -> {
+          context.assertEquals(Aims.share(player), 0.0, "the aim while sprinting");
+          context.assertTrue(player.isSprinting(), "a lowered aim does not stop the sprint");
+          player.setSprinting(false);
+        });
+    context.runAtTick(
+        sprintEnds + SPRINT_TO_FIRE_TICKS,
+        () -> context.assertEquals(Aims.share(player), 0.0, "the aim before the gun is back up"));
+    context.runAtTick(
+        sprintEnds + SPRINT_TO_FIRE_TICKS + 1,
+        () -> {
+          final double share = Aims.share(player);
+          context.assertTrue(share > 0.0, "the aim rises once the gun is up: " + share);
           TestPlayers.finish(context, player);
         });
   }

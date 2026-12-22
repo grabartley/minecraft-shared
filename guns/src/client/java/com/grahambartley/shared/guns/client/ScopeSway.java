@@ -27,7 +27,7 @@ public final class ScopeSway {
         GunInput.controls(client) ? HeldGuns.main(player) : Optional.empty();
     final double share = ClientAim.share();
     if (gun.isEmpty() || share <= 0.0 || !Sway.scoped(gun.get().stats().get(GunStat.ZOOM))) {
-      BREATH.tick(false, 0, 0);
+      BREATH.rest();
       return;
     }
     final GunStats stats = gun.get().stats();

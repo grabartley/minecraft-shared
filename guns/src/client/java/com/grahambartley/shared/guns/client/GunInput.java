@@ -4,9 +4,8 @@ import com.grahambartley.shared.guns.client.mixin.ClientPlayerInteractionManager
 import com.grahambartley.shared.guns.client.mixin.ClientWorldAccessor;
 import com.grahambartley.shared.guns.client.mixin.MinecraftClientAccessor;
 import com.grahambartley.shared.guns.control.EmptyHand;
+import com.grahambartley.shared.guns.control.GunReadiness;
 import com.grahambartley.shared.guns.control.Interactions;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.fire.Ticks;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.network.InteractPayload;
 import com.grahambartley.shared.guns.network.TriggerPayload;
@@ -26,7 +25,7 @@ public final class GunInput {
   static final int USE_COOLDOWN = 4;
 
   private static boolean pulled;
-  private static long holdSprintUntil = Ticks.NEVER;
+  private static boolean waiting;
 
   private GunInput() {}
 
@@ -43,7 +42,7 @@ public final class GunInput {
       return;
     }
     while (client.options.attackKey.wasPressed()) {
-      holdSprint(client);
+      waiting = true;
       trigger(true);
     }
     if (!client.player.isUsingItem()) {
@@ -65,26 +64,30 @@ public final class GunInput {
     if (pulled && (!controls(client) || !client.options.attackKey.isPressed())) {
       trigger(false);
     }
+    if (waiting && (!controls(client) || ready(client))) {
+      waiting = false;
+    }
   }
 
   static void reset() {
     pulled = false;
-    holdSprintUntil = Ticks.NEVER;
+    waiting = false;
   }
 
   static boolean holdsSprint(final MinecraftClient client) {
-    return pulled || client.world != null && client.world.getTime() < holdSprintUntil;
+    final boolean controls = controls(client);
+    return holdsSprint(controls, pulled, waiting, controls && ready(client));
   }
 
-  private static void holdSprint(final MinecraftClient client) {
-    HeldGuns.main(client.player)
-        .ifPresent(
-            gun ->
-                holdSprintUntil =
-                    client.world.getTime()
-                        + gun.stats().integer(GunStat.SPRINT_TO_FIRE_TICKS)
-                        + gun.stats().integer(GunStat.DRAW_TICKS)
-                        + 1);
+  static boolean holdsSprint(
+      final boolean controls, final boolean pulled, final boolean waiting, final boolean ready) {
+    return controls && (pulled || waiting && !ready);
+  }
+
+  private static boolean ready(final MinecraftClient client) {
+    return HeldGuns.main(client.player)
+        .map(gun -> GunReadiness.ready(client.player, Hand.MAIN_HAND, gun.stats()))
+        .orElse(true);
   }
 
   static void interact(final MinecraftClient client) {

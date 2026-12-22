@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.util.Hand;
 
 public final class GunReadiness {
@@ -21,8 +22,8 @@ public final class GunReadiness {
 
   private static synchronized Handling watched(final PlayerEntity player) {
     final int slot = player.getInventory().selectedSlot;
-    final Object main = player.getMainHandStack().getItem();
-    final Object off = player.getOffHandStack().getItem();
+    final Item main = player.getMainHandStack().getItem();
+    final Item off = player.getOffHandStack().getItem();
     final boolean sprinting = player.isSprinting();
     final long now = player.getWorld().getTime();
     final Handling seen = SEEN.get(player);

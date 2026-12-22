@@ -37,10 +37,6 @@ public final class RecoilSettle {
   private final Axis pitch = new Axis();
   private final Axis yaw = new Axis();
 
-  public void kick(final float degrees, final int settleTicks) {
-    kick(new RecoilKick(degrees, 0.0F), settleTicks);
-  }
-
   public void kick(final RecoilKick kick, final int settleTicks) {
     pitch.kick(-kick.up(), settleTicks);
     yaw.kick(kick.side(), settleTicks);

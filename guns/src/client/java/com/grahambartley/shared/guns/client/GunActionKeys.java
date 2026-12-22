@@ -29,9 +29,6 @@ public final class GunActionKeys {
   }
 
   static void tick(final MinecraftClient client) {
-    if (inspect == null) {
-      return;
-    }
     send(client, inspect, GunActionPayload.Action.INSPECT);
     send(client, bash, GunActionPayload.Action.BASH);
   }

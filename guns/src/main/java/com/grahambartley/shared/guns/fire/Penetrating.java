@@ -6,9 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.block.BlockState;
-import net.minecraft.particle.BlockStateParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -58,25 +55,6 @@ public final class Penetrating {
             },
             raycast -> missed(start, end));
     return new Cast(hit, List.copyOf(passes));
-  }
-
-  public static void chip(
-      final ServerWorld world,
-      final BlockPos pos,
-      final Vec3d at,
-      final int count,
-      final double spread,
-      final double speed) {
-    world.spawnParticles(
-        new BlockStateParticleEffect(ParticleTypes.BLOCK, world.getBlockState(pos)),
-        at.x,
-        at.y,
-        at.z,
-        count,
-        spread,
-        spread,
-        spread,
-        speed);
   }
 
   private static BlockHitResult missed(final Vec3d start, final Vec3d end) {

@@ -28,7 +28,7 @@ abstract class PersistentProjectileEntityMixin {
   private BlockHitResult gbGuns$passThrough(
       final World world, final RaycastContext context, final Operation<BlockHitResult> original) {
     if ((Object) this instanceof BulletEntity bullet) {
-      return bullet.raycast(context);
+      return bullet.castThrough(context);
     }
     return original.call(world, context);
   }

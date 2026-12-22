@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
+import com.grahambartley.shared.guns.TestItems;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
+import net.minecraft.item.Item;
 import net.minecraft.util.Hand;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,9 +16,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class HandlingTest {
 
-  private static final Object RIFLE = new Object();
-  private static final Object PISTOL = new Object();
-  private static final Object TORCH = new Object();
+  private static final Item RIFLE = TestItems.PISTOL;
+  private static final Item PISTOL = TestItems.SUPPRESSOR;
+  private static final Item TORCH = TestItems.WORN_SUPPRESSOR;
   private static final GunStats STATS =
       GunStats.DEFAULTS.with(GunStat.DRAW_TICKS, 10).with(GunStat.SPRINT_TO_FIRE_TICKS, 4);
 

@@ -4,19 +4,17 @@ public final class Breath {
 
   private int held;
   private int recovering;
+  private int recoveryTicks;
   private boolean released = true;
 
   public boolean tick(final boolean wanted, final int breathTicks, final int recoveryTicks) {
+    this.recoveryTicks = recoveryTicks;
+    if (!wanted) {
+      rest();
+      return false;
+    }
     if (recovering > 0) {
       recovering--;
-    }
-    if (!wanted) {
-      if (held > 0) {
-        recovering = recovery(held, breathTicks, recoveryTicks);
-        held = 0;
-      }
-      released = true;
-      return false;
     }
     if (held == 0 && (recovering > 0 || !released)) {
       return false;
@@ -31,11 +29,19 @@ public final class Breath {
     return true;
   }
 
-  static int recovery(final int held, final int breathTicks, final int recoveryTicks) {
-    if (breathTicks <= 0) {
-      return recoveryTicks;
+  public void rest() {
+    if (recovering > 0) {
+      recovering--;
     }
-    return (int) Math.ceil(recoveryTicks * Math.min(1.0, held / (double) breathTicks));
+    release();
+  }
+
+  private void release() {
+    if (held > 0) {
+      recovering = recoveryTicks;
+      held = 0;
+    }
+    released = true;
   }
 
   public boolean holding() {

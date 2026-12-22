@@ -63,6 +63,8 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   private boolean knocked;
   private final Set<BlockPos> passed = new HashSet<>();
   private final List<Double> passedAt = new ArrayList<>();
+  private final List<Penetrating.Pass> unchipped = new ArrayList<>();
+  private double stoppedAt = Double.POSITIVE_INFINITY;
 
   public BulletEntity(final EntityType<? extends BulletEntity> type, final World world) {
     super(type, world);
@@ -139,6 +141,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   @Override
   public void tick() {
     super.tick();
+    chipPassed();
     if (!getWorld().isClient() && flight.spent(getPos().distanceTo(origin))) {
       discard();
     }
@@ -161,6 +164,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     final Entity target = hit.getEntity();
     final Vec3d at = volley() ? hit.getPos() : impact(target);
     final double travelled = at.distanceTo(origin);
+    stoppedAt = Math.min(stoppedAt, travelled);
     if (blow < 0.0 && flight.spent(travelled)) {
       discard();
       return;
@@ -235,17 +239,27 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     return shared;
   }
 
-  public BlockHitResult raycast(final RaycastContext context) {
+  public BlockHitResult castThrough(final RaycastContext context) {
     final Penetrating.Cast cast =
         Penetrating.cast(getWorld(), context, dataTracker.get(PENETRATION), passed);
     for (final Penetrating.Pass pass : cast.passes()) {
       passed.add(pass.pos());
       passedAt.add(pass.at().distanceTo(origin));
-      if (getWorld() instanceof ServerWorld world) {
-        Penetrating.chip(world, pass.pos(), pass.at(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
-      }
+      unchipped.add(pass);
     }
     return cast.hit();
+  }
+
+  private void chipPassed() {
+    if (getWorld() instanceof ServerWorld world) {
+      for (final Penetrating.Pass pass : unchipped) {
+        if (pass.at().distanceTo(origin) < stoppedAt) {
+          BlockChips.chip(world, pass.pos(), pass.at(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
+        }
+      }
+    }
+    unchipped.clear();
+    stoppedAt = Double.POSITIVE_INFINITY;
   }
 
   public boolean passedThrough(final BlockPos pos) {
@@ -282,7 +296,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   protected void onBlockHit(final BlockHitResult hit) {
     super.onBlockHit(hit);
     if (getWorld() instanceof ServerWorld world) {
-      Penetrating.chip(world, hit.getBlockPos(), hit.getPos(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
+      BlockChips.chip(world, hit.getBlockPos(), hit.getPos(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
       discard();
     }
   }

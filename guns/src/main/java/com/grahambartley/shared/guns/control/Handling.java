@@ -4,13 +4,14 @@ import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.fire.Ticks;
 import com.grahambartley.shared.guns.rule.Readiness;
+import net.minecraft.item.Item;
 import net.minecraft.util.Hand;
 
 final class Handling {
 
   private int slot;
-  private Object main;
-  private Object off;
+  private Item main;
+  private Item off;
   private long mainDrawnAt;
   private long offDrawnAt;
   private boolean sprinting;
@@ -18,11 +19,7 @@ final class Handling {
   private long sprintStartedAt = Ticks.NEVER;
 
   Handling(
-      final int slot,
-      final Object main,
-      final Object off,
-      final boolean sprinting,
-      final long now) {
+      final int slot, final Item main, final Item off, final boolean sprinting, final long now) {
     this.slot = slot;
     this.main = main;
     this.off = off;
@@ -33,11 +30,7 @@ final class Handling {
   }
 
   void see(
-      final int slot,
-      final Object main,
-      final Object off,
-      final boolean sprinting,
-      final long now) {
+      final int slot, final Item main, final Item off, final boolean sprinting, final long now) {
     if (slot != this.slot || main != this.main) {
       this.slot = slot;
       this.main = main;

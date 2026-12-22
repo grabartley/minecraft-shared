@@ -46,8 +46,8 @@ With a gun in the main hand, attack fires it and use aims down the sights. Neith
 - A gun drawn from the hotbar or swapped into a hand cannot fire for `draw_ticks`. While sprinting, and for `sprint_to_fire_ticks` after, the gun is lowered and cannot fire or aim. Pulling the trigger in that time fires the gun as soon as it is ready, unless the player starts sprinting again first. Pressing attack stops a sprint so the gun can come up.
 - Each hip shot adds `bloom` to the spread, up to the moving spread. Aiming holds bloom back by how far the sights are up. Bloom fades by `bloom_recovery` degrees a second.
 - Each shot kicks the view sideways by up to `side_recoil` of the upward kick, either way, and both kicks settle back. Sneaking scales the kick by `sneak_recoil`.
-- Aimed through a scope with a zoom of 4 or more, the view sways in a slow figure of eight by `sway` degrees. Holding sneak holds the breath and stops the sway for up to `breath_ticks`. After that, or after letting go, the breath cannot be held again until it recovers, for up to `breath_recovery_ticks`, less after a short hold.
-- The inspect key, H by default, plays the `inspect` cue. The bash key, V by default, strikes with the gun in the main hand: 3 damage one-handed or 4 two-handed, with a little knockback, once a second. It plays the `bash` cue.
+- Aimed through a scope with a zoom of 4 or more, the view sways in a slow figure of eight by `sway` degrees. Holding sneak holds the breath and stops the sway for up to `breath_ticks`. After that, after letting go, or after leaving the scope, the breath cannot be held again for `breath_recovery_ticks`.
+- The inspect key, H by default, plays the `inspect` cue. The bash key, V by default, strikes with the gun in the main hand: 3 damage one-handed or 4 two-handed, with the usual knockback of a hit, once a second. It plays the `bash` cue.
 - Mobs that fire guns always count as fully aimed.
 
 ## Data Files
@@ -162,7 +162,7 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `draw_ticks` | 0 | Ticks after the gun is drawn before it can fire |
 | `sway` | 0.5 | Degrees a scope with a zoom of 4 or more sways while aimed |
 | `breath_ticks` | 100 | Ticks the breath can be held to stop scope sway |
-| `breath_recovery_ticks` | 60 | Ticks before the breath can be held again after a full hold |
+| `breath_recovery_ticks` | 60 | Ticks before the breath can be held again after any hold |
 | `penetration` | 2 | Blocks in `gb_guns:penetrable` a shot can pass through |
 | `penetration_loss` | 0.2 | Share of the damage lost at each block passed, compounding |
 

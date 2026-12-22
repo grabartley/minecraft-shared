@@ -110,7 +110,7 @@ public final class Volley {
     for (final Penetrating.Pass pass : cast.passes()) {
       if (eye.distanceTo(pass.at()) < reach) {
         passed++;
-        Penetrating.chip(world, pass.pos(), pass.at(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
+        BlockChips.chip(world, pass.pos(), pass.at(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
       }
     }
     if (entity != null) {
@@ -124,7 +124,7 @@ public final class Volley {
       return;
     }
     if (block.getType() != HitResult.Type.MISS) {
-      Penetrating.chip(world, block.getBlockPos(), block.getPos(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
+      BlockChips.chip(world, block.getBlockPos(), block.getPos(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
     }
   }
 

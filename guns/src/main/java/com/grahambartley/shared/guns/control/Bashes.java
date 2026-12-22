@@ -17,7 +17,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 
@@ -41,7 +40,11 @@ public final class Bashes {
     player.swingHand(Hand.MAIN_HAND, true);
     GunEvents.CUE.invoker().cued(player, Hand.MAIN_HAND, GunEvents.BASH);
     target(player)
-        .ifPresent(target -> strike(player, target, BashRule.damage(gun.get().spec().twoHanded())));
+        .ifPresent(
+            target ->
+                target.damage(
+                    player.getDamageSources().playerAttack(player),
+                    BashRule.damage(gun.get().spec().twoHanded())));
     return true;
   }
 
@@ -65,22 +68,17 @@ public final class Bashes {
             eye,
             stop,
             player.getBoundingBox().stretch(reach).expand(1.0),
-            candidate -> candidate != player && !candidate.isSpectator() && candidate.canHit(),
+            candidate ->
+                candidate != player
+                    && !candidate.isSpectator()
+                    && candidate.canHit()
+                    && !player.isConnectedThroughVehicle(candidate),
             eye.squaredDistanceTo(stop));
     if (hit == null) {
       return Optional.empty();
     }
     final Entity struck = hit.getEntity();
     return struck instanceof LivingEntity living ? Optional.of(living) : Optional.empty();
-  }
-
-  private static void strike(
-      final ServerPlayerEntity player, final LivingEntity target, final float damage) {
-    if (!target.damage(player.getDamageSources().playerAttack(player), damage)) {
-      return;
-    }
-    final float yaw = player.getYaw() * MathHelper.RADIANS_PER_DEGREE;
-    target.takeKnockback(BashRule.KNOCKBACK, MathHelper.sin(yaw), -MathHelper.cos(yaw));
   }
 
   public static void clear() {

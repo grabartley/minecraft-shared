@@ -1,8 +1,6 @@
 package com.grahambartley.shared.guns.rule;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,10 +29,10 @@ class RecoilKickTest {
   }
 
   @Test
-  @DisplayName("a gun with no recoil does not kick")
-  void none() {
-    assertTrue(RecoilKick.of(0.0, 0.25, 0.75, false, 0.9).none());
-    assertFalse(RecoilKick.of(1.0, 0.25, 0.75, false, 0.5).none());
-    assertEquals(RecoilKick.NONE, new RecoilKick(0.0F, 0.0F));
+  @DisplayName("a gun with no recoil kicks neither up nor aside")
+  void noRecoil() {
+    final RecoilKick kick = RecoilKick.of(0.0, 0.25, 0.75, false, 0.9);
+    assertEquals(0.0F, kick.up(), EXACT);
+    assertEquals(0.0F, kick.side(), EXACT);
   }
 }
