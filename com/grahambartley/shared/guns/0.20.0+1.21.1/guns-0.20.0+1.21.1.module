@@ -1,0 +1,110 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.grahambartley.shared",
+    "module": "guns",
+    "version": "0.20.0+1.21.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "guns-0.20.0+1.21.1.jar",
+          "url": "guns-0.20.0+1.21.1.jar",
+          "size": 370162,
+          "sha512": "b8be14b2e27f8c77b2187c42bc5196efc8e50d745d413e563e4d5da2f867a64ef0a1199bc38825106b4fe3ac6dbf537ba53f1452e322bfd5c3fdc2333a8dec58",
+          "sha256": "20508fe7a3a3e456701833222a3b134426c19dd8c66f9050a3517bc9337fc359",
+          "sha1": "12d1633fa01f9bb7423685d8d5620cb06bb3464d",
+          "md5": "6777956d163189d1fc5c5b51c767cb40"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.grahambartley.shared",
+          "module": "controls",
+          "version": {
+            "requires": "0.20.0+1.21.1"
+          }
+        },
+        {
+          "group": "com.grahambartley.shared",
+          "module": "config",
+          "version": {
+            "requires": "0.20.0+1.21.1"
+          }
+        },
+        {
+          "group": "net.fabricmc",
+          "module": "fabric-loader",
+          "version": {
+            "requires": "0.20.1"
+          }
+        },
+        {
+          "group": "net.fabricmc.fabric-api",
+          "module": "fabric-api",
+          "version": {
+            "requires": "0.116.19+1.21.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "guns-0.20.0+1.21.1.jar",
+          "url": "guns-0.20.0+1.21.1.jar",
+          "size": 370162,
+          "sha512": "b8be14b2e27f8c77b2187c42bc5196efc8e50d745d413e563e4d5da2f867a64ef0a1199bc38825106b4fe3ac6dbf537ba53f1452e322bfd5c3fdc2333a8dec58",
+          "sha256": "20508fe7a3a3e456701833222a3b134426c19dd8c66f9050a3517bc9337fc359",
+          "sha1": "12d1633fa01f9bb7423685d8d5620cb06bb3464d",
+          "md5": "6777956d163189d1fc5c5b51c767cb40"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "guns-0.20.0+1.21.1-sources.jar",
+          "url": "guns-0.20.0+1.21.1-sources.jar",
+          "size": 150176,
+          "sha512": "521f10ae0177fd9f7ca304aa32c0fc162bf51b91b4c854a406dc5b698271d1d652d70bfe674d9189e98121b2d4b5a7fa491c197a736d5764b0da459363f88042",
+          "sha256": "ee1839e02bfc5120eb9c5889e9b872a0287f0ecb219ac4104db181543aa5c784",
+          "sha1": "357e906e6491069aab8d3ed99bd9cff8c4f12677",
+          "md5": "b042d96e79053d64d20063980e9cc91d"
+        }
+      ]
+    }
+  ]
+}
