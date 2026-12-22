@@ -1,6 +1,7 @@
 package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.ClientActions;
+import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.api.GunEvents;
@@ -14,16 +15,23 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
+import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -259,6 +267,148 @@ public final class GunControlsGameTest implements FabricGameTest {
           GunKit.pull(player);
           context.assertTrue(KeyedReloads.reloading(player), "the second pull starts a reload");
           TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunControlsGameTest.theInteractKeyWaitsForAPendingTeleport",
+      tickLimit = START + 5)
+  public void theInteractKeyWaitsForAPendingTeleport(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = TestPlayers.join(context, FEET);
+    door(context);
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, pistol());
+          player.networkHandler.requestTeleport(
+              player.getX(), player.getY(), player.getZ(), player.getYaw(), player.getPitch());
+          ReceivedPackets.forget(player);
+          final BlockPos door = context.getAbsolutePos(DOOR);
+          Interactions.interact(
+              player,
+              InteractPayload.block(
+                  new BlockHitResult(Vec3d.ofCenter(door), Direction.NORTH, door, false)));
+          context.assertFalse(open(context), "a door stays shut while a teleport is pending");
+          context.assertTrue(
+              ReceivedPackets.ofType(player, BlockUpdateS2CPacket.class).stream()
+                  .anyMatch(update -> update.getPos().equals(door)),
+              "the player is sent the door as it really is");
+          ClientActions.confirmTeleports(player);
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunControlsGameTest.theInteractKeyRefusesAHitFarFromTheBlock",
+      tickLimit = START + 5)
+  public void theInteractKeyRefusesAHitFarFromTheBlock(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = TestPlayers.join(context, FEET);
+    door(context);
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, pistol());
+          final BlockPos door = context.getAbsolutePos(DOOR);
+          Interactions.interact(
+              player,
+              InteractPayload.block(
+                  new BlockHitResult(
+                      Vec3d.ofCenter(door).add(0.0, 0.0, -2.0), Direction.NORTH, door, false)));
+          context.assertFalse(open(context), "a hit two blocks from the door leaves it shut");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunControlsGameTest.theInteractKeyTakesArmorFromAStandAndKeepsTheGun",
+      tickLimit = START + 5)
+  public void theInteractKeyTakesArmorFromAStandAndKeepsTheGun(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = TestPlayers.join(context, FEET);
+    final ArmorStandEntity stand =
+        context.spawnEntity(EntityType.ARMOR_STAND, new BlockPos(2, 2, 3));
+    stand.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+    stand.equipStack(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+    stand.equipStack(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
+    stand.equipStack(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
+    context.runAtTick(
+        START,
+        () -> {
+          final ItemStack gun = pistol();
+          player.setStackInHand(Hand.MAIN_HAND, gun);
+          Interactions.interact(
+              player, InteractPayload.entity(stand.getId(), stand.getPos().add(0.0, 1.0, 0.0)));
+          context.assertTrue(player.getMainHandStack() == gun, "the gun stays in the hand");
+          final long taken =
+              Stream.of(
+                      EquipmentSlot.HEAD,
+                      EquipmentSlot.CHEST,
+                      EquipmentSlot.LEGS,
+                      EquipmentSlot.FEET)
+                  .filter(slot -> stand.getEquippedStack(slot).isEmpty())
+                  .count();
+          context.assertEquals(taken, 1L, "pieces taken from the stand");
+          context.assertTrue(
+              player.getInventory().main.stream()
+                  .anyMatch(stack -> stack.getItem() instanceof ArmorItem),
+              "the taken piece lands in the inventory");
+          context.assertFalse(IDLE.contains(player.getUuid()), "a used stand is not idle");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunControlsGameTest.theInteractKeyOnACreatureOutOfReachIsIdle",
+      tickLimit = START + 5)
+  public void theInteractKeyOnACreatureOutOfReachIsIdle(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = TestPlayers.join(context, FEET);
+    final IronGolemEntity golem = GunKit.golem(context, new BlockPos(6, 2, 8));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, pistol());
+          Interactions.interact(
+              player, InteractPayload.entity(golem.getId(), golem.getPos().add(0.0, 1.0, 0.0)));
+          context.assertTrue(
+              IDLE.contains(player.getUuid()), "a creature out of reach leaves the key idle");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunControlsGameTest.aRespawnedPlayerStartsWithTheGunLowered",
+      tickLimit = START + 20)
+  public void aRespawnedPlayerStartsWithTheGunLowered(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = TestPlayers.join(context, FEET);
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, pistol());
+          Aims.want(player, true);
+        });
+    context.runAtTick(
+        START + 8,
+        () -> {
+          context.assertEquals(Aims.share(player), 1.0, "the aim before dying");
+          player.kill();
+        });
+    context.runAtTick(
+        START + 10,
+        () -> {
+          final ServerPlayerEntity respawned = ClientActions.respawn(player);
+          respawned.setStackInHand(Hand.MAIN_HAND, pistol());
+          context.assertFalse(respawned == player, "a respawn makes a new player");
+          context.assertEquals(Aims.share(respawned), 0.0, "the aim after a respawn");
+          TestPlayers.finish(context, respawned);
         });
   }
 }

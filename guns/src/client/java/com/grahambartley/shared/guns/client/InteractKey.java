@@ -16,7 +16,8 @@ public final class InteractKey {
   static void register() {
     key =
         GunKeys.register(
-            new KeyBinding(ID, InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_O, GunKeys.CATEGORY));
+            new KeyBinding(ID, InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_O, GunKeys.CATEGORY),
+            GunKeys.MAIN_HAND_CONDITIONS);
   }
 
   static void tick(final MinecraftClient client) {

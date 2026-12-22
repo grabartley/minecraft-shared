@@ -10,14 +10,6 @@ import java.util.TreeMap;
 
 public final class GunStats {
 
-  public static final Codec<GunStat> STAT_CODEC =
-      Codec.STRING.comapFlatMap(
-          key ->
-              GunStat.byKey(key)
-                  .map(DataResult::success)
-                  .orElseGet(() -> DataResult.error(() -> "Unknown gun stat " + key)),
-          GunStat::key);
-
   public static final GunStats DEFAULTS = new GunStats(Map.of());
 
   public static final Codec<GunStats> CODEC =

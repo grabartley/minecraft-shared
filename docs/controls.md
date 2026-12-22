@@ -23,7 +23,7 @@ Read the binding as before: `wasPressed()` and `isPressed()` in the world, and `
 
 Mods use only `Controls`, `Conditions`, `Condition` and `Situation`. `Controls.situation()` gives the current situation, for a mod that wants to check a condition itself. The classes in the `impl` packages are internal and can change in any release.
 
-The `guns` reload key registers through this module with `ReloadKey.register`, as [Guns](guns.md#adding-guns-to-a-mod) shows. The `guns` interact key, O by default, registers itself the same way, with `inWorld()` and `holdingItem(GunItem.class)`, so it takes O only while a gun is held.
+The `guns` reload key registers through this module with `ReloadKey.register`, as [Guns](guns.md#adding-guns-to-a-mod) shows. The `guns` interact key, O by default, registers itself the same way, with `inWorld()` and `holdingInMainHand(GunItem.class)`, so it takes O only while a gun is in the main hand.
 
 ## Conditions
 
@@ -35,6 +35,7 @@ The `guns` reload key registers through this module with `ReloadKey.register`, a
 | `screen(type)` | A screen of that class, or of a class that extends it, is open |
 | `holdingTag(tag)` | The player holds an item in that tag in either hand, in the world or in a screen |
 | `holdingItem(type)` | The player holds an item of that class, or of a class that extends it, in either hand |
+| `holdingInMainHand(type)` | The player holds an item of that class, or of a class that extends it, in the main hand. It implies `holdingItem` of the same class, so it is the more specific of the two |
 
 A binding that applies in several screens that share no class, such as Hardwired's talk key in its radio screens, uses `screen(Screen.class)`, which holds in any screen, or no conditions.
 

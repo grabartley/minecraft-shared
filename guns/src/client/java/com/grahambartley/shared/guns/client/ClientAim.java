@@ -12,6 +12,7 @@ public final class ClientAim {
 
   private static AimState state = new AimState();
   private static boolean raising;
+  private static ClientPlayerEntity aimer;
 
   private ClientAim() {}
 
@@ -39,8 +40,12 @@ public final class ClientAim {
 
   static void tick(final MinecraftClient client) {
     final ClientPlayerEntity player = client.player;
-    if (player == null) {
+    if (player != aimer) {
+      want(false);
       reset();
+      aimer = player;
+    }
+    if (player == null) {
       return;
     }
     if (state.wanted()
@@ -57,5 +62,6 @@ public final class ClientAim {
   static void reset() {
     state = new AimState();
     raising = false;
+    aimer = null;
   }
 }

@@ -3,6 +3,7 @@ package com.grahambartley.shared.guns.client;
 import com.grahambartley.shared.guns.client.mixin.ClientPlayerInteractionManagerAccessor;
 import com.grahambartley.shared.guns.client.mixin.MinecraftClientAccessor;
 import com.grahambartley.shared.guns.control.EmptyHand;
+import com.grahambartley.shared.guns.control.Interactions;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.network.InteractPayload;
 import com.grahambartley.shared.guns.network.TriggerPayload;
@@ -85,7 +86,7 @@ public final class GunInput {
     } else if (target instanceof EntityHitResult hit && target.getType() == HitResult.Type.ENTITY) {
       final Entity entity = hit.getEntity();
       payload = InteractPayload.entity(entity.getId(), hit.getPos());
-      result = EmptyHand.use(player, () -> interactEntity(player, entity, hit));
+      result = EmptyHand.use(player, () -> Interactions.useEntity(player, entity, hit.getPos()));
     } else {
       payload = InteractPayload.NOTHING;
       result = ActionResult.PASS;
@@ -96,13 +97,6 @@ public final class GunInput {
     if (result.isAccepted() && result.shouldSwingHand()) {
       player.swingHand(Hand.MAIN_HAND);
     }
-  }
-
-  private static ActionResult interactEntity(
-      final ClientPlayerEntity player, final Entity entity, final EntityHitResult hit) {
-    final ActionResult at =
-        entity.interactAt(player, hit.getPos().subtract(entity.getPos()), Hand.MAIN_HAND);
-    return at.isAccepted() ? at : player.interact(entity, Hand.MAIN_HAND);
   }
 
   private static void use(final MinecraftClient client, final boolean pressed) {

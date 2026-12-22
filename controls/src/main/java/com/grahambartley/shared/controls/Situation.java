@@ -13,4 +13,6 @@ public interface Situation {
   boolean holdingTag(TagKey<Item> tag);
 
   boolean holdingItem(Class<? extends Item> type);
+
+  boolean holdingInMainHand(Class<? extends Item> type);
 }

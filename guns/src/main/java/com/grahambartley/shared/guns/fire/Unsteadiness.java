@@ -20,8 +20,6 @@ public final class Unsteadiness {
       long movedAt,
       long shakenAt) {}
 
-  private static final long NEVER = Long.MIN_VALUE / 2;
-
   private static final Map<LivingEntity, Seen> SEEN =
       Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -38,7 +36,7 @@ public final class Unsteadiness {
     }
     final Vec3d at = holder.getPos();
     final boolean hurt = holder.hurtTime > (before == null ? 0 : before.hurtTime());
-    final long hurtAt = hurt ? now : before == null ? NEVER : before.hurtAt();
+    final long hurtAt = hurt ? now : before == null ? Ticks.NEVER : before.hurtAt();
     final boolean walking =
         before != null && Steadiness.moving(at.subtract(before.at()).horizontalLength());
     final boolean shaken =

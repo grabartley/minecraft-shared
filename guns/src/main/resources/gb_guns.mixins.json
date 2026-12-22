@@ -11,6 +11,7 @@
     "LivingEntityMixin",
     "MobEntityMixin",
     "PlayerEntityMixin",
+    "ServerPlayNetworkHandlerAccessor",
     "ShulkerEntityMixin",
     "WitherEntityMixin"
   ],

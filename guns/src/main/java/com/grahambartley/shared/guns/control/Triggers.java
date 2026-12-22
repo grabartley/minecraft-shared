@@ -6,6 +6,7 @@ import com.grahambartley.shared.guns.fire.Bursts;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.Gunfire;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.fire.Ticks;
 import com.grahambartley.shared.guns.item.GunItem;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
@@ -28,14 +29,12 @@ public final class Triggers {
     private final ItemStack gun;
     private boolean held;
     private boolean dry;
-    private long firedAt = NEVER;
+    private long firedAt = Ticks.NEVER;
 
     private Trigger(final ItemStack gun) {
       this.gun = gun;
     }
   }
-
-  private static final long NEVER = Long.MIN_VALUE / 2;
 
   private static final Map<ServerPlayerEntity, Trigger> TRIGGERS =
       Collections.synchronizedMap(new WeakHashMap<>());
@@ -129,7 +128,7 @@ public final class Triggers {
 
   private static boolean cooling(
       final ServerPlayerEntity player, final ResolvedGun gun, final Trigger trigger) {
-    if (trigger.firedAt == NEVER) {
+    if (trigger.firedAt == Ticks.NEVER) {
       return player.getItemCooldownManager().isCoolingDown(trigger.gun.getItem());
     }
     return !Bursts.due(

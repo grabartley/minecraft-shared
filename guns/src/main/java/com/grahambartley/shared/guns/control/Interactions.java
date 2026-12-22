@@ -2,20 +2,27 @@ package com.grahambartley.shared.guns.control;
 
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.item.HeldGuns;
+import com.grahambartley.shared.guns.mixin.ServerPlayNetworkHandlerAccessor;
 import com.grahambartley.shared.guns.network.InteractPayload;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public final class Interactions {
 
   static final double REACH_MARGIN = 1.0;
+  static final double HIT_MARGIN = 1.0000001;
 
   private Interactions() {}
 
@@ -35,33 +42,71 @@ public final class Interactions {
     GunEvents.IDLE_INTERACT.invoker().interacted(player, gun);
   }
 
+  public static ActionResult useEntity(
+      final PlayerEntity player, final Entity entity, final Vec3d at) {
+    final ActionResult result =
+        entity.interactAt(player, at.subtract(entity.getPos()), Hand.MAIN_HAND);
+    return result.isAccepted() ? result : player.interact(entity, Hand.MAIN_HAND);
+  }
+
+  static boolean hitsBlock(final BlockPos pos, final Vec3d at) {
+    final Vec3d offset = at.subtract(Vec3d.ofCenter(pos));
+    return Math.abs(offset.x) < HIT_MARGIN
+        && Math.abs(offset.y) < HIT_MARGIN
+        && Math.abs(offset.z) < HIT_MARGIN;
+  }
+
   private static ActionResult use(final ServerPlayerEntity player, final InteractPayload payload) {
-    final ServerWorld world = player.getServerWorld();
     if (payload.block().isPresent()) {
-      final BlockHitResult hit = payload.block().get();
-      if (!player.canInteractWithBlockAt(hit.getBlockPos(), REACH_MARGIN)
-          || !world.getWorldBorder().contains(hit.getBlockPos())) {
-        return ActionResult.PASS;
-      }
-      return player.interactionManager.interactBlock(
-          player, world, player.getMainHandStack(), Hand.MAIN_HAND, hit);
+      return useBlock(player, payload.block().get());
     }
+    return useTarget(player, payload);
+  }
+
+  private static ActionResult useBlock(final ServerPlayerEntity player, final BlockHitResult hit) {
+    final ServerWorld world = player.getServerWorld();
+    final BlockPos pos = hit.getBlockPos();
+    if (!player.canInteractWithBlockAt(pos, REACH_MARGIN) || !hitsBlock(pos, hit.getPos())) {
+      return ActionResult.PASS;
+    }
+    ActionResult result = ActionResult.PASS;
+    if (pos.getY() < world.getTopY()
+        && ((ServerPlayNetworkHandlerAccessor) player.networkHandler)
+                .gbGuns$getRequestedTeleportPos()
+            == null
+        && world.canPlayerModifyAt(player, pos)) {
+      final ItemStack hand = player.getMainHandStack();
+      result = player.interactionManager.interactBlock(player, world, hand, Hand.MAIN_HAND, hit);
+      if (result.isAccepted()) {
+        Criteria.ANY_BLOCK_USE.trigger(player, pos, hand.copy());
+      }
+    }
+    player.networkHandler.sendPacket(new BlockUpdateS2CPacket(world, pos));
+    player.networkHandler.sendPacket(new BlockUpdateS2CPacket(world, pos.offset(hit.getSide())));
+    return result;
+  }
+
+  private static ActionResult useTarget(
+      final ServerPlayerEntity player, final InteractPayload payload) {
+    final ServerWorld world = player.getServerWorld();
     final Entity entity = world.getEntityById(payload.entity());
     if (entity == null
         || !player.canInteractWithEntityIn(entity.getBoundingBox(), REACH_MARGIN)
         || !world.getWorldBorder().contains(entity.getBlockPos())) {
       return ActionResult.PASS;
     }
-    final ActionResult event =
+    final ItemStack hand = player.getMainHandStack().copy();
+    ActionResult result =
         UseEntityCallback.EVENT
             .invoker()
             .interact(
                 player, world, Hand.MAIN_HAND, entity, new EntityHitResult(entity, payload.at()));
-    if (event != ActionResult.PASS) {
-      return event;
+    if (result == ActionResult.PASS) {
+      result = useEntity(player, entity, payload.at());
     }
-    final ActionResult at =
-        entity.interactAt(player, payload.at().subtract(entity.getPos()), Hand.MAIN_HAND);
-    return at.isAccepted() ? at : player.interact(entity, Hand.MAIN_HAND);
+    if (result.isAccepted() && result.shouldIncrementStat()) {
+      Criteria.PLAYER_INTERACTED_WITH_ENTITY.trigger(player, hand, entity);
+    }
+    return result;
   }
 }

@@ -42,6 +42,16 @@ class GunKeysTest {
   }
 
   @Test
+  @DisplayName("the interact key applies only while the gun is in the main hand")
+  void interactNeedsMainHand() {
+    assertTrue(
+        GunKeys.GUN_IN_MAIN_HAND.holds(holding(new ItemStack(TestItems.PISTOL), ItemStack.EMPTY)));
+    assertFalse(
+        GunKeys.GUN_IN_MAIN_HAND.holds(
+            holding(new ItemStack(Items.TORCH), new ItemStack(TestItems.PISTOL))));
+  }
+
+  @Test
   @DisplayName(
       "on a shared key, a gun key beats a binding that only needs the world while a gun is held")
   void reloadBeatsAWorldBinding() {

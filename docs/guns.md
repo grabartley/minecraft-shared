@@ -152,6 +152,8 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 
 Out of range values are clamped to each stat's bounds.
 
+Older gun files still load. The old `steady_spread` stat sets both `hip_spread` and `aimed_spread`, unless the file also sets the new stat itself. The old `aims` field is ignored, since every gun can now aim. `zoom` used to default to 1 and now defaults to 1.25, so a gun that sets no zoom now zooms a little when aimed.
+
 Every hit lands even when the target was just hurt, so pellets and fast shots are never lost to hurt immunity. Like an arrow's, each blow is rounded up to a whole point before armour.
 
 A shot hits every living target. Unlike an arrow, it is not dodged by an enderman, turned aside by a breeze, stopped by a closed shulker or an armoured Wither, or shrugged off by a sitting Ender Dragon.

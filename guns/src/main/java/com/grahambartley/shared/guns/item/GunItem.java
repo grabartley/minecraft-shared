@@ -295,16 +295,15 @@ public class GunItem extends RangedWeaponItem {
       final Entity entity,
       final int slot,
       final boolean selected) {
-    if (!(world instanceof ServerWorld) || !(entity instanceof LivingEntity holder)) {
+    if (!(entity instanceof LivingEntity holder)) {
       return;
     }
-    GunComponents.migrate(stack);
-    final Optional<GunSpec> spec = spec(world);
-    if (spec.isEmpty()) {
-      return;
-    }
-    if (holder.isSubmergedInWater()) {
-      soak(stack, spec.get());
+    if (world instanceof ServerWorld) {
+      GunComponents.migrate(stack);
+      final Optional<GunSpec> spec = spec(world);
+      if (spec.isPresent() && holder.isSubmergedInWater()) {
+        soak(stack, spec.get());
+      }
     }
     for (final Hand hand : Hand.values()) {
       if (holder.getStackInHand(hand) == stack) {
