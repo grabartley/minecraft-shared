@@ -1,27 +1,31 @@
 package com.grahambartley.shared.guns.effect;
 
 import com.grahambartley.shared.guns.fire.GunBlocks;
+import com.grahambartley.shared.guns.fire.UnseenBlock;
 import com.mojang.serialization.MapCodec;
+import java.util.Optional;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.block.Waterloggable;
+import net.minecraft.block.FluidDrainable;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldAccess;
+import org.jetbrains.annotations.Nullable;
 
-public class GunLightBlock extends Block implements Waterloggable {
+public class GunLightBlock extends UnseenBlock implements FluidDrainable {
 
   public static final MapCodec<GunLightBlock> CODEC = createCodec(GunLightBlock::new);
   public static final IntProperty LEVEL = Properties.LEVEL_15;
@@ -87,22 +91,40 @@ public class GunLightBlock extends Block implements Waterloggable {
   }
 
   @Override
-  protected BlockRenderType getRenderType(final BlockState state) {
-    return BlockRenderType.INVISIBLE;
-  }
-
-  @Override
-  protected VoxelShape getOutlineShape(
-      final BlockState state,
-      final BlockView world,
-      final BlockPos pos,
-      final ShapeContext context) {
-    return VoxelShapes.empty();
-  }
-
-  @Override
   protected FluidState getFluidState(final BlockState state) {
     return state.get(WATERLOGGED) ? Fluids.WATER.getStill(false) : super.getFluidState(state);
+  }
+
+  @Override
+  protected BlockState getStateForNeighborUpdate(
+      final BlockState state,
+      final Direction direction,
+      final BlockState neighbour,
+      final WorldAccess world,
+      final BlockPos pos,
+      final BlockPos neighbourPos) {
+    if (state.get(WATERLOGGED)) {
+      world.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
+    }
+    return super.getStateForNeighborUpdate(state, direction, neighbour, world, pos, neighbourPos);
+  }
+
+  @Override
+  public ItemStack tryDrainFluid(
+      @Nullable final PlayerEntity player,
+      final WorldAccess world,
+      final BlockPos pos,
+      final BlockState state) {
+    if (!state.get(WATERLOGGED)) {
+      return ItemStack.EMPTY;
+    }
+    world.setBlockState(pos, state.with(WATERLOGGED, false), Block.NOTIFY_ALL);
+    return new ItemStack(Items.WATER_BUCKET);
+  }
+
+  @Override
+  public Optional<SoundEvent> getBucketFillSound() {
+    return Fluids.WATER.getBucketFillSound();
   }
 
   @Override

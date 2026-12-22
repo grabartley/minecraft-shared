@@ -18,10 +18,8 @@ import net.minecraft.util.math.Vec3d;
 
 public final class GunLights {
 
-  static final int EVENT_TICKS = 5;
-
-  private static Map<ServerWorld, Map<BlockPos, Integer>> wanted = new HashMap<>();
-  private static Map<ServerWorld, Map<BlockPos, Integer>> placed = new HashMap<>();
+  private static Map<ServerWorld, Map<BlockPos, Lit>> wanted = new HashMap<>();
+  private static Map<ServerWorld, Map<BlockPos, Lit>> placed = new HashMap<>();
 
   private GunLights() {}
 
@@ -31,12 +29,8 @@ public final class GunLights {
     }
     final Beam beam = Beam.blocks(holder, hand, light.range(), 1.0F);
     LightSpot.find(holder.getEyePos(), beam.to(), pos -> GunLightBlock.fits(world, pos))
-        .ifPresent(
-            pos ->
-                wanted
-                    .computeIfAbsent(world, key -> new HashMap<>())
-                    .merge(pos, light.level(), Math::max));
-    if (holder.age % EVENT_TICKS == 0) {
+        .ifPresent(pos -> want(world, pos, new Lit(holder, light.level())));
+    if (HeldEffects.reports(holder)) {
       GunEvents.LIGHT
           .invoker()
           .lit(
@@ -61,23 +55,31 @@ public final class GunLights {
           final Vec3d body = living.getBoundingBox().getCenter();
           return body.isInRange(eye, light.range())
               && Sight.within(look, body.subtract(eye), light.cone())
-              && LaserBeams.clear(holder, eye, body);
+              && Beam.clear(holder, eye, body);
         });
   }
 
   public static void settle() {
-    final Map<ServerWorld, Map<BlockPos, Integer>> next = wanted;
-    final Map<ServerWorld, Map<BlockPos, Integer>> before = placed;
+    final Map<ServerWorld, Map<BlockPos, Lit>> before = placed;
+    before.forEach(
+        (world, lights) ->
+            lights.forEach(
+                (pos, lit) -> {
+                  if (lit.frozen(world)) {
+                    want(world, pos, lit);
+                  }
+                }));
+    final Map<ServerWorld, Map<BlockPos, Lit>> next = wanted;
     wanted = new HashMap<>();
     placed = next;
     final Set<ServerWorld> worlds = new HashSet<>(before.keySet());
     worlds.addAll(next.keySet());
     for (final ServerWorld world : worlds) {
-      final Map<BlockPos, Integer> lights = next.getOrDefault(world, Map.of());
+      final Map<BlockPos, Lit> lights = next.getOrDefault(world, Map.of());
       before.getOrDefault(world, Map.of()).keySet().stream()
           .filter(pos -> !lights.containsKey(pos))
           .forEach(pos -> GunLightBlock.douse(world, pos));
-      lights.forEach((pos, level) -> GunLightBlock.light(world, pos, level));
+      lights.forEach((pos, lit) -> GunLightBlock.light(world, pos, lit.level()));
     }
   }
 
@@ -86,7 +88,26 @@ public final class GunLights {
   }
 
   public static void clear() {
+    placed.forEach(
+        (world, lights) -> lights.keySet().forEach(pos -> GunLightBlock.douse(world, pos)));
     wanted = new HashMap<>();
-    settle();
+    placed = new HashMap<>();
+  }
+
+  private static void want(final ServerWorld world, final BlockPos pos, final Lit lit) {
+    wanted.computeIfAbsent(world, key -> new HashMap<>()).merge(pos, lit, Lit::brighter);
+  }
+
+  private record Lit(LivingEntity holder, int level) {
+
+    Lit brighter(final Lit other) {
+      return other.level > level ? other : this;
+    }
+
+    boolean frozen(final ServerWorld world) {
+      return holder.isAlive()
+          && holder.getWorld() == world
+          && world.getTickManager().shouldSkipTick(holder);
+    }
   }
 }

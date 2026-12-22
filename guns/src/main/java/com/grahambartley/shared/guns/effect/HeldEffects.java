@@ -12,7 +12,13 @@ import net.minecraft.util.Hand;
 
 public final class HeldEffects {
 
+  static final int EVENT_TICKS = 5;
+
   private HeldEffects() {}
+
+  static boolean reports(final LivingEntity holder) {
+    return holder.age % EVENT_TICKS == 0;
+  }
 
   public static GunEffects of(final LivingEntity holder, final Hand hand) {
     final ItemStack gun = holder.getStackInHand(hand);

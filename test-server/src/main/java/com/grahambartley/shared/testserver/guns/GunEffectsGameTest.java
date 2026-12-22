@@ -4,6 +4,7 @@ import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.api.GunLight;
 import com.grahambartley.shared.guns.control.Interactions;
 import com.grahambartley.shared.guns.fire.GunBlocks;
 import com.grahambartley.shared.guns.network.InteractPayload;
@@ -23,6 +24,7 @@ import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -35,10 +37,15 @@ public final class GunEffectsGameTest implements FabricGameTest {
   static final int START = TestPlayers.READY;
   static final int EVENT_WINDOW = 10;
   static final float NEARLY_DEAD = 3.0F;
+  static final int TOO_HUNGRY_TO_HEAL = 10;
   static final BlockPos SHOOTER = new BlockPos(2, 2, 1);
   static final BlockPos WATCHER = new BlockPos(6, 2, 1);
   static final BlockPos TARGET = new BlockPos(2, 2, 6);
   static final BlockPos WALL = new BlockPos(2, 3, 7);
+  static final BlockPos LIT = WALL.north();
+  static final int LIGHT_CHECK = 20;
+  static final int WATER_TICKS = 5;
+  static final int MUSKETOON_PELLETS = 10;
 
   private static final Map<UUID, List<GunEvents.Shot>> SHOTS = new ConcurrentHashMap<>();
   private static final Map<UUID, List<GunEvents.Beam>> BEAMS = new ConcurrentHashMap<>();
@@ -81,6 +88,20 @@ public final class GunEffectsGameTest implements FabricGameTest {
     husk.setYaw(yaw);
     husk.setHeadYaw(yaw);
     return husk;
+  }
+
+  private static ServerPlayerEntity lightWall(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player =
+        TestPlayers.join(context, TestPlayerSpec.at(SHOOTER).facing(Direction.SOUTH));
+    context.setBlockState(WALL, Blocks.STONE);
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, pistolFitted(GunFixtures.FLASHLIGHT));
+          GunLight.turn(player, Hand.MAIN_HAND, true);
+        });
+    return player;
   }
 
   @GameTest(
@@ -159,10 +180,9 @@ public final class GunEffectsGameTest implements FabricGameTest {
     context.runAtTick(
         START + EVENT_WINDOW,
         () -> {
-          final BlockPos lit = WALL.north();
-          context.expectBlock(GunBlocks.GUN_LIGHT, lit);
+          context.expectBlock(GunBlocks.GUN_LIGHT, LIT);
           context.assertEquals(
-              context.getBlockState(lit).getLuminance(), 12, "the light in front of the wall");
+              context.getBlockState(LIT).getLuminance(), 12, "the light in front of the wall");
           context.assertFalse(lights.isEmpty(), "the light says what it falls on");
           context.assertEquals(
               lights.getLast().block(), context.getAbsolutePos(WALL), "the block it falls on");
@@ -173,7 +193,7 @@ public final class GunEffectsGameTest implements FabricGameTest {
     context.runAtTick(
         START + 2 * EVENT_WINDOW,
         () -> {
-          context.expectBlock(Blocks.AIR, WALL.north());
+          context.expectBlock(Blocks.AIR, LIT);
           TestPlayers.finish(context, player);
         });
   }
@@ -199,6 +219,178 @@ public final class GunEffectsGameTest implements FabricGameTest {
           context.assertFalse(beams.isEmpty(), "the laser says where it shines");
           context.assertTrue(beams.getLast().target() == golem, "the laser lands on the golem");
           context.assertEquals(beams.getLast().watchers(), List.of(facing), "who sees the laser");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.aNonLethalRoundLeavesAPlayerTheirTotem",
+      tickLimit = START + GunKit.FLIGHT_TICKS + 5)
+  public void aNonLethalRoundLeavesAPlayerTheirTotem(final TestContext context) {
+    GunKit.isolate(GunKit.straight(GunFixtures.SERVICE_PISTOL));
+    final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
+    final ServerPlayerEntity target =
+        TestPlayers.join(context, TestPlayerSpec.at(TARGET).withoutJoinProtection());
+    context.runAtTick(
+        START,
+        () -> {
+          context.getWorld().getServer().setPvpEnabled(true);
+          target.setHealth(NEARLY_DEAD);
+          target.getHungerManager().setFoodLevel(TOO_HUNGRY_TO_HEAL);
+          target.setStackInHand(Hand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+          GunKit.fire(context, shooter, pistolWith(GunFixtures.RUBBER_ROUND), target);
+        });
+    context.runAtTick(
+        START + GunKit.FLIGHT_TICKS,
+        () -> {
+          context.getWorld().getServer().setPvpEnabled(false);
+          context.assertEquals(target.getHealth(), 1.0F, "the health it leaves");
+          context.assertTrue(
+              target.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING), "the totem is not spent");
+          TestPlayers.finish(context, shooter, target);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.aVolleyOfTracersDrawsEveryPellet",
+      tickLimit = START + GunKit.FLIGHT_TICKS + 5)
+  public void aVolleyOfTracersDrawsEveryPellet(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
+    final ServerPlayerEntity watcher =
+        TestPlayers.join(context, TestPlayerSpec.at(WATCHER).declaring(TracerPayload.ID.id()));
+    final IronGolemEntity golem = GunKit.golem(context, TARGET);
+    context.runAtTick(
+        START,
+        () ->
+            GunKit.fire(
+                context,
+                shooter,
+                GunKit.muzzleLoaded(GunFixtures.MUSKETOON, 9, GunFixtures.TRACER_ROUND),
+                golem));
+    context.runAtTick(
+        START + GunKit.FLIGHT_TICKS,
+        () -> {
+          final List<TracerPayload> shown = ReceivedPackets.payloads(watcher, TracerPayload.class);
+          context.assertEquals(shown.size(), 1, "the tracers sent for one volley");
+          context.assertEquals(
+              shown.getFirst().ends().size(), MUSKETOON_PELLETS, "the paths it draws");
+          TestPlayers.finish(context, shooter, watcher);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.aMobLightsTheWallWithItsGun",
+      tickLimit = START + EVENT_WINDOW + 5)
+  public void aMobLightsTheWallWithItsGun(final TestContext context) {
+    GunKit.isolate();
+    final HuskEntity guard = husk(context, SHOOTER, Direction.SOUTH.asRotation());
+    context.setBlockState(WALL, Blocks.STONE);
+    context.runAtTick(
+        START,
+        () -> {
+          guard.setStackInHand(Hand.MAIN_HAND, pistolFitted(GunFixtures.FLASHLIGHT));
+          GunLight.turn(guard, Hand.MAIN_HAND, true);
+        });
+    context.runAtTick(
+        START + EVENT_WINDOW,
+        () -> {
+          context.expectBlock(GunBlocks.GUN_LIGHT, LIT);
+          guard.discard();
+        });
+    context.addInstantFinalTask(() -> context.expectBlock(Blocks.AIR, LIT));
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.aLightLeftWithNobodyHoldingItGoesOut",
+      tickLimit = LIGHT_CHECK + 5)
+  public void aLightLeftWithNobodyHoldingItGoesOut(final TestContext context) {
+    context.setBlockState(LIT, GunBlocks.GUN_LIGHT);
+    context
+        .getWorld()
+        .scheduleBlockTick(context.getAbsolutePos(LIT), GunBlocks.GUN_LIGHT, LIGHT_CHECK);
+    context.runAtTick(
+        LIGHT_CHECK + 2,
+        () -> {
+          context.expectBlock(Blocks.AIR, LIT);
+          context.complete();
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.aGunLightInWaterLeavesTheWaterThere",
+      tickLimit = START + 2 * EVENT_WINDOW + 5)
+  public void aGunLightInWaterLeavesTheWaterThere(final TestContext context) {
+    final ServerPlayerEntity player = lightWall(context);
+    for (final Direction side : List.of(Direction.EAST, Direction.WEST, Direction.DOWN)) {
+      context.setBlockState(LIT.offset(side), Blocks.GLASS);
+    }
+    context.setBlockState(LIT.north(), Blocks.WATER);
+    context.setBlockState(LIT, Blocks.WATER);
+    context.runAtTick(
+        START + EVENT_WINDOW,
+        () -> {
+          context.expectBlock(GunBlocks.GUN_LIGHT, LIT);
+          context.assertTrue(
+              context.getBlockState(LIT).getFluidState().isStill(), "the lit water is still water");
+          GunLight.turn(player, Hand.MAIN_HAND, false);
+        });
+    context.runAtTick(
+        START + 2 * EVENT_WINDOW,
+        () -> {
+          context.expectBlock(Blocks.WATER, LIT);
+          context.assertTrue(
+              context.getBlockState(LIT).getFluidState().isStill(), "the water is a source again");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.waterFlowsThroughALitSpot",
+      tickLimit = START + EVENT_WINDOW + 3 * WATER_TICKS + 5)
+  public void waterFlowsThroughALitSpot(final TestContext context) {
+    final ServerPlayerEntity player = lightWall(context);
+    final BlockPos source = LIT.east();
+    context.setBlockState(LIT.down(), Blocks.GLASS);
+    for (final Direction side : Direction.values()) {
+      if (side != Direction.UP && side != Direction.WEST) {
+        context.setBlockState(source.offset(side), Blocks.GLASS);
+      }
+    }
+    context.runAtTick(
+        START + EVENT_WINDOW,
+        () -> {
+          context.expectBlock(GunBlocks.GUN_LIGHT, LIT);
+          context.setBlockState(source, Blocks.WATER);
+        });
+    context.runAtTick(
+        START + EVENT_WINDOW + 3 * WATER_TICKS,
+        () -> {
+          context.expectBlock(Blocks.WATER, LIT);
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.fireCanBeLitWhereAGunLightFalls",
+      tickLimit = START + EVENT_WINDOW + 5)
+  public void fireCanBeLitWhereAGunLightFalls(final TestContext context) {
+    final ServerPlayerEntity player = lightWall(context);
+    context.setBlockState(LIT.down(), Blocks.STONE);
+    context.runAtTick(
+        START + EVENT_WINDOW,
+        () -> {
+          context.expectBlock(GunBlocks.GUN_LIGHT, LIT);
+          context.useStackOnBlock(
+              player, new ItemStack(Items.FLINT_AND_STEEL), LIT.down(2), Direction.UP);
+          context.expectBlock(Blocks.FIRE, LIT);
           TestPlayers.finish(context, player);
         });
   }

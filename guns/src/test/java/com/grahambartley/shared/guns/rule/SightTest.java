@@ -24,4 +24,23 @@ class SightTest {
     final Vec3d toward = new Vec3d(Math.sin(radians), 0.0, Math.cos(radians)).multiply(30.0);
     assertEquals(seen, Sight.within(new Vec3d(0.0, 0.0, 1.0), toward, halfAngle));
   }
+
+  @ParameterizedTest(name = "{0} degrees to the side and {1} up: {2}")
+  @CsvSource({
+    "0, 0, true",
+    "79, 0, true",
+    "-79, 59, true",
+    "81, 0, false",
+    "-81, 0, false",
+    "0, 59, true",
+    "0, 61, false",
+    "0, -61, false",
+    "180, 0, false"
+  })
+  @DisplayName("a creature sees 80 degrees to each side and 60 up and down")
+  void sees(final double side, final double up, final boolean seen) {
+    final Vec3d look = Vec3d.fromPolar(0.0F, 170.0F);
+    final Vec3d toward = Vec3d.fromPolar((float) -up, (float) (170.0 + side)).multiply(9.0);
+    assertEquals(seen, Sight.sees(look, toward));
+  }
 }

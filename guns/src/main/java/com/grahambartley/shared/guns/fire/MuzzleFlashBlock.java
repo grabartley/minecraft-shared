@@ -2,19 +2,14 @@ package com.grahambartley.shared.guns.fire;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
-public class MuzzleFlashBlock extends Block {
+public class MuzzleFlashBlock extends UnseenBlock {
 
   public static final MapCodec<MuzzleFlashBlock> CODEC = createCodec(MuzzleFlashBlock::new);
   public static final int LIT_TICKS = 2;
@@ -35,20 +30,6 @@ public class MuzzleFlashBlock extends Block {
   @Override
   protected MapCodec<? extends Block> getCodec() {
     return CODEC;
-  }
-
-  @Override
-  protected BlockRenderType getRenderType(final BlockState state) {
-    return BlockRenderType.INVISIBLE;
-  }
-
-  @Override
-  protected VoxelShape getOutlineShape(
-      final BlockState state,
-      final BlockView world,
-      final BlockPos pos,
-      final ShapeContext context) {
-    return VoxelShapes.empty();
   }
 
   @Override

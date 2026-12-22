@@ -20,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 public record Beam(Vec3d from, Vec3d to, @Nullable BlockPos block, @Nullable Entity target) {
 
   static final double CHUNK_STEP = 8.0;
+  static final double ON_THE_SPOT = 0.1;
 
   public static Beam blocks(
       final LivingEntity holder, final Hand hand, final double range, final float tickDelta) {
@@ -30,7 +31,7 @@ public record Beam(Vec3d from, Vec3d to, @Nullable BlockPos block, @Nullable Ent
     return new Beam(
         muzzle(holder, hand, eye, to, tickDelta),
         to,
-        hit.getType() == HitResult.Type.MISS ? null : hit.getBlockPos(),
+        hit.getType() == HitResult.Type.MISS ? null : hit.getBlockPos().toImmutable(),
         null);
   }
 
@@ -48,7 +49,13 @@ public record Beam(Vec3d from, Vec3d to, @Nullable BlockPos block, @Nullable Ent
             struck.getEntity());
   }
 
-  static BlockHitResult sightline(final LivingEntity viewer, final Vec3d from, final Vec3d to) {
+  static boolean clear(final LivingEntity viewer, final Vec3d eye, final Vec3d point) {
+    final BlockHitResult hit = sightline(viewer, eye, point);
+    return hit.getType() == HitResult.Type.MISS || hit.getPos().isInRange(point, ON_THE_SPOT);
+  }
+
+  private static BlockHitResult sightline(
+      final LivingEntity viewer, final Vec3d from, final Vec3d to) {
     return viewer
         .getWorld()
         .raycast(

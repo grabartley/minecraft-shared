@@ -7,17 +7,12 @@ import com.grahambartley.shared.guns.rule.Sight;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
 public final class LaserBeams {
 
-  static final int EVENT_TICKS = 5;
-  static final double VIEW_HALF_ANGLE = 60.0;
   static final double SIGHT_STEP = 4.0;
-  static final double ON_THE_SPOT = 0.1;
 
   private LaserBeams() {}
 
@@ -26,7 +21,7 @@ public final class LaserBeams {
   }
 
   static void tick(final LivingEntity holder, final Hand hand, final GunEffects.Laser laser) {
-    if (holder.age % EVENT_TICKS != 0 || !shown(holder)) {
+    if (!HeldEffects.reports(holder) || !shown(holder)) {
       return;
     }
     final Beam beam = Beam.first(holder, hand, laser.range(), 1.0F);
@@ -56,12 +51,7 @@ public final class LaserBeams {
     final Vec3d look = watcher.getRotationVec(1.0F);
     return Segment.points(beam.from(), beam.to(), SIGHT_STEP).stream()
         .filter(point -> point.isInRange(eye, range))
-        .filter(point -> Sight.within(look, point.subtract(eye), VIEW_HALF_ANGLE))
-        .anyMatch(point -> clear(watcher, eye, point));
-  }
-
-  static boolean clear(final LivingEntity viewer, final Vec3d eye, final Vec3d point) {
-    final BlockHitResult hit = Beam.sightline(viewer, eye, point);
-    return hit.getType() == HitResult.Type.MISS || hit.getPos().isInRange(point, ON_THE_SPOT);
+        .filter(point -> Sight.sees(look, point.subtract(eye)))
+        .anyMatch(point -> Beam.clear(watcher, eye, point));
   }
 }
