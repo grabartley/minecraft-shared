@@ -174,6 +174,23 @@ public final class AwarenessStoreGameTest implements FabricGameTest {
   }
 
   @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessStoreGameTest.removingAWatcherTellsListeners")
+  public void removingAWatcherTellsListeners(final TestContext context) {
+    final AwarenessChannel channel = AwarenessFixtures.shown();
+    final HuskEntity husk = AwarenessKit.guard(context, AwarenessKit.GUARD);
+    final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
+    channel.add(Watcher.of(husk), player, 30.0);
+    AwarenessFixtures.clearRemovals();
+    husk.discard();
+    context.assertTrue(
+        AwarenessFixtures.removals()
+            .equals(List.of(new AwarenessFixtures.Removal(Watcher.of(husk), false))),
+        "the husk is reported once, after the channel forgot it: " + AwarenessFixtures.removals());
+    context.complete();
+  }
+
+  @GameTest(
       templateName = EMPTY_STRUCTURE,
       batchId = "AwarenessStoreGameTest.theNoticeSoundsAreRegistered")
   public void theNoticeSoundsAreRegistered(final TestContext context) {

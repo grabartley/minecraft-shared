@@ -2,6 +2,7 @@ package com.grahambartley.shared.testserver.awareness;
 
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.api.AwarenessEvents;
+import com.grahambartley.shared.awareness.api.Watcher;
 import com.grahambartley.shared.awareness.level.Crossing;
 import com.grahambartley.shared.awareness.level.FallRule;
 import com.grahambartley.shared.testserver.config.ConfigFixtures;
@@ -31,6 +32,7 @@ public final class AwarenessFixtures implements ModInitializer {
 
   private static final Map<UUID, List<Crossing>> CROSSINGS = new ConcurrentHashMap<>();
   private static final AtomicBoolean SWITCHED_ON = new AtomicBoolean(true);
+  private static final List<Removal> REMOVALS = Collections.synchronizedList(new ArrayList<>());
 
   private static AwarenessChannel shown;
   private static AwarenessChannel hidden;
@@ -56,6 +58,16 @@ public final class AwarenessFixtures implements ModInitializer {
     return List.copyOf(CROSSINGS.getOrDefault(player.getUuid(), List.of()));
   }
 
+  public static List<Removal> removals() {
+    synchronized (REMOVALS) {
+      return List.copyOf(REMOVALS);
+    }
+  }
+
+  public static void clearRemovals() {
+    REMOVALS.clear();
+  }
+
   @Override
   public void onInitialize() {
     shown =
@@ -77,6 +89,8 @@ public final class AwarenessFixtures implements ModInitializer {
         (channel, watcher, player) -> record(player, Crossing.HALF_WAY));
     AwarenessEvents.ALERTED.register(
         (channel, watcher, player) -> record(player, Crossing.ALERTED));
+    AwarenessEvents.WATCHER_REMOVED.register(
+        watcher -> REMOVALS.add(new Removal(watcher, !shown.playersOf(watcher).isEmpty())));
   }
 
   private static boolean webInTheWay(final World world, final Vec3d from, final Vec3d to) {
@@ -94,4 +108,6 @@ public final class AwarenessFixtures implements ModInitializer {
             player.getUuid(), unused -> Collections.synchronizedList(new ArrayList<>()))
         .add(crossing);
   }
+
+  public record Removal(Watcher watcher, boolean stillTracked) {}
 }

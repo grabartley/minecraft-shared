@@ -51,6 +51,8 @@ public static final AwarenessChannel GUARDS =
 - `seeThrough` names a block tag that does not hide a marker from the camera, such as glass. Without it, any block whose collision shape the line crosses hides it.
 - `blocksSight` adds the mod's own rule for what else hides a marker, such as a smoke cloud. Markers run it on the client, so there it can only use what the client knows.
 - `clearLine(world, from, to)` is the whole test: no block in the way except the see-through ones, and nothing the mod's rule blocks. Markers use it from the camera, and a mod can use it on the server for its own watchers' sight so both agree.
+- `castLine(world, from, to)` casts the block part of that line and returns where it stopped, for a mod that needs the point a look ends at rather than a yes or no. It checks blocks and the see-through tag only. It does not run the `blocksSight` rule, so a mod that cares about smoke there checks it itself.
+- Both use each block's collision shape, not the shape the camera passes through. So glass, panes and tinted glass block sight unless the tag names them, and a fence blocks up to its full 1.5 block height. This is on purpose: a mod chooses what its watchers see through.
 - `indicators` is the server switch. When it returns false, nothing from this channel is sent to players, but the values are still kept, so the mod's own rules still work. HeistCraft's `awarenessIndicators` setting plugs in here.
 - Registering two channels with the same id fails.
 
@@ -92,13 +94,15 @@ A mod that wants its watchers to search adds `AwarenessSearchGoal` to a mob with
 
 ## Events
 
-`AwarenessEvents` has three Fabric events. Each fires once for each pair that crosses it on the way up, with the channel, the watcher and the player:
+`AwarenessEvents` has three Fabric events for crossings. Each fires once for each pair that crosses it on the way up, with the channel, the watcher and the player:
 
 | Event | Fires when the value |
 | --- | --- |
 | `NOTICED` | Rises above 0 |
 | `HALF_WAY` | Reaches `AwarenessChannel.HALF` from below |
 | `ALERTED` | Reaches `AwarenessChannel.MAX` from below |
+
+`WATCHER_REMOVED` fires with the watcher when an entity is removed for good, such as on death or discard, after every channel has forgotten it. A mod that keeps its own state per watcher clears it there. It fires for every entity removed for good, arrows and dropped items too, not only those a channel tracks, so a listener ignores watchers it does not know. It does not fire when a chunk unloads, and never for a block watcher, so a mod clears a block watcher's state itself when its block breaks.
 
 ## What Players Get
 

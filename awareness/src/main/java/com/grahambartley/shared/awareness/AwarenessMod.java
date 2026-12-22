@@ -1,6 +1,7 @@
 package com.grahambartley.shared.awareness;
 
 import com.grahambartley.shared.awareness.api.AwarenessChannels;
+import com.grahambartley.shared.awareness.api.AwarenessEvents;
 import com.grahambartley.shared.awareness.api.Watcher;
 import com.grahambartley.shared.awareness.level.PairTable;
 import com.grahambartley.shared.awareness.network.AwarenessPayload;
@@ -57,6 +58,7 @@ public final class AwarenessMod implements ModInitializer {
     if (reason != null && reason.shouldDestroy()) {
       final Watcher watcher = Watcher.of(entity);
       AwarenessChannels.all().forEach(channel -> channel.clear(watcher));
+      AwarenessEvents.WATCHER_REMOVED.invoker().onRemoved(watcher);
     }
   }
 
