@@ -157,4 +157,105 @@ public final class AwarenessHoldAndSearchGameTest implements FabricGameTest {
         "the villager's brain looks at the spot");
     context.complete();
   }
+
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessHoldAndSearchGameTest.alertFillsAwarenessAndHoldsIt",
+      tickLimit = START + 220)
+  public void alertFillsAwarenessAndHoldsIt(final TestContext context) {
+    final AwarenessChannel channel = AwarenessFixtures.shown();
+    final Watcher guard = Watcher.of(AwarenessKit.guard(context, AwarenessKit.GUARD));
+    final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
+    context.runAtTick(
+        START,
+        () -> {
+          channel.alert(guard, player);
+          context.assertEquals(channel.value(guard, player), AwarenessChannel.MAX, "alerted");
+        });
+    context.runAtTick(
+        START + AwarenessChannel.ALERT_HOLD_TICKS - 1,
+        () -> context.assertTrue(channel.held(guard, player), "held until ten seconds pass"));
+    context.runAtTick(
+        START + AwarenessChannel.ALERT_HOLD_TICKS + 1,
+        () -> {
+          context.assertFalse(channel.held(guard, player), "the hold has run out");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessHoldAndSearchGameTest.searchesAnyoneOnlyOnceSightOfAPlayerIsLost",
+      tickLimit = START + 10)
+  public void searchesAnyoneOnlyOnceSightOfAPlayerIsLost(final TestContext context) {
+    final AwarenessChannel channel = AwarenessFixtures.shown();
+    final Watcher guard = Watcher.of(AwarenessKit.guard(context, AwarenessKit.GUARD));
+    final ServerPlayerEntity calm = TestPlayers.join(context, AwarenessKit.PLAYER);
+    final ServerPlayerEntity lost = TestPlayers.join(context, new BlockPos(2, 2, 1));
+    context.runAtTick(
+        START,
+        () -> {
+          context.assertFalse(
+              channel.searchesAnyone(guard, context.getWorld()), "nobody to search for");
+          channel.set(guard, calm, 30.0);
+          channel.saw(guard, calm, context.getAbsolute(SPOT));
+          context.assertFalse(
+              channel.searchesAnyone(guard, context.getWorld()), "no search while in sight");
+          channel.set(guard, lost, 60.0);
+          channel.saw(guard, lost, context.getAbsolute(SPOT));
+          context.assertFalse(
+              channel.searchesAnyone(guard, context.getWorld()), "no search while in sight");
+        });
+    context.runAtTick(
+        START + 5,
+        () -> {
+          context.assertFalse(channel.searches(guard, calm), "lost below half way, no search");
+          context.assertTrue(
+              channel.searchesAnyone(guard, context.getWorld()), "searching for the lost player");
+          context.assertEquals(
+              channel.playersIn(guard, context.getWorld()).size(), 2, "both players are known");
+          TestPlayers.finish(context, calm, lost);
+        });
+  }
+
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessHoldAndSearchGameTest.aSearchingVillagerFacesWhereItLastSawThePlayer",
+      tickLimit = START + 10)
+  public void aSearchingVillagerFacesWhereItLastSawThePlayer(final TestContext context) {
+    final AwarenessChannel channel = AwarenessFixtures.shown();
+    final VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, AwarenessKit.GUARD);
+    villager.setAiDisabled(true);
+    final VillagerEntity unsure = context.spawnEntity(EntityType.VILLAGER, new BlockPos(7, 2, 1));
+    unsure.setAiDisabled(true);
+    final Watcher watcher = Watcher.of(villager);
+    final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
+    context.runAtTick(
+        START,
+        () -> {
+          channel.set(watcher, player, 60.0);
+          channel.saw(watcher, player, context.getAbsolute(SPOT));
+          channel.set(Watcher.of(unsure), player, 49.0);
+          channel.saw(Watcher.of(unsure), player, context.getAbsolute(SPOT));
+          WatcherLook.faceWhileSearching(channel, villager, player);
+          context.assertFalse(lookingAtSpot(context, villager), "no turn while in sight");
+        });
+    context.runAtTick(
+        START + 5,
+        () -> {
+          WatcherLook.faceWhileSearching(channel, villager, player);
+          WatcherLook.faceWhileSearching(channel, unsure, player);
+          context.assertTrue(lookingAtSpot(context, villager), "turns to the last sighting");
+          context.assertFalse(lookingAtSpot(context, unsure), "lost below half way, no turn");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  private static boolean lookingAtSpot(final TestContext context, final VillagerEntity villager) {
+    return villager
+        .getBrain()
+        .getOptionalRegisteredMemory(MemoryModuleType.LOOK_TARGET)
+        .filter(target -> target.getPos().equals(context.getAbsolute(SPOT)))
+        .isPresent();
+  }
 }

@@ -9,6 +9,7 @@ import com.grahambartley.shared.awareness.level.PairTable;
 import com.grahambartley.shared.awareness.sight.SightBlocker;
 import com.grahambartley.shared.awareness.sight.SightLine;
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -18,6 +19,7 @@ import net.minecraft.block.Block;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -67,6 +69,10 @@ public final class AwarenessChannel {
     fire(watcher, player, table.set(watcher, player.getUuid(), value, now(player)));
   }
 
+  public void alert(final Watcher watcher, final ServerPlayerEntity player) {
+    hold(watcher, player, ALERT_HOLD_TICKS);
+  }
+
   public void hold(final Watcher watcher, final ServerPlayerEntity player, final long ticks) {
     fire(watcher, player, table.hold(watcher, player.getUuid(), ticks, now(player)));
   }
@@ -103,6 +109,19 @@ public final class AwarenessChannel {
     return value(watcher, player) > 0.0
         && !inSight(watcher, player)
         && lastSighting(watcher, player).filter(seen -> seen.value() >= HALF).isPresent();
+  }
+
+  public boolean searchesAnyone(final Watcher watcher, final ServerWorld world) {
+    return playersIn(watcher, world).stream().anyMatch(player -> searches(watcher, player));
+  }
+
+  public List<ServerPlayerEntity> playersIn(final Watcher watcher, final ServerWorld world) {
+    return playersOf(watcher).stream().flatMap(id -> onlineIn(world, id).stream()).toList();
+  }
+
+  static Optional<ServerPlayerEntity> onlineIn(final ServerWorld world, final UUID id) {
+    final ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(id);
+    return player != null && player.getWorld() == world ? Optional.of(player) : Optional.empty();
   }
 
   public Set<UUID> playersOf(final Watcher watcher) {
