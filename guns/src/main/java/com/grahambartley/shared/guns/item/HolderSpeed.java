@@ -4,6 +4,7 @@ import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.rule.Blend;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -48,7 +49,7 @@ public final class HolderSpeed {
   }
 
   static double aimed(final double aimedSpeed, final double aimShare) {
-    return 1.0 + (aimedSpeed - 1.0) * Math.clamp(aimShare, 0.0, 1.0);
+    return Blend.between(1.0, aimedSpeed, aimShare);
   }
 
   private static double aimed(final LivingEntity holder) {

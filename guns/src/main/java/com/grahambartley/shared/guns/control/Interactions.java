@@ -12,7 +12,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
@@ -39,6 +41,9 @@ public final class Interactions {
       }
       return;
     }
+    if (result != ActionResult.PASS) {
+      return;
+    }
     GunEvents.IDLE_INTERACT.invoker().interacted(player, gun);
   }
 
@@ -60,6 +65,9 @@ public final class Interactions {
     if (payload.block().isPresent()) {
       return useBlock(player, payload.block().get());
     }
+    if (payload.entity() == InteractPayload.NO_ENTITY) {
+      return ActionResult.PASS;
+    }
     return useTarget(player, payload);
   }
 
@@ -67,11 +75,13 @@ public final class Interactions {
     final ServerWorld world = player.getServerWorld();
     final BlockPos pos = hit.getBlockPos();
     if (!player.canInteractWithBlockAt(pos, REACH_MARGIN) || !hitsBlock(pos, hit.getPos())) {
-      return ActionResult.PASS;
+      return ActionResult.FAIL;
     }
-    ActionResult result = ActionResult.PASS;
-    if (pos.getY() < world.getTopY()
-        && ((ServerPlayNetworkHandlerAccessor) player.networkHandler)
+    ActionResult result = ActionResult.FAIL;
+    if (pos.getY() >= world.getTopY()) {
+      player.sendMessageToClient(
+          Text.translatable("build.tooHigh", world.getTopY() - 1).formatted(Formatting.RED), true);
+    } else if (((ServerPlayNetworkHandlerAccessor) player.networkHandler)
                 .gbGuns$getRequestedTeleportPos()
             == null
         && world.canPlayerModifyAt(player, pos)) {
@@ -93,7 +103,7 @@ public final class Interactions {
     if (entity == null
         || !player.canInteractWithEntityIn(entity.getBoundingBox(), REACH_MARGIN)
         || !world.getWorldBorder().contains(entity.getBlockPos())) {
-      return ActionResult.PASS;
+      return ActionResult.FAIL;
     }
     final ItemStack hand = player.getMainHandStack().copy();
     ActionResult result =
@@ -104,8 +114,9 @@ public final class Interactions {
     if (result == ActionResult.PASS) {
       result = useEntity(player, entity, payload.at());
     }
-    if (result.isAccepted() && result.shouldIncrementStat()) {
-      Criteria.PLAYER_INTERACTED_WITH_ENTITY.trigger(player, hand, entity);
+    if (result.isAccepted()) {
+      Criteria.PLAYER_INTERACTED_WITH_ENTITY.trigger(
+          player, result.shouldIncrementStat() ? hand : ItemStack.EMPTY, entity);
     }
     return result;
   }

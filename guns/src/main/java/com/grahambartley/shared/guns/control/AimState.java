@@ -9,6 +9,7 @@ import net.minecraft.item.Item;
 
 public final class AimState {
 
+  private Object holder;
   private int slot = -1;
   private Item item;
   private boolean wanted;
@@ -33,6 +34,19 @@ public final class AimState {
 
   public boolean active() {
     return wanted || raised > 0;
+  }
+
+  public boolean follow(final Object holder) {
+    if (holder == this.holder) {
+      return false;
+    }
+    this.holder = holder;
+    final boolean lowered = wanted;
+    wanted = false;
+    slot = -1;
+    item = null;
+    raised = 0;
+    return lowered;
   }
 
   public boolean advance(final PlayerEntity player) {

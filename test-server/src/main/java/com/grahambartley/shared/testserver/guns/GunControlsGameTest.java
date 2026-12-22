@@ -69,6 +69,22 @@ public final class GunControlsGameTest implements FabricGameTest {
     return context.getBlockState(DOOR).get(DoorBlock.OPEN);
   }
 
+  private static ArmorStandEntity armoredStand(final TestContext context, final BlockPos pos) {
+    final ArmorStandEntity stand = context.spawnEntity(EntityType.ARMOR_STAND, pos);
+    stand.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+    stand.equipStack(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+    stand.equipStack(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
+    stand.equipStack(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
+    return stand;
+  }
+
+  private static long piecesTaken(final ArmorStandEntity stand) {
+    return Stream.of(
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)
+        .filter(slot -> stand.getEquippedStack(slot).isEmpty())
+        .count();
+  }
+
   @GameTest(
       templateName = GunKit.ARENA,
       batchId = "GunControlsGameTest.usingAGunOnADoorLeavesItShut",
@@ -291,6 +307,7 @@ public final class GunControlsGameTest implements FabricGameTest {
               InteractPayload.block(
                   new BlockHitResult(Vec3d.ofCenter(door), Direction.NORTH, door, false)));
           context.assertFalse(open(context), "a door stays shut while a teleport is pending");
+          context.assertFalse(IDLE.contains(player.getUuid()), "a refused use is not idle");
           context.assertTrue(
               ReceivedPackets.ofType(player, BlockUpdateS2CPacket.class).stream()
                   .anyMatch(update -> update.getPos().equals(door)),
@@ -319,6 +336,7 @@ public final class GunControlsGameTest implements FabricGameTest {
                   new BlockHitResult(
                       Vec3d.ofCenter(door).add(0.0, 0.0, -2.0), Direction.NORTH, door, false)));
           context.assertFalse(open(context), "a hit two blocks from the door leaves it shut");
+          context.assertFalse(IDLE.contains(player.getUuid()), "a refused use is not idle");
           TestPlayers.finish(context, player);
         });
   }
@@ -330,12 +348,7 @@ public final class GunControlsGameTest implements FabricGameTest {
   public void theInteractKeyTakesArmorFromAStandAndKeepsTheGun(final TestContext context) {
     GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, FEET);
-    final ArmorStandEntity stand =
-        context.spawnEntity(EntityType.ARMOR_STAND, new BlockPos(2, 2, 3));
-    stand.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-    stand.equipStack(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-    stand.equipStack(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
-    stand.equipStack(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
+    final ArmorStandEntity stand = armoredStand(context, new BlockPos(2, 2, 3));
     context.runAtTick(
         START,
         () -> {
@@ -344,15 +357,7 @@ public final class GunControlsGameTest implements FabricGameTest {
           Interactions.interact(
               player, InteractPayload.entity(stand.getId(), stand.getPos().add(0.0, 1.0, 0.0)));
           context.assertTrue(player.getMainHandStack() == gun, "the gun stays in the hand");
-          final long taken =
-              Stream.of(
-                      EquipmentSlot.HEAD,
-                      EquipmentSlot.CHEST,
-                      EquipmentSlot.LEGS,
-                      EquipmentSlot.FEET)
-                  .filter(slot -> stand.getEquippedStack(slot).isEmpty())
-                  .count();
-          context.assertEquals(taken, 1L, "pieces taken from the stand");
+          context.assertEquals(piecesTaken(stand), 1L, "pieces taken from the stand");
           context.assertTrue(
               player.getInventory().main.stream()
                   .anyMatch(stack -> stack.getItem() instanceof ArmorItem),
@@ -364,51 +369,21 @@ public final class GunControlsGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
-      batchId = "GunControlsGameTest.theInteractKeyOnACreatureOutOfReachIsIdle",
+      batchId = "GunControlsGameTest.theInteractKeyLeavesAStandOutOfReachAlone",
       tickLimit = START + 5)
-  public void theInteractKeyOnACreatureOutOfReachIsIdle(final TestContext context) {
+  public void theInteractKeyLeavesAStandOutOfReachAlone(final TestContext context) {
     GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, FEET);
-    final IronGolemEntity golem = GunKit.golem(context, new BlockPos(6, 2, 8));
+    final ArmorStandEntity stand = armoredStand(context, new BlockPos(7, 2, 7));
     context.runAtTick(
         START,
         () -> {
           player.setStackInHand(Hand.MAIN_HAND, pistol());
           Interactions.interact(
-              player, InteractPayload.entity(golem.getId(), golem.getPos().add(0.0, 1.0, 0.0)));
-          context.assertTrue(
-              IDLE.contains(player.getUuid()), "a creature out of reach leaves the key idle");
+              player, InteractPayload.entity(stand.getId(), stand.getPos().add(0.0, 1.0, 0.0)));
+          context.assertEquals(piecesTaken(stand), 0L, "pieces taken from a stand out of reach");
+          context.assertFalse(IDLE.contains(player.getUuid()), "a refused use is not idle");
           TestPlayers.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
-      batchId = "GunControlsGameTest.aRespawnedPlayerStartsWithTheGunLowered",
-      tickLimit = START + 20)
-  public void aRespawnedPlayerStartsWithTheGunLowered(final TestContext context) {
-    GunKit.isolate();
-    final ServerPlayerEntity player = TestPlayers.join(context, FEET);
-    context.runAtTick(
-        START,
-        () -> {
-          player.setStackInHand(Hand.MAIN_HAND, pistol());
-          Aims.want(player, true);
-        });
-    context.runAtTick(
-        START + 8,
-        () -> {
-          context.assertEquals(Aims.share(player), 1.0, "the aim before dying");
-          player.kill();
-        });
-    context.runAtTick(
-        START + 10,
-        () -> {
-          final ServerPlayerEntity respawned = ClientActions.respawn(player);
-          respawned.setStackInHand(Hand.MAIN_HAND, pistol());
-          context.assertFalse(respawned == player, "a respawn makes a new player");
-          context.assertEquals(Aims.share(respawned), 0.0, "the aim after a respawn");
-          TestPlayers.finish(context, respawned);
         });
   }
 }

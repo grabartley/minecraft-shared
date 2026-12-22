@@ -14,7 +14,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.util.Identifier;
-import net.minecraft.world.GameMode;
 
 public final class GunCrosshair {
 
@@ -27,7 +26,6 @@ public final class GunCrosshair {
       final MinecraftClient client, final DrawContext context, final RenderTickCounter counter) {
     if (!GunInput.controls(client)
         || !client.options.getPerspective().isFirstPerson()
-        || client.interactionManager.getCurrentGameMode() == GameMode.SPECTATOR
         || client.getDebugHud().shouldShowDebugHud()) {
       return false;
     }

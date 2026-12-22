@@ -26,6 +26,6 @@ public final class AimProgress {
   }
 
   public static double zoom(final double zoom, final double share) {
-    return 1.0 + (zoom - 1.0) * Math.clamp(share, 0.0, 1.0);
+    return Blend.between(1.0, zoom, share);
   }
 }

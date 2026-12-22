@@ -35,7 +35,7 @@ The module also defines the tags `c:ammunition`, `c:ammunition/silver` and `c:to
 
 ## Controls
 
-With a gun in the main hand, attack fires it and use aims down the sights. Neither breaks blocks, hits creatures or uses blocks such as doors, so a missed shot never mines the wall. Players open doors, press buttons and talk to villagers with the interact key, O by default, which does what use does with an empty hand and leaves the gun where it is. When the interact key finds nothing to use, the module calls the `IDLE_INTERACT` hook.
+With a gun in the main hand, attack fires it and use aims down the sights. Neither breaks blocks, hits creatures or uses blocks such as doors, so a missed shot never mines the wall. Players open doors, press buttons and talk to villagers with the interact key, O by default, which uses the block or creature as an empty main hand would and leaves the gun where it is. The server checks the use as vanilla does, so the key cannot reach further or get past spawn protection. When the key finds nothing, or what it finds has no use, the module calls the `IDLE_INTERACT` hook. A use the server refuses calls nothing.
 
 - Aiming brings the sights up over `aim_ticks`, zooming the view to `zoom` and moving the spread from `hip_spread` to `aimed_spread` as it goes. Lowering takes as long. A player cannot sprint while aiming, and moves at `aimed_speed`. The crosshair shows the current spread and hides while aiming.
 - Each player picks hold or toggle aiming with the `aimToggle` setting, in the config screen or with `/gunsclient`. Hold aims while use is held. Toggle aims on one press and lowers on the next. The setting is kept per player in `config/gb_guns/client.json`.
@@ -186,7 +186,7 @@ A `gun_ammo` file has `items` and `changes`. A `gun_mods` file has `items`, `slo
 | `CUE` | Play an animation for a shot, a misfire, a jam, a clear, a cleaning or a reload step |
 | `STATS` | Change a gun's stats for one holder |
 | `WORN_SUPPLIES` | Add worn items, such as a bandolier, to the ammo carriers searched first |
-| `IDLE_INTERACT` | Use the interact key when it finds nothing, for example to switch an underbarrel flashlight on or off |
+| `IDLE_INTERACT` | Use the interact key when it finds nothing to use, for example to switch an underbarrel flashlight on or off |
 
 A `HIT` listener gets the shooter, the target, the bullet, the point on the target's body where it hit, the gun, the round, how many pellets landed, whether the blow knocked the target back, and the limb chance.
 
