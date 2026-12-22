@@ -5,17 +5,22 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.gradle.api.Project;
 import org.gradle.api.plugins.quality.CheckstyleExtension;
 import org.gradle.api.tasks.testing.Test;
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat;
 import org.gradle.api.tasks.testing.logging.TestLogEvent;
 import org.gradle.testing.jacoco.plugins.JacocoPluginExtension;
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension;
 import org.gradle.testing.jacoco.tasks.JacocoReport;
 
 final class QualityConventions {
 
   static final String CHECKSTYLE_CONFIG = "checkstyle.xml";
+
+  static final List<String> COVERED = List.of("com.grahambartley.*");
+  static final List<String> NOT_COVERED = List.of("*.gametest.*");
 
   private QualityConventions() {}
 
@@ -80,6 +85,10 @@ final class QualityConventions {
               test.getTestLogging()
                   .events(TestLogEvent.PASSED, TestLogEvent.SKIPPED, TestLogEvent.FAILED);
               test.getTestLogging().setExceptionFormat(TestExceptionFormat.FULL);
+              JacocoTaskExtension coverage =
+                  test.getExtensions().getByType(JacocoTaskExtension.class);
+              coverage.setIncludes(COVERED);
+              coverage.setExcludes(NOT_COVERED);
             });
     project.getTasks().named("test").configure(test -> test.finalizedBy("jacocoTestReport"));
   }

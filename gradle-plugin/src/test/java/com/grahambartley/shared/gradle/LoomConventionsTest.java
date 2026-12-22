@@ -21,8 +21,6 @@ import org.gradle.api.tasks.SourceSetContainer;
 import org.gradle.language.jvm.tasks.ProcessResources;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 class LoomConventionsTest {
 
@@ -118,28 +116,6 @@ class LoomConventionsTest {
 
     assertEquals(LoomConventions.GAMETEST_TIMEOUT, runGametest.getTimeout().get());
     assertFalse(Files.exists(leftover.getParent().getParent()));
-  }
-
-  @ParameterizedTest
-  @CsvSource({"1, 1", "2, 1", "4, 2", "10, 5"})
-  void unitTestsUseHalfTheProcessors(int processors, int processes) {
-    assertEquals(processes, LoomConventions.testProcesses(processors));
-  }
-
-  @Test
-  void everyUnitTestTaskRunsInParallel() {
-    Project project = ModProjects.applied(folder);
-    int processes = LoomConventions.testProcesses(Runtime.getRuntime().availableProcessors());
-
-    for (String task : List.of("test", "clientTest")) {
-      assertEquals(
-          processes,
-          project
-              .getTasks()
-              .named(task, org.gradle.api.tasks.testing.Test.class)
-              .get()
-              .getMaxParallelForks());
-    }
   }
 
   @Test

@@ -60,6 +60,9 @@ subprojects {
 			events 'passed', 'skipped', 'failed'
 			exceptionFormat = 'full'
 		}
+		jacoco {
+			includes = ['com.grahambartley.*']
+		}
 		finalizedBy jacocoTestReport
 	}
 
