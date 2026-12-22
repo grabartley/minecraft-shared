@@ -6,18 +6,46 @@ It is for gametests only. A mod never nests it in its jar, and `verifyNoBundledM
 
 `test-server` runs the module's own gametests, in `com.grahambartley.shared.testserver.gametest`. They are a worked example of every helper.
 
-## Adding It To A Mod
+## Gametests In A Mod
 
-Add the module to the mod's compile classpath and to its dev runs, but do not nest it with `include`:
+A mod keeps its gametests, their helpers and their structures in `src/gametest`, so players never download them:
 
-```groovy
-dependencies {
-	modCompileOnly "com.grahambartley.shared:gametest:${shared_version}"
-	modLocalRuntime "com.grahambartley.shared:gametest:${shared_version}"
+```
+src/gametest/java
+src/gametest/resources/fabric.mod.json
+src/gametest/resources/data/<namespace>/gametest/structure
+```
+
+The plugin builds that folder as a mod of its own, which only `runGametest` and `runGametestServer` load beside the real one. Its `fabric.mod.json` has its own id, such as `volley_gametest`, and lists the test classes:
+
+```json
+{
+	"schemaVersion": 1,
+	"id": "volley_gametest",
+	"version": "${version}",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": ["com.grahambartley.volley.gametest.BowGameTest"]
+	},
+	"depends": {
+		"volley": "*"
+	}
 }
 ```
 
-Do not list it under `depends` in the mod's `fabric.mod.json`. The mod's gametests use it, and a player's game never loads them.
+The gametests can use the mod's `main` code and its dependencies. The mod's code cannot use the gametests. Unit tests in `src/test` can use them, to test their helpers. `gradle-plugin/test-mod` is a worked example.
+
+## Adding It To A Mod
+
+Add the module for the gametests only:
+
+```groovy
+dependencies {
+	modGametestImplementation "com.grahambartley.shared:gametest:${shared_version}"
+}
+```
+
+Do not list it under `depends` in the mod's own `fabric.mod.json`, and do not nest it with `include`.
 
 ## Joining A Player
 

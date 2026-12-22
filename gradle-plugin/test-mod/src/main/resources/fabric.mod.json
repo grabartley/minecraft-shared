@@ -15,9 +15,6 @@
     ],
     "fabric-datagen": [
       "com.grahambartley.shared.testmod.datagen.TestModDataGenerator"
-    ],
-    "fabric-gametest": [
-      "com.grahambartley.shared.testmod.gametest.MarkerGameTest"
     ]
   },
   "depends": {

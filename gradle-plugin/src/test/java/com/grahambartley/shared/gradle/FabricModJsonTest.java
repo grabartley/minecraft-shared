@@ -20,14 +20,14 @@ class FabricModJsonTest {
   @Test
   void readsTheIdAndName() throws IOException {
     assertEquals(
-        new FabricModJson("heistcraft", "HeistCraft", false),
+        new FabricModJson("heistcraft", "HeistCraft", false, false),
         FabricModJson.read(write("{\"id\": \"heistcraft\", \"name\": \"HeistCraft\"}")));
   }
 
   @Test
   void aModWithNoNameIsNamedAfterItsId() throws IOException {
     assertEquals(
-        new FabricModJson("volley", "volley", false),
+        new FabricModJson("volley", "volley", false, false),
         FabricModJson.read(write("{\"id\": \"volley\"}")));
   }
 
@@ -52,6 +52,16 @@ class FabricModJsonTest {
     assertFalse(
         FabricModJson.read(write("{\"id\": \"volley\", \"entrypoints\": {\"main\": [\"a.B\"]}}"))
             .generatesData());
+  }
+
+  @Test
+  void aModThatListsGametestsSaysSo() throws IOException {
+    FabricModJson mod =
+        FabricModJson.read(
+            write("{\"id\": \"volley\", \"entrypoints\": {\"fabric-gametest\": [\"a.B\"]}}"));
+
+    assertTrue(mod.listsGametests());
+    assertFalse(mod.generatesData());
   }
 
   @ParameterizedTest

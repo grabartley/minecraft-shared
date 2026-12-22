@@ -10,9 +10,10 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public record FabricModJson(String id, String name, boolean generatesData) {
+public record FabricModJson(String id, String name, boolean generatesData, boolean listsGametests) {
 
   static final String DATAGEN_ENTRYPOINT = "fabric-datagen";
+  static final String GAMETEST_ENTRYPOINT = "fabric-gametest";
 
   public static FabricModJson read(Path file) {
     if (!Files.isRegularFile(file)) {
@@ -39,7 +40,10 @@ public record FabricModJson(String id, String name, boolean generatesData) {
     }
     String name = text(mod, "name");
     return new FabricModJson(
-        id, name.isEmpty() ? id : name, hasEntrypoint(mod, DATAGEN_ENTRYPOINT));
+        id,
+        name.isEmpty() ? id : name,
+        hasEntrypoint(mod, DATAGEN_ENTRYPOINT),
+        hasEntrypoint(mod, GAMETEST_ENTRYPOINT));
   }
 
   private static boolean hasEntrypoint(JsonObject mod, String name) {

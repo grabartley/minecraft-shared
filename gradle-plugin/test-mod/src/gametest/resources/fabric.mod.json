@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "shared_test_mod_gametest",
+  "version": "${version}",
+  "name": "Shared Test Mod Gametests",
+  "description": "The test mod's gametests. Only the gametest runs load it.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.grahambartley.shared.testmod.gametest.MarkerGameTest"
+    ]
+  },
+  "depends": {
+    "shared_test_mod": "*"
+  }
+}

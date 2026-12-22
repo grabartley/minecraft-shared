@@ -63,7 +63,7 @@ final class LoomConventions {
     configureClientTests(project, sourceSets, main, client);
     autodetectTestExtensions(project);
     addDependencies(project.getDependencies(), mod.getVersions());
-    expandModJson(project, mod.getVersions());
+    expandModJson(project, "processResources", mod.getVersions());
   }
 
   private static void configureRuns(Project project, LoomGradleExtensionAPI loom) {
@@ -173,10 +173,10 @@ final class LoomConventions {
     dependencies.add("testImplementation", "net.fabricmc:fabric-loader-junit:" + versions.loader());
   }
 
-  private static void expandModJson(Project project, SharedVersions versions) {
+  static void expandModJson(Project project, String processResources, SharedVersions versions) {
     project
         .getTasks()
-        .named("processResources", ProcessResources.class)
+        .named(processResources, ProcessResources.class)
         .configure(
             task -> {
               Map<String, String> values = new LinkedHashMap<>();
