@@ -1,5 +1,6 @@
 package com.grahambartley.shared.awareness.client.hud;
 
+import com.grahambartley.shared.awareness.api.AwarenessState;
 import com.grahambartley.shared.awareness.client.look.AwarenessColours;
 import com.grahambartley.shared.awareness.client.look.Chevron;
 import com.grahambartley.shared.awareness.client.look.Fade;
@@ -9,7 +10,6 @@ import com.grahambartley.shared.awareness.client.look.WedgeLook;
 import com.grahambartley.shared.awareness.client.look.WedgeOrder;
 import com.grahambartley.shared.awareness.client.look.WedgePixels;
 import com.grahambartley.shared.awareness.client.track.TrackedWatcher;
-import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Collection;
 import java.util.List;

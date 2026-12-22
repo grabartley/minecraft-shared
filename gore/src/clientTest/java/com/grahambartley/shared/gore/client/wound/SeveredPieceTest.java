@@ -3,6 +3,9 @@ package com.grahambartley.shared.gore.client.wound;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import com.grahambartley.shared.gore.client.api.PieceFate;
+import com.grahambartley.shared.gore.client.api.PieceScale;
+import com.grahambartley.shared.gore.client.api.WoundLook;
 import java.util.OptionalDouble;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
@@ -42,7 +45,7 @@ class SeveredPieceTest {
     final PieceFlight start =
         PieceFlight.thrown(new Vec3d(0.0, 70.0, 0.0), new Vec3d(0.1, 0.1, 0.0), 5.0F, 5.0F);
     final SeveredPiece piece =
-        new SeveredPiece(new StillPiece(), WoundLook.FRESH, fate, 0.0F, start);
+        new SeveredPiece(new StillPiece(), WoundLooks.FRESH, fate, 0.0F, start);
     PieceFlight previous = start;
     for (int i = 0; i < ticks; i++) {
       previous = piece.flight();

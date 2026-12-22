@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.client.wound;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import net.minecraft.client.util.math.MatrixStack;
 
 public record ChildScale(float head, float body, float bodyDrop) {

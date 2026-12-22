@@ -1,6 +1,8 @@
 package com.grahambartley.shared.gore.client.wound;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.client.api.LimbPass;
+import com.grahambartley.shared.gore.client.api.WoundedRigs;
 import com.grahambartley.shared.gore.client.body.PlayerSkin;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -57,7 +59,7 @@ public final class PlayerLimbFeature
     final boolean slim = PlayerSkin.slim(player);
     RigBodies.of(PlayerRig.geo(slim))
         .part(part)
-        .flatMap(rig -> pass.bone(rig, part))
+        .flatMap(rig -> LimbBones.bone(pass, rig, part))
         .ifPresent(
             bone -> {
               matrices.push();
@@ -65,7 +67,7 @@ public final class PlayerLimbFeature
               GeoCubes.draw(
                   matrices,
                   bone,
-                  vertexConsumers.getBuffer(pass.model().layer()),
+                  vertexConsumers.getBuffer(LimbBones.layer(pass.model())),
                   light,
                   overlay,
                   -1);

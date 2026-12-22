@@ -1,5 +1,7 @@
 package com.grahambartley.shared.gore.client.option;
 
+import com.grahambartley.shared.gore.client.api.GoreLevel;
+import com.grahambartley.shared.gore.client.api.GoreOptions;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;

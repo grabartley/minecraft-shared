@@ -1,9 +1,9 @@
 package com.grahambartley.shared.gore.mixin;
 
-import com.grahambartley.shared.gore.bleed.Wounds;
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.limb.Crawling;
-import com.grahambartley.shared.gore.limb.LimbPenalties;
+import com.grahambartley.shared.gore.bleed.Bleeding;
+import com.grahambartley.shared.gore.body.BodyAttachment;
+import com.grahambartley.shared.gore.limb.CrawlPose;
+import com.grahambartley.shared.gore.limb.LimbModifiers;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.LivingEntity;
@@ -23,20 +23,20 @@ abstract class LivingEntityMixin {
     if (self.getWorld().isClient()) {
       return;
     }
-    Wounds.tick(self);
-    Bodies.tick(self);
-    Crawling.tick(self);
+    Bleeding.tick(self);
+    BodyAttachment.tick(self);
+    CrawlPose.tick(self);
   }
 
   @ModifyVariable(method = "setSprinting", at = @At("HEAD"), argsOnly = true)
   private boolean gbGore$noSprintOnOneLeg(final boolean sprinting) {
-    return sprinting && !LimbPenalties.sprintBarred((LivingEntity) (Object) this);
+    return sprinting && !LimbModifiers.sprintBarred((LivingEntity) (Object) this);
   }
 
   @Inject(method = "getDimensions", at = @At("RETURN"), cancellable = true)
   private void gbGore$crawlLowWithNoLegs(
       final EntityPose pose, final CallbackInfoReturnable<EntityDimensions> cir) {
     cir.setReturnValue(
-        Crawling.dimensions((LivingEntity) (Object) this, pose, cir.getReturnValue()));
+        CrawlPose.dimensions((LivingEntity) (Object) this, pose, cir.getReturnValue()));
   }
 }

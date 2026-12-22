@@ -33,14 +33,6 @@ public final class SyncedConfigs {
         .orElseGet(() -> ConfigValues.defaults(spec.worldSettings()));
   }
 
-  public static <T> T value(final Setting<T> setting) {
-    if (setting.client()) {
-      throw new IllegalArgumentException(
-          "Setting '" + setting.id() + "' is a client setting, read it from ClientConfigs");
-    }
-    return values(ConfigRegistry.require(setting)).get(setting);
-  }
-
   public static void accept(final WireBatch batch) {
     final Optional<ConfigSpec> spec = ConfigRegistry.spec(batch.modId());
     if (spec.isEmpty()) {

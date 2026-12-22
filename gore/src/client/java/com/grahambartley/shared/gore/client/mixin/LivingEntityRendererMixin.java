@@ -1,7 +1,7 @@
 package com.grahambartley.shared.gore.client.mixin;
 
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyState;
 import com.grahambartley.shared.gore.client.body.CrawlTilt;
 import com.grahambartley.shared.gore.client.body.LostLimbs;
 import com.grahambartley.shared.gore.client.body.ModelSkins;

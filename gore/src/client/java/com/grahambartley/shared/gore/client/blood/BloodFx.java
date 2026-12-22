@@ -1,8 +1,8 @@
 package com.grahambartley.shared.gore.client.blood;
 
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.client.option.GoreOptions;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.client.api.GoreOptions;
 import com.grahambartley.shared.gore.client.wound.SeveredPieces;
 import com.grahambartley.shared.gore.particle.DecalSurface;
 import com.grahambartley.shared.gore.spray.SprayPayload;

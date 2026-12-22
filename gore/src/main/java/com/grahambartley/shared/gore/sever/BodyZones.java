@@ -1,7 +1,7 @@
 package com.grahambartley.shared.gore.sever;
 
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

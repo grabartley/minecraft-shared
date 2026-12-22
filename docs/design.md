@@ -27,6 +27,16 @@ A runtime module that needs another mod, such as `gore` needing GeckoLib to draw
 
 A runtime module can build on another runtime module, as `awareness` builds on `config`. It depends on the other module's project in its `build.gradle` and lists its mod id under `depends` with `${libraryRange}`, which the build fills in with the range from this version up to the next major one. It does not nest the other module. A mod that uses it nests both, at the same version.
 
+#### Public API
+
+Every module has a public API, and mods use nothing else from it. Mods never import, extend or mix into a module's internals. When a mod needs something the API does not offer, add it to the API.
+
+The API and the internals live in separate packages, so an import shows which one it is. The API is the `api` package in `main` and `client.api` in `client`. `controls`, `chunks` and `gametest` came before this layout: their API is the module's own package, `controls.client` included, and their internals are in the `impl` and `mixin` packages below it. A new module uses `api` and `client.api`.
+
+Everything a mod needs is in the API: types, events, registration, every type those name in their signatures, and what a mod needs to test its own use of the module. When a class mixes calls for mods with calls for the module, split it.
+
+`verifyApiSignatures`, part of each module's `check`, reads the built jar and fails when a public or protected class, method or field in an API package names a library type outside the API packages: as a parameter, return or field type, a generic argument, a supertype or a thrown type. It runs `ApiSignatures` from `gradle-plugin`. A new module is covered without any extra step. The root build lists the modules that are not covered yet in `modulesWithoutFullApi`. Only `guns` is left there, and giving it a full API ends with removing it from that list.
+
 ### Test Modules
 
 A test module is a small Fabric mod that only a mod's gametests use, such as `gametest`, which makes the test players. A mod puts it on its compile classpath and its dev runs, never nests it and never lists it under `depends`, as [Gametest](gametest.md#adding-it-to-a-mod) shows. The plugin's `verifyNoBundledMods` fails a mod jar that nests it.

@@ -1,6 +1,7 @@
 package com.grahambartley.shared.config;
 
 import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.Declared;
 import com.grahambartley.shared.config.spec.Setting;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,7 +31,8 @@ public final class ConfigRegistry {
     return Optional.ofNullable(SPECS.get(modId));
   }
 
-  public static ConfigSpec require(final Setting<?> setting) {
+  public static ConfigSpec require(final com.grahambartley.shared.config.api.Setting<?> declared) {
+    final Setting<?> setting = Declared.setting(declared);
     if (setting.section() == null) {
       throw new IllegalStateException("Setting '" + setting.id() + "' belongs to no spec");
     }

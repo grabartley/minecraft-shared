@@ -2,6 +2,7 @@ package com.grahambartley.shared.config.spec;
 
 import com.google.gson.JsonElement;
 import com.grahambartley.shared.config.Config;
+import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.config.network.WireValue;
 import java.util.List;
 import java.util.Optional;

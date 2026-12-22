@@ -2,7 +2,8 @@ package com.grahambartley.shared.gore.client.blood;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.gore.client.option.GoreLevel;
+import com.grahambartley.shared.gore.client.api.GoreLevel;
+import com.grahambartley.shared.gore.client.api.SplatterLook;
 import net.minecraft.client.option.ParticlesMode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;

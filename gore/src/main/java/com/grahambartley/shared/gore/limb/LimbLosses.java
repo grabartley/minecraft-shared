@@ -1,7 +1,8 @@
 package com.grahambartley.shared.gore.limb;
 
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
+import com.grahambartley.shared.gore.api.Hands;
 import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.util.Arm;
@@ -32,7 +33,7 @@ public final class LimbLosses {
     if (!flying && (body.replaced(BodyPart.RIGHT_LEG) || body.replaced(BodyPart.LEFT_LEG))) {
       losses.add(LimbLoss.REPLACED_LEG);
     }
-    if (body.replaced(BodyPart.arm(HandRules.mainArm(natural, body)))) {
+    if (body.replaced(BodyPart.arm(Hands.mainArm(natural, body)))) {
       losses.add(LimbLoss.REPLACED_ARM);
     }
     return losses;

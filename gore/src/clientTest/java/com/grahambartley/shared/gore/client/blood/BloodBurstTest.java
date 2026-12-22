@@ -3,8 +3,9 @@ package com.grahambartley.shared.gore.client.blood;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.gore.client.option.GoreLevel;
-import com.grahambartley.shared.gore.spray.Spray;
+import com.grahambartley.shared.gore.api.Spray;
+import com.grahambartley.shared.gore.client.api.GoreLevel;
+import com.grahambartley.shared.gore.client.api.SplatterLook;
 import net.minecraft.client.option.ParticlesMode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

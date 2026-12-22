@@ -1,8 +1,8 @@
 package com.grahambartley.shared.gore.client.body;
 
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
-import com.grahambartley.shared.gore.body.LimbCondition;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
+import com.grahambartley.shared.gore.api.LimbCondition;
 import java.util.function.Predicate;
 
 public final class LostLimbs {

@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.client.wound;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.client.body.ModelSkins;
 import com.grahambartley.shared.gore.client.mixin.LivingEntityRendererInvoker;
 import java.util.Optional;
@@ -71,7 +71,7 @@ public final class PieceModels {
             ModelSkins.of(entity, renderer.getTexture(entity)),
             mesh,
             PieceShape.of(mesh.bounds()),
-            PieceScale.vanilla(
+            VanillaScale.of(
                 drawn.peek().getPositionMatrix().getScale(new Vector3f()),
                 entity.getScale(),
                 body.child(entity.isBaby()),

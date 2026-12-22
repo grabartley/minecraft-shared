@@ -1,17 +1,10 @@
 package com.grahambartley.shared.testserver.config;
 
-import com.grahambartley.shared.config.ConfigRegistry;
-import com.grahambartley.shared.config.spec.ConfigSpec;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.spec.SettingUnit;
-import com.grahambartley.shared.config.world.WorldConfigs;
+import com.grahambartley.shared.config.api.ConfigSpec;
+import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.SettingUnit;
 import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 
@@ -42,20 +35,9 @@ public final class ConfigFixtures implements ModInitializer {
           .clientSection("visuals", PARTICLES)
           .build();
 
-  private static final AtomicReference<Boolean> OPEN_DURING_BIOMES = new AtomicReference<>();
-
-  public static Optional<Boolean> openDuringBiomes() {
-    return Optional.ofNullable(OPEN_DURING_BIOMES.get());
-  }
-
   @Override
   public void onInitialize() {
-    ConfigRegistry.register(SPEC);
-    BiomeModifications.create(Identifier.of(MOD_ID, "world_settings_check"))
-        .add(
-            ModificationPhase.ADDITIONS,
-            BiomeSelectors.all(),
-            context ->
-                OPEN_DURING_BIOMES.compareAndSet(null, WorldConfigs.store(SPEC).isPresent()));
+    SPEC.register();
+    BiomeSettingsCheck.register();
   }
 }

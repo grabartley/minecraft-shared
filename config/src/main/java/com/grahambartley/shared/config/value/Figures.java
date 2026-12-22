@@ -1,13 +1,22 @@
 package com.grahambartley.shared.config.value;
 
 import com.grahambartley.shared.config.Config;
-import com.grahambartley.shared.config.spec.SettingUnit;
+import com.grahambartley.shared.config.api.SettingUnit;
 import java.math.BigDecimal;
+import java.util.Locale;
 import net.minecraft.text.Text;
 
 public final class Figures {
 
   private Figures() {}
+
+  public static String langKey(final SettingUnit unit) {
+    return Config.key("unit." + unit.name().toLowerCase(Locale.ROOT));
+  }
+
+  private static boolean attached(final SettingUnit unit) {
+    return unit == SettingUnit.PERCENT;
+  }
 
   public static String decimal(final double value) {
     if (value == 0.0D) {
@@ -20,18 +29,18 @@ public final class Figures {
     if (unit == SettingUnit.NONE) {
       return Text.literal(figure);
     }
-    return Text.translatable(unit.langKey(), figure);
+    return Text.translatable(langKey(unit), figure);
   }
 
   public static Text bare(final String figure, final SettingUnit unit) {
-    return unit.attached() ? figure(figure, unit) : Text.literal(figure);
+    return attached(unit) ? figure(figure, unit) : Text.literal(figure);
   }
 
   public static Text range(final String min, final String max, final SettingUnit unit) {
-    if (unit.attached() || unit == SettingUnit.NONE) {
+    if (attached(unit) || unit == SettingUnit.NONE) {
       return Text.translatable(Config.key("range"), bare(min, unit), bare(max, unit));
     }
-    return Text.translatable(unit.langKey(), Text.translatable(Config.key("range"), min, max));
+    return Text.translatable(langKey(unit), Text.translatable(Config.key("range"), min, max));
   }
 
   public static Text rangeHint(

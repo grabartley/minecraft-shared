@@ -3,6 +3,8 @@ package com.grahambartley.shared.gore.client.option;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.shared.gore.client.Translations;
+import com.grahambartley.shared.gore.client.api.GoreLevel;
+import com.grahambartley.shared.gore.client.api.GoreOptions;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.IOException;
@@ -29,7 +31,7 @@ class GoreLevelCommandTest {
 
   @BeforeEach
   void setUp() {
-    GoreOptions.load(config);
+    GoreLevelStore.load(config);
     GoreLevelCommand.register(dispatcher);
     source =
         (FabricClientCommandSource)

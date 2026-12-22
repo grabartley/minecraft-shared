@@ -3,6 +3,7 @@ package com.grahambartley.shared.config.spec;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import com.grahambartley.shared.config.Config;
+import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.config.network.WireValue;
 import com.grahambartley.shared.config.value.Figures;
 import java.math.BigDecimal;

@@ -2,8 +2,8 @@ package com.grahambartley.shared.gore.client.wound;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;

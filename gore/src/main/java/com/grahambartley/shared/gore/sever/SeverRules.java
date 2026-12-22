@@ -1,7 +1,9 @@
 package com.grahambartley.shared.gore.sever;
 
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.Blow;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyRule;
+import com.grahambartley.shared.gore.api.BodyState;
 import com.grahambartley.shared.gore.settings.GoreSettings;
 import java.util.Optional;
 
@@ -56,18 +58,21 @@ public final class SeverRules {
       final boolean pvp,
       final float taken,
       final double roll) {
-    return settings.enabled()
-        && maimable(settings, victim, byPlayer, pvp)
+    return mayLosePart(settings, victim, byPlayer, pvp)
         && cuts(blow, taken, share(settings.massiveBlow(), victim.maxHealth()))
         && taken >= share(settings.strongBlow(), victim.maxHealth())
         && open(victim, share(settings.badlyHurt(), victim.maxHealth()))
-        && !victim.cutRecently()
         && roll < settings.severChance() / 100.0 * victim.rule().chanceScale();
   }
 
   public static Optional<BodyPart> part(
       final Optional<BodyPart> aimed, final BodyState body, final BodyZones zones) {
     return aimed.filter(part -> zones.severable(part, body));
+  }
+
+  public static boolean mayLosePart(
+      final GoreSettings settings, final Victim victim, final boolean byPlayer, final boolean pvp) {
+    return settings.enabled() && maimable(settings, victim, byPlayer, pvp) && !victim.cutRecently();
   }
 
   static boolean maimable(

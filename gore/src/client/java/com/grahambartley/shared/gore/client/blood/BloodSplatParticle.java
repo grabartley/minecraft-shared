@@ -1,5 +1,6 @@
 package com.grahambartley.shared.gore.client.blood;
 
+import com.grahambartley.shared.gore.client.api.SplatterLook;
 import com.grahambartley.shared.gore.client.particle.DecalShapes;
 import com.grahambartley.shared.gore.client.particle.DecalTiming;
 import com.grahambartley.shared.gore.client.particle.FlatDecalParticle;

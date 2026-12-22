@@ -6,8 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.grahambartley.shared.awareness.option.AwarenessConfig;
-import com.grahambartley.shared.config.spec.ConfigLangCheck;
+import com.grahambartley.shared.awareness.api.AwarenessConfig;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -60,7 +59,7 @@ class AwarenessAssetsTest {
 
   @Test
   void englishHasEveryOptionKey() {
-    assertEquals(List.of(), ConfigLangCheck.missing(AwarenessConfig.SPEC, lang("en_us").keySet()));
+    assertEquals(List.of(), AwarenessConfig.SPEC.missingLangKeys(lang("en_us").keySet()));
   }
 
   @ParameterizedTest

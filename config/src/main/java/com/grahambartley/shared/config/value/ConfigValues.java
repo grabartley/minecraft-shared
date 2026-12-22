@@ -1,12 +1,13 @@
 package com.grahambartley.shared.config.value;
 
+import com.grahambartley.shared.config.spec.Declared;
 import com.grahambartley.shared.config.spec.Setting;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-public final class ConfigValues {
+public final class ConfigValues implements com.grahambartley.shared.config.api.ConfigValues {
 
   private final Map<String, Object> values;
 
@@ -20,12 +21,13 @@ public final class ConfigValues {
     return new ConfigValues(values);
   }
 
-  public <T> T get(final Setting<T> setting) {
+  @Override
+  public <T> T get(final com.grahambartley.shared.config.api.Setting<T> setting) {
     final Object value = values.get(setting.id());
     if (value == null) {
       throw new IllegalArgumentException("No value for setting '" + setting.id() + "'");
     }
-    return setting.cast(value);
+    return Declared.setting(setting).cast(value);
   }
 
   public Object raw(final Setting<?> setting) {
@@ -36,8 +38,10 @@ public final class ConfigValues {
     return values.containsKey(setting.id());
   }
 
-  public <T> ConfigValues with(final Setting<T> setting, final T value) {
-    return withRaw(Map.<Setting<?>, Object>of(setting, value));
+  @Override
+  public <T> ConfigValues with(
+      final com.grahambartley.shared.config.api.Setting<T> setting, final T value) {
+    return withRaw(Map.<Setting<?>, Object>of(Declared.setting(setting), value));
   }
 
   public ConfigValues withRaw(final Map<Setting<?>, Object> changes) {

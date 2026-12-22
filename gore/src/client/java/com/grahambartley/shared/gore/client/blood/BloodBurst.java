@@ -1,7 +1,8 @@
 package com.grahambartley.shared.gore.client.blood;
 
-import com.grahambartley.shared.gore.client.option.GoreLevel;
-import com.grahambartley.shared.gore.spray.Spray;
+import com.grahambartley.shared.gore.api.Spray;
+import com.grahambartley.shared.gore.client.api.GoreLevel;
+import com.grahambartley.shared.gore.client.api.SplatterLook;
 import net.minecraft.client.option.ParticlesMode;
 
 public record BloodBurst(

@@ -1,7 +1,7 @@
 package com.grahambartley.shared.gore.limb;
 
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 

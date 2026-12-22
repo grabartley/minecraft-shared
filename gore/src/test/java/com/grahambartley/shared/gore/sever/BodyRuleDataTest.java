@@ -3,6 +3,8 @@ package com.grahambartley.shared.gore.sever;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.shared.gore.MinecraftBootstrapExtension;
+import com.grahambartley.shared.gore.api.BodyRule;
+import com.grahambartley.shared.gore.api.Cutting;
 import com.mojang.serialization.Lifecycle;
 import java.util.Arrays;
 import java.util.List;

@@ -2,9 +2,8 @@ package com.grahambartley.shared.testserver.awareness;
 
 import com.grahambartley.shared.awareness.Awareness;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
+import com.grahambartley.shared.awareness.api.AwarenessState;
 import com.grahambartley.shared.awareness.api.Watcher;
-import com.grahambartley.shared.awareness.level.AwarenessState;
-import com.grahambartley.shared.awareness.level.Crossing;
 import com.grahambartley.shared.gametest.TestPlayers;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -118,8 +117,12 @@ public final class AwarenessStoreGameTest implements FabricGameTest {
           channel.set(guard, player, 20.0);
           channel.add(guard, player, 40.0);
           context.assertEquals(
-              AwarenessFixtures.crossings(player),
-              List.of(Crossing.NOTICED, Crossing.HALF_WAY, Crossing.ALERTED, Crossing.HALF_WAY),
+              AwarenessFixtures.fired(player),
+              List.of(
+                  AwarenessFixtures.Fired.NOTICED,
+                  AwarenessFixtures.Fired.HALF_WAY,
+                  AwarenessFixtures.Fired.ALERTED,
+                  AwarenessFixtures.Fired.HALF_WAY),
               "the events this player's changes fired");
           TestPlayers.finish(context, player);
         });

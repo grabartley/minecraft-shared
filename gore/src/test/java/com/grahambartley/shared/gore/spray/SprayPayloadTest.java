@@ -2,6 +2,7 @@ package com.grahambartley.shared.gore.spray;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.shared.gore.api.Spray;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.util.stream.Stream;

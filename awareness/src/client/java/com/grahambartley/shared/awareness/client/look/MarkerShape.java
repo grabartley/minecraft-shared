@@ -1,6 +1,6 @@
 package com.grahambartley.shared.awareness.client.look;
 
-import com.grahambartley.shared.awareness.level.AwarenessState;
+import com.grahambartley.shared.awareness.api.AwarenessState;
 
 public enum MarkerShape {
   NONE,

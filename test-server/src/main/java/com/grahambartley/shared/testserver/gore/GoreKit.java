@@ -3,7 +3,7 @@ package com.grahambartley.shared.testserver.gore;
 import com.grahambartley.shared.gametest.ClientActions;
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayers;
-import com.grahambartley.shared.gore.body.Bodies;
+import com.grahambartley.shared.gore.api.Bodies;
 import com.grahambartley.shared.gore.settings.GoreSettings;
 import com.grahambartley.shared.gore.settings.GoreSettingsStore;
 import com.grahambartley.shared.gore.spray.SprayPayload;

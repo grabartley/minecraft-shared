@@ -5,10 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.gore.MinecraftBootstrapExtension;
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
-import com.grahambartley.shared.gore.sever.Blow;
-import com.grahambartley.shared.gore.spray.Spray;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

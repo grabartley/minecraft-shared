@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gore.mixin;
 
-import com.grahambartley.shared.gore.body.Bodies;
+import com.grahambartley.shared.gore.api.Hands;
+import com.grahambartley.shared.gore.body.BodyAttachment;
 import com.grahambartley.shared.gore.limb.HandLimits;
 import com.grahambartley.shared.gore.limb.HandRules;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -42,7 +43,7 @@ abstract class AbstractSkeletonEntityMixin {
   private void gbGore$changeStanceWhenTheBodyChanges(final CallbackInfo ci) {
     final AbstractSkeletonEntity self = self();
     final boolean hadBody = gbGore$hadBody;
-    gbGore$hadBody = self.hasAttached(Bodies.TYPE);
+    gbGore$hadBody = self.hasAttached(BodyAttachment.TYPE);
     if (!gbGore$hadBody && !hadBody) {
       return;
     }
@@ -56,7 +57,7 @@ abstract class AbstractSkeletonEntityMixin {
   @Inject(method = "shootAt", at = @At("HEAD"), cancellable = true)
   private void gbGore$shootOnlyWithBothArms(
       final LivingEntity target, final float pull, final CallbackInfo ci) {
-    if (!HandLimits.wields(self(), Items.BOW)) {
+    if (!Hands.wields(self(), Items.BOW)) {
       ci.cancel();
     }
   }

@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.mixin;
 
-import com.grahambartley.shared.gore.limb.HandLimits;
+import com.grahambartley.shared.gore.api.Hands;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -19,7 +19,7 @@ abstract class ItemStackMixin {
   private void gbGore$noHandToUseItOnABlock(
       final ItemUsageContext context, final CallbackInfoReturnable<ActionResult> cir) {
     final PlayerEntity player = context.getPlayer();
-    if (player != null && HandLimits.armless(player)) {
+    if (player != null && Hands.armless(player)) {
       cir.setReturnValue(ActionResult.PASS);
     }
   }
@@ -30,7 +30,7 @@ abstract class ItemStackMixin {
       final LivingEntity entity,
       final Hand hand,
       final CallbackInfoReturnable<ActionResult> cir) {
-    if (HandLimits.armless(user)) {
+    if (Hands.armless(user)) {
       cir.setReturnValue(ActionResult.PASS);
     }
   }

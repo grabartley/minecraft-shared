@@ -1,0 +1,46 @@
+package com.grahambartley.shared.config.api;
+
+import com.grahambartley.shared.config.ConfigRegistry;
+import com.grahambartley.shared.config.edit.EditOutcome;
+import com.grahambartley.shared.config.spec.Declared;
+import com.grahambartley.shared.config.world.WorldConfigs;
+import com.grahambartley.shared.config.world.WorldEditor;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.text.Text;
+
+public final class WorldSettings {
+
+  private WorldSettings() {}
+
+  public static <T> T value(final Setting<T> setting) {
+    requireWorld(setting);
+    return WorldConfigs.values(ConfigRegistry.require(setting)).get(setting);
+  }
+
+  public static ConfigValues values(final ConfigSpec spec) {
+    return WorldConfigs.values(Declared.spec(spec));
+  }
+
+  public static <T> Optional<Text> set(
+      final MinecraftServer server, final Setting<T> setting, final T value) {
+    requireWorld(setting);
+    final EditOutcome outcome =
+        WorldEditor.edit(
+            server,
+            ConfigRegistry.require(setting),
+            Map.of(Declared.setting(setting), value),
+            Optional.empty());
+    return outcome instanceof EditOutcome.Rejected rejected
+        ? Optional.of(rejected.reason())
+        : Optional.empty();
+  }
+
+  private static void requireWorld(final Setting<?> setting) {
+    if (Declared.setting(setting).client()) {
+      throw new IllegalArgumentException(
+          "Setting '" + setting.id() + "' is a client setting and has no world value");
+    }
+  }
+}

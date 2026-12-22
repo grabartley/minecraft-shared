@@ -1,5 +1,8 @@
 package com.grahambartley.shared.gore.client.wound;
 
+import com.grahambartley.shared.gore.client.api.PieceFate;
+import com.grahambartley.shared.gore.client.api.WoundLook;
+
 public final class SeveredPiece {
 
   private final PieceModel model;

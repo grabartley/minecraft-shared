@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gore.client.blood;
 
-import com.grahambartley.shared.gore.client.option.GoreOptions;
+import com.grahambartley.shared.gore.client.api.GoreOptions;
+import com.grahambartley.shared.gore.client.api.SplatterLook;
 import com.grahambartley.shared.gore.client.particle.LandingDropParticle;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.particle.SpriteProvider;

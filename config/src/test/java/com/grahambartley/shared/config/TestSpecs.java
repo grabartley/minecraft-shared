@@ -1,8 +1,8 @@
 package com.grahambartley.shared.config;
 
+import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.config.spec.ConfigSpec;
 import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.spec.SettingUnit;
 import java.util.List;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;

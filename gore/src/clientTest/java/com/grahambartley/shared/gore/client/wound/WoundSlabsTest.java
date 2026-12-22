@@ -2,7 +2,7 @@ package com.grahambartley.shared.gore.client.wound;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.client.body.HumanoidParts;
 import com.grahambartley.shared.gore.client.body.TestModels;
 import java.util.function.BiConsumer;

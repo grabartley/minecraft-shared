@@ -1,7 +1,8 @@
 package com.grahambartley.shared.config.spec;
 
 import com.grahambartley.shared.config.Config;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.api.ConfigValues;
+import com.grahambartley.shared.config.api.SettingUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -13,7 +14,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-public final class Setting<T> {
+public final class Setting<T> implements com.grahambartley.shared.config.api.Setting<T> {
 
   static final Pattern KEY = Pattern.compile("[a-zA-Z][a-zA-Z0-9_]*");
 
@@ -76,24 +77,28 @@ public final class Setting<T> {
     return new Setting<>(key, new IdentifierListKind(registry), defaultValue);
   }
 
+  @Override
   public Setting<T> unit(final SettingUnit value) {
     open();
     this.unit = value;
     return this;
   }
 
+  @Override
   public Setting<T> restartRequired() {
     open();
     this.restartRequired = true;
     return this;
   }
 
+  @Override
   public Setting<T> rule(final Predicate<ConfigValues> holds, final String reasonKey) {
     open();
     this.rules.add(new SettingRule(holds, reasonKey));
     return this;
   }
 
+  @Override
   public Setting<T> moved(final String oldSection, final String oldKey) {
     open();
     if (!JsonPath.SECTION_KEY.matcher(oldSection).matches()
@@ -105,24 +110,28 @@ public final class Setting<T> {
     return this;
   }
 
+  @Override
   public Setting<T> hidden() {
     open();
     this.hidden = true;
     return this;
   }
 
+  @Override
   public Setting<T> onChange(final Consumer<T> listener) {
     open();
     this.listeners.add(listener);
     return this;
   }
 
+  @Override
   public Setting<T> customRow() {
     open();
     this.customRow = true;
     return this;
   }
 
+  @Override
   public Setting<T> jsonKey(final String value) {
     open();
     if (!JsonPath.KEY.matcher(value).matches()) {
@@ -132,6 +141,7 @@ public final class Setting<T> {
     return this;
   }
 
+  @Override
   public Setting<T> langKey(final String value) {
     open();
     this.langKey = value;
@@ -150,6 +160,7 @@ public final class Setting<T> {
     }
   }
 
+  @Override
   public String id() {
     return section == null ? key : section.id() + "." + key;
   }
@@ -170,6 +181,7 @@ public final class Setting<T> {
     return kind;
   }
 
+  @Override
   public T defaultValue() {
     return defaultValue;
   }

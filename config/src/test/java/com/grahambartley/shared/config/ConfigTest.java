@@ -3,7 +3,8 @@ package com.grahambartley.shared.config;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.config.spec.SettingUnit;
+import com.grahambartley.shared.config.api.SettingUnit;
+import com.grahambartley.shared.config.value.Figures;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -40,7 +41,7 @@ class ConfigTest {
     final Set<String> keys = TestLanguage.load(Config.MOD_ID, "en_us").keySet();
     for (final SettingUnit unit : SettingUnit.values()) {
       if (unit != SettingUnit.NONE) {
-        assertTrue(keys.contains(unit.langKey()), unit.name());
+        assertTrue(keys.contains(Figures.langKey(unit)), unit.name());
       }
     }
   }

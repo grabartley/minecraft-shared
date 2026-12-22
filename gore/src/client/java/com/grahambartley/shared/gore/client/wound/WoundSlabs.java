@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.client.wound;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.client.body.HumanoidParts;
 import java.util.function.Function;
 import net.minecraft.client.render.RenderLayer;
@@ -23,7 +23,7 @@ public final class WoundSlabs {
       final Function<BodyPart, LimbFit> fit,
       final int light,
       final int overlay) {
-    WoundedRigs.looks(entity)
+    RigPasses.looks(entity)
         .forEach(
             (look, lost) -> {
               final RenderLayer layer = RenderLayer.getEntityCutoutNoCull(look.texture());

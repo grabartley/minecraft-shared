@@ -3,7 +3,8 @@ package com.grahambartley.shared.gore.client.option;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonParser;
-import com.grahambartley.shared.gore.migration.GoreMigration.LegacyClientLevel;
+import com.grahambartley.shared.gore.client.api.GoreLevel;
+import com.grahambartley.shared.gore.migration.Adoptions.LegacyClientLevel;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

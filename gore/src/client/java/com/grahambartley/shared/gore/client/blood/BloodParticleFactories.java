@@ -1,5 +1,6 @@
 package com.grahambartley.shared.gore.client.blood;
 
+import com.grahambartley.shared.gore.client.api.SplatterLook;
 import com.grahambartley.shared.gore.client.particle.FlatDecalParticle;
 import com.grahambartley.shared.gore.client.particle.ParticleSprites;
 import com.grahambartley.shared.gore.particle.GoreParticles;

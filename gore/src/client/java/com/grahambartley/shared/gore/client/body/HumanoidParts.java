@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.client.body;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;

@@ -1,5 +1,7 @@
 package com.grahambartley.shared.gore.client.wound;
 
+import com.grahambartley.shared.gore.client.api.PieceFate;
+
 public record PieceLife(float alpha, float scale, boolean crumbling, boolean over) {
 
   static final int FADING_TICKS = 1200;

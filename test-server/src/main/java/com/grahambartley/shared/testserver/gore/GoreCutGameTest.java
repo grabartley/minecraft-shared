@@ -4,12 +4,12 @@ import static com.grahambartley.shared.testserver.gore.GoreKit.START;
 
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayers;
-import com.grahambartley.shared.gore.bleed.Wounds;
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.limb.LimbPenalties;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.Spray;
+import com.grahambartley.shared.gore.api.Wounds;
+import com.grahambartley.shared.gore.limb.LimbModifiers;
 import com.grahambartley.shared.gore.settings.GoreSetting;
-import com.grahambartley.shared.gore.spray.Spray;
 import com.grahambartley.shared.gore.spray.SprayPayload;
 import java.util.List;
 import java.util.Set;
@@ -101,7 +101,7 @@ public final class GoreCutGameTest implements FabricGameTest {
               "the walking speed is back");
           context.assertTrue(
               husk.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED)
-                      .getModifier(LimbPenalties.SLOWER)
+                      .getModifier(LimbModifiers.SLOWER)
                   == null,
               "the leg cost is gone");
           GoreKit.finish(context);

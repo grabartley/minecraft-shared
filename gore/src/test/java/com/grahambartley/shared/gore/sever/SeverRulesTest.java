@@ -2,8 +2,11 @@ package com.grahambartley.shared.gore.sever;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.Blow;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyRule;
+import com.grahambartley.shared.gore.api.BodyState;
+import com.grahambartley.shared.gore.api.Cutting;
 import com.grahambartley.shared.gore.settings.GoreSetting;
 import com.grahambartley.shared.gore.settings.GoreSettings;
 import java.util.Optional;
@@ -72,6 +75,16 @@ class SeverRulesTest {
   void massiveClub(final float taken, final boolean severs) {
     assertEquals(
         severs, SeverRules.severs(DEFAULTS, hunter(1.0F, true), CLUB, true, true, taken, 0.0));
+  }
+
+  @ParameterizedTest(name = "gore on {0}, cut recently {1}: {2}")
+  @CsvSource({"true, false, true", "false, false, false", "true, true, false"})
+  @DisplayName("a blow may take a part only while gore is on and no part came off just before")
+  void mayLosePart(final boolean enabled, final boolean cutRecently, final boolean expected) {
+    final GoreSettings settings = DEFAULTS.with(GoreSetting.ENABLED, enabled ? 1 : 0);
+    final SeverRules.Victim victim =
+        new SeverRules.Victim(PLAIN, false, 40.0F, 40.0F, false, cutRecently);
+    assertEquals(expected, SeverRules.mayLosePart(settings, victim, true, true));
   }
 
   @ParameterizedTest(name = "dealt {0}")

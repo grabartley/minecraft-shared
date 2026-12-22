@@ -2,9 +2,9 @@ package com.grahambartley.shared.gore.bleed;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.gore.body.LimbCondition;
-import com.grahambartley.shared.gore.body.LostPart;
-import com.grahambartley.shared.gore.body.Regrow;
+import com.grahambartley.shared.gore.api.LimbCondition;
+import com.grahambartley.shared.gore.api.LostPart;
+import com.grahambartley.shared.gore.api.Regrow;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;

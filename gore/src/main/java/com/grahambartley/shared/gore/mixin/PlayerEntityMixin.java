@@ -1,8 +1,8 @@
 package com.grahambartley.shared.gore.mixin;
 
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.limb.Crawling;
-import com.grahambartley.shared.gore.limb.HandRules;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.Hands;
+import com.grahambartley.shared.gore.limb.CrawlPose;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.player.PlayerEntity;
@@ -18,7 +18,7 @@ abstract class PlayerEntityMixin {
   @Inject(method = "updatePose", at = @At("HEAD"), cancellable = true)
   private void gbGore$crawlWithNoLegs(final CallbackInfo ci) {
     final PlayerEntity self = (PlayerEntity) (Object) this;
-    if (Crawling.holdsLow(self)) {
+    if (CrawlPose.holdsLow(self)) {
       self.setPose(EntityPose.SWIMMING);
       ci.cancel();
     }
@@ -26,6 +26,6 @@ abstract class PlayerEntityMixin {
 
   @ModifyReturnValue(method = "getMainArm", at = @At("RETURN"))
   private Arm gbGore$fightWithTheArmLeft(final Arm natural) {
-    return HandRules.mainArm(natural, Bodies.state((PlayerEntity) (Object) this));
+    return Hands.mainArm(natural, Bodies.state((PlayerEntity) (Object) this));
   }
 }

@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.sever;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.entity.Entity;

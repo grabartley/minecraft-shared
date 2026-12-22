@@ -2,6 +2,8 @@ package com.grahambartley.shared.testserver.config;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.shared.config.network.ConfigEditPayload;
 import com.grahambartley.shared.config.network.ConfigNetworking;
 import com.grahambartley.shared.config.network.ConfigReplyPayload;
@@ -10,11 +12,8 @@ import com.grahambartley.shared.config.network.ConfigWire;
 import com.grahambartley.shared.config.network.WireBatch;
 import com.grahambartley.shared.config.network.WireValue;
 import com.grahambartley.shared.config.network.WireValues;
-import com.grahambartley.shared.config.spec.ConfigLangCheck;
+import com.grahambartley.shared.config.spec.Declared;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.world.WorldConfigs;
-import com.grahambartley.shared.config.world.WorldEditor;
 import com.grahambartley.shared.gametest.ClientActions;
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
@@ -62,7 +61,7 @@ public final class ConfigGameTest implements FabricGameTest {
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = LOAD_ORDER)
   public void worldSettingsAreOpenWhenBiomesAreModified(final TestContext context) {
     context.assertEquals(
-        ConfigFixtures.openDuringBiomes(),
+        BiomeSettingsCheck.openDuringBiomes(),
         Optional.of(true),
         "world settings are loaded before biome modifications run");
     context.complete();
@@ -80,7 +79,7 @@ public final class ConfigGameTest implements FabricGameTest {
 
     ClientActions.command(editor, "gb_test_server general radius 32");
 
-    context.assertEquals(WorldConfigs.value(ConfigFixtures.RADIUS), 32, "the radius in memory");
+    context.assertEquals(WorldSettings.value(ConfigFixtures.RADIUS), 32, "the radius in memory");
     context.assertEquals(saved(server, ConfigFixtures.RADIUS), 32, "the radius in the file");
     final List<Object> seen = ReceivedPackets.take(watcher);
     context.assertEquals(
@@ -112,7 +111,7 @@ public final class ConfigGameTest implements FabricGameTest {
 
     context.assertTrue(reply.accepted(), "the screen edit is accepted");
     context.assertEquals(reply.requestId(), REQUEST, "the reply answers the request");
-    context.assertEquals(WorldConfigs.value(ConfigFixtures.DELAY), 80, "the delay in memory");
+    context.assertEquals(WorldSettings.value(ConfigFixtures.DELAY), 80, "the delay in memory");
     context.assertEquals(saved(server, ConfigFixtures.DELAY), 80, "the delay in the file");
     context.assertEquals(
         syncedIds(ReceivedPackets.take(watcher)),
@@ -142,7 +141,7 @@ public final class ConfigGameTest implements FabricGameTest {
         "Radius: Must be 1 to 64 blocks",
         "the screen gives the same reason");
     context.assertEquals(
-        WorldConfigs.value(ConfigFixtures.RADIUS),
+        WorldSettings.value(ConfigFixtures.RADIUS),
         ConfigFixtures.RADIUS.defaultValue(),
         "the radius is unchanged");
     TestPlayers.finish(context, editor);
@@ -169,7 +168,7 @@ public final class ConfigGameTest implements FabricGameTest {
         "the screen edit is refused as read only");
     context.assertFalse(commandParses, "the set command is not available");
     context.assertEquals(
-        WorldConfigs.value(ConfigFixtures.CHANCE),
+        WorldSettings.value(ConfigFixtures.CHANCE),
         ConfigFixtures.CHANCE.defaultValue(),
         "the chance is unchanged");
     TestPlayers.finish(context, player);
@@ -203,7 +202,7 @@ public final class ConfigGameTest implements FabricGameTest {
         "Chance: Must be a number",
         "a number that is not finite");
     context.assertEquals(
-        WorldConfigs.value(ConfigFixtures.CHANCE),
+        WorldSettings.value(ConfigFixtures.CHANCE),
         ConfigFixtures.CHANCE.defaultValue(),
         "the chance is unchanged");
     TestPlayers.finish(context, editor);
@@ -211,8 +210,7 @@ public final class ConfigGameTest implements FabricGameTest {
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = LANG)
   public void theFixtureLangHasEveryKey(final TestContext context) {
-    final List<String> missing =
-        ConfigLangCheck.missing(ConfigFixtures.SPEC, fixtureLang().keySet());
+    final List<String> missing = ConfigFixtures.SPEC.missingLangKeys(fixtureLang().keySet());
     context.assertTrue(missing.isEmpty(), "the fixture lang is missing " + missing);
     context.complete();
   }
@@ -241,12 +239,14 @@ public final class ConfigGameTest implements FabricGameTest {
 
   private static MinecraftServer reset(final TestContext context) {
     final MinecraftServer server = context.getWorld().getServer();
-    final Map<Setting<?>, Object> defaults = new LinkedHashMap<>();
-    ConfigFixtures.SPEC
-        .worldSettings()
-        .forEach(setting -> defaults.put(setting, setting.defaultValue()));
-    WorldEditor.edit(server, ConfigFixtures.SPEC, defaults, Optional.empty());
+    setToDefault(server, ConfigFixtures.DELAY);
+    setToDefault(server, ConfigFixtures.RADIUS);
+    setToDefault(server, ConfigFixtures.CHANCE);
     return server;
+  }
+
+  private static <T> void setToDefault(final MinecraftServer server, final Setting<T> setting) {
+    WorldSettings.set(server, setting, setting.defaultValue());
   }
 
   private static ServerPlayerEntity operator(final TestContext context) {
@@ -256,10 +256,12 @@ public final class ConfigGameTest implements FabricGameTest {
 
   private static ConfigReplyPayload screenEdit(
       final ServerPlayerEntity player, final Setting<?> setting, final Object value) {
-    final Map<Setting<?>, Object> edit = new LinkedHashMap<>();
-    edit.put(setting, value);
     final WireBatch batch =
-        new WireBatch(ConfigFixtures.MOD_ID, REQUEST, false, WireValues.of(edit));
+        new WireBatch(
+            ConfigFixtures.MOD_ID,
+            REQUEST,
+            false,
+            WireValues.of(Map.of(Declared.setting(setting), value)));
     return ConfigNetworking.receive(ConfigEditPayload.of(batch), player);
   }
 
@@ -273,7 +275,8 @@ public final class ConfigGameTest implements FabricGameTest {
     return reply.refusal().map(Text::getString).orElse("accepted");
   }
 
-  private static int saved(final MinecraftServer server, final Setting<?> setting) {
+  private static int saved(final MinecraftServer server, final Setting<?> declared) {
+    final com.grahambartley.shared.config.spec.Setting<?> setting = Declared.setting(declared);
     final Path file =
         server.getSavePath(WorldSavePath.ROOT).resolve(ConfigFixtures.SPEC.worldFile());
     try {

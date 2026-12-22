@@ -1,8 +1,8 @@
 package com.grahambartley.shared.gore.client.mixin;
 
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
 import com.grahambartley.shared.gore.client.body.CrossedHold;
 import com.grahambartley.shared.gore.client.wound.VanillaBody;
 import net.minecraft.client.model.ModelPart;

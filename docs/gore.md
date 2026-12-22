@@ -2,6 +2,8 @@
 
 The `gore` module (mod id `gb_gore`) runs lost limbs, bleeding, wounds, crawling and blood in our mods. It keeps each body's state, works out which part a hit lands on, cuts parts off, bleeds the body, slows it down for what it lost, makes a legless body crawl, and draws wounds, severed pieces and blood on the client.
 
+Mods import only from `com.grahambartley.shared.gore.api` and, in client code, `com.grahambartley.shared.gore.client.api`. Every other package is internal and can change in any release.
+
 Which mobs can lose parts is each mod's data. The module ships none, so a mod that adds no body rules only maims players.
 
 The test server's fixtures are worked examples: body rules for zombies, husks, zombie villagers, vindicators, evokers and piglin brutes in `test-server/src/main/resources/data/minecraft/gb_gore/body_rule/`, and a migration fixture in the test server's own namespace.
@@ -42,7 +44,7 @@ Where the hit landed picks the part:
 | A mob's melee hit | A part picked by the zones' `mob_weights` |
 | An explosion or any other indirect hit | Any limb |
 
-A normal hit only ever takes an arm or a leg. The head comes off only when a mod cuts it, for example on a killing blow, with `SeverRules.beheads` and `SeverRules.headOff`.
+A normal hit only ever takes an arm or a leg. The head comes off only when a mod cuts it, for example on a killing blow, with `Blows.beheads`.
 
 A part that comes off sprays blood, throws the piece, plays a cut sound and opens a wound. Cutting off a replaced part does none of that and opens no wound.
 
@@ -64,7 +66,7 @@ A body with no legs crawls: it lies as low as a swimming player of its size, at 
 
 A crawling player lies flat the way vanilla draws a crawling player. A legless mob lying low and drawn by a vanilla renderer is laid flat on its belly the same way. The module only lays the body flat and does not follow where the mob looks. A legless drowned that swims is laid flat too, and its own renderer still leans it with its dive, much as vanilla leans a swimming player. A mob with legs that swims, such as a drowned, keeps only its own swimming tilt. A mod that draws its mobs with GeckoLib lays them down with its own animation, as Nightborn's `CrawlAnimator` does.
 
-A body with one leg hobbles. `Hobbling.of(entity, limbSwing)` says which leg it stands on and whether it stands still, walks or flinches from a hit, or nothing when it does not hobble. It does not hobble when it is aloft, riding, or not standing upright. `Gait.of(limbSwing)` says whether a body is still, walking or running, and `HobbleRules` holds the same rule for a mod to test without an entity. The module only says how the body moves. Each mod plays its own GeckoLib animation for it, as Nightborn's `HobbleClip` does, since the clips belong to the mod's models.
+A body with one leg hobbles. `Hobbling.of(entity, limbSwing)` says which leg it stands on and whether it stands still, walks or flinches from a hit, or nothing when it does not hobble. It does not hobble when it is aloft, riding, or not standing upright. `Gait.of(limbSwing)` says whether a body is still, walking or running. The module only says how the body moves. Each mod plays its own GeckoLib animation for it, as Nightborn's `HobbleClip` does, since the clips belong to the mod's models.
 
 ## Data Files
 
@@ -156,10 +158,25 @@ The module adds its bleeding and searing damage types to the vanilla tags that l
 A mod also calls the module directly:
 
 - `Bodies.state`, `missing`, `sever`, `restore`, `heal` and `keep` read and change a body. `Bodies.sever` runs everything a cut does, so a mod's own cuts, such as a beheading, look and play the same.
+- `BodyState` is a body's saved state. `fit` and `takeOff` give a copy with a fitted limb put on or taken off, `withParts` one with other parts, and `limbsLost` counts what is gone. `LostPart.regrowing` adds regrow data to a part. `Bodies.keep` puts the new state on the entity. Nightborn's silver limbs and regrowth use these.
+- `BodyRule.of(entity)` gives the entity's [body rule](#body-rules).
 - `Wounds.gash`, `closeGash`, `close` and `bleeding` open and close wounds.
-- `Sprays.spray(entity, spray, yaw, entryShare)` sends a burst of blood to every client that can see the entity. A `Spray` is a number of drops, a height, a speed, a spread, whether it sprays all around, and a number of pools. `Spray.SEVER`, `Spray.SHOT` and `Spray.SCATTER` are the module's own.
-- `SeverRules` and `BlowAim` work out whether a blow cuts and which part it aims at, so a mod can cut a part on its own terms, such as Nightborn's beheading on a killing blow or HeistCraft's gun limb rolls.
-- `LimbPenalties.cost`, `apply` and `aloft`, `HandRules` and `Crawling` say what a body can do.
+- `Sprays.spray(entity, spray, yaw, entryShare)` sends a burst of blood to every client that can see the entity. `Sprays.yaw(entity, source)` gives the direction away from whatever struck it. A `Spray` is a number of drops, a height, a speed, a spread, whether it sprays all around, and a number of pools. `Spray.SEVER`, `Spray.SHOT` and `Spray.SCATTER` are the module's own.
+- `Blows` lets a mod cut a part on its own terms. `Blows.aimed(victim, source)` gives the part a blow is aimed at, if any. `Blows.mayTakePart(victim, source)` says whether the blow may take a part at all: gore is on, the victim can be maimed, and it lost no part in the last 10 seconds. A mod with its own chances, such as HeistCraft's gun limb rolls, asks both and then rolls.
+- `Blows.beheads(victim, source, taken)` rolls whether a killing blow takes the head, by the same rules as any other cut. It is false when the victim is still alive, the blow is not aimed at the head or the victim holds a totem of undying. Call it once for each killing blow, from Fabric's `ALLOW_DEATH` event or later, and cut the head with `Bodies.sever`. It reads the blow through the `BLOW` event again. The test server's `GoreFixtures` shows it.
+- `Hands`, `Crawling` and `LimbPenalties` say what a body can do:
+
+| Call | What it says |
+| --- | --- |
+| `Hands.natural(entity)`, `Hands.mainArm(natural, body)` | The arm a body was made with as its main one, and the arm it fights with now |
+| `Hands.armless(entity)` | Whether it has no arms |
+| `Hands.wields(entity, stack or item)` | Whether it has the arms and legs to use that item |
+| `Hands.grip`, `Hands.holdsOffHand` | Whether an armed mob should keep, draw or empty its hand, and whether it may hold something in the other. For a mob that picks its own weapons, such as Nightborn's hunters |
+| `Crawling.crawls(entity)`, `Crawling.diesLow(entity)` | Whether it crawls, and whether it dies lying down |
+| `LimbPenalties.aloft(entity)` | Whether it is off the ground, so it pays no leg costs |
+| `LimbPenalties.meleeCooldown(entity, ticks)` | How long a mob waits between blows with the arms it has left, for a mod's own attack goal |
+
+`LimbKind` groups the limbs into arms and legs, and lists them with the main one first.
 
 `GoreClientEvents` lets a mod change what the client draws:
 
@@ -175,12 +192,10 @@ A mod also calls the module directly:
 
 The module draws a column of signs on the HUD for bleeding and each lost part. A mod that draws its own sign column calls `GoreSigns.handOver()` and reads `GoreSigns.of(player)` instead.
 
-These parts of the module are public for a mod's own code:
+A mod's client code also calls these directly:
 
 | Code | Use |
 | --- | --- |
-| `BodyState.takeOff`, `withParts`, `limbsLost` and `LostPart.regrowing` | Nightborn's silver limbs, regrowth and mob brain |
-| `HandRules.grip` and `holdsOffHand` | Nightborn's hunter tactics |
 | `SplatterLook.of`, `apply`, `tinted` and `redrawNeeded` | Nightborn's splatter model and settings screen |
 | `GoreLevel.OPTION_KEY` and `TOOLTIP_KEY` | The gore option's name and tooltip in Nightborn's and HeistCraft's settings screens |
 | `WoundedRigs`, `WoundLayer`, `LimbLayer`, `DrawScale` and `PieceScale` | Drawing lost parts on a mod's own models, below |
@@ -194,8 +209,8 @@ Mobs built on the villager model, such as villagers, witches and wandering trade
 A mod draws lost parts on its own GeckoLib model in four steps.
 
 1. Add a client resource `assets/<namespace>/gb_gore/rig_body/<geo>.json`, named after the model's `geo/entity/<geo>.geo.json`. It maps the model's bones to body parts and says where the wounds sit. The module's own `player_wide.json` and `player_slim.json` are full examples.
-2. In the renderer's `renderCubesOfBone`, draw a bone's cubes only when `WoundedRigs.drawsCubes(entity, geo, bone)` is true, so a lost part is not drawn. A model that also draws fitted or regrowing limbs first asks `WoundedRigs.drawsLimb(geo, bone, stack, buffer, light, overlay)`, which draws the bone for the limb pass and returns true when it did. Nightborn's `HunterRenderer`, `VampireRenderer` and `PlayerRigRenderer` do both. Its `RestlessDeadRenderer` only uses `drawsCubes`.
-3. Add a `WoundLayer` to the renderer for the stumps and wounds, and a `LimbLayer` for each [`LIMBS`](#hooks) pass it draws.
+2. In the renderer's `renderCubesOfBone`, draw a bone's cubes only when `WoundedRigs.drawsCubes(entity, geo, bone)` is true, so a lost part is not drawn. A renderer that walks the bones itself skips a bone's children when `WoundedRigs.drawsChildren(entity, geo, bone)` is false. A model that also draws fitted or regrowing limbs first asks `WoundedRigs.drawsLimb(geo, bone, stack, buffer, light, overlay)`, which draws the bone for the limb pass and returns true when it did. Nightborn's `HunterRenderer`, `VampireRenderer` and `PlayerRigRenderer` do both. Its `RestlessDeadRenderer` only uses `drawsCubes`.
+3. Add a `WoundLayer` to the renderer for the stumps and wounds, and a `LimbLayer` for the fitted or regrowing limbs. Give the `LimbLayer` `WoundedRigs::limbs` to draw every [`LIMBS`](#hooks) pass.
 4. A renderer that scales its model implements `DrawScale` and returns the scale as a `PieceScale`, so thrown pieces match the body.
 
 ```json
@@ -251,7 +266,7 @@ Each world keeps its gore settings in `<world>/gb_gore/gore-settings.json`:
 | `bleedSeconds` | 60 | 0 to 600 | Seconds a fresh wound bleeds |
 | `bleedPulseSeconds` | 3 | 1 to 60 | Seconds between bleed pulses |
 
-The file is read when the world opens, and values out of range are clamped. Operators (permission level 2) change it in game with `/gore settings get <setting>`, `set <setting> <value>` and `reset [setting]`, which apply at once and save the file. A file that cannot be read is kept as it is, and the defaults apply.
+The file is read when the world opens, and values out of range are clamped. Operators (permission level 2) change it in game with `/gore settings get <setting>`, `set <setting> <value>` and `reset [setting]`, which apply at once and save the file. A mod's gametest runs the same command to set what it needs, such as `gore settings set severChance 100`. A file that cannot be read is kept as it is, and the defaults apply.
 
 Operators also change bodies with `/gore body cut <targets> <part>` and `/gore body restore <targets>`.
 

@@ -3,7 +3,7 @@ package com.grahambartley.shared.gore.client.hud;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.client.Translations;
 import java.io.IOException;
 import java.nio.file.Files;

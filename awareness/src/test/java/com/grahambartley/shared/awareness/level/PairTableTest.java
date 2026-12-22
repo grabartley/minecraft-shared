@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.shared.awareness.api.AwarenessState;
+import com.grahambartley.shared.awareness.api.FallRule;
+import com.grahambartley.shared.awareness.api.LastSighting;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -169,7 +172,7 @@ class PairTableTest {
     table.set("guard", ALEX, 60.0, 6);
     table.saw("guard", ALEX, new Vec3d(1.0, 2.0, 3.0), 7);
     assertEquals(
-        new Sighted(new Vec3d(1.0, 2.0, 3.0), 7, 60.0),
+        new LastSighting(new Vec3d(1.0, 2.0, 3.0), 7, 60.0),
         table.lastSighting("guard", ALEX).orElseThrow());
   }
 

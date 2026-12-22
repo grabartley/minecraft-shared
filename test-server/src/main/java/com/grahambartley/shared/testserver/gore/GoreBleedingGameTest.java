@@ -3,8 +3,8 @@ package com.grahambartley.shared.testserver.gore;
 import static com.grahambartley.shared.testserver.gore.GoreKit.START;
 
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.grahambartley.shared.gore.api.Wounds;
 import com.grahambartley.shared.gore.bleed.GoreDamage;
-import com.grahambartley.shared.gore.bleed.Wounds;
 import com.grahambartley.shared.gore.settings.GoreSetting;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EquipmentSlot;

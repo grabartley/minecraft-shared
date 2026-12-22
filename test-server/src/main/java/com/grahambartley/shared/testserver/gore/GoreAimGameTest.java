@@ -2,9 +2,9 @@ package com.grahambartley.shared.testserver.gore;
 
 import static com.grahambartley.shared.testserver.gore.GoreKit.START;
 
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
 import java.util.Map;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -76,6 +76,26 @@ public final class GoreAimGameTest implements FabricGameTest {
       final TestContext context, final HuskEntity husk, final BodyPart part, final long ago) {
     return () ->
         Bodies.keep(husk, BodyState.WHOLE.cut(part, context.getWorld().getTime() - ago, 0));
+  }
+
+  @GameTest(
+      templateName = GoreKit.ARENA,
+      batchId = "GoreAimGameTest.aModCanTakeTheHeadOnAKillingBlowAimedAtIt",
+      tickLimit = START + 5)
+  public void aModCanTakeTheHeadOnAKillingBlowAimedAtIt(final TestContext context) {
+    GoreKit.settings(context, GoreKit.CERTAIN);
+    final HuskEntity husk = GoreKit.husk(context, BLOW - 1.0F);
+    husk.addCommandTag(GoreFixtures.BEHEADED);
+    final ServerPlayerEntity fighter = GoreKit.fighter(context, Items.IRON_SWORD);
+    swing(context, fighter, husk, HEAD, TRUNK);
+    context.runAtTick(
+        START + 1,
+        () -> {
+          context.assertTrue(husk.isDead(), "the blow killed the husk");
+          context.assertEquals(
+              Bodies.state(husk).parts().keySet(), Set.of(BodyPart.HEAD), "the parts it lost");
+          GoreKit.finish(context, fighter);
+        });
   }
 
   @GameTest(

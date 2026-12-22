@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.mixin;
 
-import com.grahambartley.shared.gore.limb.HandLimits;
+import com.grahambartley.shared.gore.api.Hands;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.IllusionerEntity;
 import net.minecraft.item.Items;
@@ -15,7 +15,7 @@ abstract class IllusionerEntityMixin {
   @Inject(method = "shootAt", at = @At("HEAD"), cancellable = true)
   private void gbGore$shootOnlyWithBothArms(
       final LivingEntity target, final float pull, final CallbackInfo ci) {
-    if (!HandLimits.wields((IllusionerEntity) (Object) this, Items.BOW)) {
+    if (!Hands.wields((IllusionerEntity) (Object) this, Items.BOW)) {
       ci.cancel();
     }
   }

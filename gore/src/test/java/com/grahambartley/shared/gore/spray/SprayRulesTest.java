@@ -2,7 +2,8 @@ package com.grahambartley.shared.gore.spray;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.gore.sever.Blow;
+import com.grahambartley.shared.gore.api.Blow;
+import com.grahambartley.shared.gore.api.Spray;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
