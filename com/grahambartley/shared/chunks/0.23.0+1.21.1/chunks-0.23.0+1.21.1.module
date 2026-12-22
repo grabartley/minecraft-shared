@@ -1,0 +1,96 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.grahambartley.shared",
+    "module": "chunks",
+    "version": "0.23.0+1.21.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "chunks-0.23.0+1.21.1.jar",
+          "url": "chunks-0.23.0+1.21.1.jar",
+          "size": 8132,
+          "sha512": "609ca3a4d2a6172852f6093f10cf4db093a9f9565caa5654f9dd65e3b130b90f7a91b7c4c30d54d7e88bc57b6c72b84008c5f617b5c09f9b6709298b119776ea",
+          "sha256": "0982afb59d3d2881c40b3d593c077cc00124185a5e81c270eda98b9b1b90cfc8",
+          "sha1": "cce25651417dbe04850595a48e442623acb9beea",
+          "md5": "85e595a7dbf7586df971ab27b50d2553"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "net.fabricmc",
+          "module": "fabric-loader",
+          "version": {
+            "requires": "0.20.1"
+          }
+        },
+        {
+          "group": "net.fabricmc.fabric-api",
+          "module": "fabric-api",
+          "version": {
+            "requires": "0.116.19+1.21.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "chunks-0.23.0+1.21.1.jar",
+          "url": "chunks-0.23.0+1.21.1.jar",
+          "size": 8132,
+          "sha512": "609ca3a4d2a6172852f6093f10cf4db093a9f9565caa5654f9dd65e3b130b90f7a91b7c4c30d54d7e88bc57b6c72b84008c5f617b5c09f9b6709298b119776ea",
+          "sha256": "0982afb59d3d2881c40b3d593c077cc00124185a5e81c270eda98b9b1b90cfc8",
+          "sha1": "cce25651417dbe04850595a48e442623acb9beea",
+          "md5": "85e595a7dbf7586df971ab27b50d2553"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "chunks-0.23.0+1.21.1-sources.jar",
+          "url": "chunks-0.23.0+1.21.1-sources.jar",
+          "size": 5080,
+          "sha512": "bbf595a6404fd3ea87b6486b91d2a6c4522c3f9b1f5d7bb41e6c4cb1e9d299672316575ca3edbdf0e7cd44bcfd2028b168daa157415a91ab60fec4c2a283fa7d",
+          "sha256": "21b50f9aa02867d73f3d9d027de55c1431bb95f1c012e9bc9b65358a99935cd8",
+          "sha1": "e56309ddf032cebd117964bb0cbb5b122bea6180",
+          "md5": "c6d3038d1500573bd85fd34d0ca8a12e"
+        }
+      ]
+    }
+  ]
+}
