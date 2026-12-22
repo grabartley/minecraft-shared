@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.mixin;
 
-import com.grahambartley.shared.gore.limb.Crawling;
+import com.grahambartley.shared.gore.limb.CrawlPose;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +17,7 @@ abstract class EntityMixin {
       cancellable = true)
   private void gbGore$noMountWithoutLegs(
       final Entity vehicle, final boolean force, final CallbackInfoReturnable<Boolean> cir) {
-    if ((Object) this instanceof LivingEntity rider && !Crawling.mayRide(rider, vehicle)) {
+    if ((Object) this instanceof LivingEntity rider && !CrawlPose.mayRide(rider, vehicle)) {
       cir.setReturnValue(false);
     }
   }

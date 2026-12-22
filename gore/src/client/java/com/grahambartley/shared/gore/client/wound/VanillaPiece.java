@@ -1,5 +1,7 @@
 package com.grahambartley.shared.gore.client.wound;
 
+import com.grahambartley.shared.gore.client.api.PieceScale;
+import com.grahambartley.shared.gore.client.api.WoundLook;
 import com.grahambartley.shared.gore.client.body.ModelSkins;
 import java.util.List;
 import java.util.Optional;

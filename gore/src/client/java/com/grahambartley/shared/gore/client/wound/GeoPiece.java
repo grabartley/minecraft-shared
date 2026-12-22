@@ -1,5 +1,7 @@
 package com.grahambartley.shared.gore.client.wound;
 
+import com.grahambartley.shared.gore.client.api.PieceScale;
+import com.grahambartley.shared.gore.client.api.WoundLook;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;

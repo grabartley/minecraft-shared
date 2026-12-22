@@ -1,12 +1,15 @@
 package com.grahambartley.shared.gore.client.wound;
 
+import com.grahambartley.shared.gore.api.Blow;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
 import com.grahambartley.shared.gore.bleed.WoundSite;
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
 import com.grahambartley.shared.gore.client.api.GoreClientEvents;
+import com.grahambartley.shared.gore.client.api.GoreOptions;
+import com.grahambartley.shared.gore.client.api.PieceFate;
+import com.grahambartley.shared.gore.client.api.WoundLook;
 import com.grahambartley.shared.gore.client.blood.WoundBleeds;
-import com.grahambartley.shared.gore.client.option.GoreOptions;
 import com.grahambartley.shared.gore.particle.DecalSurface;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -101,7 +104,7 @@ public final class SeveredPieces {
 
   private static void spawn(
       final ClientWorld world, final LivingEntity living, final BodyPart part, final long now) {
-    final Optional<WoundLook> look = WoundLook.ofPiece(GoreOptions.level());
+    final Optional<WoundLook> look = WoundLooks.ofPiece(GoreOptions.level());
     if (!PieceThrow.thrown(
         look.isPresent(),
         living.isInvisible(),

@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.client.wound;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;

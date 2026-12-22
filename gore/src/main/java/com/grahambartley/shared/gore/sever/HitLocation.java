@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.sever;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import java.util.Optional;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;

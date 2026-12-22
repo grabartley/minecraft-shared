@@ -1,10 +1,12 @@
 package com.grahambartley.shared.gore.sever;
 
+import com.grahambartley.shared.gore.api.Blow;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyRule;
+import com.grahambartley.shared.gore.api.BodyState;
 import com.grahambartley.shared.gore.api.GoreEvents;
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.Sprays;
 import com.grahambartley.shared.gore.settings.GoreSettingsStore;
-import com.grahambartley.shared.gore.spray.Sprays;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -17,7 +19,7 @@ public final class Severing {
   public static SeverRules.Victim victim(final LivingEntity victim) {
     final BodyState body = Bodies.state(victim);
     return new SeverRules.Victim(
-        BodyRuleData.rule(victim),
+        BodyRule.of(victim),
         victim instanceof PlayerEntity,
         victim.getMaxHealth(),
         victim.getHealth(),

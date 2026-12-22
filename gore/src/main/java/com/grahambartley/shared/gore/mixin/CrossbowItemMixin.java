@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.mixin;
 
-import com.grahambartley.shared.gore.limb.HandLimits;
+import com.grahambartley.shared.gore.api.Hands;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
@@ -28,7 +28,7 @@ abstract class CrossbowItemMixin {
       final float divergence,
       final LivingEntity target,
       final CallbackInfo ci) {
-    if (!HandLimits.wields(shooter, crossbow)) {
+    if (!Hands.wields(shooter, crossbow)) {
       ci.cancel();
     }
   }

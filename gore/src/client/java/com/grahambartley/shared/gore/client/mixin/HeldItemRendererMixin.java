@@ -1,9 +1,9 @@
 package com.grahambartley.shared.gore.client.mixin;
 
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.client.api.WoundedRigs;
 import com.grahambartley.shared.gore.client.wound.FirstPersonArm;
-import com.grahambartley.shared.gore.client.wound.WoundedRigs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;

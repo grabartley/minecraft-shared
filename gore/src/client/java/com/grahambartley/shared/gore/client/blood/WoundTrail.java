@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gore.client.blood;
 
-import com.grahambartley.shared.gore.client.option.GoreLevel;
+import com.grahambartley.shared.gore.client.api.GoreLevel;
+import com.grahambartley.shared.gore.client.api.SplatterLook;
 import com.grahambartley.shared.gore.particle.DecalSurface;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.MinecraftClient;

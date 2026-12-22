@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.body.TestBodies;
 import com.mojang.serialization.JsonOps;
 import java.util.Map;

@@ -3,10 +3,10 @@ package com.grahambartley.shared.testserver.gore;
 import static com.grahambartley.shared.testserver.gore.GoreKit.START;
 
 import com.grahambartley.shared.gametest.TestPlayers;
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.Blow;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.settings.GoreSetting;
-import com.grahambartley.shared.gore.sever.Blow;
 import com.grahambartley.shared.gore.sever.BlowReading;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;

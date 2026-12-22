@@ -1,9 +1,10 @@
 package com.grahambartley.shared.gore.mixin;
 
-import com.grahambartley.shared.gore.body.Bodies;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyRule;
+import com.grahambartley.shared.gore.api.Hands;
 import com.grahambartley.shared.gore.limb.HandRules;
-import com.grahambartley.shared.gore.limb.LimbPenalties;
-import com.grahambartley.shared.gore.sever.BodyRuleData;
+import com.grahambartley.shared.gore.limb.LimbModifiers;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
@@ -19,19 +20,19 @@ abstract class MobEntityMixin {
 
   @ModifyReturnValue(method = "getMainArm", at = @At("RETURN"))
   private Arm gbGore$fightWithTheArmLeft(final Arm natural) {
-    return HandRules.mainArm(natural, Bodies.state((MobEntity) (Object) this));
+    return Hands.mainArm(natural, Bodies.state((MobEntity) (Object) this));
   }
 
   @ModifyReturnValue(method = "getAttackBox", at = @At("RETURN"))
   private Box gbGore$strikeCloserFromTheGround(final Box attack) {
-    return LimbPenalties.attackBox((MobEntity) (Object) this, attack);
+    return LimbModifiers.attackBox((MobEntity) (Object) this, attack);
   }
 
   @Inject(method = "tryAttack", at = @At("HEAD"), cancellable = true)
   private void gbGore$noBlowsWithoutArms(
       final Entity target, final CallbackInfoReturnable<Boolean> cir) {
     final MobEntity self = (MobEntity) (Object) this;
-    if (!HandRules.strikes(Bodies.state(self), BodyRuleData.rule(self).bitesWithoutArms())) {
+    if (!HandRules.strikes(Bodies.state(self), BodyRule.of(self).bitesWithoutArms())) {
       cir.setReturnValue(false);
     }
   }

@@ -1,9 +1,13 @@
 package com.grahambartley.shared.testserver.gore;
 
+import com.grahambartley.shared.gore.api.Blows;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
 import com.grahambartley.shared.gore.api.GoreEvents;
-import com.grahambartley.shared.gore.body.BodyState;
-import com.grahambartley.shared.gore.migration.GoreMigration;
-import com.grahambartley.shared.gore.spray.Spray;
+import com.grahambartley.shared.gore.api.GoreMigration;
+import com.grahambartley.shared.gore.api.Spray;
+import com.grahambartley.shared.gore.api.Sprays;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.Identifier;
 
@@ -19,6 +24,7 @@ public final class GoreFixtures implements ModInitializer {
 
   public static final String MOD_ID = "gb_test_server";
   public static final String STAGGERED = MOD_ID + ".staggered";
+  public static final String BEHEADED = MOD_ID + ".beheaded";
   public static final String LEGACY_SETTINGS = MOD_ID + "/server-config.json";
   public static final String LEGACY_SECTION = "dismemberment";
 
@@ -51,6 +57,13 @@ public final class GoreFixtures implements ModInitializer {
             "humanBleedSeconds", "bleedSeconds",
             "bleedPulseSeconds", "bleedPulseSeconds"));
     GoreEvents.STAGGERED.register(entity -> entity.getCommandTags().contains(STAGGERED));
+    ServerLivingEntityEvents.ALLOW_DEATH.register(
+        (victim, source, taken) -> {
+          if (victim.getCommandTags().contains(BEHEADED) && Blows.beheads(victim, source, taken)) {
+            Bodies.sever(victim, BodyPart.HEAD, Sprays.yaw(victim, source));
+          }
+          return true;
+        });
     GoreEvents.BLOW.register(
         (victim, source, blow) -> {
           BLOWS.merge(victim.getUuid(), 1, Integer::sum);

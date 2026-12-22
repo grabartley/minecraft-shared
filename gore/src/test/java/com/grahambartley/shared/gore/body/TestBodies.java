@@ -1,5 +1,8 @@
 package com.grahambartley.shared.gore.body;
 
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
+
 public final class TestBodies {
 
   private TestBodies() {}

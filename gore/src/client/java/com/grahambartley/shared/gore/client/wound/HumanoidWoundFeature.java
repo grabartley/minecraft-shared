@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.client.wound;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.client.body.ModelSkins;
 import java.util.List;
 import java.util.Set;
@@ -47,7 +47,7 @@ public final class HumanoidWoundFeature<T extends LivingEntity, M extends Entity
       final float animationProgress,
       final float headYaw,
       final float headPitch) {
-    final Set<BodyPart> missing = WoundedRigs.missing(entity);
+    final Set<BodyPart> missing = RigPasses.missing(entity);
     if (!drawn(missing, entity.isInvisible())) {
       return;
     }

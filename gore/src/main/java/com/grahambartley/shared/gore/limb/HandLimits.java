@@ -1,7 +1,8 @@
 package com.grahambartley.shared.gore.limb;
 
 import com.grahambartley.shared.gore.Gore;
-import com.grahambartley.shared.gore.body.Bodies;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.Hands;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -29,31 +30,19 @@ public final class HandLimits {
         });
     AttackEntityCallback.EVENT.register(
         (player, world, hand, entity, hit) ->
-            armless(player) ? ActionResult.FAIL : ActionResult.PASS);
+            Hands.armless(player) ? ActionResult.FAIL : ActionResult.PASS);
     AttackBlockCallback.EVENT.register(
         (player, world, hand, pos, direction) ->
-            armless(player) ? ActionResult.FAIL : ActionResult.PASS);
+            Hands.armless(player) ? ActionResult.FAIL : ActionResult.PASS);
   }
 
   public static boolean mayUse(final LivingEntity entity, final ItemStack stack) {
     return HandRules.mayUse(Bodies.state(entity), twoHanded(stack), stack.getUseAction());
   }
 
-  public static boolean wields(final LivingEntity entity, final ItemStack stack) {
-    return HandRules.wields(Bodies.state(entity), twoHanded(stack));
-  }
-
-  public static boolean wields(final LivingEntity entity, final Item item) {
-    return HandRules.wields(Bodies.state(entity), item.getRegistryEntry().isIn(TWO_HANDED));
-  }
-
   public static boolean aims(final LivingEntity entity, final boolean holding, final Item weapon) {
     return HandRules.aims(
         holding, Bodies.state(entity), weapon.getRegistryEntry().isIn(TWO_HANDED));
-  }
-
-  public static boolean armless(final LivingEntity entity) {
-    return !HandRules.anyArm(Bodies.state(entity));
   }
 
   public static boolean bothArms(final LivingEntity entity) {

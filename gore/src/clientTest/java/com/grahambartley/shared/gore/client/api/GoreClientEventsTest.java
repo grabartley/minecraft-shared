@@ -4,13 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.LostPart;
-import com.grahambartley.shared.gore.client.option.GoreLevel;
-import com.grahambartley.shared.gore.client.wound.LimbModel;
-import com.grahambartley.shared.gore.client.wound.LimbPass;
-import com.grahambartley.shared.gore.client.wound.PieceFate;
-import com.grahambartley.shared.gore.client.wound.WoundLook;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.LostPart;
+import com.grahambartley.shared.gore.client.wound.WoundLooks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -60,7 +56,7 @@ class GoreClientEventsTest {
             listening && part == BodyPart.HEAD && gore != GoreLevel.OFF ? GROWN : look);
     GoreClientEvents.WOUND_LOOK.register(
         (entity, part, lost, gore, look) ->
-            listening && look == GROWN && lost.bleeding(10L) ? WoundLook.FRESH : look);
+            listening && look == GROWN && lost.bleeding(10L) ? WoundLooks.FRESH : look);
     GoreClientEvents.LIMBS.register(entity -> listening ? List.of(FITTED) : List.of());
     GoreClientEvents.LIMBS.register(entity -> listening ? List.of(GROWING) : List.of());
     GoreClientEvents.SIGN_TEXT.register(
@@ -111,17 +107,17 @@ class GoreClientEventsTest {
                 BodyPart.HEAD,
                 LostPart.missing(-500L, 100),
                 GoreLevel.FULL,
-                WoundLook.CLOSED));
+                WoundLooks.CLOSED));
     assertEquals(
-        WoundLook.FRESH,
+        WoundLooks.FRESH,
         GoreClientEvents.WOUND_LOOK
             .invoker()
-            .look(null, BodyPart.HEAD, LOST, GoreLevel.FULL, WoundLook.CLOSED));
+            .look(null, BodyPart.HEAD, LOST, GoreLevel.FULL, WoundLooks.CLOSED));
     assertEquals(
-        WoundLook.WRAPPED,
+        WoundLooks.WRAPPED,
         GoreClientEvents.WOUND_LOOK
             .invoker()
-            .look(null, BodyPart.HEAD, LOST, GoreLevel.OFF, WoundLook.WRAPPED));
+            .look(null, BodyPart.HEAD, LOST, GoreLevel.OFF, WoundLooks.WRAPPED));
   }
 
   @Test

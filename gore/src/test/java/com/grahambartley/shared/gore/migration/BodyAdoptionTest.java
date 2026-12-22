@@ -2,7 +2,7 @@ package com.grahambartley.shared.gore.migration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.BodyState;
 import com.grahambartley.shared.gore.body.TestBodies;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

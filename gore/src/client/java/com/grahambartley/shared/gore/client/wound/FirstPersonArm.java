@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gore.client.wound;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.client.api.LimbPass;
 import java.util.List;
 
 public final class FirstPersonArm {

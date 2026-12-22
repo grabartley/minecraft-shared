@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.bleed;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.sever.BodyZones;
 import net.minecraft.util.math.Vec3d;
 

@@ -1,7 +1,7 @@
 package com.grahambartley.shared.gore.client.hud;
 
 import com.grahambartley.shared.gore.Gore;
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 

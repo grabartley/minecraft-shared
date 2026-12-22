@@ -1,8 +1,9 @@
 package com.grahambartley.shared.gore.migration;
 
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyState;
-import com.grahambartley.shared.gore.limb.LimbPenalties;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyState;
+import com.grahambartley.shared.gore.body.BodyAttachment;
+import com.grahambartley.shared.gore.limb.LimbModifiers;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.entity.Entity;
@@ -19,7 +20,7 @@ public final class BodyAdoption {
 
   public static void onLoad(final Entity entity) {
     if (entity instanceof LivingEntity living && !living.getWorld().isClient()) {
-      adopt(living, GoreMigration.legacyBodies(), GoreMigration.legacyModifiers());
+      adopt(living, Adoptions.legacyBodies(), Adoptions.legacyModifiers());
     }
   }
 
@@ -31,13 +32,13 @@ public final class BodyAdoption {
     for (final AttachmentType<BodyState> old : bodies) {
       final BodyState body = entity.removeAttached(old);
       if (body != null) {
-        final BodyState kept = kept(entity.getAttached(Bodies.TYPE), body);
+        final BodyState kept = kept(entity.getAttached(BodyAttachment.TYPE), body);
         Bodies.keep(entity, kept);
         moved = true;
       }
     }
     if (removeModifiers(entity, modifiers) && !moved) {
-      LimbPenalties.apply(entity);
+      LimbModifiers.apply(entity);
     }
   }
 
@@ -51,7 +52,7 @@ public final class BodyAdoption {
       return false;
     }
     boolean removed = false;
-    for (final RegistryEntry<EntityAttribute> attribute : LimbPenalties.attributes()) {
+    for (final RegistryEntry<EntityAttribute> attribute : LimbModifiers.attributes()) {
       final EntityAttributeInstance instance = entity.getAttributeInstance(attribute);
       if (instance != null) {
         for (final Identifier id : modifiers) {

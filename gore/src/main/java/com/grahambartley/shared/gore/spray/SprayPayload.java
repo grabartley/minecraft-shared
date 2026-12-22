@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gore.spray;
 
 import com.grahambartley.shared.gore.Gore;
+import com.grahambartley.shared.gore.api.Spray;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;

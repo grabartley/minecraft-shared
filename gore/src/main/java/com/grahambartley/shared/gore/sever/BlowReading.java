@@ -1,6 +1,8 @@
 package com.grahambartley.shared.gore.sever;
 
 import com.grahambartley.shared.gore.Gore;
+import com.grahambartley.shared.gore.api.Blow;
+import com.grahambartley.shared.gore.api.Cutting;
 import com.grahambartley.shared.gore.api.GoreEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;

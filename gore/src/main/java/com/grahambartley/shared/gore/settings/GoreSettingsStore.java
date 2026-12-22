@@ -4,7 +4,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.gore.Gore;
-import com.grahambartley.shared.gore.migration.GoreMigration;
+import com.grahambartley.shared.gore.migration.Adoptions;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
@@ -29,12 +29,12 @@ public final class GoreSettingsStore {
   }
 
   public static void open(final Path world) {
-    current = resolve(world, GoreMigration.legacySettings());
+    current = resolve(world, Adoptions.legacySettings());
   }
 
   public static void load(final MinecraftServer server) {
     final Path world = server.getSavePath(WorldSavePath.ROOT);
-    current = load(world, GoreMigration.legacySettings());
+    current = load(world, Adoptions.legacySettings());
   }
 
   public static void save(final MinecraftServer server, final GoreSettings next) {

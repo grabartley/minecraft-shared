@@ -1,8 +1,8 @@
 package com.grahambartley.shared.gore.client.blood;
 
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
 import com.grahambartley.shared.gore.bleed.WoundSite;
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.world.ClientWorld;

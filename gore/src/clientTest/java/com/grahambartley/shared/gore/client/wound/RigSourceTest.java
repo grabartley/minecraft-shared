@@ -2,6 +2,7 @@ package com.grahambartley.shared.gore.client.wound;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.shared.gore.client.api.PieceScale;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;

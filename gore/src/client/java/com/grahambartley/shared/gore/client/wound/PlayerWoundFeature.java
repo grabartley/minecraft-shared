@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.client.wound;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.client.body.HumanoidParts;
 import com.grahambartley.shared.gore.client.body.PlayerSkin;
 import java.util.Set;
@@ -42,7 +42,7 @@ public final class PlayerWoundFeature
       final float animationProgress,
       final float headYaw,
       final float headPitch) {
-    final Set<BodyPart> missing = WoundedRigs.missing(player);
+    final Set<BodyPart> missing = RigPasses.missing(player);
     if (missing.isEmpty() || player.isInvisible()) {
       return;
     }

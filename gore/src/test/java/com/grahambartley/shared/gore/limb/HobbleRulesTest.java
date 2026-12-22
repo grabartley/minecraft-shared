@@ -2,8 +2,9 @@ package com.grahambartley.shared.gore.limb;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
+import com.grahambartley.shared.gore.api.Hobble;
 import java.util.Optional;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.util.Arm;

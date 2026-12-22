@@ -1,9 +1,5 @@
 package com.grahambartley.shared.gore.api;
 
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
-import com.grahambartley.shared.gore.sever.Blow;
-import com.grahambartley.shared.gore.spray.Spray;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;

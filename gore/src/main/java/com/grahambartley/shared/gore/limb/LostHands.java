@@ -1,8 +1,9 @@
 package com.grahambartley.shared.gore.limb;
 
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
+import com.grahambartley.shared.gore.api.Hands;
 import com.grahambartley.shared.gore.mixin.MobEntityAccessor;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -19,7 +20,7 @@ public final class LostHands {
     if (part != BodyPart.RIGHT_ARM && part != BodyPart.LEFT_ARM) {
       return;
     }
-    final Hand lost = HandRules.handOn(Handedness.natural(entity), before, part);
+    final Hand lost = HandRules.handOn(Hands.natural(entity), before, part);
     release(entity, take(entity, lost), lost);
     if (HandRules.carriesAcross(entity instanceof PlayerEntity, lost, Bodies.state(entity))) {
       entity.setStackInHand(Hand.MAIN_HAND, take(entity, Hand.OFF_HAND));

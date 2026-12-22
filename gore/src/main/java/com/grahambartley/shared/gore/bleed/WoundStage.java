@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.bleed;
 
-import com.grahambartley.shared.gore.body.LostPart;
+import com.grahambartley.shared.gore.api.LostPart;
 
 public enum WoundStage {
   FRESH,

@@ -1,11 +1,7 @@
 package com.grahambartley.shared.gore.client.api;
 
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.LostPart;
-import com.grahambartley.shared.gore.client.option.GoreLevel;
-import com.grahambartley.shared.gore.client.wound.LimbPass;
-import com.grahambartley.shared.gore.client.wound.PieceFate;
-import com.grahambartley.shared.gore.client.wound.WoundLook;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.LostPart;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.Event;

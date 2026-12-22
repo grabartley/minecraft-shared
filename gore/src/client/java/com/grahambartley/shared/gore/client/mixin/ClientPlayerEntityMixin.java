@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.client.mixin;
 
-import com.grahambartley.shared.gore.limb.Crawling;
+import com.grahambartley.shared.gore.api.Crawling;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.network.ClientPlayerEntity;
 import org.spongepowered.asm.mixin.Mixin;

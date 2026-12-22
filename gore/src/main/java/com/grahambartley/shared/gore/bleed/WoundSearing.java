@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gore.bleed;
 
 import com.grahambartley.shared.gore.Gore;
+import com.grahambartley.shared.gore.api.Wounds;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;

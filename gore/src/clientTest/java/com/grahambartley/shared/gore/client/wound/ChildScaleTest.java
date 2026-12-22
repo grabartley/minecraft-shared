@@ -2,7 +2,7 @@ package com.grahambartley.shared.gore.client.wound;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.gore.body.BodyPart;
+import com.grahambartley.shared.gore.api.BodyPart;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.DisplayName;

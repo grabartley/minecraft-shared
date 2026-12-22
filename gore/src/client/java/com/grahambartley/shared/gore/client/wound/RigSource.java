@@ -1,5 +1,7 @@
 package com.grahambartley.shared.gore.client.wound;
 
+import com.grahambartley.shared.gore.client.api.DrawScale;
+import com.grahambartley.shared.gore.client.api.PieceScale;
 import java.util.Optional;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;

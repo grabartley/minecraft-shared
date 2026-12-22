@@ -2,15 +2,15 @@ package com.grahambartley.shared.testserver.gore;
 
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
-import com.grahambartley.shared.gore.body.Gash;
-import com.grahambartley.shared.gore.body.LimbCondition;
-import com.grahambartley.shared.gore.body.LostPart;
-import com.grahambartley.shared.gore.body.Regrow;
-import com.grahambartley.shared.gore.limb.LimbPenalties;
-import com.grahambartley.shared.gore.migration.GoreMigration;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
+import com.grahambartley.shared.gore.api.Gash;
+import com.grahambartley.shared.gore.api.LimbCondition;
+import com.grahambartley.shared.gore.api.LostPart;
+import com.grahambartley.shared.gore.api.Regrow;
+import com.grahambartley.shared.gore.limb.LimbModifiers;
+import com.grahambartley.shared.gore.migration.Adoptions;
 import com.grahambartley.shared.gore.settings.GoreSettings;
 import com.grahambartley.shared.gore.settings.GoreSettingsStore;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -169,7 +169,7 @@ public final class GoreMigrationGameTest implements FabricGameTest {
               "the module's own cost slows the leg");
           context.assertTrue(
               husk.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED)
-                      .getModifier(LimbPenalties.SLOWER)
+                      .getModifier(LimbModifiers.SLOWER)
                   != null,
               "the module's own modifier is on");
         });
@@ -297,7 +297,7 @@ public final class GoreMigrationGameTest implements FabricGameTest {
               + "\"severChance\":40,\"strongBlow\":20,\"massiveBlow\":60,\"badlyHurt\":30,"
               + "\"humanBleedSeconds\":90,\"bleedPulseSeconds\":5}}",
           StandardCharsets.UTF_8);
-      final GoreSettings adopted = GoreSettingsStore.load(world, GoreMigration.legacySettings());
+      final GoreSettings adopted = GoreSettingsStore.load(world, Adoptions.legacySettings());
       context.assertEquals(
           adopted,
           new GoreSettings(false, false, 40, 20, 60, 30, 90, 5),
@@ -309,7 +309,7 @@ public final class GoreMigrationGameTest implements FabricGameTest {
           "{\"" + GoreFixtures.LEGACY_SECTION + "\":{\"severChance\":99}}",
           StandardCharsets.UTF_8);
       context.assertEquals(
-          GoreSettingsStore.load(world, GoreMigration.legacySettings()),
+          GoreSettingsStore.load(world, Adoptions.legacySettings()),
           adopted,
           "the module's own file wins once it exists");
       try (Stream<Path> files = Files.walk(world)) {

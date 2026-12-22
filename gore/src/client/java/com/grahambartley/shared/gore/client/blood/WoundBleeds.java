@@ -1,13 +1,13 @@
 package com.grahambartley.shared.gore.client.blood;
 
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
 import com.grahambartley.shared.gore.bleed.GoreSounds;
 import com.grahambartley.shared.gore.bleed.WoundSite;
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.body.BodyAttachment;
 import com.grahambartley.shared.gore.client.api.GoreClientEvents;
-import com.grahambartley.shared.gore.client.option.GoreLevel;
-import com.grahambartley.shared.gore.client.option.GoreOptions;
+import com.grahambartley.shared.gore.client.api.GoreLevel;
+import com.grahambartley.shared.gore.client.api.GoreOptions;
 import com.grahambartley.shared.gore.sever.BodyZoneData;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -71,7 +71,7 @@ public final class WoundBleeds {
           || living.squaredDistanceTo(eye) > DRAW_RANGE * DRAW_RANGE) {
         continue;
       }
-      final BodyState body = living.getAttached(Bodies.TYPE);
+      final BodyState body = living.getAttached(BodyAttachment.TYPE);
       if (body == null || !body.bleeding(now)) {
         continue;
       }

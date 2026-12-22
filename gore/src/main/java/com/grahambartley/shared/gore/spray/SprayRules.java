@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gore.spray;
 
-import com.grahambartley.shared.gore.sever.Blow;
+import com.grahambartley.shared.gore.api.Blow;
+import com.grahambartley.shared.gore.api.Spray;
 import java.util.Optional;
 
 public final class SprayRules {

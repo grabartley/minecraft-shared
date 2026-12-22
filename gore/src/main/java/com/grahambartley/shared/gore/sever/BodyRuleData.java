@@ -1,6 +1,8 @@
 package com.grahambartley.shared.gore.sever;
 
 import com.grahambartley.shared.gore.Gore;
+import com.grahambartley.shared.gore.api.BodyRule;
+import com.grahambartley.shared.gore.api.Cutting;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Predicate;
@@ -47,12 +49,8 @@ public final class BodyRuleData {
         .orElse(BodyRule.DEFAULT);
   }
 
-  public static BodyRule rule(final Entity entity) {
-    return rule(entity.getWorld().getRegistryManager(), entity.getType());
-  }
-
   public static Cutting cutting(@Nullable final Entity attacker) {
-    return attacker == null ? Cutting.WEAPON : rule(attacker).cutting();
+    return attacker == null ? Cutting.WEAPON : BodyRule.of(attacker).cutting();
   }
 
   static List<Identifier> unknown(

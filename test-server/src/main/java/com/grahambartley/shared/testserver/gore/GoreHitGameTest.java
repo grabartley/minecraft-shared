@@ -3,7 +3,7 @@ package com.grahambartley.shared.testserver.gore;
 import static com.grahambartley.shared.testserver.gore.GoreKit.START;
 
 import com.grahambartley.shared.gametest.TestPlayers;
-import com.grahambartley.shared.gore.spray.Spray;
+import com.grahambartley.shared.gore.api.Spray;
 import com.grahambartley.shared.gore.spray.SprayPayload;
 import com.grahambartley.shared.guns.fire.BulletEntity;
 import com.grahambartley.shared.guns.fire.GunEntities;

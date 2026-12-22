@@ -1,8 +1,8 @@
 package com.grahambartley.shared.gore.client.wound;
 
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
-import com.grahambartley.shared.gore.body.LimbCondition;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
+import com.grahambartley.shared.gore.api.LimbCondition;
 import java.util.Arrays;
 import java.util.List;
 import org.jetbrains.annotations.Nullable;

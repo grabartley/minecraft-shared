@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.mixin;
 
-import com.grahambartley.shared.gore.limb.LimbPenalties;
+import com.grahambartley.shared.gore.api.LimbPenalties;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.mob.PathAwareEntity;
 import org.spongepowered.asm.mixin.Final;

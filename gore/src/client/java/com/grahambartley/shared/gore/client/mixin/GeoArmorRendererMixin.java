@@ -1,6 +1,6 @@
 package com.grahambartley.shared.gore.client.mixin;
 
-import com.grahambartley.shared.gore.body.Bodies;
+import com.grahambartley.shared.gore.api.Bodies;
 import com.grahambartley.shared.gore.client.wound.LostPartBones;
 import java.util.ArrayList;
 import java.util.List;

@@ -1,15 +1,15 @@
 package com.grahambartley.shared.gore.client.mixin;
 
-import com.grahambartley.shared.gore.body.Bodies;
-import com.grahambartley.shared.gore.body.BodyPart;
-import com.grahambartley.shared.gore.body.BodyState;
+import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.BodyState;
+import com.grahambartley.shared.gore.client.api.LimbPass;
+import com.grahambartley.shared.gore.client.api.WoundedRigs;
 import com.grahambartley.shared.gore.client.body.LostLimbs;
 import com.grahambartley.shared.gore.client.body.PartChanges;
 import com.grahambartley.shared.gore.client.wound.FirstPersonArm;
-import com.grahambartley.shared.gore.client.wound.LimbPass;
 import com.grahambartley.shared.gore.client.wound.PlayerLimbFeature;
 import com.grahambartley.shared.gore.client.wound.VanillaBody;
-import com.grahambartley.shared.gore.client.wound.WoundedRigs;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
