@@ -63,9 +63,8 @@ final class WedgeHud {
       final float alpha) {
     final Matrix4f matrix = context.getMatrices().peek().getPositionMatrix();
     final VertexConsumer buffer = context.getVertexConsumers().getBuffer(RenderLayer.getGui());
-    final int fill =
-        WedgeLook.argb(WedgeLook.fillColour(state), WedgeLook.fillAlpha(state) * alpha);
-    final int outline = WedgeLook.argb(AwarenessColours.WHITE, alpha);
+    final int fill = WedgeLook.argb(AwarenessColours.of(state), WedgeLook.fillAlpha(state) * alpha);
+    final int outline = WedgeLook.argb(WedgeLook.OUTLINE, alpha);
     for (final WedgePixels.Run run : WedgePixels.runs(wedge, WedgeLook.outlined(state))) {
       final int colour = run.cell() == WedgePixels.Cell.OUTLINE ? outline : fill;
       buffer.vertex(matrix, run.fromX(), run.y(), 0.0F).color(colour);

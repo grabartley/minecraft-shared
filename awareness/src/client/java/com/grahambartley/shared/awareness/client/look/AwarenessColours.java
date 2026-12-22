@@ -7,7 +7,6 @@ public final class AwarenessColours {
   public static final int YELLOW = 0xFFD83A;
   public static final int ORANGE = 0xF28A1E;
   public static final int RED = 0xE5382B;
-  public static final int WHITE = 0xFFFFFF;
 
   private AwarenessColours() {}
 

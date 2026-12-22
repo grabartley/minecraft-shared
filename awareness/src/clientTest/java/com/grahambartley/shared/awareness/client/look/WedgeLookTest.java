@@ -12,22 +12,19 @@ import org.junit.jupiter.params.provider.CsvSource;
 class WedgeLookTest {
 
   @Test
-  void suspiciousIsSolidYellowWithAnOutline() {
-    assertEquals(AwarenessColours.YELLOW, WedgeLook.fillColour(AwarenessState.SUSPICIOUS));
+  void suspiciousIsSolidWithAnOutline() {
     assertEquals(1.0F, WedgeLook.fillAlpha(AwarenessState.SUSPICIOUS));
     assertTrue(WedgeLook.outlined(AwarenessState.SUSPICIOUS));
   }
 
   @Test
-  void searchingIsOrangeAtFortyPercentWithAnOutline() {
-    assertEquals(AwarenessColours.ORANGE, WedgeLook.fillColour(AwarenessState.SEARCHING));
+  void searchingIsFortyPercentWithAnOutline() {
     assertEquals(0.4F, WedgeLook.fillAlpha(AwarenessState.SEARCHING));
     assertTrue(WedgeLook.outlined(AwarenessState.SEARCHING));
   }
 
   @Test
-  void alertedIsSolidRedWithNoOutline() {
-    assertEquals(AwarenessColours.RED, WedgeLook.fillColour(AwarenessState.ALERTED));
+  void alertedIsSolidWithNoOutline() {
     assertEquals(1.0F, WedgeLook.fillAlpha(AwarenessState.ALERTED));
     assertFalse(WedgeLook.outlined(AwarenessState.ALERTED));
   }

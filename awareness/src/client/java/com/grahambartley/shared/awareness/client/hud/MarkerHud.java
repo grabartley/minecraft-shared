@@ -71,7 +71,7 @@ final class MarkerHud {
     matrices.translate(at.x, at.y, 0.0F);
     matrices.scale(size, size, 1.0F);
     final int left = -MarkerLook.WIDTH / 2;
-    final int top = -MarkerLook.HEIGHT / 2;
+    final int top = -MarkerLook.HEIGHT;
     if (shape == MarkerShape.EXCLAMATION) {
       final float pop = MarkerLook.popScale(now - watcher.alertedAt());
       matrices.scale(pop, pop, 1.0F);
