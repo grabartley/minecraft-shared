@@ -60,10 +60,13 @@ subprojects {
 			events 'passed', 'skipped', 'failed'
 			exceptionFormat = 'full'
 		}
+		finalizedBy jacocoTestReport
+	}
+
+	tasks.withType(Test).configureEach {
 		jacoco {
 			includes = ['com.grahambartley.*']
 		}
-		finalizedBy jacocoTestReport
 	}
 
 	jacoco {
