@@ -11,7 +11,7 @@ Everything a mod may use from its code is in `com.grahambartley.shared.guns.api`
 1. Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says, including the version range in `depends`.
 2. Register the mod's gun, round and gun mod items under its own namespace, as [Items](#items) says.
 3. Add a data file for each gun in `data/<namespace>/guns/`, and add each gun item to `c:tools/guns`, so other mods can tell it is a gun.
-4. Nest the [`controls`](controls.md) and [`config`](config.md) modules too, at the same version. Guns registers its keys through `controls` and keeps the player's aim setting in `config`.
+4. Nest the [`controls`](controls.md), [`config`](config.md) and [`animation`](animation.md) modules too, at the same version, and depend on GeckoLib, which `animation` needs. Guns registers its keys through `controls`, keeps the player's aim setting in `config` and plays its clips through `animation`.
 5. Set `key_reloads` to 0 on any gun that should only reload by holding use, such as Nightborn's black-powder guns. The module registers the [reload key](#reloading) itself, so a mod registers no key of its own.
 6. Add any [hooks](#hooks) the mod needs, such as `GunHolder` on mobs that carry guns.
 7. A mod that already had guns adds the steps in [Moving A Mod Onto The Module](#moving-a-mod-onto-the-module).
@@ -112,12 +112,13 @@ An item field takes an item id, or a tag id starting with `#`.
 | `speedloader` | none | An item that, when carried, loads every empty chamber of a `by_hand` gun in one step taking `speedloader_reload_ticks`. The speedloader is kept |
 | `reload_steps` | none | The steps of a reload, in order |
 | `sounds` | none | Sound ids for `shot`, `far_shot`, `suppressed_shot`, `click`, `misfire`, `jam`, `unjam`, `cycle`, `charge`, `clean` and `interrupt`. Players far from a shot hear `far_shot` blended in by distance. A suppressed gun plays `suppressed_shot` and no far sound |
+| `clips` | none | The clip for each thing a player does with the gun, as [Clips](#clips) says |
 | `stats` | defaults | The gun's numbers, by the stat names below |
 | `crowded` | none | Stat changes while the other hand holds anything |
 | `mod_slots` | none | Each slot name and the mod items that fit it |
 | `repair` | none | The item that mends the gun in an anvil, such as `minecraft:iron_ingot`. Two of the same gun always combine |
 
-Each reload step has a `name`, an `action`, an optional `sound` and `fouled_sound`, and `only_when_chamber_empty`, which skips the step when a round is already chambered.
+Each reload step has a `name`, an `action`, an optional `sound` and `fouled_sound`, an optional [`clip`](#clips), and `only_when_chamber_empty`, which skips the step when a round is already chambered.
 
 | Step action | What it does |
 | --- | --- |
@@ -129,6 +130,40 @@ Each reload step has a `name`, an `action`, an optional `sound` and `fouled_soun
 | `insert_round` | Puts one round in the tube, and repeats while there is room and rounds are carried. A gun with no `chamber` step, such as a revolver, loads its chamber first. When nothing fits, the step passes on to the next one |
 
 A gun with a charge and an empty charge first runs a charge step. The reload time is split evenly between the steps that apply, in whole ticks, as Nightborn's guns do. [Reloading](#reloading) says what stops a reload.
+
+### Clips
+
+`clips` names a clip for each thing a player does with the gun. The clips are files in the mod's assets, as [Clip Files](animation.md#clip-files) says. The module starts and stops them, shows them to everyone nearby, and mirrors them for a left handed player and for a gun in the off hand.
+
+```json
+"clips": {
+	"hip_idle": "my_mod:pistol#hip_idle",
+	"aimed_idle": "my_mod:pistol#aimed_idle",
+	"hip_fire": "my_mod:pistol#hip_fire"
+}
+```
+
+Every clip is optional. A gun with none is held as the game holds any item. A missing clip uses its stand in, when it has one:
+
+| Clip | Plays | Stand in |
+| --- | --- | --- |
+| `hip_idle` | While the gun is held | none |
+| `aimed_idle` | While the sights are up | `hip_idle` |
+| `empty_hip_idle`, `empty_aimed_idle` | In place of those two while no round is chambered | `hip_idle`, `aimed_idle` |
+| `steady` | While the breath is held in a scope. Only the player holding it sees this one | `aimed_idle` |
+| `hip_walk`, `aimed_walk` | While walking | `hip_idle`, `aimed_idle` |
+| `sprint` | While sprinting, in place of the module's own lowered gun | none |
+| `draw` | When the gun is drawn, over `draw_ticks` | none |
+| `aim_in`, `aim_out` | As the sights come up and go down, over the time that takes | none |
+| `hip_fire`, `aimed_fire` | On each shot | none, `hip_fire` |
+| `partial_reload`, `empty_reload` | Over a whole reload, with and without a round chambered | none, `partial_reload` |
+| `dry_click`, `jam` | When the trigger clicks and when a shot jams | none |
+| `clear`, `clean` | Over the time it takes to clear a jam or clean the gun | none |
+| `inspect`, `bash` | On those keys | none |
+
+A gun loaded one round at a time gives its reload step a `clip` of its own, which plays over each step in place of the reload clip. Putting the gun away, or stopping a reload, a clear or a cleaning, blends its clip out.
+
+With a gun in each hand, each hand plays its own clips and moves only its own arm. With the other hand empty, both arms move, so the free hand can support the gun.
 
 ### Stats
 
@@ -235,7 +270,7 @@ A `gun_ammo` file has `items` and `changes`. A `gun_mods` file has `items`, `slo
 | --- | --- |
 | `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile |
 | `HIT` | Change the damage of a hit, for headshots, silver against vampires or a server wide damage scale |
-| `CUE` | Play an animation for a shot, a misfire, a jam, a clear, a cleaning, a reload step, an inspect or a bash |
+| `CUE` | Add an effect of the mod's own, such as a moving part on the gun's model, to a shot, a misfire, a jam, a clear, a cleaning, a reload step, an inspect or a bash |
 | `STATS` | Change a gun's stats for one holder. A listener gets the holder, the gun and its stats, and returns the stats to use. To look the gun up inside a listener, use `GunInfo.of`: `GunInfo.held` runs `STATS` again and never ends |
 | `WORN_SUPPLIES` | Add worn items, such as a bandolier, to the ammo carriers searched first |
 | `MOD_REFUSED` | Hear a gun mod being refused, with the line shown to the player. It runs on the client and the server |

@@ -73,11 +73,11 @@ dependencies {
 
 `gametest` is a test module. A mod adds it to its gametests only and never nests it, as [Gametest](gametest.md#adding-it-to-a-mod) shows.
 
-`gore` draws with GeckoLib. Its published POM names GeckoLib, but its jar does not nest it. A mod that uses `gore` adds GeckoLib's Maven repository, `https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/`, and depends on GeckoLib itself, as Nightborn and HeistCraft already do. With the plugin, `mod { geckolib() }` does both.
+`gore` draws with GeckoLib and `animation` reads clips with it. Their published POMs name GeckoLib, but their jars do not nest it. A mod that uses `gore`, `animation` or `guns`, which builds on `animation`, adds GeckoLib's Maven repository, `https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/`, and depends on GeckoLib itself, as Nightborn and HeistCraft already do. With the plugin, `mod { geckolib() }` does both.
 
 `awareness` builds on `config`. Its jar does not nest `config`, so a mod that uses `awareness` adds and nests `config` too, at the same version.
 
-`guns` builds on `controls` and `config` in the same way, so a mod that uses `guns` adds and nests both too, at the same version.
+`guns` builds on `controls`, `config` and `animation` in the same way, so a mod that uses `guns` adds and nests all three too, at the same version.
 
 Then the mod states the range of the module it accepts in its `fabric.mod.json`, using the module's mod id:
 
