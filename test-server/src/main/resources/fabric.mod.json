@@ -51,7 +51,8 @@
       "com.grahambartley.shared.testserver.awareness.AwarenessSightGameTest",
       "com.grahambartley.shared.testserver.awareness.AwarenessWatcherSightGameTest",
       "com.grahambartley.shared.testserver.awareness.AwarenessHoldAndSearchGameTest",
-      "com.grahambartley.shared.testserver.awareness.AwarenessSearchGameTest"
+      "com.grahambartley.shared.testserver.awareness.AwarenessSearchGameTest",
+      "com.grahambartley.shared.testserver.chunks.ChunkEntitiesGameTest"
     ]
   },
   "mixins": [
@@ -67,6 +68,7 @@
     "gb_config": "*",
     "gb_awareness": "*",
     "gb_controls": "*",
+    "gb_chunks": "*",
     "gb_gametest": "*"
   }
 }

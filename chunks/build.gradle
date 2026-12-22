@@ -1,0 +1,5 @@
+description = 'Whether a chunk is ready to use: its entities read and shown, so lookups and entity load events see them.'
+
+dependencies {
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}
