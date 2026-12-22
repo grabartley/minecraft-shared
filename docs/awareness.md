@@ -110,8 +110,8 @@ Each player gets only the watchers in range of them, in the same dimension, from
 
 On that player's screen:
 
-- A marker over each watcher close enough and in plain sight of the camera: a white diamond outline that fills with amber from the bottom while suspicious, the diamond with a question mark while searching, and a red exclamation mark that pops in when alerted. A block watcher's marker sits in front of the face its block faces, or above it if it has no facing. See `MarkerLook` and `MarkerHud`.
-- A wedge around the crosshair for each watcher, pointing to it and growing with the value. A chevron in the wedge points up or down when the watcher is well above or below. The highest values are shown first, then the nearest. See `WedgeGeometry`, `WedgeLook`, `WedgeOrder` and `WedgeHud`.
+- A marker over each watcher close enough and in plain sight of the camera, coloured by its state: a yellow diamond that fills with yellow from the bottom while suspicious, an orange diamond with a white question mark while searching, and a red exclamation mark that pops in when alerted. It is drawn 1.5 times the size of its 9 by 12 pixel art, rounded so each art pixel covers whole screen pixels. Its bottom tip sits on a point above the watcher's head, so a bigger marker never covers the head. A block watcher's point is in front of the face its block faces, or above it if it has no facing. See `MarkerLook`, `AwarenessColours` and `MarkerHud`.
+- A wedge around the crosshair for each watcher, pointing to it and growing with the value, in the same colours as the markers. A chevron in the wedge points up or down when the watcher is well above or below. The highest values are shown first, then the nearest. See `WedgeGeometry`, `WedgeLook`, `WedgeOrder` and `WedgeHud`.
 - A tick when a watcher first notices, at most once every 3 seconds per watcher, a tone while any value is between half and full, and a sting when a watcher becomes alerted, heard only by that player in the Hostile volume. See `AwarenessSoundPlayer`.
 
 Markers and wedges hide with the HUD (F1) and while the debug screen is open, and fade out when a watcher is removed.

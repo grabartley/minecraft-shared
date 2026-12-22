@@ -1,5 +1,6 @@
 package com.grahambartley.shared.awareness.client.hud;
 
+import com.grahambartley.shared.awareness.client.look.AwarenessColours;
 import com.grahambartley.shared.awareness.client.look.Fade;
 import com.grahambartley.shared.awareness.client.look.MarkerLook;
 import com.grahambartley.shared.awareness.client.look.MarkerShape;
@@ -25,6 +26,7 @@ final class MarkerHud {
       final float tickDelta,
       final double guiScale) {
     final Vec3d camera = ProjectionCapture.camera();
+    final float size = MarkerLook.drawScale(guiScale);
     for (final TrackedWatcher watcher : watchers) {
       final MarkerShape shape = MarkerShape.of(watcher.state());
       if (!watcher.placed() || !watcher.markerClear() || shape == MarkerShape.NONE) {
@@ -49,7 +51,8 @@ final class MarkerHud {
                       shape,
                       snap(at, guiScale),
                       Fade.alpha(watcher.removedAt(), now),
-                      now));
+                      now,
+                      size));
     }
     context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     RenderSystem.disableBlend();
@@ -61,19 +64,29 @@ final class MarkerHud {
       final MarkerShape shape,
       final Vector2f at,
       final float alpha,
-      final float now) {
+      final float now,
+      final float size) {
     RenderSystem.enableBlend();
-    context.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
     final MatrixStack matrices = context.getMatrices();
     matrices.push();
     matrices.translate(at.x, at.y, 0.0F);
+    matrices.scale(size, size, 1.0F);
     final int left = -MarkerLook.WIDTH / 2;
-    final int top = -MarkerLook.HEIGHT / 2;
+    final int top = -MarkerLook.HEIGHT;
     if (shape == MarkerShape.EXCLAMATION) {
-      final float scale = MarkerLook.popScale(now - watcher.alertedAt());
-      matrices.scale(scale, scale, 1.0F);
-      context.drawGuiTexture(Sprites.EXCLAMATION, left, top, MarkerLook.WIDTH, MarkerLook.HEIGHT);
+      final float pop = MarkerLook.popScale(now - watcher.alertedAt());
+      final int half = MarkerLook.HEIGHT / 2;
+      matrices.translate(0.0F, -half, 0.0F);
+      matrices.scale(pop, pop, 1.0F);
+      context.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
+      context.drawGuiTexture(Sprites.EXCLAMATION, left, -half, MarkerLook.WIDTH, MarkerLook.HEIGHT);
     } else {
+      final int colour = AwarenessColours.of(watcher.state());
+      context.setShaderColor(
+          AwarenessColours.red(colour),
+          AwarenessColours.green(colour),
+          AwarenessColours.blue(colour),
+          alpha);
       final int rows = MarkerLook.fillRows(watcher.removed() ? 0 : watcher.value());
       if (rows > 0) {
         final int fromRow = MarkerLook.FILL_TOP + MarkerLook.FILL_ROWS - rows;
@@ -90,6 +103,7 @@ final class MarkerHud {
       }
       context.drawGuiTexture(Sprites.DIAMOND, left, top, MarkerLook.WIDTH, MarkerLook.HEIGHT);
       if (shape == MarkerShape.QUESTION) {
+        context.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
         context.drawGuiTexture(Sprites.QUESTION, left, top, MarkerLook.WIDTH, MarkerLook.HEIGHT);
       }
     }
