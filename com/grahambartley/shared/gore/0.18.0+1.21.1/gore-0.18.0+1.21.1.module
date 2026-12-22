@@ -1,0 +1,132 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.grahambartley.shared",
+    "module": "gore",
+    "version": "0.18.0+1.21.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "software.bernie.geckolib",
+          "module": "geckolib-fabric-1.21.1",
+          "version": {
+            "requires": "4.9.3"
+          },
+          "excludes": [
+            {
+              "group": "net.fabricmc.fabric-api",
+              "module": "*"
+            },
+            {
+              "group": "net.fabricmc",
+              "module": "*"
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "gore-0.18.0+1.21.1.jar",
+          "url": "gore-0.18.0+1.21.1.jar",
+          "size": 410617,
+          "sha512": "b9d3e53019297f9334091c3ef94d1a812eb85d3ee991d4c82fd4e610f0705f0cbfe76058496fbd4de885d4981a4f67e42896f539b698eae721c0abc676001038",
+          "sha256": "f104107f0209fde5db466ae3ee5af8066f583db253815ffae57acc155dc8643c",
+          "sha1": "ea50b94eaba616e07f54508698ad60a4fb718826",
+          "md5": "bee47ce72e1f54cdd6e8fa5fb97e6b3d"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "software.bernie.geckolib",
+          "module": "geckolib-fabric-1.21.1",
+          "version": {
+            "requires": "4.9.3"
+          },
+          "excludes": [
+            {
+              "group": "net.fabricmc.fabric-api",
+              "module": "*"
+            },
+            {
+              "group": "net.fabricmc",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.fabricmc",
+          "module": "fabric-loader",
+          "version": {
+            "requires": "0.20.1"
+          }
+        },
+        {
+          "group": "net.fabricmc.fabric-api",
+          "module": "fabric-api",
+          "version": {
+            "requires": "0.116.19+1.21.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "gore-0.18.0+1.21.1.jar",
+          "url": "gore-0.18.0+1.21.1.jar",
+          "size": 410617,
+          "sha512": "b9d3e53019297f9334091c3ef94d1a812eb85d3ee991d4c82fd4e610f0705f0cbfe76058496fbd4de885d4981a4f67e42896f539b698eae721c0abc676001038",
+          "sha256": "f104107f0209fde5db466ae3ee5af8066f583db253815ffae57acc155dc8643c",
+          "sha1": "ea50b94eaba616e07f54508698ad60a4fb718826",
+          "md5": "bee47ce72e1f54cdd6e8fa5fb97e6b3d"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "gore-0.18.0+1.21.1-sources.jar",
+          "url": "gore-0.18.0+1.21.1-sources.jar",
+          "size": 183866,
+          "sha512": "3da877ab934c4a6290b6dad8208625ec0ddabab8c6533673d53343b238ae95b2716eefa60ec510be4b1f12ab4929963c2b2ad441a099d6d3ee9210c1ad36cdb2",
+          "sha256": "fc37236d735efa9d5ebbb659f218f6b4990ad06b82dc1a4d35194cb29c23ae64",
+          "sha1": "0223deefb35584eb2aeedf0880af1ac98be7ce76",
+          "md5": "fe0913d3f4731dd5603828af9e2aabfd"
+        }
+      ]
+    }
+  ]
+}
