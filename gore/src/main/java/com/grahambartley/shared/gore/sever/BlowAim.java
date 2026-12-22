@@ -1,7 +1,6 @@
 package com.grahambartley.shared.gore.sever;
 
 import com.grahambartley.shared.gore.api.BodyPart;
-import java.util.List;
 import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -49,10 +48,7 @@ public final class BlowAim {
             victim.getBodyYaw());
       }
       case MOB_WEIGHTS -> Optional.of(zones.weighted(random.nextDouble()));
-      case RANDOM_LIMB -> {
-        final List<BodyPart> limbs = BodyPart.limbs();
-        yield Optional.of(limbs.get(random.nextInt(limbs.size())));
-      }
+      case RANDOM_LIMB -> Optional.of(BodyPart.anyLimb(random));
     };
   }
 }

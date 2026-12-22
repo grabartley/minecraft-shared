@@ -11,6 +11,7 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.Arm;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
+import net.minecraft.util.math.random.Random;
 
 public enum BodyPart implements StringIdentifiable {
   HEAD("head", false),
@@ -39,6 +40,11 @@ public enum BodyPart implements StringIdentifiable {
   @Override
   public String asString() {
     return name;
+  }
+
+  public static BodyPart anyLimb(final Random random) {
+    final List<BodyPart> limbs = limbs();
+    return limbs.get(random.nextInt(limbs.size()));
   }
 
   public boolean limb() {

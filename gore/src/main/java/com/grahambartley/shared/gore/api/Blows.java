@@ -32,6 +32,26 @@ public final class Blows {
         Severing.pvp(victim));
   }
 
+  public static boolean cut(
+      final LivingEntity victim,
+      final DamageSource source,
+      final BodyPart part,
+      final double chance) {
+    final boolean cut =
+        !Bodies.missing(victim, part)
+            && SeverRules.takes(
+                GoreSettingsStore.current(),
+                Severing.victim(victim),
+                source.getAttacker() instanceof PlayerEntity,
+                Severing.pvp(victim),
+                chance,
+                victim.getRandom().nextDouble());
+    if (cut) {
+      Bodies.sever(victim, part, Sprays.yaw(victim, source));
+    }
+    return cut;
+  }
+
   public static boolean beheads(
       final LivingEntity victim, final DamageSource source, final float taken) {
     return SeverRules.beheads(

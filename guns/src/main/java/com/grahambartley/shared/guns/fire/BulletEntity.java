@@ -40,6 +40,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 public class BulletEntity extends PersistentProjectileEntity implements FlyingItemEntity {
 
@@ -61,6 +62,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   private double blow = -1.0;
   private int pellets = 1;
   private boolean knocked;
+  @Nullable private GunEvents.Hit landing;
   private final Set<BlockPos> passed = new HashSet<>();
   private final List<Penetrating.Pass> passes = new ArrayList<>();
   private final List<Penetrating.Pass> unchipped = new ArrayList<>();
@@ -124,6 +126,10 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     return source.getSource() instanceof BulletEntity bullet && bullet.flight().piercesShields();
   }
 
+  public Optional<GunEvents.Hit> landing() {
+    return Optional.ofNullable(landing);
+  }
+
   public int pellets() {
     return pellets;
   }
@@ -182,21 +188,18 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
           ArmourRule.typed(damage, living.getArmor() > 0, flight.unarmoured(), flight.armoured());
     }
     if (getOwner() instanceof LivingEntity shooter) {
-      damage =
-          GunEvents.HIT
-              .invoker()
-              .damage(
-                  new GunEvents.Hit(
-                      shooter,
-                      target,
-                      this,
-                      at,
-                      weaponOrEmpty(),
-                      getItemStack(),
-                      pellets,
-                      knocked,
-                      flight.limbChance()),
-                  damage);
+      landing =
+          new GunEvents.Hit(
+              shooter,
+              target,
+              this,
+              at,
+              weaponOrEmpty(),
+              getItemStack(),
+              pellets,
+              knocked,
+              flight.limbChance());
+      damage = GunEvents.HIT.invoker().damage(landing, damage);
     }
     if (target instanceof LivingEntity living) {
       living.timeUntilRegen = 0;
@@ -209,6 +212,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
       super.onEntityHit(hit);
     } finally {
       shared.forEach(instance -> instance.removeModifier(ARMOUR_SHARE));
+      landing = null;
     }
     if (target instanceof LivingEntity living) {
       living.setStuckArrowCount(stuck);

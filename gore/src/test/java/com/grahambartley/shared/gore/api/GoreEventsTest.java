@@ -22,11 +22,14 @@ class GoreEventsTest {
   private static final List<String> HEARD = new ArrayList<>();
   private static boolean listening;
   private static boolean staggered;
+  private static boolean mayLosePart;
 
   @BeforeAll
   static void listen() {
     GoreEvents.STAGGERED.register(entity -> false);
     GoreEvents.STAGGERED.register(entity -> listening && staggered);
+    GoreEvents.MAY_LOSE_PART.register(entity -> !listening || mayLosePart);
+    GoreEvents.MAY_LOSE_PART.register(entity -> true);
     GoreEvents.BLOW.register(
         (victim, source, blow) -> listening ? new Blow(true, blow.barred(), blow.shot()) : blow);
     GoreEvents.BLOW.register(
@@ -56,6 +59,7 @@ class GoreEventsTest {
     HEARD.clear();
     listening = true;
     staggered = false;
+    mayLosePart = true;
   }
 
   @AfterEach
@@ -69,6 +73,14 @@ class GoreEventsTest {
     assertFalse(GoreEvents.STAGGERED.invoker().test(null));
     staggered = true;
     assertTrue(GoreEvents.STAGGERED.invoker().test(null));
+  }
+
+  @Test
+  @DisplayName("a body may lose a part only when every listener agrees")
+  void mayLosePart() {
+    assertTrue(GoreEvents.MAY_LOSE_PART.invoker().test(null));
+    mayLosePart = false;
+    assertFalse(GoreEvents.MAY_LOSE_PART.invoker().test(null));
   }
 
   @Test

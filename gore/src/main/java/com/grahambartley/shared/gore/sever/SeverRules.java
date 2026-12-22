@@ -19,7 +19,8 @@ public final class SeverRules {
       float maxHealth,
       float health,
       boolean staggered,
-      boolean cutRecently) {}
+      boolean cutRecently,
+      boolean allowed) {}
 
   public static boolean severs(
       final GoreSettings settings,
@@ -62,7 +63,23 @@ public final class SeverRules {
         && cuts(blow, taken, share(settings.massiveBlow(), victim.maxHealth()))
         && taken >= share(settings.strongBlow(), victim.maxHealth())
         && open(victim, share(settings.badlyHurt(), victim.maxHealth()))
-        && roll < settings.severChance() / 100.0 * victim.rule().chanceScale();
+        && lucky(victim, settings.severChance() / 100.0, roll);
+  }
+
+  public static boolean takes(
+      final GoreSettings settings,
+      final Victim victim,
+      final boolean byPlayer,
+      final boolean pvp,
+      final double chance,
+      final double roll) {
+    return mayLosePart(settings, victim, byPlayer, pvp)
+        && (victim.staggered() || !victim.rule().onlyWhenStaggered())
+        && lucky(victim, chance, roll);
+  }
+
+  static boolean lucky(final Victim victim, final double chance, final double roll) {
+    return roll < chance * victim.rule().chanceScale();
   }
 
   public static Optional<BodyPart> part(
@@ -72,7 +89,10 @@ public final class SeverRules {
 
   public static boolean mayLosePart(
       final GoreSettings settings, final Victim victim, final boolean byPlayer, final boolean pvp) {
-    return settings.enabled() && maimable(settings, victim, byPlayer, pvp) && !victim.cutRecently();
+    return settings.enabled()
+        && victim.allowed()
+        && maimable(settings, victim, byPlayer, pvp)
+        && !victim.cutRecently();
   }
 
   static boolean maimable(

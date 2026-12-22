@@ -11,6 +11,7 @@ import com.grahambartley.shared.guns.state.GunComponents;
 import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
@@ -61,6 +62,10 @@ public final class GunShooting {
 
   public static void stopReloading(final LivingEntity holder) {
     Reloading.stopReloading(holder);
+  }
+
+  public static Optional<GunEvents.Hit> hit(final DamageSource source) {
+    return source.getSource() instanceof BulletEntity bullet ? bullet.landing() : Optional.empty();
   }
 
   public static Optional<ItemStack> round(final Entity projectile) {
