@@ -26,6 +26,7 @@ final class MarkerHud {
       final float tickDelta,
       final double guiScale) {
     final Vec3d camera = ProjectionCapture.camera();
+    final float size = MarkerLook.drawScale(guiScale);
     for (final TrackedWatcher watcher : watchers) {
       final MarkerShape shape = MarkerShape.of(watcher.state());
       if (!watcher.placed() || !watcher.markerClear() || shape == MarkerShape.NONE) {
@@ -51,7 +52,7 @@ final class MarkerHud {
                       snap(at, guiScale),
                       Fade.alpha(watcher.removedAt(), now),
                       now,
-                      MarkerLook.drawScale(guiScale)));
+                      size));
     }
     context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     RenderSystem.disableBlend();
@@ -74,9 +75,11 @@ final class MarkerHud {
     final int top = -MarkerLook.HEIGHT;
     if (shape == MarkerShape.EXCLAMATION) {
       final float pop = MarkerLook.popScale(now - watcher.alertedAt());
+      final int half = MarkerLook.HEIGHT / 2;
+      matrices.translate(0.0F, -half, 0.0F);
       matrices.scale(pop, pop, 1.0F);
       context.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
-      context.drawGuiTexture(Sprites.EXCLAMATION, left, top, MarkerLook.WIDTH, MarkerLook.HEIGHT);
+      context.drawGuiTexture(Sprites.EXCLAMATION, left, -half, MarkerLook.WIDTH, MarkerLook.HEIGHT);
     } else {
       final int colour = AwarenessColours.of(watcher.state());
       context.setShaderColor(
