@@ -82,7 +82,10 @@ public final class GunNetworking {
     final TracerPayload payload = new TracerPayload(from, ends, tracer.ticks(), tracer.color());
     for (final ServerPlayerEntity player : world.getPlayers()) {
       if (ends.stream()
-              .anyMatch(end -> Segment.distance(player.getEyePos(), from, end) <= TRACER_SEEN_FROM)
+              .anyMatch(
+                  end ->
+                      Segment.nearest(player.getEyePos(), from, end)
+                          .isInRange(player.getEyePos(), TRACER_SEEN_FROM))
           && ServerPlayNetworking.canSend(player, TracerPayload.ID)) {
         ServerPlayNetworking.send(player, payload);
       }

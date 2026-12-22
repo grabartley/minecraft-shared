@@ -14,16 +14,17 @@ class SegmentTest {
   private static final Vec3d TEN = new Vec3d(10.0, 0.0, 0.0);
 
   @ParameterizedTest(name = "from {0}, {1}: {2}")
-  @CsvSource({"5, 3, 3", "0, 2, 2", "-3, 4, 5", "13, 4, 5", "4, 0, 0"})
-  @DisplayName("a point is measured to the nearest part of the line, ends included")
-  void distance(final double x, final double y, final double away) {
-    assertEquals(away, Segment.distance(new Vec3d(x, y, 0.0), Vec3d.ZERO, TEN), 1.0E-9);
+  @CsvSource({"5, 3, 5", "0, 2, 0", "-3, 4, 0", "13, 4, 10", "4, 0, 4"})
+  @DisplayName("the nearest part of the line to a point is on the line, ends included")
+  void nearest(final double x, final double y, final double along) {
+    final Vec3d nearest = Segment.nearest(new Vec3d(x, y, 0.0), Vec3d.ZERO, TEN);
+    assertEquals(0.0, nearest.distanceTo(new Vec3d(along, 0.0, 0.0)), 1.0E-9);
   }
 
   @Test
-  @DisplayName("a line with no length is measured as a point")
+  @DisplayName("the nearest part of a line with no length is where it is")
   void pointLine() {
-    assertEquals(5.0, Segment.distance(new Vec3d(3.0, 4.0, 0.0), Vec3d.ZERO, Vec3d.ZERO), 1.0E-9);
+    assertEquals(TEN, Segment.nearest(new Vec3d(3.0, 4.0, 0.0), TEN, TEN));
   }
 
   @ParameterizedTest(name = "every {0}: {1} points")

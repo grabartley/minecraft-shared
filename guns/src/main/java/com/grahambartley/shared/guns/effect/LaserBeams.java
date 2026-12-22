@@ -5,6 +5,7 @@ import com.grahambartley.shared.guns.data.GunEffects;
 import com.grahambartley.shared.guns.rule.Segment;
 import com.grahambartley.shared.guns.rule.Sight;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Box;
@@ -45,11 +46,13 @@ public final class LaserBeams {
 
   private static boolean sees(final LivingEntity watcher, final Beam beam, final double range) {
     final Vec3d eye = watcher.getEyePos();
-    if (Segment.distance(eye, beam.from(), beam.to()) > range) {
+    final Vec3d nearest = Segment.nearest(eye, beam.from(), beam.to());
+    if (!nearest.isInRange(eye, range)) {
       return false;
     }
     final Vec3d look = watcher.getRotationVec(1.0F);
-    return Segment.points(beam.from(), beam.to(), SIGHT_STEP).stream()
+    return Stream.concat(
+            Stream.of(nearest), Segment.points(beam.from(), beam.to(), SIGHT_STEP).stream())
         .filter(point -> point.isInRange(eye, range))
         .filter(point -> Sight.sees(look, point.subtract(eye)))
         .anyMatch(point -> Beam.clear(watcher, eye, point));

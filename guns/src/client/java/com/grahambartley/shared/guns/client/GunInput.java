@@ -6,7 +6,6 @@ import com.grahambartley.shared.guns.client.mixin.MinecraftClientAccessor;
 import com.grahambartley.shared.guns.control.EmptyHand;
 import com.grahambartley.shared.guns.control.GunReadiness;
 import com.grahambartley.shared.guns.control.Interactions;
-import com.grahambartley.shared.guns.effect.LightSwitch;
 import com.grahambartley.shared.guns.item.GunHolds;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.network.InteractPayload;
@@ -92,7 +91,7 @@ public final class GunInput {
 
   static void interact(final MinecraftClient client) {
     if (!controls(client)) {
-      if (client.player != null && LightSwitch.fitted(client.player, Hand.OFF_HAND)) {
+      if (InteractKey.offHandLight()) {
         send(InteractPayload.NOTHING);
       }
       return;
@@ -118,6 +117,7 @@ public final class GunInput {
   private static ActionResult interactBlock(
       final MinecraftClient client, final BlockHitResult block) {
     if (!client.world.getWorldBorder().contains(block.getBlockPos())) {
+      send(InteractPayload.block(block, InteractPayload.NOT_PREDICTED));
       return ActionResult.FAIL;
     }
     try (PendingUpdateManager prediction =

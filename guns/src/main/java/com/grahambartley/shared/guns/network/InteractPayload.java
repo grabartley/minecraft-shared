@@ -12,6 +12,7 @@ public record InteractPayload(Optional<BlockHitResult> block, int sequence, int 
     implements CustomPayload {
 
   public static final int NO_ENTITY = -1;
+  public static final int NOT_PREDICTED = -1;
   public static final InteractPayload NOTHING =
       new InteractPayload(Optional.empty(), 0, NO_ENTITY, Vec3d.ZERO);
 

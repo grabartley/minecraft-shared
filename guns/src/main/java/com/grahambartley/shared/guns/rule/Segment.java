@@ -8,12 +8,12 @@ public final class Segment {
 
   private Segment() {}
 
-  public static double distance(final Vec3d point, final Vec3d from, final Vec3d to) {
+  public static Vec3d nearest(final Vec3d point, final Vec3d from, final Vec3d to) {
     final Vec3d along = to.subtract(from);
     final double length = along.lengthSquared();
     final double share =
         length == 0.0 ? 0.0 : Math.clamp(point.subtract(from).dotProduct(along) / length, 0.0, 1.0);
-    return point.distanceTo(from.lerp(to, share));
+    return from.lerp(to, share);
   }
 
   public static List<Vec3d> points(final Vec3d from, final Vec3d to, final double step) {

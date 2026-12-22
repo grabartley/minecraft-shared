@@ -4,10 +4,12 @@ import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.rule.HitZone;
+import com.grahambartley.shared.guns.rule.Muzzle;
 import com.grahambartley.shared.guns.rule.PelletCone;
 import com.grahambartley.shared.guns.rule.Shove;
 import com.grahambartley.shared.guns.rule.VolleyHits;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.entity.Entity;
@@ -58,7 +60,10 @@ public final class Volley {
     resolved
         .effects()
         .tracer()
-        .ifPresent(tracer -> GunNetworking.tracer(world, muzzle, ends, tracer));
+        .ifPresent(
+            tracer ->
+                GunNetworking.tracer(
+                    world, Muzzle.towards(eye, muzzle, nearest(eye, ends)), ends, tracer));
     final double speed = stats.get(GunStat.SPEED);
     BulletEntity first = null;
     for (final VolleyHits.Struck<Entity> struck : hits.struck()) {
@@ -78,6 +83,10 @@ public final class Volley {
       }
     }
     return first;
+  }
+
+  static Vec3d nearest(final Vec3d eye, final List<Vec3d> ends) {
+    return ends.stream().min(Comparator.comparingDouble(eye::squaredDistanceTo)).orElse(eye);
   }
 
   private static Vec3d fly(
