@@ -28,15 +28,17 @@ class InteractPayloadTest {
   }
 
   @Test
-  @DisplayName("a block looked at arrives with its face and where it was hit")
+  @DisplayName(
+      "a block looked at arrives with its face, where it was hit and the prediction sequence")
   void block() {
     final BlockHitResult hit =
         new BlockHitResult(
             new Vec3d(1.5, 64.25, -3.5), Direction.UP, new BlockPos(1, 64, -4), false);
-    final InteractPayload arrived = sent(InteractPayload.block(hit));
+    final InteractPayload arrived = sent(InteractPayload.block(hit, 7));
     assertEquals(hit.getBlockPos(), arrived.block().orElseThrow().getBlockPos());
     assertEquals(hit.getSide(), arrived.block().orElseThrow().getSide());
     assertEquals(hit.getPos(), arrived.block().orElseThrow().getPos());
+    assertEquals(7, arrived.sequence());
     assertEquals(InteractPayload.NO_ENTITY, arrived.entity());
   }
 

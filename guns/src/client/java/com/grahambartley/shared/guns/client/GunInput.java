@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.client;
 
 import com.grahambartley.shared.guns.client.mixin.ClientPlayerInteractionManagerAccessor;
+import com.grahambartley.shared.guns.client.mixin.ClientWorldAccessor;
 import com.grahambartley.shared.guns.client.mixin.MinecraftClientAccessor;
 import com.grahambartley.shared.guns.control.EmptyHand;
 import com.grahambartley.shared.guns.control.Interactions;
@@ -10,6 +11,7 @@ import com.grahambartley.shared.guns.network.TriggerPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.network.PendingUpdateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -71,31 +73,43 @@ public final class GunInput {
     }
     final ClientPlayerEntity player = client.player;
     final HitResult target = client.crosshairTarget;
-    final InteractPayload payload;
     final ActionResult result;
     if (target instanceof BlockHitResult block && target.getType() == HitResult.Type.BLOCK) {
-      payload = InteractPayload.block(block);
-      result =
-          client.world.getWorldBorder().contains(block.getBlockPos())
-              ? EmptyHand.use(
-                  player,
-                  () ->
-                      ((ClientPlayerInteractionManagerAccessor) client.interactionManager)
-                          .gbGuns$interactBlockInternal(player, Hand.MAIN_HAND, block))
-              : ActionResult.FAIL;
+      result = interactBlock(client, block);
     } else if (target instanceof EntityHitResult hit && target.getType() == HitResult.Type.ENTITY) {
       final Entity entity = hit.getEntity();
-      payload = InteractPayload.entity(entity.getId(), hit.getPos());
+      send(InteractPayload.entity(entity.getId(), hit.getPos()));
       result = EmptyHand.use(player, () -> Interactions.useEntity(player, entity, hit.getPos()));
     } else {
-      payload = InteractPayload.NOTHING;
+      send(InteractPayload.NOTHING);
       result = ActionResult.PASS;
-    }
-    if (ClientPlayNetworking.canSend(InteractPayload.ID)) {
-      ClientPlayNetworking.send(payload);
     }
     if (result.isAccepted() && result.shouldSwingHand()) {
       player.swingHand(Hand.MAIN_HAND);
+    }
+  }
+
+  private static ActionResult interactBlock(
+      final MinecraftClient client, final BlockHitResult block) {
+    if (!client.world.getWorldBorder().contains(block.getBlockPos())) {
+      return ActionResult.FAIL;
+    }
+    try (PendingUpdateManager prediction =
+        ((ClientWorldAccessor) client.world).gbGuns$getPendingUpdateManager().incrementSequence()) {
+      final ActionResult result =
+          EmptyHand.use(
+              client.player,
+              () ->
+                  ((ClientPlayerInteractionManagerAccessor) client.interactionManager)
+                      .gbGuns$interactBlockInternal(client.player, Hand.MAIN_HAND, block));
+      send(InteractPayload.block(block, prediction.getSequence()));
+      return result;
+    }
+  }
+
+  private static void send(final InteractPayload payload) {
+    if (ClientPlayNetworking.canSend(InteractPayload.ID)) {
+      ClientPlayNetworking.send(payload);
     }
   }
 

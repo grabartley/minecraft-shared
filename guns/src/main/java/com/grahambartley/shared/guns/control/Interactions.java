@@ -29,6 +29,9 @@ public final class Interactions {
   private Interactions() {}
 
   public static void interact(final ServerPlayerEntity player, final InteractPayload payload) {
+    if (payload.block().isPresent() && payload.sequence() >= 0) {
+      player.networkHandler.updateSequence(payload.sequence());
+    }
     if (!HeldGuns.inMainHand(player) || player.isSpectator()) {
       return;
     }

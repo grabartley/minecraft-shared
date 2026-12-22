@@ -8,28 +8,32 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.Vec3d;
 
-public record InteractPayload(Optional<BlockHitResult> block, int entity, Vec3d at)
+public record InteractPayload(Optional<BlockHitResult> block, int sequence, int entity, Vec3d at)
     implements CustomPayload {
 
   public static final int NO_ENTITY = -1;
   public static final InteractPayload NOTHING =
-      new InteractPayload(Optional.empty(), NO_ENTITY, Vec3d.ZERO);
+      new InteractPayload(Optional.empty(), 0, NO_ENTITY, Vec3d.ZERO);
 
   public static final Id<InteractPayload> ID = new Id<>(Guns.id("interact"));
   public static final PacketCodec<RegistryByteBuf, InteractPayload> CODEC =
       PacketCodec.of(InteractPayload::write, InteractPayload::read);
 
-  public static InteractPayload block(final BlockHitResult hit) {
-    return new InteractPayload(Optional.of(hit), NO_ENTITY, hit.getPos());
+  public static InteractPayload block(final BlockHitResult hit, final int sequence) {
+    return new InteractPayload(Optional.of(hit), sequence, NO_ENTITY, hit.getPos());
   }
 
   public static InteractPayload entity(final int id, final Vec3d at) {
-    return new InteractPayload(Optional.empty(), id, at);
+    return new InteractPayload(Optional.empty(), 0, id, at);
   }
 
   private void write(final RegistryByteBuf buf) {
     buf.writeBoolean(block.isPresent());
-    block.ifPresent(buf::writeBlockHitResult);
+    block.ifPresent(
+        hit -> {
+          buf.writeBlockHitResult(hit);
+          buf.writeVarInt(sequence);
+        });
     buf.writeVarInt(entity);
     buf.writeDouble(at.x);
     buf.writeDouble(at.y);
@@ -39,8 +43,12 @@ public record InteractPayload(Optional<BlockHitResult> block, int entity, Vec3d 
   private static InteractPayload read(final RegistryByteBuf buf) {
     final Optional<BlockHitResult> block =
         buf.readBoolean() ? Optional.of(buf.readBlockHitResult()) : Optional.empty();
+    final int sequence = block.isPresent() ? buf.readVarInt() : 0;
     return new InteractPayload(
-        block, buf.readVarInt(), new Vec3d(buf.readDouble(), buf.readDouble(), buf.readDouble()));
+        block,
+        sequence,
+        buf.readVarInt(),
+        new Vec3d(buf.readDouble(), buf.readDouble(), buf.readDouble()));
   }
 
   @Override

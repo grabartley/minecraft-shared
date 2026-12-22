@@ -121,7 +121,7 @@ public final class GunControlsGameTest implements FabricGameTest {
           Interactions.interact(
               player,
               InteractPayload.block(
-                  new BlockHitResult(Vec3d.ofCenter(door), Direction.NORTH, door, false)));
+                  new BlockHitResult(Vec3d.ofCenter(door), Direction.NORTH, door, false), 1));
           context.assertTrue(open(context), "the interact key opens the door");
           context.assertTrue(player.getMainHandStack() == gun, "the gun stays in the hand");
           context.assertFalse(IDLE.contains(player.getUuid()), "a used door is not idle");
@@ -306,7 +306,7 @@ public final class GunControlsGameTest implements FabricGameTest {
           Interactions.interact(
               player,
               InteractPayload.block(
-                  new BlockHitResult(Vec3d.ofCenter(door), Direction.NORTH, door, false)));
+                  new BlockHitResult(Vec3d.ofCenter(door), Direction.NORTH, door, false), 1));
           context.assertFalse(open(context), "a door stays shut while a teleport is pending");
           context.assertFalse(IDLE.contains(player.getUuid()), "a refused use is not idle");
           context.assertTrue(
@@ -335,7 +335,8 @@ public final class GunControlsGameTest implements FabricGameTest {
               player,
               InteractPayload.block(
                   new BlockHitResult(
-                      Vec3d.ofCenter(door).add(0.0, 0.0, -2.0), Direction.NORTH, door, false)));
+                      Vec3d.ofCenter(door).add(0.0, 0.0, -2.0), Direction.NORTH, door, false),
+                  1));
           context.assertFalse(open(context), "a hit two blocks from the door leaves it shut");
           context.assertFalse(IDLE.contains(player.getUuid()), "a refused use is not idle");
           TestPlayers.finish(context, player);
@@ -413,6 +414,34 @@ public final class GunControlsGameTest implements FabricGameTest {
           context.assertFalse(
               GunComponents.state(player.getMainHandStack()).jammed(),
               "use after the pull clears the jam");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunControlsGameTest.aRefusedInteractKeyUseIsAcknowledgedSoTheClientRollsBack",
+      tickLimit = START + 5)
+  public void aRefusedInteractKeyUseIsAcknowledgedSoTheClientRollsBack(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = TestPlayers.join(context, FEET);
+    door(context);
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, pistol());
+          final BlockPos door = context.getAbsolutePos(DOOR);
+          Interactions.interact(
+              player,
+              InteractPayload.block(
+                  new BlockHitResult(
+                      Vec3d.ofCenter(door).add(0.0, 0.0, -2.0), Direction.NORTH, door, false),
+                  7));
+          context.assertFalse(open(context), "a refused use leaves the door shut");
+          context.assertEquals(
+              ClientActions.sequenceToAcknowledge(player),
+              7,
+              "the sequence the server acknowledges");
           TestPlayers.finish(context, player);
         });
   }
