@@ -1,14 +1,12 @@
 package com.grahambartley.shared.awareness;
 
-import com.grahambartley.shared.awareness.api.AwarenessChannels;
+import com.grahambartley.shared.awareness.api.AwarenessConfig;
 import com.grahambartley.shared.awareness.api.AwarenessEvents;
 import com.grahambartley.shared.awareness.api.Watcher;
 import com.grahambartley.shared.awareness.level.PairTable;
 import com.grahambartley.shared.awareness.network.AwarenessPayload;
 import com.grahambartley.shared.awareness.network.AwarenessSync;
-import com.grahambartley.shared.awareness.option.AwarenessConfig;
 import com.grahambartley.shared.awareness.sound.AwarenessSounds;
-import com.grahambartley.shared.config.ConfigRegistry;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -24,7 +22,7 @@ public final class AwarenessMod implements ModInitializer {
 
   @Override
   public void onInitialize() {
-    ConfigRegistry.register(AwarenessConfig.SPEC);
+    AwarenessConfig.SPEC.register();
     AwarenessSounds.register();
     PayloadTypeRegistry.playS2C().register(AwarenessPayload.ID, AwarenessPayload.CODEC);
     ServerTickEvents.END_SERVER_TICK.register(AwarenessMod::tick);

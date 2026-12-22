@@ -1,10 +1,10 @@
-package com.grahambartley.shared.awareness.api;
+package com.grahambartley.shared.awareness.search;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.awareness.api.SearchDecision.Candidate;
-import com.grahambartley.shared.awareness.api.SearchDecision.Choice;
-import com.grahambartley.shared.awareness.api.SearchDecision.Facts;
+import com.grahambartley.shared.awareness.search.SearchDecision.Candidate;
+import com.grahambartley.shared.awareness.search.SearchDecision.Choice;
+import com.grahambartley.shared.awareness.search.SearchDecision.Facts;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

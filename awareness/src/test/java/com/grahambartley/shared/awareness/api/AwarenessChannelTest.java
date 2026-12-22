@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.awareness.ChannelTables;
-import com.grahambartley.shared.awareness.level.FallRule;
 import com.grahambartley.shared.awareness.level.PairTable;
 import java.util.UUID;
 import net.minecraft.util.Identifier;

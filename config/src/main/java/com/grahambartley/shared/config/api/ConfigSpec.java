@@ -1,0 +1,52 @@
+package com.grahambartley.shared.config.api;
+
+import java.util.Collection;
+import java.util.List;
+
+public interface ConfigSpec {
+
+  static Builder builder(final String modId) {
+    return com.grahambartley.shared.config.spec.ConfigSpec.builder(modId);
+  }
+
+  void register();
+
+  String worldFile();
+
+  String clientFile();
+
+  String commandRoot();
+
+  String clientCommandRoot();
+
+  List<String> missingLangKeys(Collection<String> present);
+
+  interface Builder {
+
+    Builder section(String id, Setting<?>... settings);
+
+    Builder clientSection(String id, Setting<?>... settings);
+
+    Builder add(ConfigSection section);
+
+    Builder worldFile(String path);
+
+    Builder clientFile(String path);
+
+    Builder commandRoot(String root, String... aliases);
+
+    Builder clientCommandRoot(String root);
+
+    Builder langPrefix(String prefix);
+
+    Builder schemaVersion(int version);
+
+    Builder legacyReader(LegacyReader reader);
+
+    Builder legacyWorldFile(String path, LegacyReader reader);
+
+    Builder legacyClientFile(String path, LegacyReader reader);
+
+    ConfigSpec build();
+  }
+}

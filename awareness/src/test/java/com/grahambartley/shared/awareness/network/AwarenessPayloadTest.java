@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.shared.awareness.Awareness;
-import com.grahambartley.shared.awareness.level.AwarenessState;
+import com.grahambartley.shared.awareness.api.AwarenessState;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import java.util.List;

@@ -1,5 +1,7 @@
 package com.grahambartley.shared.awareness.api;
 
+import com.grahambartley.shared.awareness.search.SearchDecision;
+import com.grahambartley.shared.awareness.search.SearchRoutine;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;

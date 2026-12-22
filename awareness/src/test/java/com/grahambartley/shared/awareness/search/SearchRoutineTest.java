@@ -1,4 +1,4 @@
-package com.grahambartley.shared.awareness.api;
+package com.grahambartley.shared.awareness.search;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;

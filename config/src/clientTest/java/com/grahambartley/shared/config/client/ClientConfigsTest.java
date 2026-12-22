@@ -27,7 +27,7 @@ class ClientConfigsTest {
     final IllegalArgumentException refused =
         assertThrows(IllegalArgumentException.class, () -> ClientConfigs.value(specs.radius));
     assertEquals(
-        "Setting 'world.radius' is a world setting, read it from SyncedConfigs",
+        "Setting 'world.radius' is a world setting, read it from SyncedSettings",
         refused.getMessage());
   }
 }

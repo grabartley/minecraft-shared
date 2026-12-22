@@ -1,7 +1,7 @@
 package com.grahambartley.shared.awareness.network;
 
+import com.grahambartley.shared.awareness.AwarenessChannels;
 import com.grahambartley.shared.awareness.ChannelTables;
-import com.grahambartley.shared.awareness.api.AwarenessChannels;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;

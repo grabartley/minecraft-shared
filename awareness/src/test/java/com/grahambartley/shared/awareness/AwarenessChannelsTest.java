@@ -1,11 +1,12 @@
-package com.grahambartley.shared.awareness.api;
+package com.grahambartley.shared.awareness;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.awareness.level.FallRule;
+import com.grahambartley.shared.awareness.api.AwarenessChannel;
+import com.grahambartley.shared.awareness.api.FallRule;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.Test;
 

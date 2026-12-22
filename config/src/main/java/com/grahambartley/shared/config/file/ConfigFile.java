@@ -6,10 +6,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.Config;
+import com.grahambartley.shared.config.api.LegacyReader;
 import com.grahambartley.shared.config.spec.ConfigSection;
 import com.grahambartley.shared.config.spec.ConfigSpec;
 import com.grahambartley.shared.config.spec.LegacyFile;
-import com.grahambartley.shared.config.spec.LegacyReader;
 import com.grahambartley.shared.config.spec.Setting;
 import com.grahambartley.shared.config.value.ConfigValues;
 import java.io.IOException;
@@ -52,6 +52,28 @@ public final class ConfigFile {
     this.legacyFiles = List.copyOf(legacyFiles);
     this.legacyBase = legacyBase;
     this.clock = clock;
+  }
+
+  public static ConfigFile world(final ConfigSpec spec, final Path worldRoot) {
+    return new ConfigFile(
+        worldRoot.resolve(spec.worldFile()),
+        spec.worldSections(),
+        spec.schemaVersion(),
+        spec.legacyReader(),
+        spec.legacyWorldFiles(),
+        worldRoot,
+        Clock.systemUTC());
+  }
+
+  public static ConfigFile client(final ConfigSpec spec, final Path configDir) {
+    return new ConfigFile(
+        configDir.resolve(spec.clientFile()),
+        spec.clientSections(),
+        spec.schemaVersion(),
+        spec.legacyReader(),
+        spec.legacyClientFiles(),
+        configDir,
+        Clock.systemUTC());
   }
 
   public Path path() {

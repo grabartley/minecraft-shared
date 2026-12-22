@@ -1,5 +1,6 @@
-package com.grahambartley.shared.awareness.api;
+package com.grahambartley.shared.awareness;
 
+import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

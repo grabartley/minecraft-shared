@@ -2,9 +2,8 @@ package com.grahambartley.shared.testserver.awareness;
 
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.api.AwarenessEvents;
+import com.grahambartley.shared.awareness.api.FallRule;
 import com.grahambartley.shared.awareness.api.Watcher;
-import com.grahambartley.shared.awareness.level.Crossing;
-import com.grahambartley.shared.awareness.level.FallRule;
 import com.grahambartley.shared.testserver.config.ConfigFixtures;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,11 +25,17 @@ import net.minecraft.world.World;
 
 public final class AwarenessFixtures implements ModInitializer {
 
+  public enum Fired {
+    NOTICED,
+    HALF_WAY,
+    ALERTED
+  }
+
   public static final FallRule FALL = FallRule.of(40, 10.0);
   public static final TagKey<Block> SEE_THROUGH =
       TagKey.of(RegistryKeys.BLOCK, Identifier.of(ConfigFixtures.MOD_ID, "see_through"));
 
-  private static final Map<UUID, List<Crossing>> CROSSINGS = new ConcurrentHashMap<>();
+  private static final Map<UUID, List<Fired>> FIRED = new ConcurrentHashMap<>();
   private static final AtomicBoolean SWITCHED_ON = new AtomicBoolean(true);
   private static final List<Removal> REMOVALS = Collections.synchronizedList(new ArrayList<>());
 
@@ -54,8 +59,8 @@ public final class AwarenessFixtures implements ModInitializer {
     SWITCHED_ON.set(on);
   }
 
-  public static List<Crossing> crossings(final ServerPlayerEntity player) {
-    return List.copyOf(CROSSINGS.getOrDefault(player.getUuid(), List.of()));
+  public static List<Fired> fired(final ServerPlayerEntity player) {
+    return List.copyOf(FIRED.getOrDefault(player.getUuid(), List.of()));
   }
 
   public static List<Removal> removals() {
@@ -83,12 +88,9 @@ public final class AwarenessFixtures implements ModInitializer {
         AwarenessChannel.builder(Identifier.of(ConfigFixtures.MOD_ID, "switchable_watchers"), FALL)
             .indicators(server -> SWITCHED_ON.get())
             .register();
-    AwarenessEvents.NOTICED.register(
-        (channel, watcher, player) -> record(player, Crossing.NOTICED));
-    AwarenessEvents.HALF_WAY.register(
-        (channel, watcher, player) -> record(player, Crossing.HALF_WAY));
-    AwarenessEvents.ALERTED.register(
-        (channel, watcher, player) -> record(player, Crossing.ALERTED));
+    AwarenessEvents.NOTICED.register((channel, watcher, player) -> record(player, Fired.NOTICED));
+    AwarenessEvents.HALF_WAY.register((channel, watcher, player) -> record(player, Fired.HALF_WAY));
+    AwarenessEvents.ALERTED.register((channel, watcher, player) -> record(player, Fired.ALERTED));
     AwarenessEvents.WATCHER_REMOVED.register(
         watcher -> REMOVALS.add(new Removal(watcher, !shown.playersOf(watcher).isEmpty())));
   }
@@ -102,11 +104,11 @@ public final class AwarenessFixtures implements ModInitializer {
         view -> Boolean.FALSE);
   }
 
-  private static void record(final ServerPlayerEntity player, final Crossing crossing) {
-    CROSSINGS
+  private static void record(final ServerPlayerEntity player, final Fired event) {
+    FIRED
         .computeIfAbsent(
             player.getUuid(), unused -> Collections.synchronizedList(new ArrayList<>()))
-        .add(crossing);
+        .add(event);
   }
 
   public record Removal(Watcher watcher, boolean stillTracked) {}

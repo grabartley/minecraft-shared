@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.TestLanguage;
+import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.config.network.WireValue;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;

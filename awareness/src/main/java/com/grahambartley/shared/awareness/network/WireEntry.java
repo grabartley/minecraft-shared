@@ -1,7 +1,7 @@
 package com.grahambartley.shared.awareness.network;
 
+import com.grahambartley.shared.awareness.api.AwarenessState;
 import com.grahambartley.shared.awareness.level.AwarenessLevel;
-import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.grahambartley.shared.awareness.level.Crossing;
 import io.netty.handler.codec.DecoderException;
 import java.util.EnumSet;
@@ -46,8 +46,7 @@ public record WireEntry(
     final int state = buf.readUnsignedByte();
     final int crossed = buf.readUnsignedByte();
     try {
-      return new WireEntry(
-          channel, watcher, eyes, value, AwarenessState.byOrdinal(state), crossings(crossed));
+      return new WireEntry(channel, watcher, eyes, value, state(state), crossings(crossed));
     } catch (final IllegalArgumentException e) {
       throw new DecoderException(e.getMessage(), e);
     }
@@ -84,6 +83,14 @@ public record WireEntry(
 
   public WireEntry quiet() {
     return crossed.isEmpty() ? this : new WireEntry(channel, watcher, eyes, value, state);
+  }
+
+  private static AwarenessState state(final int ordinal) {
+    final AwarenessState[] all = AwarenessState.values();
+    if (ordinal >= all.length) {
+      throw new DecoderException("Unknown awareness state: " + ordinal);
+    }
+    return all[ordinal];
   }
 
   private static Set<Crossing> crossings(final int bits) {

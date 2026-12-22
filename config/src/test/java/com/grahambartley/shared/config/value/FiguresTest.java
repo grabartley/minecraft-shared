@@ -3,7 +3,7 @@ package com.grahambartley.shared.config.value;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.shared.config.TestLanguage;
-import com.grahambartley.shared.config.spec.SettingUnit;
+import com.grahambartley.shared.config.api.SettingUnit;
 import net.minecraft.text.Text;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -24,6 +24,12 @@ class FiguresTest {
     assertEquals("40", Figures.decimal(40.0));
     assertEquals("0.0001", Figures.decimal(0.0001));
     assertEquals("10000000", Figures.decimal(1.0E7));
+  }
+
+  @Test
+  @DisplayName("each unit has a module lang key")
+  void langKeys() {
+    assertEquals("gb_config.unit.ticks", Figures.langKey(SettingUnit.TICKS));
   }
 
   @Test

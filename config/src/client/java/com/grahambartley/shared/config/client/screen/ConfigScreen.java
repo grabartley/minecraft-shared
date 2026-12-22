@@ -55,10 +55,6 @@ public final class ConfigScreen extends Screen {
         new ConfigDraft(spec, ClientConfigs.values(spec), SyncedConfigs.values(spec), false);
   }
 
-  public static Screen create(final ConfigSpec spec, final Screen parent) {
-    return new ConfigScreen(spec, parent);
-  }
-
   private boolean waiting() {
     return pending != ConfigReplyPayload.UNKNOWN_REQUEST;
   }
@@ -152,13 +148,7 @@ public final class ConfigScreen extends Screen {
     if (!setting.usesCustomRow()) {
       return controls.create(setting);
     }
-    final ClickableWidget widget =
-        CustomRows.factory(setting)
-            .orElseThrow(
-                () ->
-                    new IllegalStateException(
-                        "Setting '" + setting.id() + "' has no custom row factory registered"))
-            .create(draft, this::edited);
+    final ClickableWidget widget = CustomRows.create(setting, draft, this::edited);
     widget.active = widget.active && draft.editable(setting);
     return widget;
   }

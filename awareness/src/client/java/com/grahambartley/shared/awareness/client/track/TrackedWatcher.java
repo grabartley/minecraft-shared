@@ -1,8 +1,8 @@
 package com.grahambartley.shared.awareness.client.track;
 
+import com.grahambartley.shared.awareness.api.AwarenessState;
 import com.grahambartley.shared.awareness.client.look.EasedValue;
 import com.grahambartley.shared.awareness.client.look.WedgeGeometry;
-import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.grahambartley.shared.awareness.network.WatcherRef;
 import com.grahambartley.shared.awareness.network.WireEntry;
 import net.minecraft.util.Identifier;

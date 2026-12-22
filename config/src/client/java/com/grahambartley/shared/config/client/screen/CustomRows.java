@@ -1,32 +1,46 @@
 package com.grahambartley.shared.config.client.screen;
 
+import com.grahambartley.shared.config.client.api.CustomRow;
 import com.grahambartley.shared.config.spec.Setting;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.gui.widget.ClickableWidget;
 
 public final class CustomRows {
 
-  private static final Map<Setting<?>, Factory> FACTORIES = new ConcurrentHashMap<>();
+  private static final Map<Setting<?>, CustomRow<?>> ROWS = new ConcurrentHashMap<>();
 
   private CustomRows() {}
 
-  public static void register(final Setting<?> setting, final Factory factory) {
+  public static <T> void register(final Setting<T> setting, final CustomRow<T> row) {
     if (!setting.usesCustomRow()) {
       throw new IllegalArgumentException(
-          "Setting '" + setting.id() + "' must declare customRow() before a factory is registered");
+          "Setting '" + setting.id() + "' must declare customRow() before a row is registered");
     }
-    FACTORIES.put(setting, factory);
+    ROWS.put(setting, row);
   }
 
-  static Optional<Factory> factory(final Setting<?> setting) {
-    return Optional.ofNullable(FACTORIES.get(setting));
-  }
+  @SuppressWarnings("unchecked")
+  static <T> ClickableWidget create(
+      final Setting<T> setting, final ConfigDraft draft, final Runnable edited) {
+    final CustomRow<T> row = (CustomRow<T>) ROWS.get(setting);
+    if (row == null) {
+      throw new IllegalStateException(
+          "Setting '" + setting.id() + "' has no custom row registered");
+    }
+    return row.create(
+        new CustomRow.Draft<>() {
 
-  @FunctionalInterface
-  public interface Factory {
+          @Override
+          public T value() {
+            return draft.get(setting);
+          }
 
-    ClickableWidget create(ConfigDraft draft, Runnable edited);
+          @Override
+          public void set(final T value) {
+            draft.set(setting, value);
+            edited.run();
+          }
+        });
   }
 }

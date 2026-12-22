@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.shared.awareness.api.AwarenessState;
+import com.grahambartley.shared.awareness.api.FallRule;
+import com.grahambartley.shared.awareness.api.LastSighting;
 import java.util.Set;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.Test;
@@ -232,6 +235,6 @@ class AwarenessLevelTest {
     level.add(55.0, 3);
     level.saw(new Vec3d(4.0, 5.0, 6.0), 9);
     assertEquals(
-        new Sighted(new Vec3d(4.0, 5.0, 6.0), 9, 55.0), level.lastSighting().orElseThrow());
+        new LastSighting(new Vec3d(4.0, 5.0, 6.0), 9, 55.0), level.lastSighting().orElseThrow());
   }
 }

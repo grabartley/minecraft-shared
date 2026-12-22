@@ -1,4 +1,4 @@
-package com.grahambartley.shared.config.spec;
+package com.grahambartley.shared.config.api;
 
 import com.google.gson.JsonObject;
 import java.util.Optional;

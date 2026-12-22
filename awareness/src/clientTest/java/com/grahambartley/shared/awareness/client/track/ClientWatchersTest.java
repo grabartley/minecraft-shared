@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.awareness.level.AwarenessState;
+import com.grahambartley.shared.awareness.api.AwarenessState;
 import com.grahambartley.shared.awareness.level.Crossing;
 import com.grahambartley.shared.awareness.network.AwarenessPayload;
 import com.grahambartley.shared.awareness.network.WatcherRef;

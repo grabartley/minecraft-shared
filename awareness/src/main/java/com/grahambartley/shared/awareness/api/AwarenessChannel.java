@@ -1,12 +1,10 @@
 package com.grahambartley.shared.awareness.api;
 
+import com.grahambartley.shared.awareness.AwarenessChannels;
 import com.grahambartley.shared.awareness.ChannelTables;
 import com.grahambartley.shared.awareness.level.AwarenessLevel;
-import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.grahambartley.shared.awareness.level.Crossing;
-import com.grahambartley.shared.awareness.level.FallRule;
 import com.grahambartley.shared.awareness.level.PairTable;
-import com.grahambartley.shared.awareness.sight.SightBlocker;
 import com.grahambartley.shared.awareness.sight.SightLine;
 import java.util.Collection;
 import java.util.List;
@@ -99,9 +97,7 @@ public final class AwarenessChannel {
 
   public Optional<LastSighting> lastSighting(
       final Watcher watcher, final ServerPlayerEntity player) {
-    return table
-        .lastSighting(watcher, player.getUuid())
-        .map(seen -> new LastSighting(seen.at(), seen.tick(), seen.value()));
+    return table.lastSighting(watcher, player.getUuid());
   }
 
   public boolean inSight(final Watcher watcher, final ServerPlayerEntity player) {

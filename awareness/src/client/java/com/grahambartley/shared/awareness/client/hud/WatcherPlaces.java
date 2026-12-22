@@ -1,6 +1,6 @@
 package com.grahambartley.shared.awareness.client.hud;
 
-import com.grahambartley.shared.awareness.api.AwarenessChannels;
+import com.grahambartley.shared.awareness.AwarenessChannels;
 import com.grahambartley.shared.awareness.client.look.MarkerLook;
 import com.grahambartley.shared.awareness.client.look.MarkerPlace;
 import com.grahambartley.shared.awareness.client.look.WedgeGeometry;

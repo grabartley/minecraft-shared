@@ -1,10 +1,11 @@
 package com.grahambartley.shared.config.spec;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-public final class ConfigSection {
+public final class ConfigSection implements com.grahambartley.shared.config.api.ConfigSection {
 
   static final Pattern ID = Pattern.compile("[a-z][a-z0-9_]*");
   static final Set<String> RESERVED = Set.of("status", "reset", "help");
@@ -28,14 +29,22 @@ public final class ConfigSection {
     this.jsonKey = id;
   }
 
-  public static ConfigSection world(final String id, final Setting<?>... settings) {
-    return new ConfigSection(id, false, List.of(settings));
+  public static ConfigSection world(
+      final String id, final com.grahambartley.shared.config.api.Setting<?>... settings) {
+    return new ConfigSection(id, false, declared(settings));
   }
 
-  public static ConfigSection client(final String id, final Setting<?>... settings) {
-    return new ConfigSection(id, true, List.of(settings));
+  public static ConfigSection client(
+      final String id, final com.grahambartley.shared.config.api.Setting<?>... settings) {
+    return new ConfigSection(id, true, declared(settings));
   }
 
+  private static List<Setting<?>> declared(
+      final com.grahambartley.shared.config.api.Setting<?>... settings) {
+    return Arrays.stream(settings).<Setting<?>>map(Declared::setting).toList();
+  }
+
+  @Override
   public ConfigSection jsonKey(final String value) {
     open();
     if (!JsonPath.SECTION_KEY.matcher(value).matches()) {
@@ -46,6 +55,7 @@ public final class ConfigSection {
     return this;
   }
 
+  @Override
   public ConfigSection langKey(final String value) {
     open();
     this.langKey = value;

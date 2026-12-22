@@ -1,9 +1,9 @@
-package com.grahambartley.shared.awareness.option;
+package com.grahambartley.shared.awareness.api;
 
 import com.grahambartley.shared.awareness.Awareness;
-import com.grahambartley.shared.config.spec.ConfigSection;
-import com.grahambartley.shared.config.spec.ConfigSpec;
-import com.grahambartley.shared.config.spec.Setting;
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.ConfigSpec;
+import com.grahambartley.shared.config.api.Setting;
 
 public final class AwarenessConfig {
 

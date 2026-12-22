@@ -1,4 +1,4 @@
-package com.grahambartley.shared.awareness.api;
+package com.grahambartley.shared.awareness.search;
 
 import net.minecraft.util.math.Vec3d;
 

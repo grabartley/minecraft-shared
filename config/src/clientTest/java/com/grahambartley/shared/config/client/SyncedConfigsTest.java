@@ -2,7 +2,6 @@ package com.grahambartley.shared.config.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.config.ConfigRegistry;
@@ -33,7 +32,7 @@ class SyncedConfigsTest {
   @DisplayName("before the first sync the spec is not synced and reads defaults")
   void unsynced() {
     assertFalse(SyncedConfigs.synced(SPECS.spec));
-    assertEquals(40, SyncedConfigs.value(SPECS.delay));
+    assertEquals(40, SyncedConfigs.values(SPECS.spec).get(SPECS.delay));
   }
 
   @Test
@@ -44,10 +43,10 @@ class SyncedConfigsTest {
     SyncedConfigs.accept(
         new WireBatch("synced_test", 0, false, Map.of("world.radius", new WireValue.Whole(5))));
     assertTrue(SyncedConfigs.synced(SPECS.spec));
-    assertEquals(80, SyncedConfigs.value(SPECS.delay));
-    assertEquals(5, SyncedConfigs.value(SPECS.radius));
+    assertEquals(80, SyncedConfigs.values(SPECS.spec).get(SPECS.delay));
+    assertEquals(5, SyncedConfigs.values(SPECS.spec).get(SPECS.radius));
     SyncedConfigs.accept(new WireBatch("synced_test", 0, true, Map.of()));
-    assertEquals(40, SyncedConfigs.value(SPECS.delay));
+    assertEquals(40, SyncedConfigs.values(SPECS.spec).get(SPECS.delay));
   }
 
   @Test
@@ -63,10 +62,10 @@ class SyncedConfigsTest {
                 new WireValue.Whole(9000),
                 "general.gone",
                 new WireValue.Flag(true))));
-    assertEquals(600, SyncedConfigs.value(SPECS.delay));
+    assertEquals(600, SyncedConfigs.values(SPECS.spec).get(SPECS.delay));
     SyncedConfigs.accept(
         new WireBatch("synced_test", 0, false, Map.of("general.delay", new WireValue.Flag(true))));
-    assertEquals(600, SyncedConfigs.value(SPECS.delay));
+    assertEquals(600, SyncedConfigs.values(SPECS.spec).get(SPECS.delay));
     SyncedConfigs.accept(new WireBatch("not_registered", 0, true, Map.of()));
   }
 
@@ -80,11 +79,5 @@ class SyncedConfigsTest {
     stop.run();
     SyncedConfigs.accept(new WireBatch("synced_test", 0, true, Map.of()));
     assertEquals(List.of("synced_test", ""), heard);
-  }
-
-  @Test
-  @DisplayName("client settings are never read from the synced copy")
-  void clientSettingRefused() {
-    assertThrows(IllegalArgumentException.class, () -> SyncedConfigs.value(SPECS.particles));
   }
 }

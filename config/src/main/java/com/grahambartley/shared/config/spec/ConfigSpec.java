@@ -1,6 +1,9 @@
 package com.grahambartley.shared.config.spec;
 
+import com.grahambartley.shared.config.ConfigRegistry;
+import com.grahambartley.shared.config.api.LegacyReader;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,7 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-public final class ConfigSpec {
+public final class ConfigSpec implements com.grahambartley.shared.config.api.ConfigSpec {
 
   static final Pattern MOD_ID = Pattern.compile("[a-z][a-z0-9_.-]*");
   public static final int DEFAULT_SCHEMA_VERSION = 1;
@@ -60,6 +63,16 @@ public final class ConfigSpec {
     return new Builder(modId);
   }
 
+  @Override
+  public void register() {
+    ConfigRegistry.register(this);
+  }
+
+  @Override
+  public List<String> missingLangKeys(final Collection<String> present) {
+    return ConfigLangCheck.missing(this, present);
+  }
+
   public String modId() {
     return modId;
   }
@@ -92,14 +105,17 @@ public final class ConfigSpec {
     return Optional.ofNullable(settings.get(id));
   }
 
+  @Override
   public String worldFile() {
     return worldFile;
   }
 
+  @Override
   public String clientFile() {
     return clientFile;
   }
 
+  @Override
   public String commandRoot() {
     return commandRoot;
   }
@@ -108,6 +124,7 @@ public final class ConfigSpec {
     return commandAliases;
   }
 
+  @Override
   public String clientCommandRoot() {
     return clientCommandRoot;
   }
@@ -136,7 +153,8 @@ public final class ConfigSpec {
     return legacyClientFiles;
   }
 
-  public static final class Builder {
+  public static final class Builder
+      implements com.grahambartley.shared.config.api.ConfigSpec.Builder {
 
     private final String modId;
     private final List<ConfigSection> sections = new ArrayList<>();
@@ -158,45 +176,56 @@ public final class ConfigSpec {
       this.modId = modId;
     }
 
-    public Builder section(final String id, final Setting<?>... settings) {
+    @Override
+    public Builder section(
+        final String id, final com.grahambartley.shared.config.api.Setting<?>... settings) {
       return add(ConfigSection.world(id, settings));
     }
 
-    public Builder clientSection(final String id, final Setting<?>... settings) {
+    @Override
+    public Builder clientSection(
+        final String id, final com.grahambartley.shared.config.api.Setting<?>... settings) {
       return add(ConfigSection.client(id, settings));
     }
 
-    public Builder add(final ConfigSection section) {
-      sections.add(section);
+    @Override
+    public Builder add(final com.grahambartley.shared.config.api.ConfigSection section) {
+      sections.add(Declared.section(section));
       return this;
     }
 
+    @Override
     public Builder worldFile(final String path) {
       this.worldFile = path;
       return this;
     }
 
+    @Override
     public Builder clientFile(final String path) {
       this.clientFile = path;
       return this;
     }
 
+    @Override
     public Builder commandRoot(final String root, final String... aliases) {
       this.commandRoot = root;
       this.commandAliases.addAll(List.of(aliases));
       return this;
     }
 
+    @Override
     public Builder clientCommandRoot(final String root) {
       this.clientCommandRoot = root;
       return this;
     }
 
+    @Override
     public Builder langPrefix(final String prefix) {
       this.langPrefix = prefix;
       return this;
     }
 
+    @Override
     public Builder schemaVersion(final int version) {
       if (version < 1) {
         throw new IllegalArgumentException("Schema version must be 1 or more, was " + version);
@@ -205,21 +234,25 @@ public final class ConfigSpec {
       return this;
     }
 
+    @Override
     public Builder legacyReader(final LegacyReader reader) {
       this.legacyReader = reader;
       return this;
     }
 
+    @Override
     public Builder legacyWorldFile(final String path, final LegacyReader reader) {
       legacyWorldFiles.add(new LegacyFile(path, reader));
       return this;
     }
 
+    @Override
     public Builder legacyClientFile(final String path, final LegacyReader reader) {
       legacyClientFiles.add(new LegacyFile(path, reader));
       return this;
     }
 
+    @Override
     public ConfigSpec build() {
       check();
       return new ConfigSpec(this);

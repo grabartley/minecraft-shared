@@ -3,10 +3,10 @@ package com.grahambartley.shared.awareness.network;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.shared.awareness.api.AwarenessState;
+import com.grahambartley.shared.awareness.api.FallRule;
 import com.grahambartley.shared.awareness.api.Watcher;
-import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.grahambartley.shared.awareness.level.Crossing;
-import com.grahambartley.shared.awareness.level.FallRule;
 import com.grahambartley.shared.awareness.level.PairTable;
 import com.grahambartley.shared.awareness.network.SyncSnapshot.Source;
 import java.util.List;

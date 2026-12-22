@@ -1,4 +1,4 @@
-package com.grahambartley.shared.awareness.level;
+package com.grahambartley.shared.awareness.api;
 
 import net.minecraft.SharedConstants;
 
