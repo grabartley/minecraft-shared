@@ -92,8 +92,8 @@ public final class Reloader {
       return false;
     }
     if (usedTicks == 0) {
-      GunEvents.CUE.invoker().cued(holder, hand, pass.getFirst().name());
       showStep(holder, hand, gun, resolved.get(), usedTicks);
+      GunEvents.CUE.invoker().cued(holder, hand, pass.getFirst().name());
     }
     if (!ReloadPlan.stepEnds(usedTicks, stepTicks(holder, gun, spec, stats))) {
       return true;
@@ -115,8 +115,8 @@ public final class Reloader {
         || Feeds.full(spec, stats, next.get())) {
       return false;
     }
-    GunEvents.CUE.invoker().cued(holder, hand, left.getFirst().name());
     showStep(holder, hand, gun, resolved.get(), usedTicks);
+    GunEvents.CUE.invoker().cued(holder, hand, left.getFirst().name());
     return available(left.getFirst(), spec, stats, next.get(), supply.get());
   }
 

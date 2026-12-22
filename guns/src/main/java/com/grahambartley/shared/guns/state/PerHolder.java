@@ -36,6 +36,8 @@ public final class PerHolder<K extends LivingEntity, V> {
     values.forEach(
         (holder, value) ->
             next.apply(holder, value)
-                .ifPresentOrElse(moved -> values.put(holder, moved), () -> values.remove(holder)));
+                .ifPresentOrElse(
+                    moved -> values.replace(holder, value, moved),
+                    () -> values.remove(holder, value)));
   }
 }

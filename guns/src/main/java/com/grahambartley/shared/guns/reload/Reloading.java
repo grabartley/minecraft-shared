@@ -17,6 +17,17 @@ public final class Reloading {
             && GunHolds.is(holder, GunHolds.Hold.RELOAD);
   }
 
+  public static boolean start(final LivingEntity holder, final Hand hand) {
+    if (holder.isUsingItem()
+        || reloading(holder)
+        || !Reloader.canStart(holder, hand, holder.getStackInHand(hand))) {
+      return false;
+    }
+    GunHolds.hold(holder, GunHolds.Hold.RELOAD);
+    holder.setCurrentHand(hand);
+    return true;
+  }
+
   public static void stopReloading(final LivingEntity holder) {
     KeyedReloads.stop(holder);
     if (reloading(holder)) {

@@ -41,6 +41,9 @@ public record GunContents(
   }
 
   public void putIn(final ItemStack gun) {
+    if (!(gun.getItem() instanceof GunItem)) {
+      throw new IllegalArgumentException(gun + " is not a gun");
+    }
     GunComponents.set(
         gun,
         GunComponents.state(gun)

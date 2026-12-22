@@ -64,4 +64,27 @@ class PerHolderTest {
     assertEquals(Optional.of(5), values.get(going));
     assertEquals(Optional.empty(), values.get(done));
   }
+
+  @Test
+  @DisplayName("a value removed or replaced while it advances is not put back")
+  void advanceKeepsChangesMadeMeanwhile() {
+    final ArmorStandEntity removed = holder();
+    final ArmorStandEntity replaced = holder();
+    final ArmorStandEntity restarted = holder();
+    values.put(removed, 1);
+    values.put(replaced, 2);
+    values.put(restarted, 3);
+    values.advance(
+        (holder, value) -> {
+          if (value == 1) {
+            values.remove(holder);
+          } else {
+            values.put(holder, value * 10);
+          }
+          return value == 3 ? Optional.empty() : Optional.of(5);
+        });
+    assertEquals(Optional.empty(), values.get(removed));
+    assertEquals(Optional.of(20), values.get(replaced));
+    assertEquals(Optional.of(30), values.get(restarted));
+  }
 }

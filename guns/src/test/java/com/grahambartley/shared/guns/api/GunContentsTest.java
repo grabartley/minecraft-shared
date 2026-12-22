@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
@@ -45,6 +46,14 @@ class GunContentsTest {
     assertTrue(read.soaked());
     assertEquals(mods.keySet(), FittedMods.list(gun).keySet());
     assertEquals(0, GunComponents.state(gun).progress());
+  }
+
+  @Test
+  @DisplayName("an item that is not a gun cannot be loaded")
+  void onlyGuns() {
+    final GunContents contents = GunContents.loaded(ROUND, List.of());
+    final ItemStack stick = new ItemStack(Items.STICK);
+    assertThrows(IllegalArgumentException.class, () -> contents.putIn(stick));
   }
 
   @Test

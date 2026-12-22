@@ -51,6 +51,10 @@ public final class GunShooting {
     return Reloader.canStart(holder, hand, holder.getStackInHand(hand));
   }
 
+  public static boolean startReload(final LivingEntity holder, final Hand hand) {
+    return Reloading.start(holder, hand);
+  }
+
   public static boolean reloading(final LivingEntity holder) {
     return Reloading.reloading(holder);
   }

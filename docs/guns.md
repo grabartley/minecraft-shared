@@ -236,7 +236,7 @@ A `gun_ammo` file has `items` and `changes`. A `gun_mods` file has `items`, `slo
 | `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile |
 | `HIT` | Change the damage of a hit, for headshots, silver against vampires or a server wide damage scale |
 | `CUE` | Play an animation for a shot, a misfire, a jam, a clear, a cleaning, a reload step, an inspect or a bash |
-| `STATS` | Change a gun's stats for one holder. A listener gets the holder, the gun and its stats, and returns the stats to use |
+| `STATS` | Change a gun's stats for one holder. A listener gets the holder, the gun and its stats, and returns the stats to use. To look the gun up inside a listener, use `GunInfo.of`: `GunInfo.held` runs `STATS` again and never ends |
 | `WORN_SUPPLIES` | Add worn items, such as a bandolier, to the ammo carriers searched first |
 | `MOD_REFUSED` | Hear a gun mod being refused, with the line shown to the player. It runs on the client and the server |
 | `IDLE_INTERACT` | Use the interact key when it finds nothing to use, for example to switch an underbarrel flashlight on or off |
@@ -253,7 +253,7 @@ A mob reloads only when it implements `GunHolder`, which gives the module a `Gun
 | --- | --- |
 | `of(world, gun)`, `of(world, id)` | The gun of a stack, or the gun with an id. Nothing when the stack is not a gun or has no data file |
 | `held(holder, hand)` | The gun in a hand, with the changes from its round, its gun mods, a full other hand and `STATS` applied |
-| `parse(id, json)` | Reads a data file with no world, for a mod's unit tests |
+| `parse(id, json)` | Reads a data file with no world, for a mod's unit tests. Unit tests have no item tags, so `fires` and the like only match items the file names one by one |
 
 It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and says whether a stack is a round it `fires`, a speedloader for it (`speedloadedBy`) or an item that mends it (`repairedBy`).
 
@@ -262,12 +262,17 @@ It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and 
 | Method | What it does |
 | --- | --- |
 | `fire(world, shooter, hand, leastSpread, target)` | Fires the gun in the hand and says what happened: `FIRED`, `MISFIRE`, `JAMMED`, `BLOCKED` or `NOT_READY`. `leastSpread` is the least the aim may stray, in degrees. `target` may be null, and then the shot goes where the shooter looks |
-| `ready(holder, hand)` | Whether the gun can fire now |
-| `canReload(holder, hand)` | Whether the gun has room and the holder has rounds for it. To reload, a mob starts using the hand that holds the gun |
+| `ready(holder, hand)` | Whether the gun is loaded and works, and a player's pause between shots is over |
+| `canReload(holder, hand)` | Whether the gun has room and the holder has rounds for it |
+| `startReload(holder, hand)` | Starts a reload and says whether it did. A jammed gun has to be cleared first: a mob does that by using the hand that holds it, with `setCurrentHand` |
 | `reloading(holder)`, `stopReloading(holder)` | Whether the holder is reloading, and stopping it. The gun keeps the steps already done |
 | `round(projectile)` | The round a projectile was fired with, or nothing when no gun fired it |
 
-`GunContents` reads and writes what is in a gun: the chambered round, the other rounds, the charge, wear, and whether it is jammed or soaked. `GunContents.of(gun)` reads it, and `GunContents.loaded(chamber, rounds).putIn(gun)` hands out a loaded gun, for a loot table, a mob's kit or a test.
+`fire` is one pull of the trigger for one shot. The caller decides when a mob fires next, using the gun's `fire_interval` and burst stats from `GunInfo`.
+
+`GunContents` reads and writes what is in a gun: the chambered round, the other rounds, the charge, wear, and whether it is jammed or soaked. `GunContents.of(gun)` reads it, and `GunContents.loaded(chamber, rounds).putIn(gun)` hands out a loaded gun, for a loot table, a mob's kit or a test. `putIn` takes only guns, and it does not check the gun's capacity.
+
+`FittedMods` reads the server's gun mod data, so test fitting mods in a gametest rather than a unit test.
 
 ## Moving A Mod Onto The Module
 
