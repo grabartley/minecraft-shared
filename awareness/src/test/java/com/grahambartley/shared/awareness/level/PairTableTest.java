@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.Test;
 
 class PairTableTest {
@@ -158,5 +159,39 @@ class PairTableTest {
     final List<String> seen = new ArrayList<>();
     table.forEachTakingCrossings((watcher, player, value, state, crossed) -> seen.add(watcher), 0);
     return seen.size();
+  }
+
+  @Test
+  void aSightingIsKeptOnlyForAPairThatExists() {
+    final PairTable<String> table = new PairTable<>(FallRule.of(40, 10.0));
+    table.saw("guard", ALEX, new Vec3d(1.0, 2.0, 3.0), 5);
+    assertTrue(table.lastSighting("guard", ALEX).isEmpty());
+    table.set("guard", ALEX, 60.0, 6);
+    table.saw("guard", ALEX, new Vec3d(1.0, 2.0, 3.0), 7);
+    assertEquals(
+        new Sighted(new Vec3d(1.0, 2.0, 3.0), 7, 60.0),
+        table.lastSighting("guard", ALEX).orElseThrow());
+  }
+
+  @Test
+  void playersOfListsEveryPlayerAWatcherIsAwareOf() {
+    final PairTable<String> table = new PairTable<>(FallRule.of(40, 10.0));
+    table.set("guard", ALEX, 10.0, 0);
+    table.set("guard", SAM, 20.0, 0);
+    table.set("clerk", SAM, 20.0, 0);
+    assertEquals(Set.of(ALEX, SAM), table.playersOf("guard"));
+    assertEquals(Set.of(), table.playersOf("nobody"));
+  }
+
+  @Test
+  void clearBelowForgetsOnlyPairsUnderTheValue() {
+    final PairTable<String> table = new PairTable<>(FallRule.of(40, 10.0));
+    table.set("guard", ALEX, 99.0, 0);
+    table.set("guard", SAM, 100.0, 0);
+    table.clearBelow("guard", 100.0);
+    assertEquals(0.0, table.value("guard", ALEX));
+    assertEquals(100.0, table.value("guard", SAM));
+    table.clearBelow("guard", 101.0);
+    assertEquals(Set.of(), table.playersOf("guard"));
   }
 }

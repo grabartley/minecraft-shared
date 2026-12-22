@@ -14,8 +14,8 @@ import net.minecraft.util.math.BlockPos;
 final class AwarenessKit {
 
   static final String ARENA = "gb_test_server:gun_arena";
-  static final BlockPos PLAYER = new BlockPos(1, 1, 1);
-  static final BlockPos GUARD = new BlockPos(7, 1, 7);
+  static final BlockPos PLAYER = new BlockPos(1, 2, 1);
+  static final BlockPos GUARD = new BlockPos(7, 2, 7);
 
   private AwarenessKit() {}
 

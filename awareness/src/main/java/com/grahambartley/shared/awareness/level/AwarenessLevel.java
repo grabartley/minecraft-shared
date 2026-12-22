@@ -1,7 +1,9 @@
 package com.grahambartley.shared.awareness.level;
 
 import java.util.EnumSet;
+import java.util.Optional;
 import java.util.Set;
+import net.minecraft.util.math.Vec3d;
 
 public final class AwarenessLevel {
 
@@ -15,6 +17,7 @@ public final class AwarenessLevel {
   private long lastNotice;
   private long holdUntil = NO_HOLD;
   private final EnumSet<Crossing> unsent = EnumSet.noneOf(Crossing.class);
+  private Sighted lastSighting;
 
   public double value() {
     return value;
@@ -42,6 +45,14 @@ public final class AwarenessLevel {
     final Set<Crossing> crossed = Crossing.between(before, value);
     unsent.addAll(crossed);
     return crossed;
+  }
+
+  public void saw(final Vec3d at, final long now) {
+    lastSighting = new Sighted(at, now, value);
+  }
+
+  public Optional<Sighted> lastSighting() {
+    return Optional.ofNullable(lastSighting);
   }
 
   public Set<Crossing> takeCrossings() {

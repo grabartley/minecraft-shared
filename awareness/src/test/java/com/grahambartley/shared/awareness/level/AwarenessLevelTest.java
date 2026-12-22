@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Set;
+import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -222,5 +223,15 @@ class AwarenessLevelTest {
     level.takeCrossings();
     level.add(40.0, 1);
     assertEquals(Set.of(Crossing.HALF_WAY), level.takeCrossings());
+  }
+
+  @Test
+  void aSightingRecordsWhereWhenAndTheValueThen() {
+    final AwarenessLevel level = new AwarenessLevel();
+    assertTrue(level.lastSighting().isEmpty());
+    level.add(55.0, 3);
+    level.saw(new Vec3d(4.0, 5.0, 6.0), 9);
+    assertEquals(
+        new Sighted(new Vec3d(4.0, 5.0, 6.0), 9, 55.0), level.lastSighting().orElseThrow());
   }
 }

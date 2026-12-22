@@ -2,7 +2,7 @@
 
 The `awareness` module (mod id `gb_awareness`) tracks how close each watcher is to noticing each player, and shows it on that player's screen. A watcher is an entity, such as a guard, or a block, such as a camera. The mod decides what raises awareness and what happens when a watcher notices someone. The module keeps the values, lets them fall, fires events, sends each player what they need, and draws the markers, wedges and sounds.
 
-The rules come from HeistCraft's PRD, rows AWARE-1, AWARE-7, AWARE-8, AWARE-12 to AWARE-19, PERF-14, ART-8 and LINK-7. The numbers in those rows live once, as constants in the classes named below, and are not repeated here.
+The rules come from HeistCraft's PRD, rows AWARE-1 to AWARE-3, AWARE-5, AWARE-7 to AWARE-10, AWARE-12 to AWARE-19, PERF-14, ART-8 and LINK-7. The numbers in those rows live once, as constants in the classes named below, and are not repeated here.
 
 Mods use only the `api` package. Everything else, including `ChannelTables` and the `level` and `network` packages, is internal and can change in any release. Changing values outside a channel would skip its events.
 
@@ -19,19 +19,19 @@ The test server's `AwarenessFixtures` is a worked example. It registers three ch
 1. Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says, including the version range in `depends`.
 2. Nest the [`config`](config.md) module too, at the same version. Awareness keeps its client options in it.
 3. Register a [channel](#channels) in the mod's main entrypoint.
-4. Raise and lower awareness from the mod's own code, and listen to the [events](#events) the mod needs.
+4. Raise and lower awareness from the mod's own code, using [sight and notice](#sight-and-notice) for what a watcher sees, and listen to the [events](#events) the mod needs.
 5. Add the two [options](#options) to the mod's settings screen if it has one.
 
 ## Values And States
 
-Each pair of a watcher and a player has one value from 0 to `AwarenessLevel.MAX`. Its state follows from the value:
+Each pair of a watcher and a player has one value from 0 to `AwarenessChannel.MAX`. Its state follows from the value:
 
 | State | When |
 | --- | --- |
 | Calm | The value is 0. The pair is forgotten. |
 | Suspicious | Above 0 and rising, held, or still inside the quiet time |
 | Searching | Above 0 and falling |
-| Alerted | `AwarenessLevel.MAX` |
+| Alerted | `AwarenessChannel.MAX` |
 
 The quiet time restarts whenever an `add`, `set` or hold leaves the value above 0 and no lower than it was, so even `add` of 0 restarts it. A value starts to fall once the channel's quiet time has passed since then and any hold has run out. It then falls at the channel's rate until it reaches 0. `FallRule.of(quietTicks, fallPerSecond)` sets both, so each mod passes its own numbers.
 
@@ -66,8 +66,26 @@ Watchers are named with `Watcher.of(entity)` or `Watcher.of(world, pos)`. A chan
 | `clear(watcher)`, `clear(watcher, player)` | Forgets a watcher, or one pair |
 | `value`, `state`, `held` | Reads one pair |
 | `highest(watchers, player)` | The highest value any of a group of watchers holds of the player |
+| `saw(watcher, player, at)` | Records where the watcher last saw the player, and the value then. A watcher at `MAX` is held there for `ALERT_HOLD_TICKS` more, so calling it on every scan that sees the player keeps it alerted while it sees them and for 10 seconds after. Does nothing for a calm pair. Call it after this scan's `add` or `set`, so the hold and the recorded value use the new value. |
+| `lastSighting(watcher, player)` | Where and when the watcher last saw the player, and the value then |
+| `inSight(watcher, player)` | Whether the last sighting was within one scan, `SCAN_INTERVAL_TICKS` |
+| `searches(watcher, player)` | Whether the watcher lost sight of the player while at `AwarenessChannel.HALF` or more, and is still above 0 |
+| `playersOf(watcher)` | Every player the watcher is aware of |
+| `forgetUnalerted(watcher)` | Forgets every player the watcher is not alerted to, as a blinded watcher does |
 
 A watcher entity that is removed from the world for good, such as one that dies or is discarded, is forgotten in every channel. A player who leaves is forgotten in every channel. Everything is cleared when the server stops.
+
+## Sight And Notice
+
+These pieces work out what a watcher sees and how fast it notices. Each mod decides which watchers look, what draws their notice and what happens next, and scans its watchers every `AwarenessChannel.SCAN_INTERVAL_TICKS`. That interval is part of the contract: `inSight` counts a sighting as current for that long, so a mod that scans less often makes its watchers lose sight between scans.
+
+- `Gaze` is where a watcher looks from: its eyes, head yaw and pitch. `Gaze.of(entity)` reads them from a living entity. A block watcher builds one from its lens.
+- `ViewCone` is how far round and up or down it sees. `ViewCone.EYES` is 80° either side and 60° up or down. `ViewCone.LENS` is 30° each way, for a camera.
+- `SightRange` holds the ranges: `FULL`, `NIGHT`, `SNEAKING` and `INVISIBLE`. `SightRange.of(base, player)` gives the shortest that applies to a player, or `FULL` if they glow. `nightOutdoors(world, eye)` says whether a watcher's eyes see the sky between `NIGHT_FROM` and `NIGHT_UNTIL`, for a mod whose watchers see less far at night.
+- `WatcherSight.player(channel, gaze, cone, player, range)` sees a player when their eyes or feet are in range, inside the cone and on a clear line by the channel's `clearLine`. Creative and spectator players are never seen. It returns a `Sighting` with the point seen, its distance and how far off centre it was. `WatcherSight.point` does the same for a thing, and `WatcherSight.path` for any point along a line, such as a tracer's path, in steps of `PATH_STEP`. It casts the line in the player's world, so the caller only passes a player in the watcher's world.
+- `NoticeRate.perSecond(sighting, range, light)` is how fast awareness fills: 100 divided by a reaction time from `QUICKEST_SECONDS` at a quarter of the range to `SLOWEST_SECONDS` at the whole of it, halved more than `OFF_CENTRE_DEGREES` off centre, and halved again at `DARK_LIGHT` or less. `NoticeRate.over(perSecond, ticks)` turns a rate into an amount for one scan. `NoticeRate.lightAt(world, playerEye)` reads the light at the player's eyes as mob spawning does: the larger of the block light and the sky light less the sky darkening.
+
+A mod that wants its watchers to search adds `AwarenessSearchGoal` to a mob with a `SearchPlan`, which names the mob's home and whether it follows a player it is alerted to. The goal starts when the watcher `searches` a player, walks to the last sighting, looks four ways 90° apart for 1.25 seconds each, then walks home. Seeing the player again ends it, even on the way home, and losing them again at `HALF` or more starts a new search from the new spot. A path that runs out short of the spot or of home, or finds no way at all, counts as arriving, so a watcher that cannot reach the spot looks around where it stands. While alerted to a player it follows, the goal walks to them while it sees them and to where it last saw them while it does not, and searches from there once its awareness falls below `MAX`. A watcher only follows or searches for a player it has a last sighting of, so an alert from something it did not see, such as an unseen blow, does neither. The steps are in `SearchRoutine`. A mob with a brain, such as a villager, can be turned to face a spot with `WatcherLook.face`.
 
 ## Events
 
@@ -76,8 +94,8 @@ A watcher entity that is removed from the world for good, such as one that dies 
 | Event | Fires when the value |
 | --- | --- |
 | `NOTICED` | Rises above 0 |
-| `HALF_WAY` | Reaches `AwarenessLevel.HALF` from below |
-| `ALERTED` | Reaches `AwarenessLevel.MAX` from below |
+| `HALF_WAY` | Reaches `AwarenessChannel.HALF` from below |
+| `ALERTED` | Reaches `AwarenessChannel.MAX` from below |
 
 ## What Players Get
 

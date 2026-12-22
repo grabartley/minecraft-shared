@@ -132,7 +132,7 @@ public final class AwarenessStoreGameTest implements FabricGameTest {
   public void highestReadsAGroupOfEntitiesAndBlocks(final TestContext context) {
     final AwarenessChannel channel = AwarenessFixtures.shown();
     final Watcher first = Watcher.of(AwarenessKit.guard(context, AwarenessKit.GUARD));
-    final Watcher second = Watcher.of(AwarenessKit.guard(context, new BlockPos(7, 1, 1)));
+    final Watcher second = Watcher.of(AwarenessKit.guard(context, new BlockPos(7, 2, 1)));
     final Watcher eye =
         Watcher.of(context.getWorld(), context.getAbsolutePos(new BlockPos(4, 2, 8)));
     final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);

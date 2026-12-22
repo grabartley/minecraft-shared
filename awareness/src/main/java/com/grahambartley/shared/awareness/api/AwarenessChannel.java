@@ -1,6 +1,7 @@
 package com.grahambartley.shared.awareness.api;
 
 import com.grahambartley.shared.awareness.ChannelTables;
+import com.grahambartley.shared.awareness.level.AwarenessLevel;
 import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.grahambartley.shared.awareness.level.Crossing;
 import com.grahambartley.shared.awareness.level.FallRule;
@@ -11,6 +12,7 @@ import java.util.Collection;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.registry.tag.TagKey;
@@ -21,6 +23,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public final class AwarenessChannel {
+
+  public static final double MAX = AwarenessLevel.MAX;
+  public static final double HALF = AwarenessLevel.HALF;
+  public static final long ALERT_HOLD_TICKS = 200L;
+  public static final int SCAN_INTERVAL_TICKS = 2;
 
   private final Identifier id;
   private final Optional<TagKey<Block>> seeThrough;
@@ -70,6 +77,40 @@ public final class AwarenessChannel {
 
   public void release(final Watcher watcher, final ServerPlayerEntity player) {
     table.release(watcher, player.getUuid());
+  }
+
+  public void saw(final Watcher watcher, final ServerPlayerEntity player, final Vec3d at) {
+    table.saw(watcher, player.getUuid(), at, now(player));
+    if (value(watcher, player) >= MAX) {
+      hold(watcher, player, ALERT_HOLD_TICKS);
+    }
+  }
+
+  public Optional<LastSighting> lastSighting(
+      final Watcher watcher, final ServerPlayerEntity player) {
+    return table
+        .lastSighting(watcher, player.getUuid())
+        .map(seen -> new LastSighting(seen.at(), seen.tick(), seen.value()));
+  }
+
+  public boolean inSight(final Watcher watcher, final ServerPlayerEntity player) {
+    return lastSighting(watcher, player)
+        .filter(seen -> now(player) - seen.tick() <= SCAN_INTERVAL_TICKS)
+        .isPresent();
+  }
+
+  public boolean searches(final Watcher watcher, final ServerPlayerEntity player) {
+    return value(watcher, player) > 0.0
+        && !inSight(watcher, player)
+        && lastSighting(watcher, player).filter(seen -> seen.value() >= HALF).isPresent();
+  }
+
+  public Set<UUID> playersOf(final Watcher watcher) {
+    return table.playersOf(watcher);
+  }
+
+  public void forgetUnalerted(final Watcher watcher) {
+    table.clearBelow(watcher, MAX);
   }
 
   public void clear(final Watcher watcher) {
