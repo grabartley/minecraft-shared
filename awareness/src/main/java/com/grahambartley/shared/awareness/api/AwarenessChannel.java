@@ -24,6 +24,8 @@ import net.minecraft.world.World;
 
 public final class AwarenessChannel {
 
+  public static final double MAX = AwarenessLevel.MAX;
+  public static final double HALF = AwarenessLevel.HALF;
   public static final long ALERT_HOLD_TICKS = 200L;
   public static final int SCAN_INTERVAL_TICKS = 2;
 
@@ -79,14 +81,16 @@ public final class AwarenessChannel {
 
   public void saw(final Watcher watcher, final ServerPlayerEntity player, final Vec3d at) {
     table.saw(watcher, player.getUuid(), at, now(player));
-    if (value(watcher, player) >= AwarenessLevel.MAX) {
+    if (value(watcher, player) >= MAX) {
       hold(watcher, player, ALERT_HOLD_TICKS);
     }
   }
 
   public Optional<LastSighting> lastSighting(
       final Watcher watcher, final ServerPlayerEntity player) {
-    return table.lastSighting(watcher, player.getUuid());
+    return table
+        .lastSighting(watcher, player.getUuid())
+        .map(seen -> new LastSighting(seen.at(), seen.tick(), seen.value()));
   }
 
   public boolean inSight(final Watcher watcher, final ServerPlayerEntity player) {
@@ -98,9 +102,7 @@ public final class AwarenessChannel {
   public boolean searches(final Watcher watcher, final ServerPlayerEntity player) {
     return value(watcher, player) > 0.0
         && !inSight(watcher, player)
-        && lastSighting(watcher, player)
-            .filter(seen -> seen.value() >= AwarenessLevel.HALF)
-            .isPresent();
+        && lastSighting(watcher, player).filter(seen -> seen.value() >= HALF).isPresent();
   }
 
   public Set<UUID> playersOf(final Watcher watcher) {
@@ -108,7 +110,7 @@ public final class AwarenessChannel {
   }
 
   public void forgetUnalerted(final Watcher watcher) {
-    table.clearBelow(watcher, AwarenessLevel.MAX);
+    table.clearBelow(watcher, MAX);
   }
 
   public void clear(final Watcher watcher) {

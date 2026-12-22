@@ -47,7 +47,7 @@
       "com.grahambartley.shared.testserver.awareness.AwarenessStoreGameTest",
       "com.grahambartley.shared.testserver.awareness.AwarenessSyncGameTest",
       "com.grahambartley.shared.testserver.awareness.AwarenessSightGameTest",
-      "com.grahambartley.shared.testserver.awareness.AwarenessNoticeGameTest",
+      "com.grahambartley.shared.testserver.awareness.AwarenessWatcherSightGameTest",
       "com.grahambartley.shared.testserver.awareness.AwarenessSightingGameTest",
       "com.grahambartley.shared.testserver.awareness.AwarenessSearchGameTest"
     ]

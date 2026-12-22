@@ -45,7 +45,7 @@ public final class NoticeRate {
     return perSecond * ticks / SharedConstants.TICKS_PER_SECOND;
   }
 
-  public static int lightAt(final World world, final Vec3d eye) {
-    return world.getLightLevel(BlockPos.ofFloored(eye));
+  public static int lightAt(final World world, final Vec3d playerEye) {
+    return world.getLightLevel(BlockPos.ofFloored(playerEye));
   }
 }

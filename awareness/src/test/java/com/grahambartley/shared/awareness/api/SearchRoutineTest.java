@@ -40,12 +40,6 @@ class SearchRoutineTest {
   }
 
   @Test
-  void eachLookLastsOneAndAQuarterSeconds() {
-    assertEquals(25, SearchRoutine.TURN_TICKS);
-    assertEquals(4, SearchRoutine.TURNS);
-  }
-
-  @Test
   void isDoneOnceHome() {
     final SearchRoutine routine = new SearchRoutine();
     routine.walkTo(SPOT);

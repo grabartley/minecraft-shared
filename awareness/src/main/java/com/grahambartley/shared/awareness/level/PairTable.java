@@ -1,6 +1,5 @@
 package com.grahambartley.shared.awareness.level;
 
-import com.grahambartley.shared.awareness.api.LastSighting;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -44,7 +43,7 @@ public final class PairTable<W> {
     }
   }
 
-  public Optional<LastSighting> lastSighting(final W watcher, final UUID player) {
+  public Optional<Sighted> lastSighting(final W watcher, final UUID player) {
     final AwarenessLevel level = level(watcher, player);
     return level == null ? Optional.empty() : level.lastSighting();
   }

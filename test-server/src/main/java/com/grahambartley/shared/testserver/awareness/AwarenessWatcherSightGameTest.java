@@ -19,7 +19,7 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
-public final class AwarenessNoticeGameTest implements FabricGameTest {
+public final class AwarenessWatcherSightGameTest implements FabricGameTest {
 
   private static final float TOWARD_PLAYER = 135.0f;
   private static final float AWAY_FROM_PLAYER = -45.0f;
@@ -42,7 +42,7 @@ public final class AwarenessNoticeGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessNoticeGameTest.aWatcherSeesAPlayerInFrontOfIt")
+      batchId = "AwarenessWatcherSightGameTest.aWatcherSeesAPlayerInFrontOfIt")
   public void aWatcherSeesAPlayerInFrontOfIt(final TestContext context) {
     final HuskEntity guard = guardFacing(context, TOWARD_PLAYER);
     final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
@@ -52,7 +52,7 @@ public final class AwarenessNoticeGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessNoticeGameTest.aWatcherDoesNotSeeAPlayerBehindIt")
+      batchId = "AwarenessWatcherSightGameTest.aWatcherDoesNotSeeAPlayerBehindIt")
   public void aWatcherDoesNotSeeAPlayerBehindIt(final TestContext context) {
     final HuskEntity guard = guardFacing(context, AWAY_FROM_PLAYER);
     final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
@@ -62,7 +62,7 @@ public final class AwarenessNoticeGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessNoticeGameTest.aWallHidesBothEyesAndFeet")
+      batchId = "AwarenessWatcherSightGameTest.aWallHidesBothEyesAndFeet")
   public void aWallHidesBothEyesAndFeet(final TestContext context) {
     for (int x = 0; x < 9; x++) {
       context.setBlockState(new BlockPos(x, 2, 4), Blocks.STONE);
@@ -77,7 +77,7 @@ public final class AwarenessNoticeGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessNoticeGameTest.feetInViewAreEnoughWhenTheEyesAreHidden")
+      batchId = "AwarenessWatcherSightGameTest.feetInViewAreEnoughWhenTheEyesAreHidden")
   public void feetInViewAreEnoughWhenTheEyesAreHidden(final TestContext context) {
     for (int x = 0; x < 9; x++) {
       context.setBlockState(new BlockPos(x, 3, 4), Blocks.STONE);
@@ -96,7 +96,7 @@ public final class AwarenessNoticeGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessNoticeGameTest.aCreativePlayerIsNeverSeen")
+      batchId = "AwarenessWatcherSightGameTest.aCreativePlayerIsNeverSeen")
   public void aCreativePlayerIsNeverSeen(final TestContext context) {
     final HuskEntity guard = guardFacing(context, TOWARD_PLAYER);
     final ServerPlayerEntity player =
@@ -107,7 +107,7 @@ public final class AwarenessNoticeGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessNoticeGameTest.aPlayerOutOfRangeIsNotSeen")
+      batchId = "AwarenessWatcherSightGameTest.aPlayerOutOfRangeIsNotSeen")
   public void aPlayerOutOfRangeIsNotSeen(final TestContext context) {
     final HuskEntity guard = guardFacing(context, TOWARD_PLAYER);
     final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
@@ -125,7 +125,7 @@ public final class AwarenessNoticeGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessNoticeGameTest.theRangeFollowsWhatThePlayerIsDoing")
+      batchId = "AwarenessWatcherSightGameTest.theRangeFollowsWhatThePlayerIsDoing")
   public void theRangeFollowsWhatThePlayerIsDoing(final TestContext context) {
     final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
     context.assertEquals(SightRange.of(RANGE, player), RANGE, "standing");
@@ -140,7 +140,7 @@ public final class AwarenessNoticeGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessNoticeGameTest.aPathIsSeenWhereAnyOfItIsInView")
+      batchId = "AwarenessWatcherSightGameTest.aPathIsSeenWhereAnyOfItIsInView")
   public void aPathIsSeenWhereAnyOfItIsInView(final TestContext context) {
     final AwarenessChannel channel = AwarenessFixtures.shown();
     final Gaze gaze = new Gaze(context.getAbsolute(new Vec3d(4.5, 2.5, 1.5)), 0.0f, 0.0f);
@@ -164,7 +164,7 @@ public final class AwarenessNoticeGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessNoticeGameTest.lightIsDarkInASealedBoxAndFallsOneABlockFromALamp")
+      batchId = "AwarenessWatcherSightGameTest.lightIsDarkInASealedBoxAndFallsOneABlockFromALamp")
   public void lightIsDarkInASealedBoxAndFallsOneABlockFromALamp(final TestContext context) {
     final Vec3d dark = sealedBox(context, 2);
     final Vec3d lit = sealedBox(context, 6);
