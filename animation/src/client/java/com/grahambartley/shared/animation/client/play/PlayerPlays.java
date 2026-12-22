@@ -20,20 +20,38 @@ final class PlayerPlays {
               channel -> channel.getValue().priority())
           .thenComparing(Map.Entry::getKey);
 
+  private record Drawn(double at, ClipSource clips, ClipPose pose) {}
+
   private final Map<Identifier, ChannelState> channels = new HashMap<>();
+
+  private Optional<Drawn> drawn = Optional.empty();
 
   void start(final ClipPlay play, final double now, final int elapsed, final ClipSource clips) {
     channels
         .computeIfAbsent(play.channel().id(), id -> new ChannelState())
         .start(play, now, elapsed, clips);
+    drawn = Optional.empty();
   }
 
   void stop(final Identifier channel, final double now, final ClipSource clips) {
     Optional.ofNullable(channels.get(channel)).ifPresent(state -> state.stop(now, clips));
+    drawn = Optional.empty();
   }
 
   ClipPose pose(final double now, final ClipSource clips) {
-    return ordered().map(state -> state.pose(now, clips)).reduce(ClipPose.REST, PoseBlend::over);
+    final Drawn shown =
+        drawn
+            .filter(last -> last.at() == now && last.clips().equals(clips))
+            .orElseGet(
+                () ->
+                    new Drawn(
+                        now,
+                        clips,
+                        ordered()
+                            .map(state -> state.pose(now, clips))
+                            .reduce(ClipPose.REST, PoseBlend::over)));
+    drawn = Optional.of(shown);
+    return shown.pose();
   }
 
   List<PlayingClip> playing(final double now, final ClipSource clips) {

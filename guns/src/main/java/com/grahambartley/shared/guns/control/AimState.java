@@ -12,11 +12,20 @@ public final class AimState {
   private final HeldSlot held = new HeldSlot();
   private boolean wanted;
   private boolean raising;
+  private boolean steady;
   private int raised;
   private int ticks;
 
   public void want(final boolean wanted) {
     this.wanted = wanted;
+  }
+
+  public void steady(final boolean steady) {
+    this.steady = steady;
+  }
+
+  public boolean steadying() {
+    return steady && raising;
   }
 
   public boolean wanted() {
@@ -46,6 +55,7 @@ public final class AimState {
     this.holder = holder;
     final boolean lowered = wanted;
     wanted = false;
+    steady = false;
     held.forget();
     raising = false;
     raised = 0;

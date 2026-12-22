@@ -61,4 +61,12 @@ class HandedPoseTest {
     final ClipPose held = HandedPose.of(AUTHORED, PLAY.followingLook(), Arm.RIGHT);
     assertEquals(1.0F, held.bodyBone("right_arm").look());
   }
+
+  @Test
+  @DisplayName("a clip that keeps the head still says so even when it never moves the head")
+  void stillHead() {
+    assertEquals(0.0F, HandedPose.of(AUTHORED, PLAY, Arm.RIGHT).bodyBone("head").still());
+    final ClipPose held = HandedPose.of(AUTHORED, PLAY.keepingHeadStill(), Arm.LEFT);
+    assertEquals(1.0F, held.bodyBone("head").still());
+  }
 }

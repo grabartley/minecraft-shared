@@ -35,4 +35,13 @@ class AimStateTest {
     assertFalse(state.active());
     assertFalse(state.follow(null));
   }
+
+  @Test
+  @DisplayName("breath held with the gun lowered steadies nothing")
+  void steadyNeedsAim() {
+    final AimState state = new AimState();
+    state.want(true);
+    state.steady(true);
+    assertFalse(state.steadying());
+  }
 }

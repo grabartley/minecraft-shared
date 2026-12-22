@@ -49,24 +49,20 @@ final class HandStance {
 
   private Optional<ClipPlay> move(final Held gun, final boolean drawn) {
     if (drawn) {
-      return gun.clips()
-          .find(GunClip.DRAW)
-          .map(
-              clip ->
-                  ClipPlay.once(clip, GunChannels.move(hand))
-                      .with(gun.grip())
-                      .lasting(gun.drawTicks()));
+      return over(gun, GunClip.DRAW, gun.drawTicks());
     }
     if (gun.stance().aimed() == aimed) {
       return Optional.empty();
     }
+    return gun.aimTicks() == 0
+        ? Optional.empty()
+        : over(gun, aimed ? GunClip.AIM_OUT : GunClip.AIM_IN, gun.aimTicks())
+            .map(ClipPlay::followingLook);
+  }
+
+  private Optional<ClipPlay> over(final Held gun, final GunClip move, final int ticks) {
     return gun.clips()
-        .find(aimed ? GunClip.AIM_OUT : GunClip.AIM_IN)
-        .map(
-            clip ->
-                ClipPlay.once(clip, GunChannels.move(hand))
-                    .with(gun.grip())
-                    .lasting(gun.aimTicks())
-                    .followingLook());
+        .find(move)
+        .map(clip -> ClipPlay.once(clip, GunChannels.move(hand)).with(gun.grip()).lasting(ticks));
   }
 }

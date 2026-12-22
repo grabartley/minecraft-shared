@@ -41,6 +41,7 @@
       "com.grahambartley.shared.testserver.guns.GunReloadGameTest",
       "com.grahambartley.shared.testserver.guns.GunInventoryGameTest",
       "com.grahambartley.shared.testserver.guns.GunHintGameTest",
+      "com.grahambartley.shared.testserver.guns.GunActionClipsGameTest",
       "com.grahambartley.shared.testserver.guns.GunClipsGameTest",
       "com.grahambartley.shared.testserver.animation.ClipSyncGameTest",
       "com.grahambartley.shared.testserver.gore.GoreSeveringGameTest",

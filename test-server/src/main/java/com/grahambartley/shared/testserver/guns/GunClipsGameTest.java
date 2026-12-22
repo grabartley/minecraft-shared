@@ -33,7 +33,7 @@ public final class GunClipsGameTest implements FabricGameTest {
   private static final ClipChannel MOVE = GunChannels.move(Hand.MAIN_HAND);
   private static final ClipChannel ACTION = GunChannels.action(Hand.MAIN_HAND);
 
-  private static ServerPlayerEntity join(final TestContext context, final BlockPos relative) {
+  static ServerPlayerEntity join(final TestContext context, final BlockPos relative) {
     final ServerPlayerEntity player =
         TestPlayers.join(
             context,
@@ -43,7 +43,7 @@ public final class GunClipsGameTest implements FabricGameTest {
     return player;
   }
 
-  private static List<String> clips(
+  static List<String> clips(
       final ServerPlayerEntity to, final ServerPlayerEntity actor, final ClipChannel channel) {
     return ReceivedPackets.payloads(to, StartClipPayload.class).stream()
         .filter(start -> start.entityId() == actor.getId())
@@ -54,7 +54,7 @@ public final class GunClipsGameTest implements FabricGameTest {
         .toList();
   }
 
-  private static void pressReload(final ServerPlayerEntity player) {
+  static void pressReload(final ServerPlayerEntity player) {
     player.networkHandler.onCustomPayload(new CustomPayloadC2SPacket(ReloadPayload.INSTANCE));
   }
 

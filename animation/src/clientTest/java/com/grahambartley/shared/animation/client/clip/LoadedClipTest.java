@@ -24,7 +24,7 @@ class LoadedClipTest {
   @Test
   @DisplayName("a clip with its own first person part shows that in first person")
   void ownView() {
-    final ClipPose pose = new LoadedClip(BODY, Optional.of(VIEW)).at(0.0F);
+    final ClipPose pose = new LoadedClip(BODY, Optional.of(VIEW)).at(0.0F, true);
     assertEquals(Set.of("body", "right_arm"), pose.body().keySet());
     assertEquals(Set.of("item_right"), pose.view().keySet());
   }
@@ -33,7 +33,8 @@ class LoadedClipTest {
   @DisplayName("a clip without one sways the hand after its arm")
   void swayedView() {
     assertEquals(
-        Set.of("right_hand"), new LoadedClip(BODY, Optional.empty()).at(0.0F).view().keySet());
+        Set.of("right_hand"),
+        new LoadedClip(BODY, Optional.empty()).at(0.0F, true).view().keySet());
   }
 
   @Test
@@ -43,5 +44,15 @@ class LoadedClipTest {
     assertEquals(20.0F, clip.ticks());
     assertTrue(clip.loops());
     assertFalse(new LoadedClip(VIEW, Optional.empty()).loops());
+  }
+
+  @Test
+  @DisplayName(
+      "a clip told to keep the hands still sways nothing but keeps its own first person part")
+  void stillHands() {
+    assertEquals(Set.of(), new LoadedClip(BODY, Optional.empty()).at(0.0F, false).view().keySet());
+    assertEquals(
+        Set.of("item_right"),
+        new LoadedClip(BODY, Optional.of(VIEW)).at(0.0F, false).view().keySet());
   }
 }

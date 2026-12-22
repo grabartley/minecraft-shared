@@ -150,18 +150,18 @@ Every clip is optional. A gun with none is held as the game holds any item. A mi
 | `hip_idle` | While the gun is held | none |
 | `aimed_idle` | While the sights are up | `hip_idle` |
 | `empty_hip_idle`, `empty_aimed_idle` | In place of those two while no round is chambered | `hip_idle`, `aimed_idle` |
-| `steady` | While the breath is held in a scope. Only the player holding it sees this one | `aimed_idle` |
+| `steady` | While the breath is held in a scope | `aimed_idle` |
 | `hip_walk`, `aimed_walk` | While walking | `hip_idle`, `aimed_idle` |
 | `sprint` | While sprinting, in place of the module's own lowered gun | none |
-| `draw` | When the gun is drawn, over `draw_ticks` | none |
-| `aim_in`, `aim_out` | As the sights come up and go down, over the time that takes | none |
+| `draw` | When the gun is drawn, over `draw_ticks`, or at its own length when that is 0 | none |
+| `aim_in`, `aim_out` | As the sights come up and go down, over the time that takes. A gun that aims at once skips them | none |
 | `hip_fire`, `aimed_fire` | On each shot | none, `hip_fire` |
 | `partial_reload`, `empty_reload` | Over a whole reload, with and without a round chambered | none, `partial_reload` |
 | `dry_click`, `jam` | When the trigger clicks and when a shot jams | none |
 | `clear`, `clean` | Over the time it takes to clear a jam or clean the gun | none |
-| `inspect`, `bash` | On those keys | none |
+| `inspect`, `bash` | On those keys. A bash with no clip swings the arm | none |
 
-A gun loaded one round at a time gives its reload step a `clip` of its own, which plays over each step in place of the reload clip. Putting the gun away, or stopping a reload, a clear or a cleaning, blends its clip out.
+A gun loaded one round at a time gives its reload step a `clip` of its own, which plays over each step in place of the reload clip. Putting the gun away, or stopping a reload, a clear or a cleaning, blends its clip out. A dry click, an inspection or a bash does not cut into any of those: the clip that is playing carries on.
 
 With a gun in each hand, each hand plays its own clips and moves only its own arm. With the other hand empty, both arms move, so the free hand can support the gun.
 

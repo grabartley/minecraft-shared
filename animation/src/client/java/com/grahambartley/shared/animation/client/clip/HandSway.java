@@ -43,7 +43,13 @@ final class HandSway {
     final Vector3f reach =
         turn.transform(new Vector3f(0.0F, 0.0F, limited(back * REACH_SHARE, REACH_LIMIT)));
     return new BonePose(
-        turn, new Vector3f(-reach.x, reach.y, reach.z), BonePose.REST.scale(), 1.0F, 1.0F, 0.0F);
+        turn,
+        new Vector3f(-reach.x, reach.y, reach.z),
+        BonePose.REST.scale(),
+        1.0F,
+        1.0F,
+        0.0F,
+        0.0F);
   }
 
   private static float limited(final float value, final float limit) {

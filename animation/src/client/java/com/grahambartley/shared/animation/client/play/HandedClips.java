@@ -10,6 +10,11 @@ import net.minecraft.util.Arm;
 record HandedClips(ClipSource authored, Arm mainArm) implements ClipSource {
 
   @Override
+  public boolean has(final Clip clip) {
+    return authored.has(clip);
+  }
+
+  @Override
   public float ticks(final Clip clip) {
     return authored.ticks(clip);
   }
@@ -21,6 +26,8 @@ record HandedClips(ClipSource authored, Arm mainArm) implements ClipSource {
 
   @Override
   public ClipPose pose(final ClipPlay play, final float ticks) {
-    return HandedPose.of(authored.pose(play, ticks), play, mainArm);
+    return has(play.clip())
+        ? HandedPose.of(authored.pose(play, ticks), play, mainArm)
+        : ClipPose.REST;
   }
 }

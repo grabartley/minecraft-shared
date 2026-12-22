@@ -20,6 +20,7 @@ final class BoneTracks {
         scale(bone, ticks),
         turns(bone) ? 1.0F : 0.0F,
         moves ? 1.0F : 0.0F,
+        0.0F,
         0.0F);
   }
 

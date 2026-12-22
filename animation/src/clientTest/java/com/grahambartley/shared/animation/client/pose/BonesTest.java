@@ -15,7 +15,9 @@ class BonesTest {
     "left_leg, right_leg",
     "item_right, item_left",
     "body, body",
-    "root, root"
+    "root, root",
+    "bright_lamp, bright_lamp",
+    "cleft_right, cleft_left"
   })
   @DisplayName("a mirrored bone is the same one on the other side")
   void mirrored(final String bone, final String other) {

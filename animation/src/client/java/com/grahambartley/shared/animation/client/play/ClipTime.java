@@ -1,5 +1,6 @@
 package com.grahambartley.shared.animation.client.play;
 
+import com.grahambartley.shared.animation.api.ClipOption;
 import com.grahambartley.shared.animation.api.ClipPlay;
 import com.grahambartley.shared.animation.client.clip.ClipSource;
 
@@ -24,7 +25,7 @@ record ClipTime(ClipPlay play, float authored, boolean loops) {
   }
 
   private float lead() {
-    return play.waitsForBlend() ? play.blendIn() : 0.0F;
+    return play.has(ClipOption.WAITS_FOR_BLEND) ? play.blendIn() : 0.0F;
   }
 
   private float length() {

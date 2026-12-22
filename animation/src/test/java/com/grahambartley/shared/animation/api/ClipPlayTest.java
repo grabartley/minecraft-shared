@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Set;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,8 +22,7 @@ class ClipPlayTest {
   void defaults() {
     assertFalse(PLAY.held());
     assertEquals(0, PLAY.ticks());
-    assertFalse(PLAY.waitsForBlend());
-    assertFalse(PLAY.followsLook());
+    assertEquals(Set.of(), PLAY.options());
     assertEquals(ClipHand.AS_AUTHORED, PLAY.hand());
     assertTrue(ClipPlay.held(PLAY.clip(), PLAY.channel()).held());
   }
@@ -31,7 +31,15 @@ class ClipPlayTest {
   @DisplayName("each option changes only itself")
   void options() {
     assertEquals(
-        new ClipPlay(PLAY.clip(), PLAY.channel(), false, 2, 4, 30, true, true, ClipHand.ONLY_OFF),
+        new ClipPlay(
+            PLAY.clip(),
+            PLAY.channel(),
+            false,
+            2,
+            4,
+            30,
+            ClipHand.ONLY_OFF,
+            Set.of(ClipOption.WAITS_FOR_BLEND, ClipOption.FOLLOWS_LOOK)),
         PLAY.blending(2, 4).lasting(30).afterBlend().followingLook().with(ClipHand.ONLY_OFF));
   }
 
@@ -46,5 +54,14 @@ class ClipPlayTest {
   @DisplayName("a clip cannot last less than no time")
   void negativeLength() {
     assertThrows(IllegalArgumentException.class, () -> PLAY.lasting(-1));
+  }
+
+  @Test
+  @DisplayName("a clip can keep the head and the hands in first person still")
+  void still() {
+    final ClipPlay still = PLAY.keepingHeadStill().keepingHandsStill();
+    assertTrue(still.has(ClipOption.KEEPS_HEAD_STILL));
+    assertTrue(still.has(ClipOption.KEEPS_HANDS_STILL));
+    assertFalse(still.has(ClipOption.FOLLOWS_LOOK));
   }
 }

@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
+import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -131,6 +133,54 @@ public final class ClipSyncGameTest implements FabricGameTest {
               seen.getFirst().elapsed() >= 2 * LATER,
               "the clip starts part way through: " + seen.getFirst().elapsed());
           TestPlayers.finish(context, actor, late.get());
+        });
+  }
+
+  @GameTest(
+      templateName = ARENA,
+      batchId = "ClipSyncGameTest.aClipOnlyForOthersClearsTheOneItsPlayerWasShown",
+      tickLimit = START + 5)
+  public void aClipOnlyForOthersClearsTheOneItsPlayerWasShown(final TestContext context) {
+    final ServerPlayerEntity actor = join(context, ACTOR);
+    context.runAtTick(
+        START,
+        () -> {
+          PlayerClips.start(actor, HELD);
+          PlayerClips.startForOthers(actor, HELD);
+          context.assertEquals(starts(actor, actor).size(), 1, "the player's own starts");
+          context.assertEquals(
+              stops(actor, actor),
+              List.of(new StopClipPayload(actor.getId(), ClipChannel.POSE.id())),
+              "the player's own stops");
+          TestPlayers.finish(context, actor);
+        });
+  }
+
+  @GameTest(
+      templateName = ARENA,
+      batchId = "ClipSyncGameTest.aHeldClipCarriesOnAfterLeavingTheEnd",
+      tickLimit = START + 5)
+  public void aHeldClipCarriesOnAfterLeavingTheEnd(final TestContext context) {
+    final ServerPlayerEntity actor = join(context, ACTOR);
+    context.runAtTick(
+        START,
+        () -> {
+          PlayerClips.start(actor, HELD);
+          final ServerPlayNetworkHandler client = actor.networkHandler;
+          actor.notInAnyWorld = true;
+          client.onClientStatus(
+              new ClientStatusC2SPacket(ClientStatusC2SPacket.Mode.PERFORM_RESPAWN));
+          final ServerPlayerEntity returned = client.player;
+          context.assertTrue(returned != actor, "the game makes a new player");
+          context.assertEquals(
+              PlayerClips.playing(returned, ClipChannel.POSE),
+              Optional.of(HELD),
+              "what is playing");
+          context.assertEquals(
+              starts(returned, returned).stream().map(StartClipPayload::play).toList(),
+              List.of(HELD, HELD),
+              "the player is shown it before and after");
+          TestPlayers.finish(context, returned);
         });
   }
 }

@@ -1,5 +1,6 @@
 package com.grahambartley.shared.animation.client.pose;
 
+import com.grahambartley.shared.animation.api.ClipOption;
 import com.grahambartley.shared.animation.api.ClipPlay;
 import com.grahambartley.shared.animation.client.api.BonePose;
 import com.grahambartley.shared.animation.client.api.ClipPose;
@@ -15,7 +16,11 @@ public final class HandedPose {
 
   public static ClipPose of(final ClipPose authored, final ClipPlay play, final Arm mainArm) {
     final Arm side = play.hand().arm(mainArm);
-    return new ClipPose(of(authored.body(), side, play), of(authored.view(), side, play));
+    final Map<String, BonePose> body = of(authored.body(), side, play);
+    if (play.has(ClipOption.KEEPS_HEAD_STILL)) {
+      body.put(Bones.HEAD, body.getOrDefault(Bones.HEAD, BonePose.REST).ignoringLook(1.0F));
+    }
+    return new ClipPose(body, of(authored.view(), side, play));
   }
 
   private static Map<String, BonePose> of(
@@ -26,7 +31,7 @@ public final class HandedPose {
           final String bone = side == Arm.LEFT ? Bones.mirrored(name) : name;
           if (!play.hand().oneArm() || Bones.ofArm(bone, side)) {
             final BonePose sided = side == Arm.LEFT ? mirrored(pose) : pose;
-            held.put(bone, play.followsLook() ? sided.following(1.0F) : sided);
+            held.put(bone, play.has(ClipOption.FOLLOWS_LOOK) ? sided.following(1.0F) : sided);
           }
         });
     return held;
@@ -40,6 +45,7 @@ public final class HandedPose {
         pose.scale(),
         pose.turned(),
         pose.moved(),
-        pose.look());
+        pose.look(),
+        pose.still());
   }
 }

@@ -4,9 +4,11 @@ import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.item.HeldGuns;
+import com.grahambartley.shared.guns.network.SteadyPayload;
 import com.grahambartley.shared.guns.rule.Breath;
 import com.grahambartley.shared.guns.rule.Sway;
 import java.util.Optional;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 
@@ -14,10 +16,19 @@ public final class ScopeSway {
 
   private static final Breath BREATH = new Breath();
   private static long swayed;
+  private static boolean told;
 
   private ScopeSway() {}
 
   static synchronized void tick(final MinecraftClient client) {
+    sway(client);
+    if (BREATH.holding() != told && ClientPlayNetworking.canSend(SteadyPayload.ID)) {
+      told = BREATH.holding();
+      ClientPlayNetworking.send(new SteadyPayload(told));
+    }
+  }
+
+  private static void sway(final MinecraftClient client) {
     final ClientPlayerEntity player = client.player;
     if (player == null) {
       reset();
@@ -53,5 +64,6 @@ public final class ScopeSway {
   static synchronized void reset() {
     BREATH.reset();
     swayed = 0;
+    told = false;
   }
 }

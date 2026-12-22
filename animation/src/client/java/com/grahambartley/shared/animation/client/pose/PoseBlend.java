@@ -31,7 +31,8 @@ public final class PoseBlend {
         MathHelper.lerp(share, from.turned(), to.turned()),
         share * to.turned(),
         MathHelper.lerp(share, from.moved(), to.moved()),
-        share * to.moved());
+        share * to.moved(),
+        MathHelper.lerp(share, from.still(), to.still()));
   }
 
   static BonePose over(final BonePose lower, final BonePose upper) {
@@ -41,7 +42,8 @@ public final class PoseBlend {
         covered(lower.turned(), upper.turned()),
         upper.turned(),
         covered(lower.moved(), upper.moved()),
-        upper.moved());
+        upper.moved(),
+        covered(lower.still(), upper.still()));
   }
 
   private static BonePose mix(
@@ -50,7 +52,8 @@ public final class PoseBlend {
       final float turned,
       final float turnedByB,
       final float moved,
-      final float movedByB) {
+      final float movedByB,
+      final float still) {
     final float turn = turned <= 0.0F ? 0.0F : turnedByB / turned;
     final float move = moved <= 0.0F ? 0.0F : movedByB / moved;
     return new BonePose(
@@ -59,7 +62,8 @@ public final class PoseBlend {
         a.scale().lerp(b.scale(), move, new Vector3f()),
         turned,
         moved,
-        MathHelper.lerp(turn, a.look(), b.look()));
+        MathHelper.lerp(turn, a.look(), b.look()),
+        still);
   }
 
   private static float covered(final float lower, final float upper) {

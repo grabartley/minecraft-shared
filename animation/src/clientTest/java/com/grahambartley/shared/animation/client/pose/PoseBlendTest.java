@@ -70,4 +70,13 @@ class PoseBlendTest {
     assertEquals(0.5F, PoseBlend.between(following, TestPoses.raised(10.0), 0.5F).look(), 1e-5F);
     assertEquals(1.0F, PoseBlend.between(BonePose.REST, following, 0.5F).look(), 1e-5F);
   }
+
+  @Test
+  @DisplayName("a head kept still lets go of the look evenly, and a clip on top does not free it")
+  void still() {
+    final BonePose still = BonePose.REST.ignoringLook(1.0F);
+    assertEquals(0.25F, PoseBlend.between(BonePose.REST, still, 0.25F).still());
+    assertEquals(0.75F, PoseBlend.between(still, BonePose.REST, 0.25F).still());
+    assertEquals(1.0F, PoseBlend.over(still, TestPoses.raised(20.0)).still());
+  }
 }

@@ -53,13 +53,14 @@ final class ChannelState {
 
   Optional<PlayingClip> playing(final double now, final ClipSource clips) {
     final float elapsed = elapsed(now);
-    return play.flatMap(
-        playing -> {
-          final ClipTime time = ClipTime.of(playing, clips);
-          return elapsed > time.end()
-              ? Optional.empty()
-              : Optional.of(new PlayingClip(playing, time.into(elapsed) / TICKS_PER_SECOND));
-        });
+    return play.filter(playing -> clips.has(playing.clip()))
+        .flatMap(
+            playing -> {
+              final ClipTime time = ClipTime.of(playing, clips);
+              return elapsed > time.end()
+                  ? Optional.empty()
+                  : Optional.of(new PlayingClip(playing, time.into(elapsed) / TICKS_PER_SECOND));
+            });
   }
 
   boolean finished(final double now, final ClipSource clips) {

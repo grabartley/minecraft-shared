@@ -17,46 +17,54 @@ import net.minecraft.util.Hand;
 
 public final class GunActions {
 
+  private record Started(GunClip action, ClipPlay play) {}
+
   private static final int AUTHORED_LENGTH = 0;
 
-  private static final PerHolder<ServerPlayerEntity, Map<Hand, GunClip>> LAST = new PerHolder<>();
+  private static final PerHolder<ServerPlayerEntity, Map<Hand, Started>> LAST = new PerHolder<>();
 
   private GunActions() {}
 
-  public static void play(
+  public static boolean play(
       final LivingEntity holder, final Hand hand, final GunSpec spec, final GunClip action) {
-    play(holder, hand, spec, action, AUTHORED_LENGTH);
+    return play(holder, hand, spec, action, AUTHORED_LENGTH);
   }
 
-  public static void play(
+  public static boolean play(
       final LivingEntity holder,
       final Hand hand,
       final GunSpec spec,
       final GunClip action,
       final int ticks) {
-    play(holder, hand, action, spec.clips().find(action), ticks);
+    return play(holder, hand, action, spec.clips().find(action), ticks);
   }
 
-  public static void play(
+  public static boolean play(
       final LivingEntity holder,
       final Hand hand,
       final GunClip action,
       final Optional<Clip> clip,
       final int ticks) {
     if (!(holder instanceof ServerPlayerEntity player)) {
-      return;
+      return false;
     }
     ServerStances.follow(player);
+    if (!ActionRule.interrupts(action, running(player, hand))) {
+      return false;
+    }
     if (clip.isEmpty()) {
       PlayerClips.stop(player, GunChannels.action(hand));
-      return;
+      return false;
     }
     final ClipPlay play =
-        ClipPlay.once(clip.get(), GunChannels.action(hand))
-            .with(action == GunClip.CLEAN ? ClipHand.of(hand) : GunStances.grip(player, hand))
-            .lasting(ticks);
-    PlayerClips.start(player, followsLook(action) ? play.followingLook() : play);
-    LAST.update(player, Map.of(), last -> with(last, hand, action));
+        ActionRule.timed(
+            action,
+            ClipPlay.once(clip.get(), GunChannels.action(hand))
+                .with(action == GunClip.CLEAN ? ClipHand.of(hand) : GunStances.grip(player, hand))
+                .lasting(ticks));
+    PlayerClips.start(player, play);
+    LAST.update(player, Map.of(), last -> with(last, hand, new Started(action, play)));
+    return true;
   }
 
   public static void shot(final LivingEntity shooter, final Hand hand, final GunSpec spec) {
@@ -77,22 +85,26 @@ public final class GunActions {
       return;
     }
     LAST.get(player).orElse(Map.of()).entrySet().stream()
-        .filter(last -> last.getValue() == action)
+        .filter(last -> last.getValue().action() == action)
         .forEach(last -> PlayerClips.stop(player, GunChannels.action(last.getKey())));
   }
 
-  static boolean followsLook(final GunClip action) {
-    return switch (action) {
-      case HIP_FIRE, AIMED_FIRE, DRY_CLICK, JAM -> true;
-      default -> false;
-    };
+  private static Optional<GunClip> running(final ServerPlayerEntity player, final Hand hand) {
+    return LAST.get(player)
+        .map(started -> started.get(hand))
+        .filter(
+            last ->
+                PlayerClips.playing(player, GunChannels.action(hand))
+                    .filter(last.play()::equals)
+                    .isPresent())
+        .map(Started::action);
   }
 
-  private static Map<Hand, GunClip> with(
-      final Map<Hand, GunClip> last, final Hand hand, final GunClip action) {
+  private static Map<Hand, Started> with(
+      final Map<Hand, Started> last, final Hand hand, final Started started) {
     final Hand other = hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
     return last.containsKey(other)
-        ? Map.of(hand, action, other, last.get(other))
-        : Map.of(hand, action);
+        ? Map.of(hand, started, other, last.get(other))
+        : Map.of(hand, started);
   }
 }

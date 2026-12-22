@@ -28,4 +28,11 @@ class HandedClipsTest {
     final ClipPlay play = FakeClips.held(FakeClips.RISE).with(ClipHand.ONLY_MAIN);
     assertEquals(ClipPose.REST, new HandedClips(AUTHORED, Arm.RIGHT).pose(play, 0.0F));
   }
+
+  @Test
+  @DisplayName("a clip with no file poses nothing, whatever it was asked to do")
+  void missing() {
+    final ClipPlay play = FakeClips.held(FakeClips.MISSING).keepingHeadStill();
+    assertEquals(ClipPose.REST, new HandedClips(AUTHORED, Arm.RIGHT).pose(play, 0.0F));
+  }
 }

@@ -32,7 +32,7 @@ PlayerClips.start(player, ClipPlay.once(wave, ClipChannel.ACTION));
 | `stop(player, channel)` | Blends out whatever plays on the channel |
 | `playing(player, channel)` | What is playing on the channel. A clip played once with no length counts as playing until it is replaced or stopped, since the server does not read clip files |
 
-A player who arrives while a clip plays sees it from where it has got to.
+A player who arrives while a clip plays sees it from where it has got to. Clips keep playing when a player changes world or returns from the End, and end when they die.
 
 `ClipPlay` says how a clip plays:
 
@@ -44,6 +44,8 @@ A player who arrives while a clip plays sees it from where it has got to.
 | `lasting(ticks)` | Stretches or squeezes the clip to last this long. 0, the default, keeps its own length |
 | `afterBlend()` | Holds the first frame until the clip has blended in, for a clip whose start must be seen |
 | `followingLook()` | Turns the arms and body to where the player looks, for aiming |
+| `keepingHeadStill()` | Uses only the clip's own head pose, so the head does not turn with the look |
+| `keepingHandsStill()` | Leaves the held item where it is in first person when the clip has no [first person version](#in-first-person) |
 | `with(hand)` | The hand the clip is for, as below. By default it plays as it was made |
 
 A clip plays on a `ClipChannel`, which has an id and a priority. Starting a clip replaces the one on the same channel. Clips on different channels play together, and where two move the same bone the higher priority wins. `ClipChannel.POSE` (0) is for how a player stands and `ClipChannel.ACTION` (100) for what they do. A mod can make its own.
@@ -66,9 +68,10 @@ Make every clip for a right handed player. `ClipHand` mirrors it when the item i
 | `playing(player, tickDelta)` | Each clip playing on the player and how many seconds into it they are, for a model with parts of its own to move, such as a magazine |
 | `pose(player, tickDelta)` | The blended pose, by bone. `bodyBone` is third person and `viewBone` is first person |
 | `seconds(clip)` | How long a loaded clip is |
+| `variable(name, value)` | Gives clips a Molang variable, such as `variable.my_mod_spread`, worked out for each player as they are drawn. Set it up once, when the client starts |
 | `check(clips)` | Logs each clip that no loaded file has, once. Call it when a player joins a world, so a wrong name shows in the log at once |
 
-A clip that is missing is logged once and moves nothing.
+A clip that is missing moves nothing, leaves the clips under it playing, and is logged once each time resources load.
 
 ## Clip Files
 
@@ -103,4 +106,4 @@ The test server's service pistol is a worked example with every gun clip, in `te
 
 ## Testing Clips
 
-The server's side can be tested in a gametest. Declare the channels of the module's packets on a [test player](gametest.md) and read what it receives, or ask `PlayerClips.playing`. For one player to be sent another's clips, the watcher needs [`ClientActions.watchSurroundings`](gametest.md#acting-as-the-client).
+In a [gametest](gametest.md), ask `PlayerClips.playing` what a player is playing. The module's own tests cover sending it to everyone nearby.

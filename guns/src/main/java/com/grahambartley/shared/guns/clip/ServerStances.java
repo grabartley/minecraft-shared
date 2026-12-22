@@ -23,6 +23,6 @@ public final class ServerStances {
   private ServerStances() {}
 
   public static void follow(final ServerPlayerEntity player) {
-    GunStances.follow(player, Aims.raising(player), false, new ToOthers(player));
+    GunStances.follow(player, Aims.raising(player), Aims.steadying(player), new ToOthers(player));
   }
 }

@@ -1,5 +1,7 @@
 package com.grahambartley.shared.animation.client.pose;
 
+import java.util.Arrays;
+import java.util.stream.Collectors;
 import net.minecraft.util.Arm;
 
 public final class Bones {
@@ -10,6 +12,7 @@ public final class Bones {
 
   private static final String RIGHT = "right";
   private static final String LEFT = "left";
+  private static final String WORD_BREAK = "_";
 
   private Bones() {}
 
@@ -34,10 +37,17 @@ public final class Bones {
   }
 
   public static String mirrored(final String bone) {
-    if (bone.contains(RIGHT)) {
-      return bone.replace(RIGHT, LEFT);
-    }
-    return bone.replace(LEFT, RIGHT);
+    return Arrays.stream(bone.split(WORD_BREAK, -1))
+        .map(Bones::otherSide)
+        .collect(Collectors.joining(WORD_BREAK));
+  }
+
+  private static String otherSide(final String word) {
+    return switch (word) {
+      case RIGHT -> LEFT;
+      case LEFT -> RIGHT;
+      default -> word;
+    };
   }
 
   private static String name(final Arm side) {

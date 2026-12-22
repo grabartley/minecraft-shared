@@ -4,6 +4,7 @@ import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.ClipPlay;
 import com.grahambartley.shared.animation.client.clip.ClipFiles;
+import com.grahambartley.shared.animation.client.clip.ClipVariables;
 import com.grahambartley.shared.animation.client.play.ClientPlays;
 import java.util.Collection;
 import java.util.List;
@@ -33,6 +34,10 @@ public final class ClientClips {
 
   public static OptionalDouble seconds(final Clip clip) {
     return ClipFiles.seconds(clip);
+  }
+
+  public static void variable(final String name, final ClipVariable value) {
+    ClipVariables.define(name, value);
   }
 
   public static void check(final Collection<Clip> clips) {

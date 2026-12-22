@@ -17,6 +17,7 @@ final class TestPoses {
         BonePose.REST.scale(),
         weight,
         weight,
+        0.0F,
         0.0F);
   }
 

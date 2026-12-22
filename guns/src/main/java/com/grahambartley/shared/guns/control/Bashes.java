@@ -35,8 +35,9 @@ public final class Bashes {
       return false;
     }
     LAST.put(player, now);
-    player.swingHand(Hand.MAIN_HAND, true);
-    GunActions.play(player, Hand.MAIN_HAND, gun.get().spec(), GunClip.BASH);
+    if (!GunActions.play(player, Hand.MAIN_HAND, gun.get().spec(), GunClip.BASH)) {
+      player.swingHand(Hand.MAIN_HAND, true);
+    }
     GunEvents.CUE.invoker().cued(player, Hand.MAIN_HAND, GunEvents.BASH);
     target(player)
         .ifPresent(

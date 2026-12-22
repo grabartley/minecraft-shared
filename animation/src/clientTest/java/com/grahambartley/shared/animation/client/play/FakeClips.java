@@ -16,6 +16,7 @@ record FakeClips(boolean loops) implements ClipSource {
   static final float LENGTH = 10.0F;
   static final Clip RISE = new Clip(Identifier.of("test", "player"), "rise");
   static final Clip SINK = new Clip(Identifier.of("test", "player"), "sink");
+  static final Clip MISSING = new Clip(Identifier.of("test", "player"), "missing");
   static final Clip NOD = new Clip(Identifier.of("test", "player"), "nod");
 
   static ClipPlay once(final Clip clip) {
@@ -32,8 +33,13 @@ record FakeClips(boolean loops) implements ClipSource {
   }
 
   @Override
+  public boolean has(final Clip clip) {
+    return !clip.equals(MISSING);
+  }
+
+  @Override
   public float ticks(final Clip clip) {
-    return LENGTH;
+    return has(clip) ? LENGTH : 0.0F;
   }
 
   @Override
@@ -43,6 +49,9 @@ record FakeClips(boolean loops) implements ClipSource {
 
   @Override
   public ClipPose pose(final ClipPlay play, final float ticks) {
+    if (!has(play.clip())) {
+      return ClipPose.REST;
+    }
     final float height = play.clip().equals(SINK) ? -100.0F : 100.0F + ticks;
     final BonePose moved =
         new BonePose(
@@ -51,6 +60,7 @@ record FakeClips(boolean loops) implements ClipSource {
             BonePose.REST.scale(),
             0.0F,
             1.0F,
+            0.0F,
             0.0F);
     return new ClipPose(Map.of(play.clip().equals(NOD) ? "head" : "body", moved), Map.of());
   }

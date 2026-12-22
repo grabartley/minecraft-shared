@@ -18,10 +18,11 @@ record LoadedClip(Animation body, Optional<Animation> view) {
     return body.loopType() == Animation.LoopType.LOOP;
   }
 
-  ClipPose at(final float ticks) {
+  ClipPose at(final float ticks, final boolean sways) {
     return new ClipPose(
         bones(body, ticks),
-        view.map(own -> bones(own, ticks)).orElseGet(() -> HandSway.of(body, ticks)));
+        view.map(own -> bones(own, ticks))
+            .orElseGet(() -> sways ? HandSway.of(body, ticks) : Map.of()));
   }
 
   private static Map<String, BonePose> bones(final Animation clip, final float ticks) {

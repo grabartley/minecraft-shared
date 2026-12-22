@@ -1,5 +1,8 @@
 package com.grahambartley.shared.animation.api;
 
+import com.google.common.collect.Sets;
+import java.util.Set;
+
 public record ClipPlay(
     Clip clip,
     ClipChannel channel,
@@ -7,9 +10,8 @@ public record ClipPlay(
     int blendIn,
     int blendOut,
     int ticks,
-    boolean waitsForBlend,
-    boolean followsLook,
-    ClipHand hand) {
+    ClipHand hand,
+    Set<ClipOption> options) {
 
   public static final int MIN_BLEND = 2;
   public static final int MAX_BLEND = 4;
@@ -24,6 +26,7 @@ public record ClipPlay(
     if (ticks < 0) {
       throw new IllegalArgumentException("A clip cannot last " + ticks + " ticks");
     }
+    options = Set.copyOf(options);
   }
 
   public static ClipPlay once(final Clip clip, final ClipChannel channel) {
@@ -35,30 +38,45 @@ public record ClipPlay(
   }
 
   public ClipPlay blending(final int in, final int out) {
-    return new ClipPlay(clip, channel, held, in, out, ticks, waitsForBlend, followsLook, hand);
+    return new ClipPlay(clip, channel, held, in, out, ticks, hand, options);
   }
 
   public ClipPlay lasting(final int length) {
-    return new ClipPlay(
-        clip, channel, held, blendIn, blendOut, length, waitsForBlend, followsLook, hand);
-  }
-
-  public ClipPlay afterBlend() {
-    return new ClipPlay(clip, channel, held, blendIn, blendOut, ticks, true, followsLook, hand);
-  }
-
-  public ClipPlay followingLook() {
-    return new ClipPlay(clip, channel, held, blendIn, blendOut, ticks, waitsForBlend, true, hand);
+    return new ClipPlay(clip, channel, held, blendIn, blendOut, length, hand, options);
   }
 
   public ClipPlay with(final ClipHand holding) {
+    return new ClipPlay(clip, channel, held, blendIn, blendOut, ticks, holding, options);
+  }
+
+  public ClipPlay afterBlend() {
+    return with(ClipOption.WAITS_FOR_BLEND);
+  }
+
+  public ClipPlay followingLook() {
+    return with(ClipOption.FOLLOWS_LOOK);
+  }
+
+  public ClipPlay keepingHeadStill() {
+    return with(ClipOption.KEEPS_HEAD_STILL);
+  }
+
+  public ClipPlay keepingHandsStill() {
+    return with(ClipOption.KEEPS_HANDS_STILL);
+  }
+
+  public boolean has(final ClipOption option) {
+    return options.contains(option);
+  }
+
+  private ClipPlay with(final ClipOption option) {
     return new ClipPlay(
-        clip, channel, held, blendIn, blendOut, ticks, waitsForBlend, followsLook, holding);
+        clip, channel, held, blendIn, blendOut, ticks, hand, Sets.union(options, Set.of(option)));
   }
 
   private static ClipPlay of(final Clip clip, final ClipChannel channel, final boolean held) {
     return new ClipPlay(
-        clip, channel, held, DEFAULT_BLEND, DEFAULT_BLEND, 0, false, false, ClipHand.AS_AUTHORED);
+        clip, channel, held, DEFAULT_BLEND, DEFAULT_BLEND, 0, ClipHand.AS_AUTHORED, Set.of());
   }
 
   private static boolean outside(final int blend) {

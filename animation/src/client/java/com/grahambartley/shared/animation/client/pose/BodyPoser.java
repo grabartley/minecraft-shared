@@ -31,8 +31,9 @@ public final class BodyPoser {
     matrices.multiply(RigSpace.worldTurn(root));
   }
 
-  public static void leanWithBody(final MatrixStack matrices, final ClipPose pose) {
-    matrices.multiplyPositionMatrix(lean(pose, 1.0F / RigSpace.PIXELS));
+  public static void moveWithChest(
+      final MatrixStack matrices, final ClipPose pose, final float lookYaw) {
+    matrices.multiplyPositionMatrix(torso(pose, lookYaw, 1.0F / RigSpace.PIXELS));
   }
 
   public static void pose(final PlayerEntityModel<?> model, final ClipPose pose) {
@@ -42,11 +43,10 @@ public final class BodyPoser {
     }
     final float lookPitch = model.head.pitch;
     final float lookYaw = model.head.yaw;
-    final float look = Math.max(look(pose, Arm.RIGHT), look(pose, Arm.LEFT));
     final Matrix4f lean = lean(pose, 1.0F);
-    final Matrix4f torso = new Matrix4f(lean).rotateY(lookYaw * look);
+    final Matrix4f torso = torso(pose, lookYaw, 1.0F);
     place(model.body, torso, new Vector3f(), rotation(model.body), pose.bodyBone(Bones.BODY));
-    placeTurning(model.head, lean, pose.bodyBone(Bones.HEAD));
+    placeHead(model.head, lean, pose.bodyBone(Bones.HEAD));
     placeArm(model.rightArm, torso, lookPitch, pose.bodyBone(Bones.arm(Arm.RIGHT)));
     placeArm(model.leftArm, torso, lookPitch, pose.bodyBone(Bones.arm(Arm.LEFT)));
     placeLeg(model.rightLeg, pose.bodyBone(Bones.leg(Arm.RIGHT)));
@@ -69,6 +69,11 @@ public final class BodyPoser {
     return arm.look() * arm.turned();
   }
 
+  private static Matrix4f torso(final ClipPose pose, final float lookYaw, final float unit) {
+    final float look = Math.max(look(pose, Arm.RIGHT), look(pose, Arm.LEFT));
+    return lean(pose, unit).rotateY(lookYaw * look);
+  }
+
   private static Matrix4f lean(final ClipPose pose, final float unit) {
     final BonePose body = pose.bodyBone(Bones.BODY);
     return new Matrix4f()
@@ -78,10 +83,9 @@ public final class BodyPoser {
         .translate(0.0F, -WAIST * unit, 0.0F);
   }
 
-  private static void placeTurning(
-      final ModelPart part, final Matrix4f parent, final BonePose bone) {
-    place(
-        part, parent, RigSpace.modelMove(bone), rotation(part).mul(RigSpace.modelTurn(bone)), bone);
+  private static void placeHead(final ModelPart head, final Matrix4f lean, final BonePose bone) {
+    final Quaternionf looking = rotation(head).slerp(new Quaternionf(), bone.still());
+    place(head, lean, RigSpace.modelMove(bone), looking.mul(RigSpace.modelTurn(bone)), bone);
   }
 
   private static void placeArm(

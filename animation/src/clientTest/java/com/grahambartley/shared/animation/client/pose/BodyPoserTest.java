@@ -115,6 +115,7 @@ class BodyPoserTest {
             new Vector3f(2.0F, 2.0F, 2.0F),
             1.0F,
             1.0F,
+            0.0F,
             0.0F);
     BodyPoser.pose(model, TestPoses.body(Map.of("right_leg", grown, "body", grown)));
     assertEquals(2.0F, model.rightLeg.xScale);
@@ -141,5 +142,33 @@ class BodyPoserTest {
     final Vector3f actual =
         drawn.peek().getPositionMatrix().transformPosition(onPart.div(16.0F, new Vector3f()));
     assertTrue(actual.equals(expected, 1e-4F), () -> actual + " is not " + expected);
+  }
+
+  @Test
+  @DisplayName("what a player wears on the back stays on the chest as it leans and turns")
+  void backMovesWithChest() {
+    model.head.yaw = 0.6F;
+    final ClipPose pose =
+        TestPoses.body(
+            Map.of(
+                "body", TestPoses.bone(LEAN, SHIFT, 1.0F),
+                "right_arm", TestPoses.raised(90.0).following(1.0F)));
+    final MatrixStack worn = new MatrixStack();
+    BodyPoser.moveWithChest(worn, pose, 0.6F);
+    BodyPoser.pose(model, pose);
+    final MatrixStack chest = new MatrixStack();
+    model.body.rotate(chest);
+    assertSamePlace(chest, new Vector3f(3, 4, 2), worn, new Vector3f(3, 4, 2));
+  }
+
+  @Test
+  @DisplayName("a head kept still by a clip only turns as the clip turns it")
+  void headKeptStill() {
+    model.head.yaw = 0.6F;
+    model.head.pitch = -0.4F;
+    BodyPoser.pose(
+        model, TestPoses.body(Map.of("head", TestPoses.raised(30.0).ignoringLook(1.0F))));
+    assertEquals(0.0F, model.head.yaw, 1e-5F);
+    assertEquals(Math.toRadians(-30.0), model.head.pitch, 1e-5);
   }
 }

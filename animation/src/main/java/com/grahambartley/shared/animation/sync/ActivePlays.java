@@ -1,5 +1,6 @@
 package com.grahambartley.shared.animation.sync;
 
+import com.grahambartley.shared.animation.api.ClipOption;
 import com.grahambartley.shared.animation.api.ClipPlay;
 import java.util.HashMap;
 import java.util.List;
@@ -16,7 +17,7 @@ final class ActivePlays {
     }
 
     private boolean over(final long now) {
-      final int lead = play.waitsForBlend() ? play.blendIn() : 0;
+      final int lead = play.has(ClipOption.WAITS_FOR_BLEND) ? play.blendIn() : 0;
       return !play.held()
           && play.ticks() > 0
           && elapsed(now) >= lead + play.ticks() + play.blendOut();

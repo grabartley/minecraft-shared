@@ -6,8 +6,10 @@ import com.grahambartley.shared.animation.Animation;
 import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.ClipHand;
+import com.grahambartley.shared.animation.api.ClipOption;
 import com.grahambartley.shared.animation.api.ClipPlay;
 import io.netty.buffer.Unpooled;
+import java.util.Set;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.util.Identifier;
@@ -27,9 +29,8 @@ class StartClipPayloadTest {
             2,
             4,
             500,
-            true,
-            false,
-            ClipHand.ONLY_OFF);
+            ClipHand.ONLY_OFF,
+            Set.of(ClipOption.WAITS_FOR_BLEND, ClipOption.KEEPS_HANDS_STILL));
     final StartClipPayload sent = new StartClipPayload(70_000, play, 1200);
     final RegistryByteBuf buf =
         new RegistryByteBuf(Unpooled.buffer(), DynamicRegistryManager.EMPTY);

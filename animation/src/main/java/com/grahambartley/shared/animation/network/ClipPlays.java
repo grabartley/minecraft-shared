@@ -3,7 +3,9 @@ package com.grahambartley.shared.animation.network;
 import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.ClipHand;
+import com.grahambartley.shared.animation.api.ClipOption;
 import com.grahambartley.shared.animation.api.ClipPlay;
+import java.util.EnumSet;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 
@@ -23,9 +25,8 @@ final class ClipPlays {
     buf.writeByte(play.blendIn());
     buf.writeByte(play.blendOut());
     buf.writeVarInt(play.ticks());
-    buf.writeBoolean(play.waitsForBlend());
-    buf.writeBoolean(play.followsLook());
     buf.writeEnumConstant(play.hand());
+    buf.writeEnumSet(options(play), ClipOption.class);
   }
 
   private static ClipPlay read(final RegistryByteBuf buf) {
@@ -36,8 +37,13 @@ final class ClipPlays {
         buf.readByte(),
         buf.readByte(),
         buf.readVarInt(),
-        buf.readBoolean(),
-        buf.readBoolean(),
-        buf.readEnumConstant(ClipHand.class));
+        buf.readEnumConstant(ClipHand.class),
+        buf.readEnumSet(ClipOption.class));
+  }
+
+  private static EnumSet<ClipOption> options(final ClipPlay play) {
+    final EnumSet<ClipOption> options = EnumSet.noneOf(ClipOption.class);
+    options.addAll(play.options());
+    return options;
   }
 }

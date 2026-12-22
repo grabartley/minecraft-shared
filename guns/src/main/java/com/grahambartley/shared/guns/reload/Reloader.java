@@ -125,9 +125,12 @@ public final class Reloader {
       return false;
     }
     showStep(holder, hand, gun, resolved.get(), usedTicks);
-    ReloadClips.stepped(holder, hand, gun, resolved.get(), left.getFirst());
+    final boolean goesOn = available(left.getFirst(), spec, stats, next.get(), supply.get());
+    if (goesOn) {
+      ReloadClips.stepped(holder, hand, gun, resolved.get(), left.getFirst());
+    }
     GunEvents.CUE.invoker().cued(holder, hand, left.getFirst().name());
-    return available(left.getFirst(), spec, stats, next.get(), supply.get());
+    return goesOn;
   }
 
   private static void showStep(

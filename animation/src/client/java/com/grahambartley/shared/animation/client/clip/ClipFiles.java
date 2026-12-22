@@ -2,6 +2,7 @@ package com.grahambartley.shared.animation.client.clip;
 
 import com.grahambartley.shared.animation.Animation;
 import com.grahambartley.shared.animation.api.Clip;
+import com.grahambartley.shared.animation.api.ClipOption;
 import com.grahambartley.shared.animation.api.ClipPlay;
 import com.grahambartley.shared.animation.client.api.ClipPose;
 import java.util.HashSet;
@@ -27,6 +28,11 @@ public final class ClipFiles implements ClipSource {
     return find(clip).stream().mapToDouble(found -> found.ticks() / TICKS_PER_SECOND).findFirst();
   }
 
+  public void reloaded() {
+    reported.clear();
+  }
+
+  @Override
   public boolean has(final Clip clip) {
     final boolean found = find(clip).isPresent();
     if (!found && reported.add(clip)) {
@@ -47,7 +53,9 @@ public final class ClipFiles implements ClipSource {
 
   @Override
   public ClipPose pose(final ClipPlay play, final float ticks) {
-    return find(play.clip()).map(found -> found.at(ticks)).orElse(ClipPose.REST);
+    return find(play.clip())
+        .map(found -> found.at(ticks, !play.has(ClipOption.KEEPS_HANDS_STILL)))
+        .orElse(ClipPose.REST);
   }
 
   private static Optional<LoadedClip> find(final Clip clip) {

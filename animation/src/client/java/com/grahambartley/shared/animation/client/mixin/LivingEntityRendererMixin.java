@@ -16,6 +16,7 @@ import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.math.MathHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -58,7 +59,7 @@ abstract class LivingEntityRendererMixin {
               value = "INVOKE",
               target =
                   "Lnet/minecraft/client/render/entity/feature/FeatureRenderer;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;ILnet/minecraft/entity/Entity;FFFFFF)V"))
-  private void gbAnimation$leanWithBody(
+  private void gbAnimation$moveWithChest(
       final FeatureRenderer<Entity, EntityModel<Entity>> feature,
       final MatrixStack matrices,
       final VertexConsumerProvider vertexConsumers,
@@ -71,12 +72,14 @@ abstract class LivingEntityRendererMixin {
       final float headYaw,
       final float headPitch,
       final Operation<Void> original) {
-    final boolean leans =
+    final boolean worn =
         entity instanceof AbstractClientPlayerEntity && gbAnimation$onTheBack(feature);
-    if (leans) {
+    if (worn) {
       matrices.push();
-      BodyPoser.leanWithBody(
-          matrices, ClientPlays.pose((AbstractClientPlayerEntity) entity, tickDelta));
+      BodyPoser.moveWithChest(
+          matrices,
+          ClientPlays.pose((AbstractClientPlayerEntity) entity, tickDelta),
+          headYaw * MathHelper.RADIANS_PER_DEGREE);
     }
     original.call(
         feature,
@@ -90,7 +93,7 @@ abstract class LivingEntityRendererMixin {
         animationProgress,
         headYaw,
         headPitch);
-    if (leans) {
+    if (worn) {
       matrices.pop();
     }
   }

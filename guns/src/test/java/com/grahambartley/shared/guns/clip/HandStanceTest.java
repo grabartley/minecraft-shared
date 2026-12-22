@@ -152,4 +152,14 @@ class HandStanceTest {
     stance.follow(held(GunClips.NONE, AIMED), false, output);
     assertEquals(List.of(), started);
   }
+
+  @Test
+  @DisplayName(
+      "a gun with no draw time draws at the clip's own length, and one that aims at once plays no clip for it")
+  void instantMoves() {
+    stance.follow(Optional.of(new HandStance.Held(ALL, ClipHand.MAIN, 0, 0, HIP)), true, output);
+    stance.follow(Optional.of(new HandStance.Held(ALL, ClipHand.MAIN, 0, 0, AIMED)), false, output);
+    assertEquals(
+        List.of(pose(GunClip.HIP_IDLE), move(GunClip.DRAW, 0), pose(GunClip.AIMED_IDLE)), started);
+  }
 }

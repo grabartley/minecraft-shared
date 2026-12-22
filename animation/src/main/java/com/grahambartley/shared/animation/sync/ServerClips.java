@@ -24,9 +24,32 @@ public final class ServerClips {
 
   public static void start(
       final ServerPlayerEntity player, final ClipPlay play, final boolean othersOnly) {
-    if (plays(player).start(new ActivePlays.Active(play, now(player), othersOnly))) {
+    final ActivePlays plays = plays(player);
+    final boolean ownIsLeftOver =
+        othersOnly
+            && plays
+                .on(play.channel().id(), now(player))
+                .filter(shown -> !shown.shownToOthersOnly())
+                .isPresent();
+    if (plays.start(new ActivePlays.Active(play, now(player), othersOnly))) {
       send(player, new StartClipPayload(player.getId(), play, 0), othersOnly);
     }
+    if (ownIsLeftOver) {
+      sendTo(player, new StopClipPayload(player.getId(), play.channel().id()));
+    }
+  }
+
+  @SuppressWarnings("UnstableApiUsage")
+  public static void carry(final ServerPlayerEntity from, final ServerPlayerEntity to) {
+    final ActivePlays plays = from.getAttached(PLAYS);
+    if (plays == null) {
+      return;
+    }
+    to.setAttached(PLAYS, plays);
+    showOwn(to);
+    PlayerLookup.tracking(to).stream()
+        .filter(watcher -> watcher != to)
+        .forEach(watcher -> showTo(to, watcher));
   }
 
   public static void stop(final ServerPlayerEntity player, final ClipChannel channel) {

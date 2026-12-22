@@ -19,6 +19,7 @@ class RigSpaceTest {
           new Vector3f(3.0F, 1.0F, 1.0F),
           0.5F,
           0.5F,
+          0.0F,
           0.0F);
 
   @Test

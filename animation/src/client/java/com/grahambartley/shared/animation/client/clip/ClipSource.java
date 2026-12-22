@@ -6,6 +6,8 @@ import com.grahambartley.shared.animation.client.api.ClipPose;
 
 public interface ClipSource {
 
+  boolean has(Clip clip);
+
   float ticks(Clip clip);
 
   boolean loops(Clip clip);
