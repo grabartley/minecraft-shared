@@ -52,11 +52,27 @@ class RecoilSettleTest {
   }
 
   @Test
+  @DisplayName("a sideways kick turns the view at once, then settles back the other way")
+  void sideways() {
+    final RecoilSettle settle = new RecoilSettle();
+    settle.kick(new RecoilKick(4.0F, -1.0F), 2);
+    assertEquals(-4.0F, settle.pitchChange(), EXACT);
+    assertEquals(-1.0F, settle.yawChange(), EXACT);
+    assertEquals(0.5F, settle.yawChange(), EXACT);
+    assertEquals(0.5F, settle.yawChange(), EXACT);
+    assertEquals(0.0F, settle.yawChange(), EXACT);
+    assertEquals(2.0F, settle.pitchChange(), EXACT);
+    assertEquals(2.0F, settle.pitchChange(), EXACT);
+    assertEquals(0.0F, settle.pitchChange(), EXACT);
+  }
+
+  @Test
   @DisplayName("a reset forgets every kick")
   void resets() {
     final RecoilSettle settle = new RecoilSettle();
     settle.kick(6.0F, 6);
     settle.reset();
     assertEquals(0.0F, settle.pitchChange(), EXACT);
+    assertEquals(0.0F, settle.yawChange(), EXACT);
   }
 }

@@ -3,6 +3,7 @@ package com.grahambartley.shared.guns.fire;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.rule.Falloff;
+import com.grahambartley.shared.guns.rule.Penetration;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -17,7 +18,9 @@ public record Flight(
     double armourShare,
     double limbChance,
     double headDamage,
-    boolean piercesShields) {
+    boolean piercesShields,
+    int penetration,
+    double penetrationLoss) {
 
   public static final Flight NONE = of(GunStats.DEFAULTS);
 
@@ -40,7 +43,14 @@ public record Flight(
                           .forGetter(Flight::headDamage),
                       Codec.BOOL
                           .optionalFieldOf("pierces_shields", false)
-                          .forGetter(Flight::piercesShields))
+                          .forGetter(Flight::piercesShields),
+                      Codec.INT
+                          .optionalFieldOf("penetration", (int) GunStat.PENETRATION.defaultValue())
+                          .forGetter(Flight::penetration),
+                      Codec.DOUBLE
+                          .optionalFieldOf(
+                              "penetration_loss", GunStat.PENETRATION_LOSS.defaultValue())
+                          .forGetter(Flight::penetrationLoss))
                   .apply(instance, Flight::new));
 
   public static Flight of(final GunStats stats) {
@@ -55,11 +65,17 @@ public record Flight(
         stats.get(GunStat.ARMOUR_SHARE),
         stats.get(GunStat.LIMB_CHANCE),
         stats.get(GunStat.HEAD_DAMAGE),
-        stats.flag(GunStat.PIERCES_SHIELDS));
+        stats.flag(GunStat.PIERCES_SHIELDS),
+        stats.integer(GunStat.PENETRATION),
+        stats.get(GunStat.PENETRATION_LOSS));
   }
 
   public double blow(final double travelled) {
     return damage * share(travelled);
+  }
+
+  public double throughBlocks(final double damage, final int passed) {
+    return Penetration.damage(damage, passed, penetrationLoss);
   }
 
   public double onPart(final double damage, final boolean head) {

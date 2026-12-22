@@ -1,12 +1,15 @@
 package com.grahambartley.shared.guns.network;
 
 import com.grahambartley.shared.guns.control.Aims;
+import com.grahambartley.shared.guns.control.Bashes;
+import com.grahambartley.shared.guns.control.Inspections;
 import com.grahambartley.shared.guns.control.Interactions;
 import com.grahambartley.shared.guns.control.Triggers;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
+import com.grahambartley.shared.guns.rule.RecoilKick;
 import java.util.Arrays;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -25,6 +28,7 @@ public final class GunNetworking {
     PayloadTypeRegistry.playC2S().register(AimPayload.ID, AimPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(TriggerPayload.ID, TriggerPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(InteractPayload.ID, InteractPayload.CODEC);
+    PayloadTypeRegistry.playC2S().register(GunActionPayload.ID, GunActionPayload.CODEC);
     ServerPlayNetworking.registerGlobalReceiver(
         ReloadPayload.ID, (payload, context) -> reloadKey(context.player()));
     ServerPlayNetworking.registerGlobalReceiver(
@@ -32,6 +36,8 @@ public final class GunNetworking {
     ServerPlayNetworking.registerGlobalReceiver(TriggerPayload.ID, GunNetworking::trigger);
     ServerPlayNetworking.registerGlobalReceiver(
         InteractPayload.ID, (payload, context) -> Interactions.interact(context.player(), payload));
+    ServerPlayNetworking.registerGlobalReceiver(
+        GunActionPayload.ID, (payload, context) -> act(context.player(), payload.action()));
   }
 
   public static void sync(final ServerPlayerEntity player) {
@@ -45,9 +51,12 @@ public final class GunNetworking {
   }
 
   public static void recoil(
-      final ServerPlayerEntity player, final float degrees, final int settleTicks) {
+      final ServerPlayerEntity player,
+      final RecoilKick kick,
+      final int settleTicks,
+      final double bloom) {
     if (ServerPlayNetworking.canSend(player, RecoilPayload.ID)) {
-      ServerPlayNetworking.send(player, new RecoilPayload(degrees, settleTicks));
+      ServerPlayNetworking.send(player, new RecoilPayload(kick, settleTicks, bloom));
     }
   }
 
@@ -57,6 +66,13 @@ public final class GunNetworking {
       Triggers.pull(context.player());
     } else {
       Triggers.release(context.player());
+    }
+  }
+
+  static void act(final ServerPlayerEntity player, final GunActionPayload.Action action) {
+    switch (action) {
+      case INSPECT -> Inspections.inspect(player);
+      case BASH -> Bashes.bash(player);
     }
   }
 

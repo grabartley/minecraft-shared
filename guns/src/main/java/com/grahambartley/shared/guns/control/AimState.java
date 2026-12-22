@@ -58,7 +58,11 @@ public final class AimState {
       raised = 0;
     }
     final Optional<ResolvedGun> gun = HeldGuns.main(player);
-    final boolean raising = wanted && gun.isPresent() && HeldGuns.aimable(player);
+    final boolean raising =
+        wanted
+            && gun.isPresent()
+            && HeldGuns.aimable(player)
+            && GunReadiness.sprintReady(player, gun.get().stats());
     gun.ifPresent(found -> ticks = HeldGuns.aimTicks(found));
     raised = gun.isPresent() ? AimProgress.step(raised, raising, ticks) : 0;
     return raising || raised > 0;

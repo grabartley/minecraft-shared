@@ -5,6 +5,8 @@ import com.grahambartley.shared.guns.client.mixin.ClientWorldAccessor;
 import com.grahambartley.shared.guns.client.mixin.MinecraftClientAccessor;
 import com.grahambartley.shared.guns.control.EmptyHand;
 import com.grahambartley.shared.guns.control.Interactions;
+import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.fire.Ticks;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.network.InteractPayload;
 import com.grahambartley.shared.guns.network.TriggerPayload;
@@ -24,6 +26,7 @@ public final class GunInput {
   static final int USE_COOLDOWN = 4;
 
   private static boolean pulled;
+  private static long holdSprintUntil = Ticks.NEVER;
 
   private GunInput() {}
 
@@ -40,6 +43,7 @@ public final class GunInput {
       return;
     }
     while (client.options.attackKey.wasPressed()) {
+      holdSprint(client);
       trigger(true);
     }
     if (!client.player.isUsingItem()) {
@@ -65,6 +69,22 @@ public final class GunInput {
 
   static void reset() {
     pulled = false;
+    holdSprintUntil = Ticks.NEVER;
+  }
+
+  static boolean holdsSprint(final MinecraftClient client) {
+    return pulled || client.world != null && client.world.getTime() < holdSprintUntil;
+  }
+
+  private static void holdSprint(final MinecraftClient client) {
+    HeldGuns.main(client.player)
+        .ifPresent(
+            gun ->
+                holdSprintUntil =
+                    client.world.getTime()
+                        + gun.stats().integer(GunStat.SPRINT_TO_FIRE_TICKS)
+                        + gun.stats().integer(GunStat.DRAW_TICKS)
+                        + 1);
   }
 
   static void interact(final MinecraftClient client) {

@@ -16,6 +16,8 @@
   "commands.gb_guns.reset_gun": "Todas as configurações de %s foram redefinidas",
   "key.categories.gb_guns": "Armas",
   "key.gb_guns.interact": "Interagir",
+  "key.gb_guns.inspect": "Inspecionar",
+  "key.gb_guns.bash": "Coronhada",
   "config.gb_guns.title": "Armas",
   "config.gb_guns.controls.title": "Controles das armas",
   "config.gb_guns.controls.description": "Como você mira com as armas.",

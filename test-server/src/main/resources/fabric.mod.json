@@ -36,6 +36,7 @@
       "com.grahambartley.shared.testserver.guns.GunMigrationGameTest",
       "com.grahambartley.shared.testserver.guns.GunTargetsGameTest",
       "com.grahambartley.shared.testserver.guns.GunControlsGameTest",
+      "com.grahambartley.shared.testserver.guns.GunHandlingGameTest",
       "com.grahambartley.shared.testserver.gore.GoreSeveringGameTest",
       "com.grahambartley.shared.testserver.gore.GoreAimGameTest",
       "com.grahambartley.shared.testserver.gore.GoreHitGameTest",

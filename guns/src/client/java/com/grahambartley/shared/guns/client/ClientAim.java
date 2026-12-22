@@ -38,7 +38,10 @@ public final class ClientAim {
   }
 
   public static boolean blocksSprint() {
-    return raising || state.raised();
+    return state.wanted()
+        || raising
+        || state.raised()
+        || GunInput.holdsSprint(MinecraftClient.getInstance());
   }
 
   static void tick(final MinecraftClient client) {

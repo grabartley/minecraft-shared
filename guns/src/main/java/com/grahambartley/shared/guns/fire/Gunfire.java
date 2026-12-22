@@ -2,6 +2,7 @@ package com.grahambartley.shared.guns.fire;
 
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.control.Aims;
+import com.grahambartley.shared.guns.control.GunReadiness;
 import com.grahambartley.shared.guns.data.FailureKind;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunSpec;
@@ -13,6 +14,7 @@ import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.reload.Feeds;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.rule.Muzzle;
+import com.grahambartley.shared.guns.rule.RecoilKick;
 import com.grahambartley.shared.guns.rule.ReloadPlan;
 import com.grahambartley.shared.guns.rule.Shove;
 import com.grahambartley.shared.guns.rule.Wear;
@@ -68,7 +70,7 @@ public final class Gunfire {
       GunNoise.play(shooter, spec.sounds().click());
       return Outcome.JAMMED;
     }
-    if (!ReloadPlan.fireable(spec, state)) {
+    if (!ReloadPlan.fireable(spec, state) || !GunReadiness.ready(shooter, hand, stats)) {
       return Outcome.NOT_READY;
     }
     KeyedReloads.stop(shooter);
@@ -98,6 +100,7 @@ public final class Gunfire {
     final Vec3d aim = aim(shooter, target);
     final ProjectileEntity shot =
         discharge(world, shooter, hand, gun, state.chamber(), stats, aim, aimSpread);
+    Blooms.shot(shooter, stats, Aims.share(shooter));
     final GunState fired =
         Feeds.chamberNext(
             spec, state.withChamber(ItemStack.EMPTY).withWear(state.wear() + 1).sparked());
@@ -174,9 +177,17 @@ public final class Gunfire {
       shooter.addVelocity(Shove.along(aim.negate(), pushBack));
       shooter.velocityModified = true;
     }
-    if (shooter instanceof ServerPlayerEntity player && stats.get(GunStat.RECOIL) > 0.0) {
+    if (shooter instanceof ServerPlayerEntity player) {
       GunNetworking.recoil(
-          player, (float) stats.get(GunStat.RECOIL), stats.integer(GunStat.RECOIL_SETTLE_TICKS));
+          player,
+          RecoilKick.of(
+              stats.get(GunStat.RECOIL),
+              stats.get(GunStat.SIDE_RECOIL),
+              stats.get(GunStat.SNEAK_RECOIL),
+              player.isSneaking(),
+              player.getRandom().nextDouble()),
+          stats.integer(GunStat.RECOIL_SETTLE_TICKS),
+          Blooms.current(player, stats));
     }
   }
 

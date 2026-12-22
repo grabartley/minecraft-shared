@@ -10,6 +10,7 @@
     "LevelStorageMixin",
     "LivingEntityMixin",
     "MobEntityMixin",
+    "PersistentProjectileEntityMixin",
     "PlayerEntityMixin",
     "ServerPlayNetworkHandlerAccessor",
     "ShulkerEntityMixin",

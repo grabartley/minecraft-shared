@@ -31,7 +31,7 @@ KeyBinding reload = ReloadKey.register(
 - Any item in `c:ammo_carriers` that holds items as a bundle or a container is searched for rounds and charges before the inventory.
 - Any item in `c:tools/gun_cleaning` cleans the gun in the other hand while use is held. A damageable tool loses one point a cleaning.
 
-The module also defines the tags `c:ammunition`, `c:ammunition/silver` and `c:tools/guns`, for mods to fill and read.
+The module also defines the tags `c:ammunition`, `c:ammunition/silver` and `c:tools/guns`, for mods to fill and read. It also defines `gb_guns:penetrable`, the blocks a shot can pass through.
 
 ## Controls
 
@@ -43,6 +43,11 @@ With a gun in the main hand, attack fires it and use aims down the sights. Neith
 - Pulling the trigger on an empty gun clicks. Pulling it again starts a reload, as the reload key would. A gun with `key_reloads` at 0 only clicks, and reloads by holding use.
 - While the gun is jammed, blocked by a full other hand, or empty with something to reload, use clears the jam, reloads or clicks as before, in place of aiming.
 - With a one-handed gun in each hand, there is no aiming. Attack fires the main hand gun and use fires the other. Use cannot clear a jam in the main hand gun then, so the player puts the other gun away first.
+- A gun drawn from the hotbar or swapped into a hand cannot fire for `draw_ticks`. While sprinting, and for `sprint_to_fire_ticks` after, the gun is lowered and cannot fire or aim. Pulling the trigger in that time fires the gun as soon as it is ready, unless the player starts sprinting again first. Pressing attack stops a sprint so the gun can come up.
+- Each hip shot adds `bloom` to the spread, up to the moving spread. Aiming holds bloom back by how far the sights are up. Bloom fades by `bloom_recovery` degrees a second.
+- Each shot kicks the view sideways by up to `side_recoil` of the upward kick, either way, and both kicks settle back. Sneaking scales the kick by `sneak_recoil`.
+- Aimed through a scope with a zoom of 4 or more, the view sways in a slow figure of eight by `sway` degrees. Holding sneak holds the breath and stops the sway for up to `breath_ticks`. After that, or after letting go, the breath cannot be held again until it recovers, for up to `breath_recovery_ticks`, less after a short hold.
+- The inspect key, H by default, plays the `inspect` cue. The bash key, V by default, strikes with the gun in the main hand: 3 damage one-handed or 4 two-handed, with a little knockback, once a second. It plays the `bash` cue.
 - Mobs that fire guns always count as fully aimed.
 
 ## Data Files
@@ -149,12 +154,25 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `pierces_shields` | 0 | 1 lets the shot through a raised shield |
 | `limb_chance` | 1 | Multiplier on the chance to hit a limb, passed to the `HIT` event |
 | `head_damage` | 1 | Multiplier on a shot or pellet that enters the target's body in its top quarter, by height. A shot that only clips the edge just above the head is a body hit |
+| `side_recoil` | 0.25 | Largest share of the upward kick each shot kicks the view sideways, either way |
+| `sneak_recoil` | 0.75 | Multiplier on the kick while sneaking |
+| `bloom` | 0.5 | Degrees each hip shot adds to the spread, up to the moving spread |
+| `bloom_recovery` | 4 | Degrees a second bloom fades |
+| `sprint_to_fire_ticks` | 0 | Ticks after a sprint before the gun can fire or aim |
+| `draw_ticks` | 0 | Ticks after the gun is drawn before it can fire |
+| `sway` | 0.5 | Degrees a scope with a zoom of 4 or more sways while aimed |
+| `breath_ticks` | 100 | Ticks the breath can be held to stop scope sway |
+| `breath_recovery_ticks` | 60 | Ticks before the breath can be held again after a full hold |
+| `penetration` | 2 | Blocks in `gb_guns:penetrable` a shot can pass through |
+| `penetration_loss` | 0.2 | Share of the damage lost at each block passed, compounding |
 
 Out of range values are clamped to each stat's bounds.
 
 Older gun files still load. The old `steady_spread` stat sets both `hip_spread` and `aimed_spread`, unless the file also sets the new stat itself. The old `aims` field is ignored, since every gun can now aim. `zoom` used to default to 1 and now defaults to 1.25, so a gun that sets no zoom now zooms a little when aimed.
 
 Every hit lands even when the target was just hurt, so pellets and fast shots are never lost to hurt immunity. Like an arrow's, each blow is rounded up to a whole point before armour.
+
+Shots and pellets pass through up to `penetration` blocks in the `gb_guns:penetrable` tag, losing `penetration_loss` of their damage at each, and stop at the next. The tag holds glass, glass panes, leaves, wooden doors and trapdoors, wooden fences and fence gates, and fills from `c:glass_blocks` and `c:glass_panes`. Passed blocks are not broken. Any other block stops the shot.
 
 A shot hits every living target. Unlike an arrow, it is not dodged by an enderman, turned aside by a breeze, stopped by a closed shulker or an armoured Wither, or shrugged off by a sitting Ender Dragon.
 
@@ -183,7 +201,7 @@ A `gun_ammo` file has `items` and `changes`. A `gun_mods` file has `items`, `slo
 | --- | --- |
 | `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile |
 | `HIT` | Change the damage of a hit, for headshots, silver against vampires or a server wide damage scale |
-| `CUE` | Play an animation for a shot, a misfire, a jam, a clear, a cleaning or a reload step |
+| `CUE` | Play an animation for a shot, a misfire, a jam, a clear, a cleaning, a reload step, an inspect or a bash |
 | `STATS` | Change a gun's stats for one holder |
 | `WORN_SUPPLIES` | Add worn items, such as a bandolier, to the ammo carriers searched first |
 | `IDLE_INTERACT` | Use the interact key when it finds nothing to use, for example to switch an underbarrel flashlight on or off |

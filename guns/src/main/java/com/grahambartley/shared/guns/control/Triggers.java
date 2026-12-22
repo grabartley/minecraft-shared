@@ -29,6 +29,8 @@ public final class Triggers {
     private final ItemStack gun;
     private boolean held;
     private boolean dry;
+    private boolean waiting;
+    private long pulledAt = Ticks.NEVER;
     private long firedAt = Ticks.NEVER;
 
     private Trigger(final ItemStack gun) {
@@ -49,26 +51,40 @@ public final class Triggers {
     final ItemStack stack = player.getMainHandStack();
     final Trigger trigger = trigger(player, stack);
     GunItem.attacking(player, Hand.MAIN_HAND);
+    trigger.pulledAt = player.getServerWorld().getTime();
+    if (!GunReadiness.ready(player, Hand.MAIN_HAND, gun.get().stats())) {
+      trigger.held = true;
+      trigger.waiting = true;
+      return;
+    }
+    press(player, gun.get(), trigger, stack);
+  }
+
+  private static void press(
+      final ServerPlayerEntity player,
+      final ResolvedGun gun,
+      final Trigger trigger,
+      final ItemStack stack) {
     if (player.getItemCooldownManager().isCoolingDown(stack.getItem())) {
       trigger.held = true;
       return;
     }
     GunComponents.migrate(stack);
     final GunState state = GunComponents.state(stack);
-    if (gun.get().blocked() || state.jammed()) {
+    if (gun.blocked() || state.jammed()) {
       trigger.held = false;
-      GunNoise.play(player, gun.get().spec().sounds().click());
+      GunNoise.play(player, gun.spec().sounds().click());
       return;
     }
-    if (!ReloadPlan.fireable(gun.get().spec(), state)) {
+    if (!ReloadPlan.fireable(gun.spec(), state)) {
       trigger.held = false;
       if (!GunItem.reloading(player)) {
-        emptyPress(player, gun.get(), trigger);
+        emptyPress(player, gun, trigger);
       }
       return;
     }
     trigger.held = true;
-    shoot(player, gun.get(), trigger);
+    shoot(player, gun, trigger);
   }
 
   public static void release(final ServerPlayerEntity player) {
@@ -84,7 +100,7 @@ public final class Triggers {
           TRIGGERS.entrySet().iterator();
       while (triggers.hasNext()) {
         final Map.Entry<ServerPlayerEntity, Trigger> entry = triggers.next();
-        if (!entry.getValue().held) {
+        if (!entry.getValue().held && !entry.getValue().waiting) {
           continue;
         }
         if (!held(entry.getKey(), entry.getValue())) {
@@ -103,11 +119,20 @@ public final class Triggers {
       return false;
     }
     final Optional<ResolvedGun> gun = HeldGuns.main(player);
-    if (gun.isEmpty() || gun.get().spec().action() != FireAction.AUTOMATIC) {
+    if (gun.isEmpty()) {
+      trigger.held = false;
+      trigger.waiting = false;
+      return true;
+    }
+    if (trigger.waiting) {
+      return waited(player, gun.get(), trigger);
+    }
+    if (gun.get().spec().action() != FireAction.AUTOMATIC) {
       trigger.held = false;
       return true;
     }
-    if (cooling(player, gun.get(), trigger)) {
+    if (cooling(player, gun.get(), trigger)
+        || !GunReadiness.ready(player, Hand.MAIN_HAND, gun.get().stats())) {
       return true;
     }
     if (!ReloadPlan.fireable(gun.get().spec(), GunComponents.state(trigger.gun))) {
@@ -117,6 +142,23 @@ public final class Triggers {
       return true;
     }
     shoot(player, gun.get(), trigger);
+    return true;
+  }
+
+  private static boolean waited(
+      final ServerPlayerEntity player, final ResolvedGun gun, final Trigger trigger) {
+    if (GunReadiness.sprintedSince(player, trigger.pulledAt)) {
+      trigger.waiting = false;
+      trigger.held = false;
+      return true;
+    }
+    if (!GunReadiness.ready(player, Hand.MAIN_HAND, gun.stats())) {
+      return true;
+    }
+    trigger.waiting = false;
+    final boolean held = trigger.held;
+    press(player, gun, trigger, trigger.gun);
+    trigger.held = held && trigger.held;
     return true;
   }
 

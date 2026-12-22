@@ -113,4 +113,14 @@ class UnsteadinessTest {
     assertEquals(3.5F, Unsteadiness.spread(holder, STATS, 1.0, 125), 1.0E-5F);
     assertEquals(1.0F, Unsteadiness.spread(holder, STATS, 1.0, 130), 1.0E-5F);
   }
+
+  @ParameterizedTest(name = "aimed share {0}: {1}")
+  @CsvSource({"0, 4", "0.5, 2.5", "1, 1"})
+  @DisplayName("bloom from recent shots widens the hip spread but not the aimed spread")
+  void bloomWidensHip(final double aimShare, final float spread) {
+    final Holder holder = settled(1_000);
+    Blooms.shot(holder, STATS, 0.0, 1_000);
+    Blooms.shot(holder, STATS, 0.0, 1_000);
+    assertEquals(spread, Unsteadiness.spread(holder, STATS, aimShare, 1_000), 1.0E-5F);
+  }
 }
