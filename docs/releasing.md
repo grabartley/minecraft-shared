@@ -87,7 +87,7 @@ Then the mod states the range of the module it accepts in its `fabric.mod.json`,
 }
 ```
 
-A build module runs in the mod's build, so nothing from it reaches the mod's jar. `gradle-plugin` is applied as a plugin, as [Building A Mod With The Plugin](#building-a-mod-with-the-plugin) shows. `structures-tool` is a plain dependency of the mod's own structure generator project, such as `tools/structures`, never of the mod itself, as [Structures Tool](structures-tool.md#adding-it-to-a-mod) shows.
+A build module runs in the mod's build, so nothing from it reaches the mod's jar. `gradle-plugin` is applied as a plugin, as [Building A Mod With The Plugin](#building-a-mod-with-the-plugin) shows. `structures-tool` is a plain dependency of the mod's own structure generator project, such as `tools/structures`, never of the mod itself, as [Structures Tool](structures-tool.md#adding-it-to-a-mod) shows. The plugin adds `test-support` to the mod's unit tests by itself.
 
 `common` is published too, but how it reaches a mod is not decided yet. See [Plain Java Code](design.md#plain-java-code).
 
@@ -143,13 +143,14 @@ The plugin reads the mod id and name from `src/main/resources/fabric.mod.json`, 
 - Loom with split client and server source sets, the mod's access widener if `src/main/resources/<mod id>.accesswidener` exists, and the `client`, `gametest`, `gametestServer` and `serverSmoke` runs. `runGametest` writes `build/gametest-results.xml` and stops after 15 minutes.
 - Minecraft, Yarn, Fabric Loader and Fabric API at the versions this library builds with, so the mod does not repeat them. `mod { geckolib() }` adds GeckoLib the same way. `fabric.mod.json` can use `${version}`, `${minecraftVersion}`, `${loaderVersion}`, `${fabricVersion}` and `${geckolibVersion}`.
 - JUnit, Mockito and Fabric Loader JUnit for `test`, and a `clientTest` source set and task for tests of client code.
+- `test-support` at the plugin's own version for `test` and `clientTest`, with JUnit extension autodetection turned on for every test task. Its extension runs each test with the test class's loader, which is the game class loader under Fabric Loader JUnit, as the thread context loader. Without it, Gradle runs the tests on a thread whose context loader is still the app class loader, and code that looks up services through the context loader fails. GeckoLib does this when an `ItemStack` is split, so a mod with GeckoLib could not split a stack in a unit test. A mod needs no extension, services file or `junit-platform.properties` of its own for this.
 - Spotless, Checkstyle with the no-comments rule, and JaCoCo.
 - `check` runs Spotless, Checkstyle, the unit tests, `clientTest`, `verifyMainSourceSideSafety`, which fails if `main` names a client class, `verifyNoBundledMods`, which fails if the jar nests Mod Menu, JEI, EMI, REI, GeckoLib or the `gametest` module, and `verifyRemappedNames`, which fails if the remapped jar or a jar it nests still names a Minecraft class in a string. It does not run the gametests.
 - `showGametestFailures` prints each failed gametest as a GitHub annotation.
 - `showStoreProjects` prints the Modrinth and CurseForge projects the uploads use.
 - `modrinth` and `curseforge` upload the remapped jar, with `fabric-api`, GeckoLib when the mod uses `geckolib()`, and any `requiredMods` as required and `optionalMods` as optional. They read `MODRINTH_TOKEN`, `CURSEFORGE_TOKEN`, `MOD_RELEASE_TYPE` and `release-notes.md`. `MOD_PUBLISH_DRY_RUN=true` checks an upload without sending it.
 
-The mod's `gradle.properties` holds `mod_version` and `maven_group`, and can set `archives_base_name` when the jar is not named after the mod id, `modrinth_project` when the Modrinth project is not named after the mod id, and `curseforge_project_id`.
+The mod's `gradle.properties` holds `mod_version` and `maven_group`, and can set `archives_base_name` when the jar is not named after the mod id, `modrinth_project` when the Modrinth project is not named after the mod id, and `curseforge_project_id`. `shared_maven` points the library's modules at another Maven repository, such as a local folder of modules not released yet, given as a URL or a path relative to the mod.
 
 The `mod` block adds to what the plugin already sets, so a mod lists only its own extras:
 

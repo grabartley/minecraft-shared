@@ -12,6 +12,7 @@ final class ProjectConventions {
 
   static final int JAVA_RELEASE = 21;
   static final String SHARED_MAVEN = "https://grabartley.github.io/minecraft-shared";
+  static final String SHARED_MAVEN_PROPERTY = "shared_maven";
   static final String GECKOLIB_MAVEN = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/";
 
   private ProjectConventions() {}
@@ -36,7 +37,9 @@ final class ProjectConventions {
         .getArchivesName()
         .set(archivesName != null ? archivesName : mod.getId());
 
-    onlySource(project, "Minecraft Shared", SHARED_MAVEN, "com.grahambartley.shared");
+    String sharedMaven =
+        project.getProviders().gradleProperty(SHARED_MAVEN_PROPERTY).getOrElse(SHARED_MAVEN);
+    onlySource(project, "Minecraft Shared", sharedMaven, "com.grahambartley.shared");
     onlySource(project, "GeckoLib", GECKOLIB_MAVEN, "software.bernie.geckolib");
 
     JavaPluginExtension java = project.getExtensions().getByType(JavaPluginExtension.class);

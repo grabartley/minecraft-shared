@@ -26,6 +26,8 @@ final class LoomConventions {
   static final String GAMETEST_DIR = "build/gametest";
   static final String SERVER_SMOKE_DIR = "build/server-smoke";
   static final Duration GAMETEST_TIMEOUT = Duration.ofMinutes(15);
+  static final String TEST_SUPPORT = "com.grahambartley.shared:test-support:";
+  static final String EXTENSION_AUTODETECTION = "junit.jupiter.extensions.autodetection.enabled";
 
   private LoomConventions() {}
 
@@ -59,6 +61,7 @@ final class LoomConventions {
 
     configureRuns(project, loom);
     configureClientTests(project, sourceSets, main, client);
+    autodetectTestExtensions(project);
     addDependencies(project.getDependencies(), mod.getVersions());
     expandModJson(project, mod.getVersions());
   }
@@ -143,6 +146,13 @@ final class LoomConventions {
             });
   }
 
+  private static void autodetectTestExtensions(Project project) {
+    project
+        .getTasks()
+        .withType(Test.class)
+        .configureEach(test -> test.systemProperty(EXTENSION_AUTODETECTION, "true"));
+  }
+
   private static void addDependencies(DependencyHandler dependencies, SharedVersions versions) {
     dependencies.add("minecraft", "com.mojang:minecraft:" + versions.minecraft());
     dependencies.add("mappings", "net.fabricmc:yarn:" + versions.yarnMappings() + ":v2");
@@ -158,6 +168,7 @@ final class LoomConventions {
       dependencies.add(
           sourceSet + "Implementation", "org.mockito:mockito-junit-jupiter:" + versions.mockito());
       dependencies.add(sourceSet + "RuntimeOnly", "org.junit.platform:junit-platform-launcher");
+      dependencies.add(sourceSet + "RuntimeOnly", TEST_SUPPORT + versions.library());
     }
     dependencies.add("testImplementation", "net.fabricmc:fabric-loader-junit:" + versions.loader());
   }

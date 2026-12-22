@@ -1,0 +1,9 @@
+description = 'The JUnit setup the plugin adds to the unit tests of every mod.'
+
+apply plugin: 'java-library'
+
+dependencies {
+	compileOnly "org.junit.jupiter:junit-jupiter-api:${junit_version}"
+
+	testImplementation "org.mockito:mockito-core:${mockito_version}"
+}

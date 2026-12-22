@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gradle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -16,9 +17,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 class SharedVersionsTest {
 
   private static final Path BUILD_VERSIONS = Path.of("..", "gradle.properties");
+  private static final String LIBRARY_VERSION_PROPERTY = "sharedLibraryVersion";
 
   @Test
   void theBundledVersionsAreTheOnesThisRepoBuildsWith() throws IOException {
+    String library = System.getProperty(LIBRARY_VERSION_PROPERTY);
+    assertNotNull(library, LIBRARY_VERSION_PROPERTY + " is set only by the Gradle test task");
     Properties build = new Properties();
     try (Reader reader = Files.newBufferedReader(BUILD_VERSIONS)) {
       build.load(reader);
@@ -35,14 +39,15 @@ class SharedVersionsTest {
             build.getProperty("junit_version"),
             build.getProperty("mockito_version"),
             build.getProperty("jacoco_version"),
-            build.getProperty("google_java_format_version")),
+            build.getProperty("google_java_format_version"),
+            library),
         SharedVersions.load());
   }
 
   @Test
   void everyVersionIsReadFromItsOwnKey() {
     assertEquals(
-        new SharedVersions("1", "2", "3", "4", "5", "6", "7", "8", "9", "10"),
+        new SharedVersions("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"),
         SharedVersions.from(complete()));
   }
 
@@ -87,7 +92,8 @@ class SharedVersionsTest {
       "junit",
       "mockito",
       "jacoco",
-      "googleJavaFormat"
+      "googleJavaFormat",
+      "library"
     };
     for (int at = 0; at < keys.length; at++) {
       properties.setProperty(keys[at], String.valueOf(at + 1));

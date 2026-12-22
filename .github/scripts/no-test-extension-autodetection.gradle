@@ -1,0 +1,7 @@
+allprojects {
+	afterEvaluate {
+		tasks.withType(Test).configureEach {
+			systemProperties.remove('junit.jupiter.extensions.autodetection.enabled')
+		}
+	}
+}

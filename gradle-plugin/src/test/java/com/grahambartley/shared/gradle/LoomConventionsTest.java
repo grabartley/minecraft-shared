@@ -179,6 +179,33 @@ class LoomConventionsTest {
             .contains("net.fabricmc:fabric-loader-junit:" + versions.loader()));
   }
 
+  @Test
+  void unitTestsGetTheTestSupportOfTheirOwnLibraryVersion() {
+    Project project = ModProjects.applied(folder);
+    String testSupport = "com.grahambartley.shared:test-support:" + SharedVersions.load().library();
+
+    for (String sourceSet : List.of("test", "clientTest")) {
+      assertTrue(coordinates(project, sourceSet + "RuntimeOnly").contains(testSupport), sourceSet);
+    }
+  }
+
+  @Test
+  void everyTestTaskAutodetectsTestExtensions() {
+    Project project = ModProjects.applied(folder);
+    project.getTasks().register("laterTest", org.gradle.api.tasks.testing.Test.class);
+
+    Map<String, Object> properties =
+        project.getTasks().withType(org.gradle.api.tasks.testing.Test.class).stream()
+            .collect(
+                Collectors.toMap(
+                    Task::getName,
+                    test ->
+                        test.getSystemProperties()
+                            .get("junit.jupiter.extensions.autodetection.enabled")));
+
+    assertEquals(Map.of("test", "true", "clientTest", "true", "laterTest", "true"), properties);
+  }
+
   private static Set<String> coordinates(Project project, String configuration) {
     return project.getConfigurations().getByName(configuration).getDependencies().stream()
         .map(d -> d.getGroup() + ":" + d.getName() + ":" + d.getVersion())
