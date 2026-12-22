@@ -55,7 +55,12 @@ public final class Triggers {
     }
     GunComponents.migrate(stack);
     final GunState state = GunComponents.state(stack);
-    if (!gun.get().blocked() && !state.jammed() && !ReloadPlan.fireable(gun.get().spec(), state)) {
+    if (gun.get().blocked() || state.jammed()) {
+      trigger.held = false;
+      GunNoise.play(player, gun.get().spec().sounds().click());
+      return;
+    }
+    if (!ReloadPlan.fireable(gun.get().spec(), state)) {
       trigger.held = false;
       if (!GunItem.reloading(player)) {
         emptyPress(player, gun.get(), trigger);

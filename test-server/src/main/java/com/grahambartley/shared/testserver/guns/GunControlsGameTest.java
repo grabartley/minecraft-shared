@@ -10,6 +10,7 @@ import com.grahambartley.shared.guns.control.Interactions;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.network.InteractPayload;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
+import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
 import java.util.Collections;
 import java.util.HashSet;
@@ -383,6 +384,35 @@ public final class GunControlsGameTest implements FabricGameTest {
               player, InteractPayload.entity(stand.getId(), stand.getPos().add(0.0, 1.0, 0.0)));
           context.assertEquals(piecesTaken(stand), 0L, "pieces taken from a stand out of reach");
           context.assertFalse(IDLE.contains(player.getUuid()), "a refused use is not idle");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunControlsGameTest.aTriggerPullOnAJammedGunStillLetsUseClearIt",
+      tickLimit = START + 30)
+  public void aTriggerPullOnAJammedGunStillLetsUseClearIt(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = TestPlayers.join(context, FEET);
+    context.runAtTick(
+        START,
+        () -> {
+          final ItemStack gun = pistol();
+          GunComponents.set(gun, GunComponents.state(gun).withJammed(true));
+          player.setStackInHand(Hand.MAIN_HAND, gun);
+          GunKit.pull(player);
+          context.assertFalse(
+              player.getItemCooldownManager().isCoolingDown(gun.getItem()),
+              "a pull on a jammed gun starts no cooldown");
+          GunKit.press(player, Hand.MAIN_HAND);
+        });
+    context.runAtTick(
+        START + 25,
+        () -> {
+          context.assertFalse(
+              GunComponents.state(player.getMainHandStack()).jammed(),
+              "use after the pull clears the jam");
           TestPlayers.finish(context, player);
         });
   }
