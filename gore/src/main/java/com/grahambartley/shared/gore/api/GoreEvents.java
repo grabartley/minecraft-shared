@@ -44,6 +44,19 @@ public final class GoreEvents {
 
   public static final Event<Check> STAGGERED = anyTrue();
 
+  public static final Event<Check> MAY_LOSE_PART =
+      EventFactory.createArrayBacked(
+          Check.class,
+          listeners ->
+              entity -> {
+                for (final Check listener : listeners) {
+                  if (!listener.test(entity)) {
+                    return false;
+                  }
+                }
+                return true;
+              });
+
   public static final Event<Check> ALOFT = anyTrue();
 
   public static final Event<Check> BLEED_PULSE = anyTrue();

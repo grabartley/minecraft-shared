@@ -24,7 +24,8 @@ public final class Severing {
         victim.getMaxHealth(),
         victim.getHealth(),
         GoreEvents.STAGGERED.invoker().test(victim),
-        body.cutRecently(victim.getWorld().getTime(), SeverRules.CUT_COOLDOWN_TICKS));
+        body.cutRecently(victim.getWorld().getTime(), SeverRules.CUT_COOLDOWN_TICKS),
+        GoreEvents.MAY_LOSE_PART.invoker().test(victim));
   }
 
   public static boolean pvp(final LivingEntity victim) {

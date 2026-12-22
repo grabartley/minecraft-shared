@@ -25,7 +25,7 @@ class SeverRulesTest {
   private static final BodyRule LEADER = new BodyRule(true, true, 0.5F, Cutting.ALL, false, false);
 
   private static SeverRules.Victim hunter(final float health, final boolean staggered) {
-    return new SeverRules.Victim(PLAIN, false, 40.0F, health, staggered, false);
+    return new SeverRules.Victim(PLAIN, false, 40.0F, health, staggered, false, true);
   }
 
   @ParameterizedTest(name = "health {0}, staggered {1}, dealt {2}, roll {3}: {4}")
@@ -65,7 +65,7 @@ class SeverRulesTest {
   void leader(
       final float health, final boolean staggered, final double roll, final boolean severs) {
     final SeverRules.Victim lord =
-        new SeverRules.Victim(LEADER, false, 40.0F, health, staggered, false);
+        new SeverRules.Victim(LEADER, false, 40.0F, health, staggered, false, true);
     assertEquals(severs, SeverRules.severs(DEFAULTS, lord, SWORD, true, true, 10.0F, roll));
   }
 
@@ -83,7 +83,7 @@ class SeverRulesTest {
   void mayLosePart(final boolean enabled, final boolean cutRecently, final boolean expected) {
     final GoreSettings settings = DEFAULTS.with(GoreSetting.ENABLED, enabled ? 1 : 0);
     final SeverRules.Victim victim =
-        new SeverRules.Victim(PLAIN, false, 40.0F, 40.0F, false, cutRecently);
+        new SeverRules.Victim(PLAIN, false, 40.0F, 40.0F, false, cutRecently, true);
     assertEquals(expected, SeverRules.mayLosePart(settings, victim, true, true));
   }
 
@@ -121,7 +121,8 @@ class SeverRulesTest {
             20.0F,
             2.0F,
             false,
-            false);
+            false,
+            true);
     assertEquals(severs, SeverRules.severs(settings, victim, SWORD, byPlayer, pvp, 10.0F, 0.0));
   }
 
@@ -131,7 +132,7 @@ class SeverRulesTest {
   void switchAndCooldown(final boolean enabled, final boolean recent, final boolean severs) {
     final GoreSettings settings = new GoreSettings(enabled, true, 25, 20, 50, 35, 60, 3);
     final SeverRules.Victim victim =
-        new SeverRules.Victim(PLAIN, false, 40.0F, 5.0F, false, recent);
+        new SeverRules.Victim(PLAIN, false, 40.0F, 5.0F, false, recent, true);
     assertEquals(severs, SeverRules.severs(settings, victim, SWORD, true, true, 10.0F, 0.0));
   }
 
@@ -187,7 +188,7 @@ class SeverRulesTest {
   @DisplayName("a lord loses his head only while staggered, and half as often")
   void leaderBeheads(final boolean staggered, final double roll, final boolean beheads) {
     final SeverRules.Victim lord =
-        new SeverRules.Victim(LEADER, false, 40.0F, 0.0F, staggered, false);
+        new SeverRules.Victim(LEADER, false, 40.0F, 0.0F, staggered, false, true);
     assertEquals(beheads, SeverRules.beheads(DEFAULTS, lord, SWORD, true, true, 10.0F, roll));
   }
 
@@ -222,5 +223,52 @@ class SeverRulesTest {
             true,
             10.0F,
             roll));
+  }
+
+  @ParameterizedTest(name = "allowed {0}")
+  @CsvSource({"true", "false"})
+  @DisplayName("a body a mod protects loses no part to any kind of cut")
+  void allowed(final boolean allowed) {
+    final SeverRules.Victim living =
+        new SeverRules.Victim(PLAIN, false, 40.0F, 5.0F, false, false, allowed);
+    final SeverRules.Victim killed =
+        new SeverRules.Victim(PLAIN, false, 40.0F, 0.0F, false, false, allowed);
+    assertEquals(allowed, SeverRules.mayLosePart(DEFAULTS, living, true, true));
+    assertEquals(allowed, SeverRules.severs(DEFAULTS, living, SWORD, true, true, 10.0F, 0.0));
+    assertEquals(allowed, SeverRules.beheads(DEFAULTS, killed, SWORD, true, true, 10.0F, 0.0));
+    assertEquals(allowed, SeverRules.takes(DEFAULTS, living, true, true, 1.0, 0.0));
+  }
+
+  @ParameterizedTest(name = "chance {0}, roll {1}: {2}")
+  @CsvSource({"0.4, 0.39, true", "0.4, 0.4, false", "0.0, 0.0, false", "1.0, 0.999, true"})
+  @DisplayName("a mod's own chance decides its cut, whatever the health and the chance to sever")
+  void takesByTheGivenChance(final double chance, final double roll, final boolean takes) {
+    final GoreSettings settings = DEFAULTS.with(GoreSetting.SEVER_CHANCE, 0);
+    assertEquals(takes, SeverRules.takes(settings, hunter(40.0F, false), true, true, chance, roll));
+  }
+
+  @ParameterizedTest(name = "staggered {0}, roll {1}: {2}")
+  @CsvSource({"false, 0.0, false", "true, 0.19, true", "true, 0.2, false"})
+  @DisplayName("a mod's own cut takes a part from a lord only while staggered, and half as often")
+  void takesFromALeader(final boolean staggered, final double roll, final boolean takes) {
+    final SeverRules.Victim lord =
+        new SeverRules.Victim(LEADER, false, 40.0F, 40.0F, staggered, false, true);
+    assertEquals(takes, SeverRules.takes(DEFAULTS, lord, true, true, 0.4, roll));
+  }
+
+  @ParameterizedTest(name = "gore on {0}, cut recently {1}, pvp {2}: {3}")
+  @CsvSource({
+    "true, false, true, true",
+    "false, false, true, false",
+    "true, true, true, false",
+    "true, false, false, false"
+  })
+  @DisplayName("a mod's own cut keeps to the switch, the cooldown and PvP")
+  void takesKeepsTheRules(
+      final boolean enabled, final boolean recent, final boolean pvp, final boolean takes) {
+    final SeverRules.Victim player =
+        new SeverRules.Victim(BodyRule.DEFAULT, true, 20.0F, 20.0F, false, recent, true);
+    final GoreSettings settings = DEFAULTS.with(GoreSetting.ENABLED, enabled ? 1 : 0);
+    assertEquals(takes, SeverRules.takes(settings, player, true, pvp, 1.0, 0.0));
   }
 }
