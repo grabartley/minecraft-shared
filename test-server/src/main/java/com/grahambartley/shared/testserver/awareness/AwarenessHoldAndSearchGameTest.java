@@ -197,6 +197,10 @@ public final class AwarenessHoldAndSearchGameTest implements FabricGameTest {
         () -> {
           context.assertFalse(
               channel.searchesAnyone(guard, context.getWorld()), "nobody to search for");
+          channel.set(guard, calm, 30.0);
+          channel.saw(guard, calm, context.getAbsolute(SPOT));
+          context.assertFalse(
+              channel.searchesAnyone(guard, context.getWorld()), "no search while in sight");
           channel.set(guard, lost, 60.0);
           channel.saw(guard, lost, context.getAbsolute(SPOT));
           context.assertFalse(
@@ -205,8 +209,11 @@ public final class AwarenessHoldAndSearchGameTest implements FabricGameTest {
     context.runAtTick(
         START + 5,
         () -> {
+          context.assertFalse(channel.searches(guard, calm), "lost below half way, no search");
           context.assertTrue(
               channel.searchesAnyone(guard, context.getWorld()), "searching for the lost player");
+          context.assertEquals(
+              channel.playersIn(guard, context.getWorld()).size(), 2, "both players are known");
           TestPlayers.finish(context, calm, lost);
         });
   }
@@ -219,6 +226,8 @@ public final class AwarenessHoldAndSearchGameTest implements FabricGameTest {
     final AwarenessChannel channel = AwarenessFixtures.shown();
     final VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, AwarenessKit.GUARD);
     villager.setAiDisabled(true);
+    final VillagerEntity unsure = context.spawnEntity(EntityType.VILLAGER, new BlockPos(7, 2, 1));
+    unsure.setAiDisabled(true);
     final Watcher watcher = Watcher.of(villager);
     final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
     context.runAtTick(
@@ -226,6 +235,8 @@ public final class AwarenessHoldAndSearchGameTest implements FabricGameTest {
         () -> {
           channel.set(watcher, player, 60.0);
           channel.saw(watcher, player, context.getAbsolute(SPOT));
+          channel.set(Watcher.of(unsure), player, 49.0);
+          channel.saw(Watcher.of(unsure), player, context.getAbsolute(SPOT));
           WatcherLook.faceWhileSearching(channel, villager, player);
           context.assertFalse(lookingAtSpot(context, villager), "no turn while in sight");
         });
@@ -233,7 +244,9 @@ public final class AwarenessHoldAndSearchGameTest implements FabricGameTest {
         START + 5,
         () -> {
           WatcherLook.faceWhileSearching(channel, villager, player);
+          WatcherLook.faceWhileSearching(channel, unsure, player);
           context.assertTrue(lookingAtSpot(context, villager), "turns to the last sighting");
+          context.assertFalse(lookingAtSpot(context, unsure), "lost below half way, no turn");
           TestPlayers.finish(context, player);
         });
   }

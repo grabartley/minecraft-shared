@@ -168,16 +168,13 @@ public final class AwarenessSearchGoal extends Goal {
       return Optional.empty();
     }
     final List<SearchDecision.Candidate> candidates = new ArrayList<>();
-    for (final UUID id : channel.playersOf(watcher())) {
-      final ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(id);
-      if (player != null && player.getWorld() == world) {
-        candidates.add(
-            new SearchDecision.Candidate(
-                id,
-                channel.value(watcher(), player),
-                following(player),
-                channel.searches(watcher(), player)));
-      }
+    for (final ServerPlayerEntity player : channel.playersIn(watcher(), world)) {
+      candidates.add(
+          new SearchDecision.Candidate(
+              player.getUuid(),
+              channel.value(watcher(), player),
+              following(player),
+              channel.searches(watcher(), player)));
     }
     return SearchDecision.quarry(candidates);
   }
@@ -186,8 +183,7 @@ public final class AwarenessSearchGoal extends Goal {
     if (quarry == null || !(mob.getWorld() instanceof ServerWorld world)) {
       return Optional.empty();
     }
-    final ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(quarry);
-    return player != null && player.getWorld() == world ? Optional.of(player) : Optional.empty();
+    return AwarenessChannel.onlineIn(world, quarry);
   }
 
   private Watcher watcher() {

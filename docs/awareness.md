@@ -73,6 +73,7 @@ Watchers are named with `Watcher.of(entity)` or `Watcher.of(world, pos)`. A chan
 | `searches(watcher, player)` | Whether the watcher lost sight of the player while at `AwarenessChannel.HALF` or more, and is still above 0 |
 | `searchesAnyone(watcher, world)` | Whether the watcher `searches` any player in that world |
 | `playersOf(watcher)` | Every player the watcher is aware of |
+| `playersIn(watcher, world)` | The players the watcher is aware of who are online in that world |
 | `forgetUnalerted(watcher)` | Forgets every player the watcher is not alerted to, as a blinded watcher does |
 
 A watcher entity that is removed from the world for good, such as one that dies or is discarded, is forgotten in every channel. A player who leaves is forgotten in every channel. Everything is cleared when the server stops.

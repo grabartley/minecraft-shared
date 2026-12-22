@@ -9,6 +9,7 @@ import com.grahambartley.shared.awareness.level.PairTable;
 import com.grahambartley.shared.awareness.sight.SightBlocker;
 import com.grahambartley.shared.awareness.sight.SightLine;
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -69,7 +70,6 @@ public final class AwarenessChannel {
   }
 
   public void alert(final Watcher watcher, final ServerPlayerEntity player) {
-    set(watcher, player, MAX);
     hold(watcher, player, ALERT_HOLD_TICKS);
   }
 
@@ -112,13 +112,16 @@ public final class AwarenessChannel {
   }
 
   public boolean searchesAnyone(final Watcher watcher, final ServerWorld world) {
-    for (final UUID id : playersOf(watcher)) {
-      final ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(id);
-      if (player != null && player.getWorld() == world && searches(watcher, player)) {
-        return true;
-      }
-    }
-    return false;
+    return playersIn(watcher, world).stream().anyMatch(player -> searches(watcher, player));
+  }
+
+  public List<ServerPlayerEntity> playersIn(final Watcher watcher, final ServerWorld world) {
+    return playersOf(watcher).stream().flatMap(id -> onlineIn(world, id).stream()).toList();
+  }
+
+  static Optional<ServerPlayerEntity> onlineIn(final ServerWorld world, final UUID id) {
+    final ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(id);
+    return player != null && player.getWorld() == world ? Optional.of(player) : Optional.empty();
   }
 
   public Set<UUID> playersOf(final Watcher watcher) {
