@@ -13,5 +13,12 @@
   "commands.gb_guns.value": "%s %s: %s",
   "commands.gb_guns.set": "%s %s definido como %s",
   "commands.gb_guns.reset": "%s %s redefinido para %s",
-  "commands.gb_guns.reset_gun": "Todas as configurações de %s foram redefinidas"
+  "commands.gb_guns.reset_gun": "Todas as configurações de %s foram redefinidas",
+  "key.categories.gb_guns": "Armas",
+  "key.gb_guns.interact": "Interagir",
+  "config.gb_guns.title": "Armas",
+  "config.gb_guns.controls.title": "Controles das armas",
+  "config.gb_guns.controls.description": "Como você mira com as armas.",
+  "config.gb_guns.controls.aimToggle": "Alternar mira",
+  "config.gb_guns.controls.aimToggle.description": "Um toque em usar começa a mirar e o próximo para. Desligado, você mira enquanto segura usar."
 }

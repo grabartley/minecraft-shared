@@ -16,7 +16,7 @@ public final class Bursts {
     private final ItemStack gun;
     private final int gap;
     private int left;
-    private int lastShot;
+    private long lastShot;
 
     private Burst(
         final LivingEntity shooter,
@@ -24,7 +24,7 @@ public final class Bursts {
         final ItemStack gun,
         final int shots,
         final int gap,
-        final int firedAt) {
+        final long firedAt) {
       this.shooter = shooter;
       this.hand = hand;
       this.gun = gun;
@@ -46,8 +46,7 @@ public final class Bursts {
       final int moreShots,
       final int gap) {
     if (moreShots > 0) {
-      BURSTS.add(
-          new Burst(shooter, hand, gun, moreShots, Math.max(1, gap), world.getServer().getTicks()));
+      BURSTS.add(new Burst(shooter, hand, gun, moreShots, Math.max(1, gap), world.getTime()));
     }
   }
 
@@ -62,7 +61,7 @@ public final class Bursts {
         bursts.remove();
         continue;
       }
-      final int now = world.getServer().getTicks();
+      final long now = world.getTime();
       if (!due(now, burst.lastShot, burst.gap)) {
         continue;
       }
@@ -76,7 +75,7 @@ public final class Bursts {
     }
   }
 
-  static boolean due(final int now, final int lastShot, final int gap) {
+  public static boolean due(final long now, final long lastShot, final int gap) {
     return now - lastShot >= gap;
   }
 

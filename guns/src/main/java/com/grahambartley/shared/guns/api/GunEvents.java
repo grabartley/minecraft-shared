@@ -60,6 +60,11 @@ public final class GunEvents {
     List<ItemStack> worn(PlayerEntity player);
   }
 
+  @FunctionalInterface
+  public interface IdleInteract {
+    void interacted(PlayerEntity player, ItemStack gun);
+  }
+
   public static final String SHOT = "shot";
   public static final String MISFIRE = "misfire";
   public static final String JAM = "jam";
@@ -119,6 +124,16 @@ public final class GunEvents {
                       .map(listener -> listener.worn(player))
                       .flatMap(List::stream)
                       .toList());
+
+  public static final Event<IdleInteract> IDLE_INTERACT =
+      EventFactory.createArrayBacked(
+          IdleInteract.class,
+          listeners ->
+              (player, gun) -> {
+                for (final IdleInteract listener : listeners) {
+                  listener.interacted(player, gun);
+                }
+              });
 
   private GunEvents() {}
 }

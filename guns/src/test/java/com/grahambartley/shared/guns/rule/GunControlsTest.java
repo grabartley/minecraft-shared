@@ -1,0 +1,82 @@
+package com.grahambartley.shared.guns.rule;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class GunControlsTest {
+
+  @ParameterizedTest(name = "gun in other hand {0}, main two-handed {1}, other two-handed {2}: {3}")
+  @CsvSource({
+    "true, false, false, true",
+    "false, false, false, false",
+    "true, true, false, false",
+    "true, false, true, false",
+    "true, true, true, false"
+  })
+  @DisplayName("two guns are held when each hand has a one-handed gun")
+  void dual(
+      final boolean offHandGun,
+      final boolean mainTwoHanded,
+      final boolean offTwoHanded,
+      final boolean dual) {
+    assertEquals(dual, GunControls.dual(offHandGun, mainTwoHanded, offTwoHanded));
+  }
+
+  @ParameterizedTest(name = "dual {0}, blocked {1}, jammed {2}, fireable {3}, can reload {4}: {5}")
+  @CsvSource({
+    "true, false, false, true, false, FIRE_OFF_HAND",
+    "true, false, true, false, true, FIRE_OFF_HAND",
+    "false, false, false, true, false, AIM",
+    "false, false, false, true, true, AIM",
+    "false, false, false, false, false, AIM",
+    "false, false, false, false, true, HANDLE",
+    "false, false, true, false, false, HANDLE",
+    "false, true, false, true, false, HANDLE"
+  })
+  @DisplayName(
+      "use fires the other gun when two are held, aims a ready gun, and reloads or clears one"
+          + " that needs it")
+  void mainUse(
+      final boolean dual,
+      final boolean blocked,
+      final boolean jammed,
+      final boolean fireable,
+      final boolean canReload,
+      final GunControls.MainUse use) {
+    assertEquals(use, GunControls.mainUse(dual, blocked, jammed, fireable, canReload));
+  }
+
+  @ParameterizedTest(name = "gun {0}, dual {1}, blocked {2}, using an item {3}: {4}")
+  @CsvSource({
+    "true, false, false, false, true",
+    "false, false, false, false, false",
+    "true, true, false, false, false",
+    "true, false, true, false, false",
+    "true, false, false, true, false"
+  })
+  @DisplayName("only a lone gun in the main hand, free to fire and not busy, can be aimed")
+  void aimable(
+      final boolean gun,
+      final boolean dual,
+      final boolean blocked,
+      final boolean usingItem,
+      final boolean aimable) {
+    assertEquals(aimable, GunControls.aimable(gun, dual, blocked, usingItem));
+  }
+
+  @ParameterizedTest(name = "clicked dry {0}, key reloads {1}: {2}")
+  @CsvSource({
+    "false, true, CLICK",
+    "true, true, RELOAD",
+    "false, false, CLICK",
+    "true, false, CLICK"
+  })
+  @DisplayName("an empty gun clicks dry, and a second press starts a reload")
+  void emptyPress(
+      final boolean clickedDry, final boolean keyReloads, final GunControls.EmptyPress press) {
+    assertEquals(press, GunControls.emptyPress(clickedDry, keyReloads));
+  }
+}

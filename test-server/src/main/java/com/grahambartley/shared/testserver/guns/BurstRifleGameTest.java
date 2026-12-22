@@ -35,7 +35,7 @@ public final class BurstRifleGameTest implements FabricGameTest {
         player,
         () -> {
           if (context.getTick() == START) {
-            GunKit.press(player, Hand.MAIN_HAND);
+            GunKit.pull(player);
           }
         });
     context.runAtTick(

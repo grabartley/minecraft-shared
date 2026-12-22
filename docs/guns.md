@@ -9,7 +9,7 @@ The test server's fixtures are worked examples. They reproduce Nightborn's wheel
 1. Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says, including the version range in `depends`.
 2. Register the mod's gun, round and magazine items under its own namespace, as [Items](#items) says.
 3. Add a data file for each gun in `data/<namespace>/guns/`, and add each gun item to `c:tools/guns`, so other mods can tell it is a gun.
-4. Nest the [`controls`](controls.md) module too, at the same version. Guns registers its keys through it.
+4. Nest the [`controls`](controls.md) and [`config`](config.md) modules too, at the same version. Guns registers its keys through `controls` and keeps the player's aim setting in `config`.
 5. To let players reload with a key, make a key in the mod's own key category with the default the mod wants, and register it with `ReloadKey.register` from the mod's client entrypoint. Without one, players reload by holding use. A mod that has no reload key, such as Nightborn, leaves its own keys free.
 
 ```java
@@ -33,6 +33,18 @@ KeyBinding reload = ReloadKey.register(
 
 The module also defines the tags `c:ammunition`, `c:ammunition/silver` and `c:tools/guns`, for mods to fill and read.
 
+## Controls
+
+With a gun in the main hand, attack fires it and use aims down the sights. Neither breaks blocks, hits creatures or uses blocks such as doors, so a missed shot never mines the wall. Players open doors, press buttons and talk to villagers with the interact key, O by default, which does what use does with an empty hand and leaves the gun where it is. When the interact key finds nothing to use, the module calls the `IDLE_INTERACT` hook.
+
+- Aiming brings the sights up over `aim_ticks`, zooming the view to `zoom` and moving the spread from `hip_spread` to `aimed_spread` as it goes. Lowering takes as long. A player cannot sprint while aiming, and moves at `aimed_speed`. The crosshair shows the current spread and hides while aiming.
+- Each player picks hold or toggle aiming with the `aimToggle` setting, in the config screen or with `/gunsclient`. Hold aims while use is held. Toggle aims on one press and lowers on the next. The setting is kept per player in `config/gb_guns/client.json`.
+- A semi automatic gun fires once a press. A held trigger fires an automatic gun every fire interval, and a burst gun fires its whole burst from one press.
+- Pulling the trigger on an empty gun clicks. Pulling it again starts a reload, as the reload key would. A gun with `key_reloads` at 0 only clicks, and reloads by holding use.
+- While the gun is jammed, blocked by a full other hand, or empty with something to reload, use clears the jam, reloads or clicks as before, in place of aiming.
+- With a one-handed gun in each hand, there is no aiming. Attack fires the main hand gun and use fires the other. Use cannot clear a jam in the main hand gun then, so the player puts the other gun away first.
+- Mobs that fire guns always count as fully aimed.
+
 ## Data Files
 
 Data packs hold three kinds of file. Each is read from `data/<namespace>/<folder>/<name>.json` and known by `<namespace>:<name>`.
@@ -55,7 +67,6 @@ An item field takes an item id, or a tag id starting with `#`.
 | `ammo` | none | The rounds the gun fires |
 | `magazines` | none | The magazines a `magazine` gun takes |
 | `charge` | none | What fills the charge, such as gunpowder. A gun with a charge spends it as its reload steps say |
-| `aims` | `false` | Whether sneaking aims down the sights, which zooms the view and drops the spread to the steady spread at once. HeistCraft's guns aim. Nightborn's do not |
 | `water` | `none` | `none`, `lose_round` (going under water washes out the chambered round) or `jam` (the next shot jams) |
 | `failure` | `misfire` | What a worn gun does when it fails: `misfire` (the round stays, the shot does not go) or `jam` |
 | `speedloader` | none | An item that, when carried, loads every empty chamber of a `by_hand` gun in one step taking `speedloader_reload_ticks`. The speedloader is kept |
@@ -86,18 +97,21 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | Stat | Default | Meaning |
 | --- | --- | --- |
 | `damage` | 1 | Damage of each shot or pellet |
-| `pellets` | 1 | Pellets in each shot. Pellets that hit one target land as one blow. A gun with more than one pellet spreads by its `cone`, widened by its steady or moving spread, so a cone of 8 with a moving spread of 4 is 12 on the move |
+| `pellets` | 1 | Pellets in each shot. Pellets that hit one target land as one blow. A gun with more than one pellet spreads by its `cone`, widened by its spread at that moment, so a cone of 8 with a moving spread of 4 is 12 on the move |
 | `speed` | 5 | Blocks a tick the shot flies |
 | `gravity` | 0 | Blocks a tick the shot drops each tick |
 | `true_range` | 16 | Blocks the shot keeps its full damage |
 | `quarter_range` | 0 | When set, damage falls to a quarter here, then to nothing at the spent range |
 | `spent_range` | 32 | Blocks after which the shot is gone |
 | `cone` | 0 | Degrees from the aim that pellets of one shot may stray, as a half angle |
-| `steady_spread` | 0 | Degrees of spread when settled |
-| `moving_spread` | 0 | Degrees of spread when moving or just hit |
-| `settle_ticks` | 10 | Ticks to settle from moving spread to steady spread |
+| `hip_spread` | 0 | Degrees of spread when settled and not aiming |
+| `aimed_spread` | 0 | Degrees of spread when settled and fully aimed. Walking while aimed doubles it, up to the hip spread |
+| `moving_spread` | 0 | Degrees of spread when moving, in the air or just hit. Moving does not unsettle an aimed shot, but the air and a hit do |
+| `settle_ticks` | 10 | Ticks to settle from moving spread back to hip or aimed spread |
 | `shaken_ticks` | 20 | Ticks after being hurt that count as shaken |
-| `zoom` | 1 | How much aiming zooms the view |
+| `zoom` | 1.25 | How much aiming zooms the view, reached as the aim comes up |
+| `aim_ticks` | 4 | Ticks to bring the sights up, or 0 to aim at once. A zoom of 4 or more adds 1 tick and a zoom of 8 or more adds 2 |
+| `aimed_speed` | 1 | Multiplier on the holder's movement speed while fully aimed, on top of `holder_speed` |
 | `recoil` | 0 | Degrees each shot kicks the view up |
 | `recoil_settle_ticks` | 6 | Ticks the view takes to settle back |
 | `push_back` | 0 | How far each shot pushes the shooter back |
@@ -170,6 +184,7 @@ A `gun_ammo` file has `items` and `changes`. A `gun_mods` file has `items`, `slo
 | `CUE` | Play an animation for a shot, a misfire, a jam, a clear, a cleaning or a reload step |
 | `STATS` | Change a gun's stats for one holder |
 | `WORN_SUPPLIES` | Add worn items, such as a bandolier, to the ammo carriers searched first |
+| `IDLE_INTERACT` | Use the interact key when it finds nothing, for example to switch an underbarrel flashlight on or off |
 
 A `HIT` listener gets the shooter, the target, the bullet, the point on the target's body where it hit, the gun, the round, how many pellets landed, whether the blow knocked the target back, and the limb chance.
 

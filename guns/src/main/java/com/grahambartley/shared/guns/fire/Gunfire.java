@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.fire;
 
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.data.FailureKind;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunSpec;
@@ -96,7 +97,7 @@ public final class Gunfire {
     }
     final Vec3d aim = aim(shooter, target);
     final ProjectileEntity shot =
-        discharge(world, shooter, hand, gun, state.chamber(), stats, spec.aims(), aim, aimSpread);
+        discharge(world, shooter, hand, gun, state.chamber(), stats, aim, aimSpread);
     final GunState fired =
         Feeds.chamberNext(
             spec, state.withChamber(ItemStack.EMPTY).withWear(state.wear() + 1).sparked());
@@ -154,10 +155,10 @@ public final class Gunfire {
       final ItemStack gun,
       final ItemStack round,
       final GunStats stats,
-      final boolean aims,
       final Vec3d aim,
       final float aimSpread) {
-    final float spread = Math.max(aimSpread, Unsteadiness.spread(shooter, stats, aims));
+    final float spread =
+        Math.max(aimSpread, Unsteadiness.spread(shooter, stats, Aims.share(shooter)));
     if (stats.integer(GunStat.PELLETS) > 1) {
       return Volley.fire(world, shooter, gun, round, aim, stats, spread);
     }

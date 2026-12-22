@@ -1,7 +1,6 @@
 {
   "hands": "one",
   "action": "semi",
-  "aims": true,
   "feed": "by_hand",
   "ammo": "#gb_test_server:pistol_rounds",
   "speedloader": "gb_test_server:speedloader",
@@ -17,7 +16,8 @@
     "spent_range": 56,
     "speed": 8,
     "gravity": 0.01,
-    "steady_spread": 0.5,
+    "aimed_spread": 0.5,
+    "hip_spread": 2.5,
     "moving_spread": 5,
     "settle_ticks": 10,
     "shaken_ticks": 20,

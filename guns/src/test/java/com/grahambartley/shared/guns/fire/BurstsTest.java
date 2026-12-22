@@ -18,7 +18,7 @@ class BurstsTest {
     "104, 100, 5, false"
   })
   @DisplayName("the next shot of a burst is due a whole gap after the last one")
-  void due(final int now, final int lastShot, final int gap, final boolean due) {
+  void due(final long now, final long lastShot, final int gap, final boolean due) {
     assertEquals(due, Bursts.due(now, lastShot, gap));
   }
 }

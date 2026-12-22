@@ -1,8 +1,6 @@
 package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
-import com.grahambartley.shared.guns.data.GunOverrides;
-import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.fire.Gunfire;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
@@ -22,13 +20,6 @@ public final class ServicePistolGameTest implements FabricGameTest {
   static final int START = TestPlayers.READY;
   static final int FIRE_INTERVAL = 4;
   static final int CLEAN_SHOTS = 60;
-
-  private static GunOverrides straight() {
-    GunOverrides straight =
-        GunKit.override(GunOverrides.NONE, GunFixtures.SERVICE_PISTOL, GunStat.STEADY_SPREAD, 0.0);
-    straight = GunKit.override(straight, GunFixtures.SERVICE_PISTOL, GunStat.MOVING_SPREAD, 0.0);
-    return straight;
-  }
 
   private static ItemStack loaded(final int inMagazine) {
     return GunKit.magazineFed(GunFixtures.SERVICE_PISTOL, GunFixtures.SERVICE_MAGAZINE, inMagazine);
@@ -74,12 +65,11 @@ public final class ServicePistolGameTest implements FabricGameTest {
         () -> {
           player.setStackInHand(Hand.MAIN_HAND, loaded(11));
           player.setPitch(90.0F);
-          GunKit.press(player, Hand.MAIN_HAND);
+          GunKit.pull(player);
         });
     context.runAtTick(
         START + 15,
         () -> {
-          context.assertTrue(player.isUsingItem(), "the trigger is still held");
           context.assertEquals(
               player.getMainHandStack().getDamage(), 1, "the shots from one held press");
           TestPlayers.finish(context, player);
@@ -224,7 +214,7 @@ public final class ServicePistolGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(
               GunComponents.state(player.getMainHandStack()).soaked(), "the water soaks the gun");
-          GunKit.press(player, Hand.MAIN_HAND);
+          GunKit.pull(player);
           final GunState state = GunComponents.state(player.getMainHandStack());
           context.assertTrue(state.jammed(), "the soaked gun jams");
           context.assertTrue(state.chambered(), "the jammed round stays in the chamber");
@@ -271,11 +261,11 @@ public final class ServicePistolGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
-      batchId = "ServicePistolGameTest.spreadIsOneDegreeAtRestAndFiveOnTheMove",
+      batchId = "ServicePistolGameTest.spreadIsThreeFromTheHipOneAimedAndFiveOnTheMove",
       tickLimit = START + GunKit.SPREAD_TICKS)
-  public void spreadIsOneDegreeAtRestAndFiveOnTheMove(final TestContext context) {
+  public void spreadIsThreeFromTheHipOneAimedAndFiveOnTheMove(final TestContext context) {
     GunKit.isolate();
-    GunKit.checkSpread(context, START, loaded(11), 1.0F, 5.0F, 1.0F);
+    GunKit.checkSpread(context, START, loaded(11), 3.0F, 5.0F, 1.0F, 2.0F);
   }
 
   @GameTest(
@@ -283,7 +273,7 @@ public final class ServicePistolGameTest implements FabricGameTest {
       batchId = "ServicePistolGameTest.damageHoldsToTrueRangeThenFallsAwayToNothing",
       tickLimit = START + 40)
   public void damageHoldsToTrueRangeThenFallsAwayToNothing(final TestContext context) {
-    GunKit.isolate(straight());
+    GunKit.isolate(GunKit.straight(GunFixtures.SERVICE_PISTOL));
     final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 1));
     final int[] ranges = {10, 40, 49};
     final float[] dealt = GunKit.dealtAtRanges(context, shooter, START, ranges, () -> loaded(0));

@@ -16,7 +16,6 @@ public record GunSpec(
     Optional<ItemMatch> magazines,
     Optional<ItemMatch> charge,
     Optional<ItemMatch> speedloader,
-    boolean aims,
     WaterRule water,
     FailureKind failure,
     List<ReloadStep> steps,
@@ -42,7 +41,6 @@ public record GunSpec(
                       ItemMatch.CODEC
                           .optionalFieldOf("speedloader")
                           .forGetter(GunSpec::speedloader),
-                      Codec.BOOL.optionalFieldOf("aims", false).forGetter(GunSpec::aims),
                       WaterRule.CODEC
                           .optionalFieldOf("water", WaterRule.NONE)
                           .forGetter(GunSpec::water),
@@ -81,7 +79,6 @@ public record GunSpec(
         magazines,
         charge,
         speedloader,
-        aims,
         water,
         failure,
         steps,

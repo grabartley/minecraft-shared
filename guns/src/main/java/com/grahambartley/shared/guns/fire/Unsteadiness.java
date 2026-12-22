@@ -11,7 +11,16 @@ import net.minecraft.util.math.Vec3d;
 
 public final class Unsteadiness {
 
-  private record Seen(Vec3d at, long tick, long shakenAt) {}
+  private record Seen(
+      Vec3d at,
+      long tick,
+      int hurtTime,
+      long hurtAt,
+      boolean walking,
+      long movedAt,
+      long shakenAt) {}
+
+  private static final long NEVER = Long.MIN_VALUE / 2;
 
   private static final Map<LivingEntity, Seen> SEEN =
       Collections.synchronizedMap(new WeakHashMap<>());
@@ -28,35 +37,52 @@ public final class Unsteadiness {
       return;
     }
     final Vec3d at = holder.getPos();
-    final double moved = before == null ? 0.0 : at.subtract(before.at()).horizontalLength();
+    final boolean hurt = holder.hurtTime > (before == null ? 0 : before.hurtTime());
+    final long hurtAt = hurt ? now : before == null ? NEVER : before.hurtAt();
+    final boolean walking =
+        before != null && Steadiness.moving(at.subtract(before.at()).horizontalLength());
     final boolean shaken =
-        Steadiness.shaken(
-            moved,
-            holder.isOnGround(),
-            holder.age - holder.getLastAttackedTime(),
-            stats.integer(GunStat.SHAKEN_TICKS));
-    SEEN.put(holder, new Seen(at, now, shaken || before == null ? now : before.shakenAt()));
+        before == null
+            || hurt
+            || Steadiness.shaken(
+                holder.isOnGround(),
+                (int) Math.min(now - hurtAt, Integer.MAX_VALUE),
+                stats.integer(GunStat.SHAKEN_TICKS));
+    SEEN.put(
+        holder,
+        new Seen(
+            at,
+            now,
+            holder.hurtTime,
+            hurtAt,
+            walking,
+            walking || shaken ? now : before.movedAt(),
+            shaken ? now : before.shakenAt()));
   }
 
-  public static double share(final LivingEntity holder, final GunStats stats, final boolean aims) {
-    return share(holder, stats, aims, holder.getWorld().getTime());
+  public static float spread(
+      final LivingEntity holder, final GunStats stats, final double aimShare) {
+    return spread(holder, stats, aimShare, holder.getWorld().getTime());
   }
 
-  static double share(
-      final LivingEntity holder, final GunStats stats, final boolean aims, final long now) {
-    if (aims && holder.isSneaking()) {
-      return 0.0;
-    }
+  static float spread(
+      final LivingEntity holder, final GunStats stats, final double aimShare, final long now) {
     watch(holder, stats, now);
     final Seen seen = SEEN.get(holder);
-    return Steadiness.shakenShare(
-        seen.tick() - seen.shakenAt(), stats.integer(GunStat.SETTLE_TICKS));
-  }
-
-  public static float spread(final LivingEntity holder, final GunStats stats, final boolean aims) {
-    return Steadiness.spread(
-        stats.get(GunStat.STEADY_SPREAD),
-        stats.get(GunStat.MOVING_SPREAD),
-        share(holder, stats, aims));
+    final int settle = stats.integer(GunStat.SETTLE_TICKS);
+    final double moving = stats.get(GunStat.MOVING_SPREAD);
+    final double hip =
+        Steadiness.hip(
+            stats.get(GunStat.HIP_SPREAD),
+            moving,
+            Steadiness.shakenShare(seen.tick() - seen.movedAt(), settle));
+    final double aimed =
+        Steadiness.aimed(
+            stats.get(GunStat.AIMED_SPREAD),
+            stats.get(GunStat.HIP_SPREAD),
+            moving,
+            seen.walking(),
+            Steadiness.shakenShare(seen.tick() - seen.shakenAt(), settle));
+    return Steadiness.spread(hip, aimed, aimShare);
   }
 }

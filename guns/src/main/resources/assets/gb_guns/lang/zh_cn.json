@@ -13,5 +13,12 @@
   "commands.gb_guns.value": "%s %s：%s",
   "commands.gb_guns.set": "已将 %s %s 设为 %s",
   "commands.gb_guns.reset": "已将 %s %s 重置为 %s",
-  "commands.gb_guns.reset_gun": "已重置 %s 的所有设置"
+  "commands.gb_guns.reset_gun": "已重置 %s 的所有设置",
+  "key.categories.gb_guns": "枪械",
+  "key.gb_guns.interact": "交互",
+  "config.gb_guns.title": "枪械",
+  "config.gb_guns.controls.title": "枪械操作",
+  "config.gb_guns.controls.description": "你如何用枪瞄准。",
+  "config.gb_guns.controls.aimToggle": "切换瞄准",
+  "config.gb_guns.controls.aimToggle.description": "按一次使用开始瞄准，再按一次停止。关闭时，按住使用才会瞄准。"
 }

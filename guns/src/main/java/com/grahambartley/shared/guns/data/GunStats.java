@@ -5,6 +5,8 @@ import com.mojang.serialization.DataResult;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 
 public final class GunStats {
 
@@ -19,7 +21,35 @@ public final class GunStats {
   public static final GunStats DEFAULTS = new GunStats(Map.of());
 
   public static final Codec<GunStats> CODEC =
-      Codec.unboundedMap(STAT_CODEC, Codec.DOUBLE).xmap(GunStats::new, GunStats::explicit);
+      statMap(Codec.DOUBLE).xmap(GunStats::new, GunStats::explicit);
+
+  public static <V> Codec<Map<GunStat, V>> statMap(final Codec<V> values) {
+    return Codec.unboundedMap(Codec.STRING, values).comapFlatMap(GunStats::byStat, GunStats::byKey);
+  }
+
+  static <V> DataResult<Map<GunStat, V>> byStat(final Map<String, V> named) {
+    final EnumMap<GunStat, V> stats = new EnumMap<>(GunStat.class);
+    final Map<String, V> renamed = new TreeMap<>();
+    for (final Map.Entry<String, V> entry : named.entrySet()) {
+      final Optional<GunStat> stat = GunStat.byKey(entry.getKey());
+      if (stat.isPresent()) {
+        stats.put(stat.get(), entry.getValue());
+      } else if (!GunStat.renamedTo(entry.getKey()).isEmpty()) {
+        renamed.put(entry.getKey(), entry.getValue());
+      } else {
+        return DataResult.error(() -> "Unknown gun stat " + entry.getKey());
+      }
+    }
+    renamed.forEach(
+        (key, value) -> GunStat.renamedTo(key).forEach(stat -> stats.putIfAbsent(stat, value)));
+    return DataResult.success(stats);
+  }
+
+  private static <V> Map<String, V> byKey(final Map<GunStat, V> stats) {
+    final Map<String, V> named = new TreeMap<>();
+    stats.forEach((stat, value) -> named.put(stat.key(), value));
+    return named;
+  }
 
   private final EnumMap<GunStat, Double> values = new EnumMap<>(GunStat.class);
 

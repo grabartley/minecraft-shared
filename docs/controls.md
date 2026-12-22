@@ -23,7 +23,7 @@ Read the binding as before: `wasPressed()` and `isPressed()` in the world, and `
 
 Mods use only `Controls`, `Conditions`, `Condition` and `Situation`. `Controls.situation()` gives the current situation, for a mod that wants to check a condition itself. The classes in the `impl` packages are internal and can change in any release.
 
-The `guns` reload key registers through this module with `ReloadKey.register`, as [Guns](guns.md#adding-guns-to-a-mod) shows.
+The `guns` reload key registers through this module with `ReloadKey.register`, as [Guns](guns.md#adding-guns-to-a-mod) shows. The `guns` interact key, O by default, registers itself the same way, with `inWorld()` and `holdingItem(GunItem.class)`, so it takes O only while a gun is held.
 
 ## Conditions
 

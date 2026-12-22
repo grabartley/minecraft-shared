@@ -38,10 +38,11 @@ public final class GunTargetsGameTest implements FabricGameTest {
   static final float MUSKETOON_VOLLEY = 10 * 2.0F;
 
   private static GunOverrides straight() {
-    GunOverrides straight =
-        GunKit.override(GunOverrides.NONE, GunFixtures.SERVICE_PISTOL, GunStat.STEADY_SPREAD, 0.0);
-    straight = GunKit.override(straight, GunFixtures.SERVICE_PISTOL, GunStat.MOVING_SPREAD, 0.0);
-    return GunKit.override(straight, GunFixtures.SERVICE_PISTOL, GunStat.HEAD_DAMAGE, HEAD_DAMAGE);
+    return GunKit.override(
+        GunKit.straight(GunFixtures.SERVICE_PISTOL),
+        GunFixtures.SERVICE_PISTOL,
+        GunStat.HEAD_DAMAGE,
+        HEAD_DAMAGE);
   }
 
   private static GunOverrides straightPellets(final double movingSpread) {
@@ -49,7 +50,8 @@ public final class GunTargetsGameTest implements FabricGameTest {
         GunKit.override(GunOverrides.NONE, GunFixtures.MUSKETOON, GunStat.CONE, 0.0);
     straight = GunKit.override(straight, GunFixtures.MUSKETOON, GunStat.KNOCKBACK, 0.0);
     straight = GunKit.override(straight, GunFixtures.MUSKETOON, GunStat.PUSH_BACK, 0.0);
-    straight = GunKit.override(straight, GunFixtures.MUSKETOON, GunStat.STEADY_SPREAD, 0.0);
+    straight = GunKit.override(straight, GunFixtures.MUSKETOON, GunStat.AIMED_SPREAD, 0.0);
+    straight = GunKit.override(straight, GunFixtures.MUSKETOON, GunStat.HIP_SPREAD, 0.0);
     straight =
         GunKit.override(straight, GunFixtures.MUSKETOON, GunStat.MOVING_SPREAD, movingSpread);
     return GunKit.override(straight, GunFixtures.MUSKETOON, GunStat.HEAD_DAMAGE, HEAD_DAMAGE);

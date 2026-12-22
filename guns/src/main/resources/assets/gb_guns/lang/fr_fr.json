@@ -13,5 +13,12 @@
   "commands.gb_guns.value": "%s %s : %s",
   "commands.gb_guns.set": "%s %s réglé sur %s",
   "commands.gb_guns.reset": "%s %s remis à %s",
-  "commands.gb_guns.reset_gun": "Tous les réglages de %s ont été remis à zéro"
+  "commands.gb_guns.reset_gun": "Tous les réglages de %s ont été remis à zéro",
+  "key.categories.gb_guns": "Armes",
+  "key.gb_guns.interact": "Interagir",
+  "config.gb_guns.title": "Armes",
+  "config.gb_guns.controls.title": "Commandes des armes",
+  "config.gb_guns.controls.description": "Comment vous visez avec les armes.",
+  "config.gb_guns.controls.aimToggle": "Basculer la visée",
+  "config.gb_guns.controls.aimToggle.description": "Un appui sur utiliser commence la visée et le suivant l'arrête. Désactivé, vous visez tant que vous maintenez utiliser."
 }

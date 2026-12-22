@@ -4,7 +4,6 @@
   "feed": "magazine",
   "ammo": "#gb_test_server:pistol_rounds",
   "magazines": "gb_test_server:service_magazine",
-  "aims": true,
   "water": "jam",
   "failure": "jam",
   "reload_steps": [
@@ -19,7 +18,8 @@
     "spent_range": 48,
     "speed": 8,
     "gravity": 0.01,
-    "steady_spread": 1,
+    "aimed_spread": 1,
+    "hip_spread": 3,
     "moving_spread": 5,
     "settle_ticks": 10,
     "shaken_ticks": 20,

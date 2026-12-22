@@ -1,0 +1,64 @@
+package com.grahambartley.shared.guns.item;
+
+import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.reload.Reloader;
+import com.grahambartley.shared.guns.rule.AimProgress;
+import com.grahambartley.shared.guns.rule.GunControls;
+import com.grahambartley.shared.guns.rule.ReloadPlan;
+import com.grahambartley.shared.guns.state.GunComponents;
+import com.grahambartley.shared.guns.state.GunState;
+import java.util.Optional;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Hand;
+
+public final class HeldGuns {
+
+  private HeldGuns() {}
+
+  public static boolean inMainHand(final LivingEntity holder) {
+    return holder.getMainHandStack().getItem() instanceof GunItem;
+  }
+
+  public static Optional<ResolvedGun> main(final LivingEntity holder) {
+    return ResolvedGun.of(holder, Hand.MAIN_HAND, holder.getMainHandStack());
+  }
+
+  public static boolean dual(final LivingEntity holder) {
+    final Optional<ResolvedGun> main = main(holder);
+    final Optional<ResolvedGun> off =
+        ResolvedGun.of(holder, Hand.OFF_HAND, holder.getOffHandStack());
+    return main.isPresent()
+        && off.isPresent()
+        && GunControls.dual(true, main.get().spec().twoHanded(), off.get().spec().twoHanded());
+  }
+
+  public static GunControls.MainUse mainUse(final LivingEntity holder) {
+    final Optional<ResolvedGun> main = main(holder);
+    if (main.isEmpty()) {
+      return GunControls.MainUse.HANDLE;
+    }
+    final ItemStack stack = holder.getMainHandStack();
+    final GunState state = GunComponents.state(stack);
+    return GunControls.mainUse(
+        dual(holder),
+        main.get().blocked(),
+        state.jammed(),
+        ReloadPlan.fireable(main.get().spec(), state),
+        Reloader.canStart(holder, Hand.MAIN_HAND, stack));
+  }
+
+  public static boolean aimable(final LivingEntity holder) {
+    final Optional<ResolvedGun> main = main(holder);
+    return GunControls.aimable(
+        main.isPresent(),
+        dual(holder),
+        main.map(ResolvedGun::blocked).orElse(false),
+        holder.isUsingItem());
+  }
+
+  public static int aimTicks(final ResolvedGun gun) {
+    return AimProgress.ticks(gun.stats().integer(GunStat.AIM_TICKS), gun.stats().get(GunStat.ZOOM));
+  }
+}

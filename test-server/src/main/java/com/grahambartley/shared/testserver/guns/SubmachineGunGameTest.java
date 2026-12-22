@@ -1,8 +1,6 @@
 package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
-import com.grahambartley.shared.guns.data.GunOverrides;
-import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
@@ -45,13 +43,12 @@ public final class SubmachineGunGameTest implements FabricGameTest {
         player,
         () -> {
           if (context.getTick() == START) {
-            GunKit.press(player, Hand.MAIN_HAND);
+            GunKit.pull(player);
           }
         });
     context.runAtTick(
         START + 21,
         () -> {
-          context.assertTrue(player.isUsingItem(), "the trigger is still held");
           context.assertTrue(shots.size() >= 10, "a held trigger keeps firing: " + shots);
           for (int shot = 1; shot < shots.size(); shot++) {
             context.assertEquals(
@@ -76,19 +73,12 @@ public final class SubmachineGunGameTest implements FabricGameTest {
           player.setStackInHand(Hand.MAIN_HAND, loaded());
           player.setStackInHand(Hand.OFF_HAND, new ItemStack(Items.TORCH));
           player.setPitch(90.0F);
-          GunKit.press(player, Hand.MAIN_HAND);
+          GunKit.pull(player);
           context.assertEquals(
               player.getMainHandStack().getDamage(), 0, "the shots fired with the other hand full");
           context.assertEquals(GunKit.bullets(context), 0, "the rounds in the air");
           TestPlayers.finish(context, player);
         });
-  }
-
-  private static GunOverrides straight() {
-    GunOverrides straight =
-        GunKit.override(GunOverrides.NONE, GunFixtures.SUBMACHINE_GUN, GunStat.STEADY_SPREAD, 0);
-    straight = GunKit.override(straight, GunFixtures.SUBMACHINE_GUN, GunStat.MOVING_SPREAD, 0);
-    return straight;
   }
 
   @GameTest(
@@ -119,7 +109,7 @@ public final class SubmachineGunGameTest implements FabricGameTest {
       batchId = "SubmachineGunGameTest.damageHoldsTo16BlocksThenFallsAwayToNothingAt32",
       tickLimit = START + 35)
   public void damageHoldsTo16BlocksThenFallsAwayToNothingAt32(final TestContext context) {
-    GunKit.isolate(straight());
+    GunKit.isolate(GunKit.straight(GunFixtures.SUBMACHINE_GUN));
     final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 1));
     final int[] ranges = {8, 24, 33};
     final float[] dealt = GunKit.dealtAtRanges(context, shooter, START, ranges, () -> loaded());
@@ -137,11 +127,11 @@ public final class SubmachineGunGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
-      batchId = "SubmachineGunGameTest.spreadIsThreeDegreesAtRestAndEightOnTheMove",
+      batchId = "SubmachineGunGameTest.spreadIsFiveFromTheHipThreeAimedAndEightOnTheMove",
       tickLimit = START + GunKit.SPREAD_TICKS)
-  public void spreadIsThreeDegreesAtRestAndEightOnTheMove(final TestContext context) {
+  public void spreadIsFiveFromTheHipThreeAimedAndEightOnTheMove(final TestContext context) {
     GunKit.isolate();
-    GunKit.checkSpread(context, START, loaded(), 3.0F, 8.0F, 3.0F);
+    GunKit.checkSpread(context, START, loaded(), 5.0F, 8.0F, 3.0F, 5.0F);
   }
 
   @GameTest(

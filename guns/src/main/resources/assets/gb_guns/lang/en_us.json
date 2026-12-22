@@ -13,5 +13,12 @@
   "commands.gb_guns.value": "%s %s: %s",
   "commands.gb_guns.set": "Set %s %s to %s",
   "commands.gb_guns.reset": "Reset %s %s to %s",
-  "commands.gb_guns.reset_gun": "Reset every setting of %s"
+  "commands.gb_guns.reset_gun": "Reset every setting of %s",
+  "key.categories.gb_guns": "Guns",
+  "key.gb_guns.interact": "Interact",
+  "config.gb_guns.title": "Guns",
+  "config.gb_guns.controls.title": "Gun Controls",
+  "config.gb_guns.controls.description": "How you aim guns.",
+  "config.gb_guns.controls.aimToggle": "Toggle Aim",
+  "config.gb_guns.controls.aimToggle.description": "One press of use starts aiming and the next press stops. When off, you aim while you hold use."
 }
