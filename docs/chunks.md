@@ -20,10 +20,11 @@ It must run on the server thread, and the action must not change the chunk's tic
 
 `SurfaceRing` and `SurfaceSpots` find somewhere for a mob to appear at a distance from a player.
 
-- `new SurfaceRing(nearest, farthest).column(centre, random)` picks a random column between the two distances, measured across the ground. The column is rounded to a whole block, so one picked at the very edge can land just outside the ring. `holds(centre, column)` tells whether a column is inside it.
-- `SurfaceSpots.standing(world, column)` gives the block a mob would stand in at the top of that column. It is empty when the chunk is not loaded, when the floor is not a full solid block, when the floor or the spot holds water or lava, or when the sky is not visible from there. Leaves are not ground, so a mob never lands on top of a tree, and the shade under one is not open sky. It never loads a chunk.
+- `new SurfaceRing(nearest, farthest).column(centre, random)` picks a random column between the two distances, measured across the ground. The distance is drawn evenly, so columns sit a little closer together near the inside of the ring. A ring must be at least 1 block wide. `holds(centre, column)` tells whether a column is inside it.
+- `SurfaceSpots.surface(world, column)` gives the first free block above the ground. Leaves are not ground, so it is never the top of a tree. It is empty when the chunk is not ready, and it never loads a chunk or waits for one.
+- `SurfaceSpots.standing(world, column)` gives the same block, but only when a mob could stand there in the open. It is empty when the floor is not a full solid block, when the floor or the spot holds water or lava, or when the sky is not visible from there. The shade under a tree is not open sky. The Nether and the End have no sky light, so it is always empty there.
 
-A mod adds its own rules on top, such as how many times to try, whether the mob fits, and how far to stay from a player's home.
+A mod adds its own rules on top, such as how many times to try, whether the mob fits, and how far to stay from a player's home. Neither call looks for powder snow, fire or a berry bush at the spot, because which of those hurt depends on the mob. Ask `EntityType.isInvalidSpawn` about the block there.
 
 `SurfaceSpotsGameTest` in the test server proves the ground rules.
 

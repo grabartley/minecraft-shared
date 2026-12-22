@@ -6,14 +6,27 @@ import net.minecraft.util.math.random.Random;
 
 public record SurfaceRing(double nearest, double farthest) {
 
+  private static final double LEAST_WIDTH = 1.0;
+
   public SurfaceRing {
-    if (!(nearest >= 0.0 && farthest >= nearest && Double.isFinite(farthest))) {
+    if (!(nearest >= 0.0 && farthest - nearest >= LEAST_WIDTH && Double.isFinite(farthest))) {
       throw new IllegalArgumentException(
-          "A ring needs 0 <= nearest <= farthest, not " + nearest + " and " + farthest);
+          "A ring starts at 0 or more and is at least 1 block wide, not "
+              + nearest
+              + " to "
+              + farthest);
     }
   }
 
   public BlockPos column(final BlockPos centre, final Random random) {
+    BlockPos column = draw(centre, random);
+    while (!holds(centre, column)) {
+      column = draw(centre, random);
+    }
+    return column;
+  }
+
+  private BlockPos draw(final BlockPos centre, final Random random) {
     final double angle = random.nextDouble() * MathHelper.TAU;
     final double reach = MathHelper.lerp(random.nextDouble(), nearest, farthest);
     return centre.add(

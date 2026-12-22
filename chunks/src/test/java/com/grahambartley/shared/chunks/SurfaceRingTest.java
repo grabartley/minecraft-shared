@@ -13,12 +13,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 class SurfaceRingTest {
 
   private static final BlockPos CENTRE = new BlockPos(-300, 70, 1200);
-  private static final double ROUNDING = 0.75;
 
   @ParameterizedTest
-  @CsvSource({"16, 24", "64, 96", "0, 10", "30, 30"})
-  void aColumnIsInTheRingToTheNearestBlockAndAtTheCentresHeight(
-      final double nearest, final double farthest) {
+  @CsvSource({"16, 24", "64, 96", "0, 1", "30, 31", "30.5, 31.5"})
+  void aColumnIsAlwaysInTheRingAndAtTheCentresHeight(final double nearest, final double farthest) {
     final SurfaceRing ring = new SurfaceRing(nearest, farthest);
     final Random random = Random.create(303L);
     for (int draw = 0; draw < 500; draw++) {
@@ -26,7 +24,7 @@ class SurfaceRingTest {
       final double east = column.getX() - CENTRE.getX();
       final double south = column.getZ() - CENTRE.getZ();
       final double away = Math.sqrt(east * east + south * south);
-      assertTrue(away >= nearest - ROUNDING && away <= farthest + ROUNDING, column.toString());
+      assertTrue(away >= nearest && away <= farthest, column.toString());
       assertEquals(CENTRE.getY(), column.getY());
     }
   }
@@ -61,7 +59,7 @@ class SurfaceRingTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"-1, 5", "6, 5", "NaN, 5", "0, NaN", "0, Infinity"})
+  @CsvSource({"-1, 5", "6, 5", "5, 5", "5, 5.9", "NaN, 5", "0, NaN", "0, Infinity"})
   void aRingThatCannotExistIsRefused(final double nearest, final double farthest) {
     assertThrows(IllegalArgumentException.class, () -> new SurfaceRing(nearest, farthest));
   }

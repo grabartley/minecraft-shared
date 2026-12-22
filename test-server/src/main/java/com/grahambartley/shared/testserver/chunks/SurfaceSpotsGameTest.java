@@ -21,6 +21,11 @@ public final class SurfaceSpotsGameTest implements FabricGameTest {
     return SurfaceSpots.standing(context.getWorld(), context.getAbsolutePos(FLOOR));
   }
 
+  private static void growLeaves(final TestContext context) {
+    context.setBlockState(
+        FLOOR.up(3), Blocks.OAK_LEAVES.getDefaultState().with(LeavesBlock.PERSISTENT, true));
+  }
+
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = "surface-solid", skyAccess = true)
   public void aSolidFloorUnderTheSkyCanBeStoodOn(final TestContext context) {
     context.setBlockState(FLOOR, Blocks.STONE);
@@ -31,14 +36,23 @@ public final class SurfaceSpotsGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = "surface-leaves", skyAccess = true)
-  public void aTreeTopIsNotTheGround(final TestContext context) {
+  public void theSurfaceUnderATreeIsTheGround(final TestContext context) {
     context.setBlockState(FLOOR, Blocks.STONE);
-    context.setBlockState(
-        FLOOR.up(3), Blocks.OAK_LEAVES.getDefaultState().with(LeavesBlock.PERSISTENT, true));
+    growLeaves(context);
     context.assertTrue(
-        found(context).filter(context.getAbsolutePos(FLOOR.up(4))::equals).isEmpty(),
-        "Nobody should be stood on top of a tree");
+        SurfaceSpots.surface(context.getWorld(), context.getAbsolutePos(FLOOR))
+            .equals(Optional.of(context.getAbsolutePos(FLOOR.up()))),
+        "The surface should be the ground and not the tree top");
     context.complete();
+  }
+
+  @GameTest(templateName = EMPTY_STRUCTURE, batchId = "surface-shade", skyAccess = true)
+  public void shadeIsNotOpenGround(final TestContext context) {
+    context.setBlockState(FLOOR, Blocks.STONE);
+    context.assertTrue(found(context).isPresent(), "The floor starts out in the open");
+    growLeaves(context);
+    context.addInstantFinalTask(
+        () -> context.assertTrue(found(context).isEmpty(), "Shade should not be stood in"));
   }
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = "surface-unsafe", skyAccess = true)
