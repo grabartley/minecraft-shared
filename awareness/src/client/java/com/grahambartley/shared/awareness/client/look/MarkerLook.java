@@ -8,6 +8,7 @@ public final class MarkerLook {
   public static final int HEIGHT = 12;
   public static final int FILL_TOP = 1;
   public static final int FILL_ROWS = 9;
+  public static final float SIZE = 1.5F;
   public static final float POP_FROM = 1.5F;
   public static final float POP_TICKS = 4.0F;
   public static final double HEAD_GAP = 0.6;
@@ -20,6 +21,10 @@ public final class MarkerLook {
       return 0;
     }
     return Math.min(FILL_ROWS, (int) Math.ceil(FILL_ROWS * value / AwarenessLevel.MAX));
+  }
+
+  public static float drawScale(final double guiScale) {
+    return (float) (Math.max(1L, Math.round(guiScale * SIZE)) / guiScale);
   }
 
   public static float popScale(final float ticksSinceAlert) {

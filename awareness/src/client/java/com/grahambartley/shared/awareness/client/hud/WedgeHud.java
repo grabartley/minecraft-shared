@@ -1,5 +1,6 @@
 package com.grahambartley.shared.awareness.client.hud;
 
+import com.grahambartley.shared.awareness.client.look.AwarenessColours;
 import com.grahambartley.shared.awareness.client.look.Chevron;
 import com.grahambartley.shared.awareness.client.look.Fade;
 import com.grahambartley.shared.awareness.client.look.Triangle;
@@ -64,7 +65,7 @@ final class WedgeHud {
     final VertexConsumer buffer = context.getVertexConsumers().getBuffer(RenderLayer.getGui());
     final int fill =
         WedgeLook.argb(WedgeLook.fillColour(state), WedgeLook.fillAlpha(state) * alpha);
-    final int outline = WedgeLook.argb(WedgeLook.WHITE, alpha);
+    final int outline = WedgeLook.argb(AwarenessColours.WHITE, alpha);
     for (final WedgePixels.Run run : WedgePixels.runs(wedge, WedgeLook.outlined(state))) {
       final int colour = run.cell() == WedgePixels.Cell.OUTLINE ? outline : fill;
       buffer.vertex(matrix, run.fromX(), run.y(), 0.0F).color(colour);
