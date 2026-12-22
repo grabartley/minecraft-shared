@@ -1,0 +1,53 @@
+package com.grahambartley.shared.guns.client;
+
+import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.data.GunStats;
+import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.item.HeldGuns;
+import com.grahambartley.shared.guns.rule.Breath;
+import com.grahambartley.shared.guns.rule.Sway;
+import java.util.Optional;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
+
+public final class ScopeSway {
+
+  private static final Breath BREATH = new Breath();
+  private static long swayed;
+
+  private ScopeSway() {}
+
+  static synchronized void tick(final MinecraftClient client) {
+    final ClientPlayerEntity player = client.player;
+    if (player == null) {
+      reset();
+      return;
+    }
+    final boolean playing = !client.isPaused() && client.currentScreen == null;
+    final Optional<ResolvedGun> gun =
+        playing && GunInput.controls(client) ? HeldGuns.main(player) : Optional.empty();
+    final double share = ClientAim.share();
+    if (gun.isEmpty() || share <= 0.0 || !Sway.scoped(gun.get().stats().get(GunStat.ZOOM))) {
+      BREATH.rest();
+      return;
+    }
+    final GunStats stats = gun.get().stats();
+    final boolean held =
+        BREATH.tick(
+            client.options.sprintKey.isPressed(),
+            stats.integer(GunStat.BREATH_TICKS),
+            stats.integer(GunStat.BREATH_RECOVERY_TICKS));
+    if (held) {
+      return;
+    }
+    swayed++;
+    final Sway.Offset step = Sway.step(swayed, stats.get(GunStat.SWAY) * share);
+    player.setYaw(player.getYaw() + (float) step.yaw());
+    player.setPitch(player.getPitch() + (float) step.pitch());
+  }
+
+  static synchronized void reset() {
+    BREATH.reset();
+    swayed = 0;
+  }
+}

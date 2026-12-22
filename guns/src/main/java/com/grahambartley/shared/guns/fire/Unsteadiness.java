@@ -2,6 +2,7 @@ package com.grahambartley.shared.guns.fire;
 
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
+import com.grahambartley.shared.guns.rule.Bloom;
 import com.grahambartley.shared.guns.rule.Steadiness;
 import java.util.Collections;
 import java.util.Map;
@@ -70,10 +71,13 @@ public final class Unsteadiness {
     final int settle = stats.integer(GunStat.SETTLE_TICKS);
     final double moving = stats.get(GunStat.MOVING_SPREAD);
     final double hip =
-        Steadiness.hip(
-            stats.get(GunStat.HIP_SPREAD),
-            moving,
-            Steadiness.shakenShare(seen.tick() - seen.movedAt(), settle));
+        Bloom.hip(
+            Steadiness.hip(
+                stats.get(GunStat.HIP_SPREAD),
+                moving,
+                Steadiness.shakenShare(seen.tick() - seen.movedAt(), settle)),
+            Blooms.current(holder, stats, now),
+            moving);
     final double aimed =
         Steadiness.aimed(
             stats.get(GunStat.AIMED_SPREAD),

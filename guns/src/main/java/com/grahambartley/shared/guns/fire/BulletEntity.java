@@ -6,8 +6,10 @@ import com.grahambartley.shared.guns.rule.ArmourRule;
 import com.grahambartley.shared.guns.rule.Falloff;
 import com.grahambartley.shared.guns.rule.HitZone;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.FlyingItemEntity;
@@ -26,8 +28,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.particle.BlockStateParticleEffect;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -36,7 +36,9 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
 public class BulletEntity extends PersistentProjectileEntity implements FlyingItemEntity {
@@ -51,12 +53,18 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
 
   private static final TrackedData<ItemStack> SHOWN =
       DataTracker.registerData(BulletEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
+  private static final TrackedData<Integer> PENETRATION =
+      DataTracker.registerData(BulletEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
   private Vec3d origin = Vec3d.ZERO;
   private Flight flight = Flight.NONE;
   private double blow = -1.0;
   private int pellets = 1;
   private boolean knocked;
+  private final Set<BlockPos> passed = new HashSet<>();
+  private final List<Penetrating.Pass> passes = new ArrayList<>();
+  private final List<Penetrating.Pass> unchipped = new ArrayList<>();
+  private double stoppedAt = Double.POSITIVE_INFINITY;
 
   public BulletEntity(final EntityType<? extends BulletEntity> type, final World world) {
     super(type, world);
@@ -73,12 +81,14 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     origin = getPos();
     pickupType = PickupPermission.DISALLOWED;
     dataTracker.set(SHOWN, round.copyWithCount(1));
+    dataTracker.set(PENETRATION, flight.penetration());
   }
 
   @Override
   protected void initDataTracker(final DataTracker.Builder builder) {
     super.initDataTracker(builder);
     builder.add(SHOWN, ItemStack.EMPTY);
+    builder.add(PENETRATION, 0);
   }
 
   @Override
@@ -131,6 +141,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   @Override
   public void tick() {
     super.tick();
+    chipPassed();
     if (!getWorld().isClient() && flight.spent(getPos().distanceTo(origin))) {
       discard();
     }
@@ -153,11 +164,13 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     final Entity target = hit.getEntity();
     final Vec3d at = volley() ? hit.getPos() : impact(target);
     final double travelled = at.distanceTo(origin);
+    stoppedAt = Math.min(stoppedAt, travelled);
     if (blow < 0.0 && flight.spent(travelled)) {
       discard();
       return;
     }
-    double damage = volley() ? blow : flight.blow(travelled);
+    double damage =
+        volley() ? blow : flight.throughBlocks(flight.blow(travelled), passedBefore(travelled));
     if (target instanceof LivingEntity living) {
       if (!volley()) {
         damage =
@@ -226,6 +239,35 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     return shared;
   }
 
+  public BlockHitResult castThrough(final RaycastContext context) {
+    final Penetrating.Cast cast =
+        Penetrating.cast(getWorld(), context, dataTracker.get(PENETRATION), passed);
+    for (final Penetrating.Pass pass : cast.passes()) {
+      passed.add(pass.pos());
+      passes.add(pass);
+      unchipped.add(pass);
+    }
+    return cast.hit();
+  }
+
+  private void chipPassed() {
+    if (getWorld() instanceof ServerWorld world) {
+      for (final Penetrating.Pass pass : Penetrating.before(unchipped, origin, stoppedAt)) {
+        BlockChips.chip(world, pass.pos(), pass.at(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
+      }
+    }
+    unchipped.clear();
+    stoppedAt = Double.POSITIVE_INFINITY;
+  }
+
+  public boolean passedThrough(final BlockPos pos) {
+    return passed.contains(pos);
+  }
+
+  int passedBefore(final double travelled) {
+    return Penetrating.before(passes, origin, travelled).size();
+  }
+
   private Vec3d impact(final Entity target) {
     return HitZone.impact(target.getBoundingBox(), getPos(), getPos().add(getVelocity()));
   }
@@ -252,17 +294,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   protected void onBlockHit(final BlockHitResult hit) {
     super.onBlockHit(hit);
     if (getWorld() instanceof ServerWorld world) {
-      final Vec3d at = hit.getPos();
-      world.spawnParticles(
-          new BlockStateParticleEffect(ParticleTypes.BLOCK, world.getBlockState(hit.getBlockPos())),
-          at.x,
-          at.y,
-          at.z,
-          CHIPS,
-          CHIP_SPREAD,
-          CHIP_SPREAD,
-          CHIP_SPREAD,
-          CHIP_SPEED);
+      BlockChips.chip(world, hit.getBlockPos(), hit.getPos(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
       discard();
     }
   }
@@ -291,5 +323,6 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
             ? Flight.CODEC.parse(NbtOps.INSTANCE, nbt.get(FLIGHT_KEY)).result().orElse(Flight.NONE)
             : Flight.NONE;
     dataTracker.set(SHOWN, getItemStack().copyWithCount(1));
+    dataTracker.set(PENETRATION, flight.penetration());
   }
 }

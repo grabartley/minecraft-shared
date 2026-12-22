@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.item;
 
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.control.GunReadiness;
 import com.grahambartley.shared.guns.data.FireAction;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
@@ -133,6 +134,9 @@ public class GunItem extends RangedWeaponItem {
       if (!world.isClient()) {
         GunNoise.play(user, resolved.spec().sounds().click());
       }
+      return TypedActionResult.fail(stack);
+    }
+    if (!GunReadiness.ready(user, hand, resolved.stats())) {
       return TypedActionResult.fail(stack);
     }
     if (world instanceof ServerWorld server) {

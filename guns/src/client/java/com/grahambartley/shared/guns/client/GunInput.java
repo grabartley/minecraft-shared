@@ -4,6 +4,7 @@ import com.grahambartley.shared.guns.client.mixin.ClientPlayerInteractionManager
 import com.grahambartley.shared.guns.client.mixin.ClientWorldAccessor;
 import com.grahambartley.shared.guns.client.mixin.MinecraftClientAccessor;
 import com.grahambartley.shared.guns.control.EmptyHand;
+import com.grahambartley.shared.guns.control.GunReadiness;
 import com.grahambartley.shared.guns.control.Interactions;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.network.InteractPayload;
@@ -23,7 +24,7 @@ public final class GunInput {
 
   static final int USE_COOLDOWN = 4;
 
-  private static boolean pulled;
+  private static final SprintHold HOLD = new SprintHold();
 
   private GunInput() {}
 
@@ -58,13 +59,26 @@ public final class GunInput {
   }
 
   static void tick(final MinecraftClient client) {
-    if (pulled && (!controls(client) || !client.options.attackKey.isPressed())) {
+    final boolean controls = controls(client);
+    if (HOLD.pulled() && (!controls || !client.options.attackKey.isPressed())) {
       trigger(false);
     }
+    HOLD.tick(controls, controls && ready(client));
   }
 
   static void reset() {
-    pulled = false;
+    HOLD.reset();
+  }
+
+  static boolean holdsSprint(final MinecraftClient client) {
+    final boolean controls = controls(client);
+    return HOLD.holds(controls, controls && ready(client));
+  }
+
+  private static boolean ready(final MinecraftClient client) {
+    return HeldGuns.main(client.player)
+        .map(gun -> GunReadiness.ready(client.player, Hand.MAIN_HAND, gun.stats()))
+        .orElse(true);
   }
 
   static void interact(final MinecraftClient client) {
@@ -144,7 +158,11 @@ public final class GunInput {
   }
 
   private static void trigger(final boolean pull) {
-    pulled = pull;
+    if (pull) {
+      HOLD.pull();
+    } else {
+      HOLD.release();
+    }
     if (ClientPlayNetworking.canSend(TriggerPayload.ID)) {
       ClientPlayNetworking.send(new TriggerPayload(pull));
     }

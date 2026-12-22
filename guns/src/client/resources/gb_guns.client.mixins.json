@@ -10,6 +10,7 @@
     "ClientWorldAccessor",
     "DrawContextMixin",
     "GameRendererAccessor",
+    "HeldItemRendererMixin",
     "InGameHudMixin",
     "MinecraftClientAccessor",
     "MinecraftClientMixin"

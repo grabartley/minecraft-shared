@@ -16,6 +16,8 @@
   "commands.gb_guns.reset_gun": "Reset every setting of %s",
   "key.categories.gb_guns": "Guns",
   "key.gb_guns.interact": "Interact",
+  "key.gb_guns.inspect": "Inspect",
+  "key.gb_guns.bash": "Bash",
   "config.gb_guns.title": "Guns",
   "config.gb_guns.controls.title": "Gun Controls",
   "config.gb_guns.controls.description": "How you aim guns.",

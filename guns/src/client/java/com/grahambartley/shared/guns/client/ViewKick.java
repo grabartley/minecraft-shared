@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.client;
 
+import com.grahambartley.shared.guns.rule.RecoilKick;
 import com.grahambartley.shared.guns.rule.RecoilSettle;
 import net.minecraft.entity.player.PlayerEntity;
 
@@ -9,8 +10,8 @@ public final class ViewKick {
 
   private ViewKick() {}
 
-  public static synchronized void kick(final float degrees, final int settleTicks) {
-    SETTLE.kick(degrees, settleTicks);
+  public static synchronized void kick(final RecoilKick kick, final int settleTicks) {
+    SETTLE.kick(kick, settleTicks);
   }
 
   public static synchronized void tick(final PlayerEntity player) {
@@ -18,9 +19,13 @@ public final class ViewKick {
       reset();
       return;
     }
-    final float change = SETTLE.pitchChange();
-    if (change != 0.0F) {
-      player.setPitch(player.getPitch() + change);
+    final float pitch = SETTLE.pitchChange();
+    final float yaw = SETTLE.yawChange();
+    if (pitch != 0.0F) {
+      player.setPitch(player.getPitch() + pitch);
+    }
+    if (yaw != 0.0F) {
+      player.setYaw(player.getYaw() + yaw);
     }
   }
 

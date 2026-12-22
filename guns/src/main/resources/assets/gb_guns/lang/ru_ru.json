@@ -16,6 +16,8 @@
   "commands.gb_guns.reset_gun": "Все настройки %s сброшены",
   "key.categories.gb_guns": "Оружие",
   "key.gb_guns.interact": "Взаимодействие",
+  "key.gb_guns.inspect": "Осмотреть",
+  "key.gb_guns.bash": "Удар прикладом",
   "config.gb_guns.title": "Оружие",
   "config.gb_guns.controls.title": "Управление оружием",
   "config.gb_guns.controls.description": "Как вы целитесь из оружия.",

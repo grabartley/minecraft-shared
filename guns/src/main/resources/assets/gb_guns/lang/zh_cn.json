@@ -16,6 +16,8 @@
   "commands.gb_guns.reset_gun": "已重置 %s 的所有设置",
   "key.categories.gb_guns": "枪械",
   "key.gb_guns.interact": "交互",
+  "key.gb_guns.inspect": "检视",
+  "key.gb_guns.bash": "枪托猛击",
   "config.gb_guns.title": "枪械",
   "config.gb_guns.controls.title": "枪械操作",
   "config.gb_guns.controls.description": "你如何用枪瞄准。",

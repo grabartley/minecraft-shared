@@ -70,6 +70,8 @@ public final class GunEvents {
   public static final String JAM = "jam";
   public static final String CLEAR = "clear";
   public static final String CLEAN = "clean";
+  public static final String INSPECT = "inspect";
+  public static final String BASH = "bash";
 
   public static final Event<Fired> FIRED =
       EventFactory.createArrayBacked(

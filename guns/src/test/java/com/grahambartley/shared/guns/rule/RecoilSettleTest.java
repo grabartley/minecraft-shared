@@ -22,7 +22,7 @@ class RecoilSettleTest {
   @DisplayName("a kick lifts the view at once, then settles all the way back in even steps")
   void kicksThenSettles(final float degrees, final int settleTicks) {
     final RecoilSettle settle = new RecoilSettle();
-    settle.kick(degrees, settleTicks);
+    settle.kick(new RecoilKick(degrees, 0.0F), settleTicks);
     assertEquals(-degrees, settle.pitchChange(), EXACT);
     final float step = settleTicks > 0 ? degrees / settleTicks : degrees;
     float back = 0.0F;
@@ -38,10 +38,10 @@ class RecoilSettleTest {
   @DisplayName("a second kick before the view settles adds to what is still owed")
   void kicksAddUp() {
     final RecoilSettle settle = new RecoilSettle();
-    settle.kick(6.0F, 6);
+    settle.kick(new RecoilKick(6.0F, 0.0F), 6);
     settle.pitchChange();
     settle.pitchChange();
-    settle.kick(6.0F, 6);
+    settle.kick(new RecoilKick(6.0F, 0.0F), 6);
     assertEquals(-6.0F, settle.pitchChange(), EXACT);
     float back = 0.0F;
     for (int tick = 0; tick < 6; tick++) {
@@ -52,11 +52,27 @@ class RecoilSettleTest {
   }
 
   @Test
+  @DisplayName("a sideways kick turns the view at once, then settles back the other way")
+  void sideways() {
+    final RecoilSettle settle = new RecoilSettle();
+    settle.kick(new RecoilKick(4.0F, -1.0F), 2);
+    assertEquals(-4.0F, settle.pitchChange(), EXACT);
+    assertEquals(-1.0F, settle.yawChange(), EXACT);
+    assertEquals(0.5F, settle.yawChange(), EXACT);
+    assertEquals(0.5F, settle.yawChange(), EXACT);
+    assertEquals(0.0F, settle.yawChange(), EXACT);
+    assertEquals(2.0F, settle.pitchChange(), EXACT);
+    assertEquals(2.0F, settle.pitchChange(), EXACT);
+    assertEquals(0.0F, settle.pitchChange(), EXACT);
+  }
+
+  @Test
   @DisplayName("a reset forgets every kick")
   void resets() {
     final RecoilSettle settle = new RecoilSettle();
-    settle.kick(6.0F, 6);
+    settle.kick(new RecoilKick(6.0F, 0.0F), 6);
     settle.reset();
     assertEquals(0.0F, settle.pitchChange(), EXACT);
+    assertEquals(0.0F, settle.yawChange(), EXACT);
   }
 }

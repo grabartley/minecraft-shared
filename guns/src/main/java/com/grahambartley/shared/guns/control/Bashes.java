@@ -1,0 +1,74 @@
+package com.grahambartley.shared.guns.control;
+
+import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.fire.Rays;
+import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.fire.Ticks;
+import com.grahambartley.shared.guns.item.HeldGuns;
+import com.grahambartley.shared.guns.rule.BashRule;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Optional;
+import java.util.WeakHashMap;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
+
+public final class Bashes {
+
+  private static final Map<ServerPlayerEntity, Long> LAST =
+      Collections.synchronizedMap(new WeakHashMap<>());
+
+  private Bashes() {}
+
+  public static boolean bash(final ServerPlayerEntity player) {
+    final Optional<ResolvedGun> gun = HeldGuns.main(player);
+    if (gun.isEmpty() || player.isSpectator()) {
+      return false;
+    }
+    final long now = player.getServerWorld().getTime();
+    if (!BashRule.ready(now, LAST.getOrDefault(player, Ticks.NEVER))) {
+      return false;
+    }
+    LAST.put(player, now);
+    player.swingHand(Hand.MAIN_HAND, true);
+    GunEvents.CUE.invoker().cued(player, Hand.MAIN_HAND, GunEvents.BASH);
+    target(player)
+        .ifPresent(
+            target ->
+                target.damage(
+                    player.getDamageSources().playerAttack(player),
+                    BashRule.damage(gun.get().spec().twoHanded())));
+    return true;
+  }
+
+  static Optional<LivingEntity> target(final ServerPlayerEntity player) {
+    final Vec3d eye = player.getEyePos();
+    final Vec3d reach = player.getRotationVector().multiply(player.getEntityInteractionRange());
+    final BlockHitResult block =
+        player
+            .getServerWorld()
+            .raycast(
+                new RaycastContext(
+                    eye,
+                    eye.add(reach),
+                    RaycastContext.ShapeType.COLLIDER,
+                    RaycastContext.FluidHandling.NONE,
+                    player));
+    final EntityHitResult hit = Rays.firstEntity(player, eye, Rays.stop(block, eye.add(reach)));
+    if (hit == null) {
+      return Optional.empty();
+    }
+    final Entity struck = hit.getEntity();
+    return struck instanceof LivingEntity living ? Optional.of(living) : Optional.empty();
+  }
+
+  public static void clear() {
+    LAST.clear();
+  }
+}

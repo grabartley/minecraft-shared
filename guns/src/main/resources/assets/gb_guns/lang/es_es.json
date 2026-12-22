@@ -16,6 +16,8 @@
   "commands.gb_guns.reset_gun": "Se restablecieron todos los ajustes de %s",
   "key.categories.gb_guns": "Armas",
   "key.gb_guns.interact": "Interactuar",
+  "key.gb_guns.inspect": "Inspeccionar",
+  "key.gb_guns.bash": "Culatazo",
   "config.gb_guns.title": "Armas",
   "config.gb_guns.controls.title": "Controles de armas",
   "config.gb_guns.controls.description": "Cómo apuntas con las armas.",
