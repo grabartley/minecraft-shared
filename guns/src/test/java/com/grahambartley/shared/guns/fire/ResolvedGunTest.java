@@ -11,6 +11,7 @@ import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.Hands;
 import com.grahambartley.shared.guns.data.AmmoSpec;
 import com.grahambartley.shared.guns.data.GunData;
+import com.grahambartley.shared.guns.data.GunEffects;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.ModSpec;
 import com.grahambartley.shared.guns.data.StatChange;
@@ -35,6 +36,21 @@ class ResolvedGunTest {
   private static final StatChanges SUPPRESSED = StatChanges.of(GunStat.HEARD_AT, StatChange.set(8));
   private static final StatChanges CROWDED = StatChanges.of(GunStat.CONE, StatChange.set(14));
 
+  private static final GunEffects TRACER =
+      new GunEffects(
+          true,
+          Optional.of(new GunEffects.Tracer(40, 1)),
+          Optional.empty(),
+          Optional.of(new GunEffects.Laser(8, 8, 1)),
+          Optional.empty());
+  private static final GunEffects LASER =
+      new GunEffects(
+          false,
+          Optional.empty(),
+          Optional.empty(),
+          Optional.of(new GunEffects.Laser(64, 16, 2)),
+          Optional.empty());
+
   private static GunSpec crowdable(final Hands hands) {
     final GunSpec base = TestGuns.servicePistol();
     return new GunSpec(
@@ -58,11 +74,15 @@ class ResolvedGunTest {
   private static GunData data() {
     return new GunData(
         Map.of(),
-        Map.of(Identifier.of("test", "subsonic"), new AmmoSpec(TestGuns.BALL, SUBSONIC)),
+        Map.of(Identifier.of("test", "subsonic"), new AmmoSpec(TestGuns.BALL, SUBSONIC, TRACER)),
         Map.of(
             Identifier.of("test", "suppressor"),
             new ModSpec(
-                TestItems.match(TestItems.SUPPRESSOR), "muzzle", SUPPRESSED, Optional.empty())));
+                TestItems.match(TestItems.SUPPRESSOR),
+                "muzzle",
+                SUPPRESSED,
+                Optional.empty(),
+                LASER)));
   }
 
   @Test
@@ -94,13 +114,26 @@ class ResolvedGunTest {
   }
 
   @Test
+  @DisplayName("a gun has its round's effects and its mods' effects, and a mod's come last")
+  void effects() {
+    final GunState loaded = GunState.EMPTY.withChamber(new ItemStack(Items.IRON_NUGGET));
+    assertEquals(GunEffects.NONE, ResolvedGun.effects(data(), GunState.EMPTY));
+    assertEquals(TRACER, ResolvedGun.effects(data(), loaded));
+    assertEquals(
+        TRACER.then(LASER),
+        ResolvedGun.effects(
+            data(), loaded.withMods(Map.of("muzzle", new ItemStack(TestItems.SUPPRESSOR)))));
+  }
+
+  @Test
   @DisplayName("only a two handed gun is blocked by a full other hand")
   void blocked() {
     final Identifier id = Identifier.of("test", "gun");
     final GunSpec oneHanded = crowdable(Hands.ONE);
     final GunSpec twoHanded = crowdable(Hands.TWO);
-    assertTrue(new ResolvedGun(id, twoHanded, twoHanded.stats(), true).blocked());
-    assertFalse(new ResolvedGun(id, twoHanded, twoHanded.stats(), false).blocked());
-    assertFalse(new ResolvedGun(id, oneHanded, oneHanded.stats(), true).blocked());
+    assertTrue(new ResolvedGun(id, twoHanded, twoHanded.stats(), GunEffects.NONE, true).blocked());
+    assertFalse(
+        new ResolvedGun(id, twoHanded, twoHanded.stats(), GunEffects.NONE, false).blocked());
+    assertFalse(new ResolvedGun(id, oneHanded, oneHanded.stats(), GunEffects.NONE, true).blocked());
   }
 }

@@ -31,6 +31,16 @@ class MuzzleTest {
     assertEquals(z, muzzle.z, 1.0E-4);
   }
 
+  @ParameterizedTest(name = "{0} blocks away: {1} of the way to the muzzle")
+  @CsvSource({"0, 0", "1.1, 0.5", "2.2, 1", "30, 1"})
+  @DisplayName("a line starts nearer the eyes when it ends close by, so it never runs backwards")
+  void towards(final double away, final double share) {
+    final Vec3d eye = new Vec3d(1.0, 2.0, 3.0);
+    final Vec3d muzzle = new Vec3d(1.4, 1.6, 4.0);
+    final Vec3d start = Muzzle.towards(eye, muzzle, eye.add(0.0, 0.0, away));
+    assertEquals(0.0, start.distanceTo(eye.lerp(muzzle, share)), 1.0E-9);
+  }
+
   @ParameterizedTest(name = "main arm {0}, {1}: right arm {2}")
   @CsvSource({
     "RIGHT, MAIN_HAND, true",

@@ -61,7 +61,9 @@
     "cleaning_ticks": 60
   },
   "mod_slots": {
-    "muzzle": ["gb_test_server:suppressor"],
-    "magazine": ["gb_test_server:extended_magazine"]
+    "muzzle": ["gb_test_server:suppressor", "gb_test_server:bayonet"],
+    "magazine": ["gb_test_server:extended_magazine"],
+    "sight": ["gb_test_server:outline_scope"],
+    "underbarrel": ["gb_test_server:flashlight", "gb_test_server:laser_sight"]
   }
 }

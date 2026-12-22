@@ -4,10 +4,8 @@ import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
-import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Shooting;
-import com.grahambartley.shared.guns.item.GunMods;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
@@ -39,12 +37,7 @@ public final class GunModsGameTest implements FabricGameTest {
   static final double THROUGH_NATURAL_ARMOUR = 6.0;
 
   private static ItemStack suppressed() {
-    return fitted(GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0), GunFixtures.SUPPRESSOR);
-  }
-
-  private static ItemStack fitted(final ItemStack gun, final Item mod) {
-    GunMods.fit(gun, new ItemStack(mod), GunDefinitions.server()).orElseThrow();
-    return gun;
+    return GunKit.fitted(GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0), GunFixtures.SUPPRESSOR);
   }
 
   private static GunStats stats(final ServerPlayerEntity player, final ItemStack gun) {
@@ -153,7 +146,7 @@ public final class GunModsGameTest implements FabricGameTest {
         () -> {
           player.setStackInHand(
               Hand.MAIN_HAND,
-              fitted(
+              GunKit.fitted(
                   GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0), GunFixtures.EXTENDED_MAGAZINE));
           player.getInventory().insertStack(GunKit.rounds(22));
           context.assertTrue(KeyedReloads.start(player), "the reload key starts a reload");
@@ -183,7 +176,8 @@ public final class GunModsGameTest implements FabricGameTest {
         () -> {
           player.setStackInHand(
               Hand.MAIN_HAND,
-              fitted(GunKit.chambered(GunFixtures.SUBMACHINE_GUN, 0), GunFixtures.DRUM_MAGAZINE));
+              GunKit.fitted(
+                  GunKit.chambered(GunFixtures.SUBMACHINE_GUN, 0), GunFixtures.DRUM_MAGAZINE));
           player.getInventory().insertStack(GunKit.rounds(64));
           player.getInventory().insertStack(GunKit.rounds(6));
           context.assertTrue(KeyedReloads.start(player), "the reload key starts a reload");
@@ -218,7 +212,7 @@ public final class GunModsGameTest implements FabricGameTest {
         () ->
             player.setStackInHand(
                 Hand.MAIN_HAND,
-                fitted(
+                GunKit.fitted(
                     GunKit.chambered(GunFixtures.SUBMACHINE_GUN, 30), GunFixtures.DRUM_MAGAZINE)));
     context.runAtTick(
         START + 2,

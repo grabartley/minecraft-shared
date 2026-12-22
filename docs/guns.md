@@ -2,7 +2,7 @@
 
 The `guns` module (mod id `gb_guns`) runs every gun in our mods. A mod registers its own gun, round and gun mod items under its own namespace, and describes each gun in a data file. The module does the rest: firing, falloff, spread, recoil, reloading, the ammo counter, wear, jams, cleaning and gun mods.
 
-The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol, submachine gun and revolver, with HeistCraft's extended and drum magazines, suppressor and armour piercing rounds, in `test-server/src/main/resources/data/gb_test_server/`.
+The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol, submachine gun and revolver, with HeistCraft's extended and drum magazines, suppressor and armour piercing rounds, and add a rubber round, a tracer round, a flashlight, a laser sight, an outline scope and a bayonet, in `test-server/src/main/resources/data/gb_test_server/`.
 
 Everything a mod may use from its code is in `com.grahambartley.shared.guns.api`. The other packages are the module's own and can change in any release.
 
@@ -28,7 +28,7 @@ The module also defines the tags `c:ammunition`, `c:ammunition/silver` and `c:to
 
 ## Controls
 
-With a gun in the main hand, attack fires it and use aims down the sights. Neither breaks blocks, hits creatures or uses blocks such as doors, so a missed shot never mines the wall. Players open doors, press buttons and talk to villagers with the interact key, O by default, which uses the block or creature as an empty main hand would and leaves the gun where it is. The server checks the use as vanilla does, so the key cannot reach further or get past spawn protection. Like vanilla, the client shows the use at once and the server confirms it, so a refused door never stays open on screen. When the key finds nothing, or what it finds has no use, the module calls the `IDLE_INTERACT` hook. A use the server refuses calls nothing.
+With a gun in the main hand, attack fires it and use aims down the sights. Neither breaks blocks, hits creatures or uses blocks such as doors, so a missed shot never mines the wall. Players open doors, press buttons and talk to villagers with the interact key, O by default, which uses the block or creature as an empty main hand would and leaves the gun where it is. The server checks the use as vanilla does, so the key cannot reach further or get past spawn protection. Like vanilla, the client shows the use at once and the server confirms it, so a refused door never stays open on screen. When the key finds nothing, or what it finds has no use, it switches the [gun light](#effects) in the player's hands on or off. With no gun light fitted, the module calls the `IDLE_INTERACT` hook. A use the server refuses calls nothing.
 
 - Aiming brings the sights up over `aim_ticks`, zooming the view to `zoom` and moving the spread from `hip_spread` to `aimed_spread` as it goes. Lowering takes as long. A player cannot sprint while aiming, and moves at `aimed_speed`. The crosshair shows the current spread and hides while aiming.
 - Each player picks hold or toggle aiming with the `aimToggle` setting, in the config screen or with `/gunsclient`. Hold aims while use is held. Toggle aims on one press and lowers on the next. The setting is kept per player in `config/gb_guns/client.json`.
@@ -40,7 +40,7 @@ With a gun in the main hand, attack fires it and use aims down the sights. Neith
 - Each hip shot adds `bloom` to the spread, up to the moving spread. Aiming holds bloom back by how far the sights are up. Bloom fades by `bloom_recovery` degrees a second.
 - Each shot kicks the view sideways by up to `side_recoil` of the upward kick, either way, and both kicks settle back. Sneaking scales the kick by `sneak_recoil`.
 - Aimed through a scope with a zoom of 4 or more, the view sways in a slow figure of eight by `sway` degrees. Holding the sprint key holds the breath, since an aiming player cannot sprint, and stops the sway for up to `breath_ticks`. After that, after letting go, or after leaving the scope, the breath cannot be held again for `breath_recovery_ticks`.
-- The inspect key, I by default, plays the `inspect` cue. The bash key, Y by default, strikes with the gun in the main hand: 3 damage one-handed or 4 two-handed, with the usual knockback of a hit, once a second. It plays the `bash` cue.
+- The inspect key, I by default, plays the `inspect` cue. The bash key, Y by default, strikes with the gun in the main hand for its `bash_damage`, with the usual knockback of a hit, once a second. It plays the `bash` cue.
 - Mobs that fire guns always count as fully aimed.
 
 The first time a player holds a gun in the main hand in a world, the action bar shows the controls in two parts, 3 seconds apart: fire, aim and reload, then interact, inspect and bash. It names the player's own keys and is shown once per player. `GunKeyNames` holds the id of each key, for a mod's own guide or hints. A gun with `key_reloads` at 0 shows holding use as its reload.
@@ -93,8 +93,8 @@ Data packs hold three kinds of file. Each is read from `data/<namespace>/<folder
 | Folder | What it describes |
 | --- | --- |
 | `guns` | One gun |
-| `gun_ammo` | How a round changes the gun that fires it |
-| `gun_mods` | A mod, the slot it fits and how it changes the gun |
+| `gun_ammo` | How a round changes the gun that fires it, and its effects |
+| `gun_mods` | A mod, the slot it fits, how it changes the gun, and its effects |
 
 An item field takes an item id, or a tag id starting with `#`.
 
@@ -231,6 +231,7 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `pierces_shields` | 0 | 1 lets the shot through a raised shield |
 | `limb_chance` | 1 | Multiplier on the chance to hit a limb, passed to the `HIT` event |
 | `head_damage` | 1 | Multiplier on a shot or pellet that enters the target's body in its top quarter, by height. A shot that only clips the edge just above the head is a body hit |
+| `bash_damage` | 3, or 4 for a two-handed gun | Damage of a bash. A bayonet sets it, such as to 6 |
 | `side_recoil` | 0.25 | Largest share of the upward kick each shot kicks the view sideways, either way |
 | `sneak_recoil` | 0.75 | Multiplier on the kick while sneaking |
 | `bloom` | 0.5 | Degrees each hip shot adds to the spread, up to the moving spread |
@@ -268,7 +269,47 @@ Changes apply in the order round, then mods, then crowded. Each stat takes every
 
 ### Ammo And Mods
 
-A `gun_ammo` file has `items` and `changes`. A `gun_mods` file has `items`, `slot`, `changes` and an optional `worn` item. Each shot costs a damageable mod one point. A worn out mod turns into its `worn` item, or is gone when there is none.
+A `gun_ammo` file has `items`, `changes` and [`effects`](#effects). A `gun_mods` file has `items`, `slot`, `changes`, `effects` and an optional `worn` item. Each shot costs a damageable mod one point. A worn out mod turns into its `worn` item, or is gone when there is none.
+
+### Effects
+
+`effects` gives a round or a gun mod something it does besides changing stats. Every effect is optional, and so is every field in it:
+
+```json
+{
+"items": "my_mod:laser_flashlight",
+"slot": "underbarrel",
+"effects": {
+	"light": {"level": 10},
+	"laser": {"color": "#20FF20"}
+}
+}
+```
+
+| Effect | Field | Default | Meaning |
+| --- | --- | --- | --- |
+| `non_lethal` | none | `false` | `true` makes the gun's shots unable to kill |
+| `tracer` | `ticks` | 40 | Ticks the path of the shot stays in view, 1 to 1200 |
+| | `color` | `#FFB347` | Colour of the path |
+| `light` | `level` | 12 | Light level where the light falls, 1 to 15 |
+| | `range` | 16 | Blocks the light reaches, 1 to 64 |
+| | `cone` | 20 | Degrees either side of the aim in which the `LIGHT` event counts a creature as lit, 1 to 90 |
+| `laser` | `range` | 64 | Blocks the beam reaches, 1 to 128 |
+| | `seen_from` | 16 | Blocks from the beam within which the `BEAM` event counts a creature as seeing it, 0 to 64 |
+| | `color` | `#FF2020` | Colour of the beam |
+| `outline` | `range` | 16 | Blocks within which creatures are outlined, 1 to 128 |
+
+A colour is `#RRGGBB` or the name of a chat colour, such as `aqua`.
+
+A gun has the effects of its chambered round and of every fitted mod. When two of them give the same effect, a mod's replaces the round's, and the mod whose slot name comes last in the alphabet replaces the others. `non_lethal` counts when any of them sets it.
+
+- **Non-lethal** shots do their damage as usual, but a blow that would kill a mob or a player leaves it at 1 health instead and calls `SUBDUED`. This comes before a totem of undying, so no totem is used up. Another such blow at 1 health calls `SUBDUED` again. Any other damage still kills, bashes included.
+- **Tracers** draw the path of each shot or pellet. Every player within 128 blocks of the path sees it, and it fades out over the second half of its time.
+- **A gun light** starts off. The interact key switches it when the player looks at nothing that can be used. With a light in each hand, one press switches both off if either is on, and both on otherwise. It lights the free space in front of whatever the holder looks at, through real light in the world, so every player sees it. The gun remembers whether its light is on, but only lights the world while it is held.
+- **A laser** draws a beam from the gun to the first thing in its way, with a dot where it lands. Every player who has the holder in view sees it. It is hidden while the holder sprints.
+- **An outline optic** outlines creatures through walls while the gun is fully aimed. Only the player who aims sees it. It leaves out armour stands and anything invisible to that player.
+
+A gun light and a laser work in either hand, for players and for mobs.
 
 ## Hooks
 
@@ -276,13 +317,18 @@ A `gun_ammo` file has `items` and `changes`. A `gun_mods` file has `items`, `slo
 
 | Event | Use |
 | --- | --- |
-| `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile |
+| `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile. `tracer` says whether the round was a tracer |
 | `HIT` | Change the damage of a hit, for headshots, silver against vampires or a server wide damage scale |
 | `CUE` | Add an effect of the mod's own, such as a moving part on the gun's model, to a shot, a misfire, a jam, a clear, a cleaning, a reload step, an inspect or a bash |
 | `STATS` | Change a gun's stats for one holder. A listener gets the holder, the gun and its stats, and returns the stats to use. To look the gun up inside a listener, use `GunInfo.of`: `GunInfo.held` runs `STATS` again and never ends |
 | `WORN_SUPPLIES` | Add worn items, such as a bandolier, to the ammo carriers searched first |
 | `MOD_REFUSED` | Hear a gun mod being refused, with the line shown to the player. It runs on the client and the server |
-| `IDLE_INTERACT` | Use the interact key when it finds nothing to use, for example to switch an underbarrel flashlight on or off |
+| `IDLE_INTERACT` | Use the interact key when it finds nothing to use and the player holds no gun light, for example to switch a part of the mod's own gun |
+| `SUBDUED` | Hear a non-lethal shot leaving a mob or a player at 1 health, for example to knock a guard out. It gets the target and the damage source, and `GunShooting.hit(source)` gives the rest of the hit |
+| `BEAM` | Hear where a laser shines, for example to make guards look for its owner. It gets the holder, the hand, the gun, both ends of the beam, the entity it lands on, if any, and the creatures that can see it |
+| `LIGHT` | Hear what a gun light falls on. It gets the holder, the hand, the gun, both ends of the light, the block it lands on, if any, and the creatures it lights |
+
+`BEAM` and `LIGHT` run on the server every 5 ticks while the laser or the light is on. A creature sees a beam when part of it is within `seen_from` blocks, within 60 degrees of where the creature looks, and not behind a block. A creature is lit when it is within the light's `range` and `cone` and not behind a block. Neither list holds the holder, spectators or armour stands.
 
 A `HIT` listener gets the shooter, the target, the bullet, the point on the target's body where it hit, the gun, the round, how many pellets landed, whether the blow knocked the target back, and the limb chance. To act once the damage has been dealt, read the same hit with [`GunShooting.hit`](#using-guns-from-code).
 
@@ -313,6 +359,14 @@ It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and 
 | `round(projectile)` | The round a projectile was fired with, or nothing when no gun fired it |
 
 `fire` is one pull of the trigger for one shot. The caller decides when a mob fires next, using the gun's `fire_interval` and burst stats from `GunInfo`.
+
+`GunLight` works the light on a held gun:
+
+| Method | What it does |
+| --- | --- |
+| `fitted(holder, hand)` | Whether the gun in the hand has a light |
+| `on(holder, hand)` | Whether that light is on |
+| `turn(holder, hand, on)` | Turns the light on or off and says whether that changed anything. Call it on the server, for example to light a guard's way at night |
 
 `GunContents` reads and writes what is in a gun: the chambered round, the other rounds, the charge, wear, and whether it is jammed or soaked. `GunContents.of(gun)` reads it, and `GunContents.loaded(chamber, rounds).putIn(gun)` hands out a loaded gun, for a loot table, a mob's kit or a test. `putIn` takes only guns, and it does not check the gun's capacity.
 

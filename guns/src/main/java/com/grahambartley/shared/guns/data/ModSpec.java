@@ -6,7 +6,11 @@ import java.util.Optional;
 import net.minecraft.util.Identifier;
 
 public record ModSpec(
-    ItemMatch items, String slot, StatChanges changes, Optional<Identifier> worn) {
+    ItemMatch items,
+    String slot,
+    StatChanges changes,
+    Optional<Identifier> worn,
+    GunEffects effects) {
 
   public static final Codec<ModSpec> CODEC =
       RecordCodecBuilder.create(
@@ -18,6 +22,9 @@ public record ModSpec(
                       StatChanges.CODEC
                           .optionalFieldOf("changes", StatChanges.NONE)
                           .forGetter(ModSpec::changes),
-                      Identifier.CODEC.optionalFieldOf("worn").forGetter(ModSpec::worn))
+                      Identifier.CODEC.optionalFieldOf("worn").forGetter(ModSpec::worn),
+                      GunEffects.CODEC
+                          .optionalFieldOf("effects", GunEffects.NONE)
+                          .forGetter(ModSpec::effects))
                   .apply(instance, ModSpec::new));
 }

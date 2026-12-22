@@ -1,0 +1,7 @@
+{
+  "items": "gb_test_server:bayonet",
+  "slot": "muzzle",
+  "changes": {
+    "bash_damage": {"set": 6}
+  }
+}

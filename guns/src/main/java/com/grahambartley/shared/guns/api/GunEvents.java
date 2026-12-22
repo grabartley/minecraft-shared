@@ -6,10 +6,12 @@ import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,7 +23,19 @@ public final class GunEvents {
       ItemStack gun,
       ItemStack round,
       @Nullable Entity projectile,
-      double heardAt) {}
+      double heardAt,
+      boolean tracer) {
+
+    public Shot(
+        final LivingEntity shooter,
+        final Hand hand,
+        final ItemStack gun,
+        final ItemStack round,
+        @Nullable final Entity projectile,
+        final double heardAt) {
+      this(shooter, hand, gun, round, projectile, heardAt, false);
+    }
+  }
 
   public record Hit(
       LivingEntity shooter,
@@ -33,6 +47,24 @@ public final class GunEvents {
       int pellets,
       boolean knocked,
       double limbChance) {}
+
+  public record Beam(
+      LivingEntity holder,
+      Hand hand,
+      ItemStack gun,
+      Vec3d from,
+      Vec3d to,
+      @Nullable Entity target,
+      List<LivingEntity> watchers) {}
+
+  public record Light(
+      LivingEntity holder,
+      Hand hand,
+      ItemStack gun,
+      Vec3d from,
+      Vec3d to,
+      @Nullable BlockPos block,
+      List<LivingEntity> lit) {}
 
   @FunctionalInterface
   public interface Fired {
@@ -67,6 +99,21 @@ public final class GunEvents {
   @FunctionalInterface
   public interface ModRefused {
     void refused(PlayerEntity player, ItemStack gun, ItemStack mod, Text reason);
+  }
+
+  @FunctionalInterface
+  public interface Subdued {
+    void subdued(LivingEntity target, DamageSource source);
+  }
+
+  @FunctionalInterface
+  public interface Beaming {
+    void shone(Beam beam);
+  }
+
+  @FunctionalInterface
+  public interface Lighting {
+    void lit(Light light);
   }
 
   public static final String SHOT = "shot";
@@ -148,6 +195,36 @@ public final class GunEvents {
               (player, gun, mod, reason) -> {
                 for (final ModRefused listener : listeners) {
                   listener.refused(player, gun, mod, reason);
+                }
+              });
+
+  public static final Event<Subdued> SUBDUED =
+      EventFactory.createArrayBacked(
+          Subdued.class,
+          listeners ->
+              (target, source) -> {
+                for (final Subdued listener : listeners) {
+                  listener.subdued(target, source);
+                }
+              });
+
+  public static final Event<Beaming> BEAM =
+      EventFactory.createArrayBacked(
+          Beaming.class,
+          listeners ->
+              beam -> {
+                for (final Beaming listener : listeners) {
+                  listener.shone(beam);
+                }
+              });
+
+  public static final Event<Lighting> LIGHT =
+      EventFactory.createArrayBacked(
+          Lighting.class,
+          listeners ->
+              light -> {
+                for (final Lighting listener : listeners) {
+                  listener.lit(light);
                 }
               });
 

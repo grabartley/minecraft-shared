@@ -6,6 +6,7 @@ import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.AmmoSpec;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
+import com.grahambartley.shared.guns.data.GunEffects;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.ModSpec;
 import com.grahambartley.shared.guns.data.StatChanges;
@@ -19,7 +20,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 
-public record ResolvedGun(Identifier id, GunSpec spec, GunStats stats, boolean crowded) {
+public record ResolvedGun(
+    Identifier id, GunSpec spec, GunStats stats, GunEffects effects, boolean crowded) {
 
   public static Optional<ResolvedGun> of(
       final LivingEntity holder, final Hand hand, final ItemStack gun) {
@@ -44,7 +46,8 @@ public record ResolvedGun(Identifier id, GunSpec spec, GunStats stats, boolean c
                           StatChanges.apply(
                               spec.stats(),
                               changes(data, spec, GunComponents.state(gun), crowded)));
-              return new ResolvedGun(item.gun(), spec, stats, crowded);
+              return new ResolvedGun(
+                  item.gun(), spec, stats, effects(data, GunComponents.state(gun)), crowded);
             });
   }
 
@@ -63,6 +66,15 @@ public record ResolvedGun(Identifier id, GunSpec spec, GunStats stats, boolean c
       changes.add(spec.crowded());
     }
     return changes;
+  }
+
+  public static GunEffects effects(final GunData data, final GunState state) {
+    GunEffects effects =
+        data.ammoFor(state.chamber()).map(AmmoSpec::effects).orElse(GunEffects.NONE);
+    for (final ItemStack mod : state.mods().values()) {
+      effects = effects.then(data.modFor(mod).map(ModSpec::effects).orElse(GunEffects.NONE));
+    }
+    return effects;
   }
 
   public boolean blocked() {

@@ -7,14 +7,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.guns.data.GunEffects;
 import com.mojang.serialization.JsonOps;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class FlightTest {
+
+  private static final GunEffects RUBBER =
+      new GunEffects(true, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 
   private static final Flight PISTOL =
       Flight.of(
@@ -24,12 +29,13 @@ class FlightTest {
                   GunStat.TRUE_RANGE, 16.0,
                   GunStat.SPENT_RANGE, 32.0,
                   GunStat.GRAVITY, 0.01,
-                  GunStat.ARMOUR_SHARE, 0.5)));
+                  GunStat.ARMOUR_SHARE, 0.5)),
+          RUBBER);
 
   @Test
   @DisplayName("a flight keeps the gun's numbers from the moment it fired")
   void of() {
-    assertEquals(new Flight(9, 16, 0, 32, 0.01, 1, 1, 0.5, 1, 1, false, 2, 0.2), PISTOL);
+    assertEquals(new Flight(9, 16, 0, 32, 0.01, 1, 1, 0.5, 1, 1, false, 2, 0.2, RUBBER), PISTOL);
   }
 
   @ParameterizedTest(name = "{0} blocks: {1}")
@@ -61,7 +67,8 @@ class FlightTest {
   @CsvSource({"false, 1.5, 6", "true, 1.5, 9", "true, 2, 12", "true, 1, 6", "false, 2, 6"})
   @DisplayName("a blow on the head is multiplied by the gun's head damage")
   void onPart(final boolean head, final double headDamage, final double dealt) {
-    final Flight flight = Flight.of(new GunStats(Map.of(GunStat.HEAD_DAMAGE, headDamage)));
+    final Flight flight =
+        Flight.of(new GunStats(Map.of(GunStat.HEAD_DAMAGE, headDamage)), GunEffects.NONE);
     assertEquals(dealt, flight.onPart(6.0, head), 1.0E-9);
   }
 
@@ -94,15 +101,26 @@ class FlightTest {
   }
 
   @Test
+  @DisplayName("a bullet saved before effects existed loads with none")
+  void olderSaveWithoutEffects() {
+    final JsonObject json =
+        Flight.CODEC.encodeStart(JsonOps.INSTANCE, PISTOL).getOrThrow().getAsJsonObject();
+    json.remove("effects");
+    assertEquals(
+        GunEffects.NONE, Flight.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().effects());
+  }
+
+  @Test
   @DisplayName("a flight with no gun behind it uses the default stats")
   void none() {
-    assertEquals(Flight.of(GunStats.DEFAULTS), Flight.NONE);
+    assertEquals(Flight.of(GunStats.DEFAULTS, GunEffects.NONE), Flight.NONE);
   }
 
   @Test
   @DisplayName("a gun that pierces shields says so in its flight")
   void piercesShields() {
-    final Flight piercing = Flight.of(new GunStats(Map.of(GunStat.PIERCES_SHIELDS, 1.0)));
+    final Flight piercing =
+        Flight.of(new GunStats(Map.of(GunStat.PIERCES_SHIELDS, 1.0)), GunEffects.NONE);
     assertTrue(piercing.piercesShields());
     assertFalse(PISTOL.piercesShields());
   }

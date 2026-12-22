@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.control;
 
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.clip.GunActions;
 import com.grahambartley.shared.guns.data.GunClip;
 import com.grahambartley.shared.guns.fire.Rays;
@@ -44,7 +45,7 @@ public final class Bashes {
             target ->
                 target.damage(
                     player.getDamageSources().playerAttack(player),
-                    BashRule.damage(gun.get().spec().twoHanded())));
+                    (float) gun.get().stats().get(GunStat.BASH_DAMAGE)));
     return true;
   }
 

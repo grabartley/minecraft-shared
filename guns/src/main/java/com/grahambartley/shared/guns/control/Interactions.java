@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.control;
 
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.effect.LightSwitch;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.mixin.ServerPlayNetworkHandlerAccessor;
 import com.grahambartley.shared.guns.network.InteractPayload;
@@ -44,7 +45,7 @@ public final class Interactions {
       }
       return;
     }
-    if (result != ActionResult.PASS) {
+    if (result != ActionResult.PASS || LightSwitch.toggle(player)) {
       return;
     }
     GunEvents.IDLE_INTERACT.invoker().interacted(player, gun);

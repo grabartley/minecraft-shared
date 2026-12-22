@@ -41,6 +41,6 @@
     "cleaning_ticks": 60
   },
   "mod_slots": {
-    "muzzle": ["gb_test_server:suppressor"]
+    "muzzle": ["gb_test_server:suppressor", "gb_test_server:bayonet"]
   }
 }

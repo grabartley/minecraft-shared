@@ -19,6 +19,10 @@ public final class Muzzle {
     return facing.multiply(REACH).add(0.0, -DROP, 0.0).add(right.multiply(rightArm ? SIDE : -SIDE));
   }
 
+  public static Vec3d towards(final Vec3d eye, final Vec3d muzzle, final Vec3d end) {
+    return eye.lerp(muzzle, Math.min(1.0, eye.distanceTo(end) / (2.0 * REACH)));
+  }
+
   public static boolean rightArm(final Arm mainArm, final Hand hand) {
     return (hand == Hand.MAIN_HAND) == (mainArm == Arm.RIGHT);
   }

@@ -2,9 +2,11 @@ package com.grahambartley.shared.guns.fire;
 
 import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.rule.ArmourRule;
 import com.grahambartley.shared.guns.rule.Falloff;
 import com.grahambartley.shared.guns.rule.HitZone;
+import com.grahambartley.shared.guns.rule.Muzzle;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -63,6 +65,8 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   private int pellets = 1;
   private boolean knocked;
   @Nullable private GunEvents.Hit landing;
+  @Nullable private Vec3d muzzle;
+  @Nullable private Vec3d struck;
   private final Set<BlockPos> passed = new HashSet<>();
   private final List<Penetrating.Pass> passes = new ArrayList<>();
   private final List<Penetrating.Pass> unchipped = new ArrayList<>();
@@ -126,6 +130,15 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     return source.getSource() instanceof BulletEntity bullet && bullet.flight().piercesShields();
   }
 
+  public static boolean nonLethal(final DamageSource source) {
+    return source.getSource() instanceof BulletEntity bullet
+        && bullet.flight().effects().nonLethal();
+  }
+
+  public void leaves(final Vec3d at) {
+    muzzle = at;
+  }
+
   public Optional<GunEvents.Hit> landing() {
     return Optional.ofNullable(landing);
   }
@@ -146,11 +159,23 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
 
   @Override
   public void tick() {
+    final Vec3d before = getPos();
     super.tick();
     chipPassed();
+    trace(before);
     if (!getWorld().isClient() && flight.spent(getPos().distanceTo(origin))) {
       discard();
     }
+  }
+
+  private void trace(final Vec3d before) {
+    if (flight.effects().tracer().isEmpty() || !(getWorld() instanceof ServerWorld world)) {
+      return;
+    }
+    final Vec3d end = struck == null ? getPos() : struck;
+    final Vec3d start = muzzle == null ? before : Muzzle.towards(before, muzzle, end);
+    muzzle = null;
+    GunNetworking.tracer(world, start, List.of(end), flight.effects().tracer().get());
   }
 
   public void strike(
@@ -169,6 +194,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   protected void onEntityHit(final EntityHitResult hit) {
     final Entity target = hit.getEntity();
     final Vec3d at = volley() ? hit.getPos() : impact(target);
+    struck = at;
     final double travelled = at.distanceTo(origin);
     stoppedAt = Math.min(stoppedAt, travelled);
     if (blow < 0.0 && flight.spent(travelled)) {
@@ -306,6 +332,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   @Override
   protected void onBlockHit(final BlockHitResult hit) {
     super.onBlockHit(hit);
+    struck = hit.getPos();
     if (getWorld() instanceof ServerWorld world) {
       BlockChips.chip(world, hit.getBlockPos(), hit.getPos(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
       discard();

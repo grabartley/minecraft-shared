@@ -1,0 +1,13 @@
+{
+  "light_switch": {
+    "subtitle": "subtitles.gb_guns.light_switch",
+    "sounds": [
+      {
+        "name": "minecraft:block.lever.click",
+        "type": "event",
+        "volume": 0.4,
+        "pitch": 1.4
+      }
+    ]
+  }
+}

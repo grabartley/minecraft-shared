@@ -39,11 +39,19 @@
   "item.gb_test_server.hollow_point_round.other": "Hollow point rounds",
   "item.gb_test_server.armour_piercing_round": "Armour piercing round",
   "item.gb_test_server.armour_piercing_round.other": "Armour piercing rounds",
+  "item.gb_test_server.rubber_round": "Rubber round",
+  "item.gb_test_server.rubber_round.other": "Rubber rounds",
+  "item.gb_test_server.tracer_round": "Tracer round",
+  "item.gb_test_server.tracer_round.other": "Tracer rounds",
   "item.gb_test_server.cartridge_box": "Cartridge box",
   "item.gb_test_server.cleaning_kit": "Cleaning kit",
   "item.gb_test_server.suppressor": "Suppressor",
   "item.gb_test_server.worn_suppressor": "Worn suppressor",
   "item.gb_test_server.extended_magazine": "Extended magazine",
   "item.gb_test_server.drum_magazine": "Drum magazine",
-  "item.gb_test_server.speedloader": "Speedloader"
+  "item.gb_test_server.speedloader": "Speedloader",
+  "item.gb_test_server.flashlight": "Flashlight",
+  "item.gb_test_server.laser_sight": "Laser sight",
+  "item.gb_test_server.outline_scope": "Outline scope",
+  "item.gb_test_server.bayonet": "Bayonet"
 }

@@ -1,0 +1,41 @@
+package com.grahambartley.shared.guns.effect;
+
+import com.grahambartley.shared.guns.api.GunItem;
+import com.grahambartley.shared.guns.data.GunData;
+import com.grahambartley.shared.guns.data.GunDefinitions;
+import com.grahambartley.shared.guns.data.GunEffects;
+import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.state.GunComponents;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Hand;
+
+public final class HeldEffects {
+
+  private HeldEffects() {}
+
+  public static GunEffects of(final LivingEntity holder, final Hand hand) {
+    final ItemStack gun = holder.getStackInHand(hand);
+    if (!(gun.getItem() instanceof GunItem item)) {
+      return GunEffects.NONE;
+    }
+    final GunData data = GunDefinitions.of(holder.getWorld());
+    return data.gun(item.gun()).isPresent()
+        ? ResolvedGun.effects(data, GunComponents.state(gun))
+        : GunEffects.NONE;
+  }
+
+  public static void tick(final LivingEntity holder) {
+    if (!holder.isAlive() || holder.isSpectator()) {
+      return;
+    }
+    for (final Hand hand : Hand.values()) {
+      final GunEffects effects = of(holder, hand);
+      effects.laser().ifPresent(laser -> LaserBeams.tick(holder, hand, laser));
+      effects
+          .light()
+          .filter(light -> LightSwitch.on(holder.getStackInHand(hand)))
+          .ifPresent(light -> GunLights.shine(holder, hand, light));
+    }
+  }
+}

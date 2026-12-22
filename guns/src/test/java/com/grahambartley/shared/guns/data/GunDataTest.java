@@ -23,13 +23,15 @@ class GunDataTest {
   private static final Identifier PISTOL = Identifier.of("test", "pistol");
   private static final Identifier MUSKET = Identifier.of("test", "musket");
   private static final AmmoSpec NUGGETS =
-      new AmmoSpec(ItemMatch.item(Identifier.ofVanilla("iron_nugget")), StatChanges.NONE);
+      new AmmoSpec(
+          ItemMatch.item(Identifier.ofVanilla("iron_nugget")), StatChanges.NONE, GunEffects.NONE);
   private static final ModSpec SIGHT =
       new ModSpec(
           ItemMatch.item(Identifier.ofVanilla("spyglass")),
           "sight",
           StatChanges.of(GunStat.ZOOM, StatChange.set(2)),
-          Optional.empty());
+          Optional.empty(),
+          GunEffects.NONE);
 
   private static GunData data() {
     return new GunData(

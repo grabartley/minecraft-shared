@@ -5,6 +5,8 @@
     "gb_test_server:iron_shot",
     "gb_test_server:pistol_round",
     "gb_test_server:subsonic_round",
-    "gb_test_server:hollow_point_round"
+    "gb_test_server:hollow_point_round",
+    "gb_test_server:rubber_round",
+    "gb_test_server:tracer_round"
   ]
 }

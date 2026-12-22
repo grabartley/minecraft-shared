@@ -32,6 +32,8 @@ public final class GunFixtures implements ModInitializer {
   public static final Item HOLLOW_POINT_ROUND = item("hollow_point_round", new Item.Settings());
   public static final Item ARMOUR_PIERCING_ROUND =
       item("armour_piercing_round", new Item.Settings());
+  public static final Item RUBBER_ROUND = item("rubber_round", new Item.Settings());
+  public static final Item TRACER_ROUND = item("tracer_round", new Item.Settings());
 
   public static final Item CARTRIDGE_BOX =
       item(
@@ -45,6 +47,10 @@ public final class GunFixtures implements ModInitializer {
   public static final Item EXTENDED_MAGAZINE = item("extended_magazine", new Item.Settings());
   public static final Item DRUM_MAGAZINE = item("drum_magazine", new Item.Settings());
   public static final Item SPEEDLOADER = item("speedloader", new Item.Settings());
+  public static final Item FLASHLIGHT = item("flashlight", new Item.Settings());
+  public static final Item LASER_SIGHT = item("laser_sight", new Item.Settings());
+  public static final Item OUTLINE_SCOPE = item("outline_scope", new Item.Settings());
+  public static final Item BAYONET = item("bayonet", new Item.Settings());
 
   @Override
   public void onInitialize() {}
