@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.config.TestLanguage;
 import com.grahambartley.shared.config.TestSpecs;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.value.SettingValues;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
 class ConfigDraftTest {
 
   private final TestSpecs specs = new TestSpecs();
-  private final ConfigValues client = ConfigValues.defaults(specs.spec.clientSettings());
-  private final ConfigValues world = ConfigValues.defaults(specs.spec.worldSettings());
+  private final SettingValues client = SettingValues.defaults(specs.spec.clientSettings());
+  private final SettingValues world = SettingValues.defaults(specs.spec.worldSettings());
 
   @BeforeAll
   static void language() {

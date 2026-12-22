@@ -1,11 +1,12 @@
 package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.grahambartley.shared.guns.api.GunShooting;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.GunDefinitions;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
-import com.grahambartley.shared.guns.fire.Gunfire;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.item.GunMods;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
@@ -121,8 +122,8 @@ public final class GunModsGameTest implements FabricGameTest {
                     .withChamber(new ItemStack(GunFixtures.PISTOL_ROUND))
                     .withWear(0));
             context.assertEquals(
-                Gunfire.fire(context.getWorld(), player, Hand.MAIN_HAND, gun, 0.0F, null),
-                Gunfire.Outcome.FIRED,
+                Shooting.fire(context.getWorld(), player, Hand.MAIN_HAND, gun, 0.0F, null),
+                GunShooting.Outcome.FIRED,
                 "the outcome of shot " + shot);
             final ItemStack fitted = GunComponents.state(gun).mods().get("muzzle");
             final Item expected =

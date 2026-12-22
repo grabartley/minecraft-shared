@@ -3,9 +3,6 @@ package com.grahambartley.shared.guns.api;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
-import com.grahambartley.shared.guns.TestGuns;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -35,10 +32,10 @@ class GunEventsTest {
     GunEvents.HIT.register((hit, damage) -> listening ? damage + hit.pellets() : damage);
     GunEvents.CUE.register((holder, hand, action) -> heard(hand + " " + action));
     GunEvents.STATS.register(
-        (holder, gun, spec, stats) ->
+        (holder, gun, stats) ->
             listening ? stats.with(GunStat.DAMAGE, stats.get(GunStat.DAMAGE) + 1) : stats);
     GunEvents.STATS.register(
-        (holder, gun, spec, stats) ->
+        (holder, gun, stats) ->
             listening ? stats.with(GunStat.DAMAGE, stats.get(GunStat.DAMAGE) * 10) : stats);
     GunEvents.IDLE_INTERACT.register((player, gun) -> heard("first idle " + gun.getItem()));
     GunEvents.IDLE_INTERACT.register((player, gun) -> heard("second idle " + gun.getItem()));
@@ -122,11 +119,7 @@ class GunEventsTest {
   void stats() {
     final GunStats stats = new GunStats(Map.of(GunStat.DAMAGE, 4.0));
     assertEquals(
-        50.0,
-        GunEvents.STATS
-            .invoker()
-            .modify(null, ItemStack.EMPTY, TestGuns.wheellock(), stats)
-            .get(GunStat.DAMAGE));
+        50.0, GunEvents.STATS.invoker().modify(null, ItemStack.EMPTY, stats).get(GunStat.DAMAGE));
   }
 
   @Test

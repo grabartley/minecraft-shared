@@ -1,7 +1,7 @@
 package com.grahambartley.shared.guns.control;
 
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.fire.Ticks;
 import com.grahambartley.shared.guns.rule.Readiness;
 import net.minecraft.item.Item;

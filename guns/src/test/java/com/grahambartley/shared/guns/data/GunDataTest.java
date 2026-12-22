@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestGuns;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Map;

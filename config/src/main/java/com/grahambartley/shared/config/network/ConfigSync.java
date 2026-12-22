@@ -1,9 +1,9 @@
 package com.grahambartley.shared.config.network;
 
 import com.grahambartley.shared.config.ConfigRegistry;
-import com.grahambartley.shared.config.spec.ConfigSpec;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
+import com.grahambartley.shared.config.value.SettingValues;
 import com.grahambartley.shared.config.world.WorldConfigs;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -14,7 +14,7 @@ public final class ConfigSync {
 
   private ConfigSync() {}
 
-  public static WireBatch full(final ConfigSpec spec, final ConfigValues values) {
+  public static WireBatch full(final DeclaredSpec spec, final SettingValues values) {
     return new WireBatch(
         spec.modId(),
         ConfigReplyPayload.UNKNOWN_REQUEST,
@@ -23,7 +23,7 @@ public final class ConfigSync {
   }
 
   public static WireBatch changed(
-      final ConfigSpec spec, final List<Setting<?>> changed, final ConfigValues values) {
+      final DeclaredSpec spec, final List<DeclaredSetting<?>> changed, final SettingValues values) {
     return new WireBatch(
         spec.modId(), ConfigReplyPayload.UNKNOWN_REQUEST, false, WireValues.of(changed, values));
   }
@@ -32,7 +32,7 @@ public final class ConfigSync {
     ConfigRegistry.specs().forEach(spec -> send(player, spec));
   }
 
-  public static void send(final ServerPlayerEntity player, final ConfigSpec spec) {
+  public static void send(final ServerPlayerEntity player, final DeclaredSpec spec) {
     if (!spec.worldSettings().isEmpty()
         && ServerPlayNetworking.canSend(player, ConfigSyncPayload.ID)) {
       ServerPlayNetworking.send(
@@ -42,9 +42,9 @@ public final class ConfigSync {
 
   public static void sendChanged(
       final MinecraftServer server,
-      final ConfigSpec spec,
-      final List<Setting<?>> changed,
-      final ConfigValues values) {
+      final DeclaredSpec spec,
+      final List<DeclaredSetting<?>> changed,
+      final SettingValues values) {
     if (changed.isEmpty()) {
       return;
     }

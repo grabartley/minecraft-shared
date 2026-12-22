@@ -2,9 +2,9 @@ package com.grahambartley.shared.config.client.screen;
 
 import com.grahambartley.shared.config.edit.ConfigEdits;
 import com.grahambartley.shared.config.edit.Problem;
-import com.grahambartley.shared.config.spec.ConfigSpec;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
+import com.grahambartley.shared.config.value.SettingValues;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,18 +14,18 @@ import net.minecraft.text.Text;
 
 public final class ConfigDraft {
 
-  private final ConfigSpec spec;
-  private final Map<Setting<?>, Object> edits = new LinkedHashMap<>();
-  private final Map<Setting<?>, String> typed = new LinkedHashMap<>();
-  private final Map<Setting<?>, Text> unreadable = new LinkedHashMap<>();
-  private ConfigValues clientBase;
-  private ConfigValues worldBase;
+  private final DeclaredSpec spec;
+  private final Map<DeclaredSetting<?>, Object> edits = new LinkedHashMap<>();
+  private final Map<DeclaredSetting<?>, String> typed = new LinkedHashMap<>();
+  private final Map<DeclaredSetting<?>, Text> unreadable = new LinkedHashMap<>();
+  private SettingValues clientBase;
+  private SettingValues worldBase;
   private boolean worldEditable;
 
   public ConfigDraft(
-      final ConfigSpec spec,
-      final ConfigValues clientBase,
-      final ConfigValues worldBase,
+      final DeclaredSpec spec,
+      final SettingValues clientBase,
+      final SettingValues worldBase,
       final boolean worldEditable) {
     this.spec = spec;
     this.clientBase = clientBase;
@@ -33,7 +33,7 @@ public final class ConfigDraft {
     this.worldEditable = worldEditable;
   }
 
-  public boolean editable(final Setting<?> setting) {
+  public boolean editable(final DeclaredSetting<?> setting) {
     return !setting.isHidden() && (setting.client() || worldEditable);
   }
 
@@ -44,19 +44,19 @@ public final class ConfigDraft {
     }
   }
 
-  public Object value(final Setting<?> setting) {
+  public Object value(final DeclaredSetting<?> setting) {
     return edits.containsKey(setting) ? edits.get(setting) : base(setting).raw(setting);
   }
 
-  public <T> T get(final Setting<T> setting) {
+  public <T> T get(final DeclaredSetting<T> setting) {
     return setting.cast(value(setting));
   }
 
-  public Optional<String> typed(final Setting<?> setting) {
+  public Optional<String> typed(final DeclaredSetting<?> setting) {
     return Optional.ofNullable(typed.get(setting));
   }
 
-  public void set(final Setting<?> setting, final Object value) {
+  public void set(final DeclaredSetting<?> setting, final Object value) {
     if (!editable(setting)) {
       return;
     }
@@ -69,7 +69,7 @@ public final class ConfigDraft {
     }
   }
 
-  public <T> void type(final Setting<T> setting, final String text) {
+  public <T> void type(final DeclaredSetting<T> setting, final String text) {
     if (!editable(setting)) {
       return;
     }
@@ -84,32 +84,32 @@ public final class ConfigDraft {
   }
 
   public void reset() {
-    for (final Setting<?> setting : spec.settings()) {
+    for (final DeclaredSetting<?> setting : spec.settings()) {
       if (editable(setting)) {
         set(setting, setting.defaultValue());
       }
     }
   }
 
-  public void rebase(final ConfigValues client, final ConfigValues world) {
+  public void rebase(final SettingValues client, final SettingValues world) {
     this.clientBase = client;
     this.worldBase = world;
-    for (final Setting<?> setting : List.copyOf(edits.keySet())) {
+    for (final DeclaredSetting<?> setting : List.copyOf(edits.keySet())) {
       if (edits.get(setting).equals(base(setting).raw(setting))) {
         edits.remove(setting);
       }
     }
   }
 
-  boolean edited(final Setting<?> setting) {
+  boolean edited(final DeclaredSetting<?> setting) {
     return edits.containsKey(setting) || unreadable.containsKey(setting);
   }
 
-  public Map<Setting<?>, Object> clientChanges() {
+  public Map<DeclaredSetting<?>, Object> clientChanges() {
     return changes(true);
   }
 
-  public Map<Setting<?>, Object> worldChanges() {
+  public Map<DeclaredSetting<?>, Object> worldChanges() {
     return changes(false);
   }
 
@@ -123,12 +123,12 @@ public final class ConfigDraft {
     return problems;
   }
 
-  Optional<Problem> problem(final Setting<?> setting) {
+  Optional<Problem> problem(final DeclaredSetting<?> setting) {
     return problems().stream().filter(problem -> problem.setting() == setting).findFirst();
   }
 
-  private Map<Setting<?>, Object> changes(final boolean client) {
-    final Map<Setting<?>, Object> changes = new LinkedHashMap<>();
+  private Map<DeclaredSetting<?>, Object> changes(final boolean client) {
+    final Map<DeclaredSetting<?>, Object> changes = new LinkedHashMap<>();
     edits.forEach(
         (setting, value) -> {
           if (setting.client() == client) {
@@ -138,13 +138,13 @@ public final class ConfigDraft {
     return changes;
   }
 
-  private void forget(final Setting<?> setting) {
+  private void forget(final DeclaredSetting<?> setting) {
     edits.remove(setting);
     typed.remove(setting);
     unreadable.remove(setting);
   }
 
-  private ConfigValues base(final Setting<?> setting) {
+  private SettingValues base(final DeclaredSetting<?> setting) {
     return setting.client() ? clientBase : worldBase;
   }
 }

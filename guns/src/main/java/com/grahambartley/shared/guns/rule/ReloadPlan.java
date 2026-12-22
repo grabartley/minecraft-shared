@@ -1,9 +1,9 @@
 package com.grahambartley.shared.guns.rule;
 
-import com.grahambartley.shared.guns.data.Feed;
+import com.grahambartley.shared.guns.api.Feed;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.data.ReloadStep;
 import com.grahambartley.shared.guns.data.StepAction;
 import com.grahambartley.shared.guns.state.GunState;

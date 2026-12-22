@@ -1,6 +1,6 @@
 package com.grahambartley.shared.guns.client;
 
-import com.grahambartley.shared.config.client.ClientConfigs;
+import com.grahambartley.shared.config.client.api.ClientSettings;
 import com.grahambartley.shared.guns.control.AimState;
 import com.grahambartley.shared.guns.network.AimPayload;
 import com.grahambartley.shared.guns.settings.GunsConfig;
@@ -61,7 +61,7 @@ public final class ClientAim {
   }
 
   static boolean aimToggle() {
-    return ClientConfigs.value(GunsConfig.AIM_TOGGLE);
+    return ClientSettings.value(GunsConfig.AIM_TOGGLE);
   }
 
   static void reset() {

@@ -1,9 +1,10 @@
 package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.grahambartley.shared.guns.api.GunShooting;
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.data.GunOverrides;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.fire.Gunfire;
+import com.grahambartley.shared.guns.fire.Shooting;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -165,8 +166,8 @@ public final class GunTargetsGameTest implements FabricGameTest {
           final ItemStack gun = loaded();
           shooter.setStackInHand(Hand.MAIN_HAND, gun);
           context.assertEquals(
-              Gunfire.fire(context.getWorld(), shooter, Hand.MAIN_HAND, gun, 0.0F, null),
-              Gunfire.Outcome.FIRED,
+              Shooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, gun, 0.0F, null),
+              GunShooting.Outcome.FIRED,
               "the outcome of a clean loaded shot");
         });
     context.runAtTick(
@@ -196,8 +197,8 @@ public final class GunTargetsGameTest implements FabricGameTest {
     final ItemStack gun = loaded.get();
     shooter.setStackInHand(Hand.MAIN_HAND, gun);
     context.assertEquals(
-        Gunfire.fire(context.getWorld(), shooter, Hand.MAIN_HAND, gun, 0.0F, null),
-        Gunfire.Outcome.FIRED,
+        Shooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, gun, 0.0F, null),
+        GunShooting.Outcome.FIRED,
         "the outcome of a clean loaded shot");
   }
 

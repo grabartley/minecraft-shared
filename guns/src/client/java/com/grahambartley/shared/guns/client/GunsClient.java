@@ -47,8 +47,6 @@ public final class GunsClient implements ClientModInitializer {
           ScopeSway.reset();
           LoweredGun.reset();
           AmmoCounter.reset();
-          GunReadiness.clear();
-          Blooms.clear();
         });
     ClientTickEvents.END_CLIENT_TICK.register(
         client -> {

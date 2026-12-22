@@ -1,9 +1,9 @@
 package com.grahambartley.shared.guns.settings;
 
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.GunStat;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;

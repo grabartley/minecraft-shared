@@ -1,7 +1,7 @@
 package com.grahambartley.shared.config.client.screen;
 
+import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
-import com.grahambartley.shared.config.spec.Setting;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -26,7 +26,7 @@ import net.minecraft.util.Identifier;
 public final class IdentifierListScreen extends Screen {
 
   private final Screen parent;
-  private final Setting<List<Identifier>> setting;
+  private final DeclaredSetting<List<Identifier>> setting;
   private final Set<Identifier> chosen;
   private final boolean editable;
   private final Consumer<List<Identifier>> onDone;
@@ -35,7 +35,7 @@ public final class IdentifierListScreen extends Screen {
 
   public IdentifierListScreen(
       final Screen parent,
-      final Setting<List<Identifier>> setting,
+      final DeclaredSetting<List<Identifier>> setting,
       final List<Identifier> chosen,
       final boolean editable,
       final Consumer<List<Identifier>> onDone) {

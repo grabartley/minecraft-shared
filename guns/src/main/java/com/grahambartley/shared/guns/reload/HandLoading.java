@@ -1,7 +1,7 @@
 package com.grahambartley.shared.guns.reload;
 
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.data.StepAction;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.ResolvedGun;

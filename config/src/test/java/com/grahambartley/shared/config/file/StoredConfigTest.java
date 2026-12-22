@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.shared.config.TestLanguage;
 import com.grahambartley.shared.config.TestSpecs;
 import com.grahambartley.shared.config.edit.EditOutcome;
-import com.grahambartley.shared.config.spec.ConfigSpec;
-import com.grahambartley.shared.config.spec.Setting;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,8 +29,9 @@ class StoredConfigTest {
 
   private final TestSpecs specs = new TestSpecs();
   private final List<Integer> heard = new ArrayList<>();
-  private final Setting<Integer> size = Setting.integer("size", 3, 1, 9).onChange(heard::add);
-  private final ConfigSpec sized = ConfigSpec.builder("sized").section("pack", size).build();
+  private final DeclaredSetting<Integer> size =
+      DeclaredSetting.integer("size", 3, 1, 9).onChange(heard::add);
+  private final DeclaredSpec sized = DeclaredSpec.builder("sized").section("pack", size).build();
 
   @BeforeAll
   static void language() {

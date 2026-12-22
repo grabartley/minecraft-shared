@@ -4,11 +4,11 @@ import com.grahambartley.shared.config.client.ClientConfigs;
 import com.grahambartley.shared.config.command.CommandTarget;
 import com.grahambartley.shared.config.command.ConfigCommandTree;
 import com.grahambartley.shared.config.edit.EditOutcome;
-import com.grahambartley.shared.config.spec.ConfigSection;
-import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.DeclaredSection;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.value.SettingValues;
 import com.mojang.brigadier.CommandDispatcher;
 import java.util.List;
 import java.util.Map;
@@ -19,11 +19,11 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-public record ClientConfigCommands(ConfigSpec spec)
+public record ClientConfigCommands(DeclaredSpec spec)
     implements CommandTarget<FabricClientCommandSource> {
 
   public static void register(
-      final CommandDispatcher<FabricClientCommandSource> dispatcher, final ConfigSpec spec) {
+      final CommandDispatcher<FabricClientCommandSource> dispatcher, final DeclaredSpec spec) {
     if (spec.clientSections().isEmpty()) {
       return;
     }
@@ -36,18 +36,18 @@ public record ClientConfigCommands(ConfigSpec spec)
   }
 
   @Override
-  public List<ConfigSection> sections() {
+  public List<DeclaredSection> sections() {
     return spec.clientSections();
   }
 
   @Override
-  public ConfigValues values(final FabricClientCommandSource source) {
+  public SettingValues values(final FabricClientCommandSource source) {
     return ClientConfigs.values(spec);
   }
 
   @Override
   public EditOutcome edit(
-      final FabricClientCommandSource source, final Map<Setting<?>, Object> edits) {
+      final FabricClientCommandSource source, final Map<DeclaredSetting<?>, Object> edits) {
     return ClientConfigs.edit(spec, edits);
   }
 

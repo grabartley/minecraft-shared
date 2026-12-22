@@ -1,7 +1,6 @@
 package com.grahambartley.shared.guns.item;
 
-import com.google.common.collect.MapMaker;
-import java.util.Map;
+import com.grahambartley.shared.guns.state.PerHolder;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 
@@ -16,7 +15,7 @@ public final class GunHolds {
     CLEAN
   }
 
-  private static final Map<LivingEntity, Hold> HOLDS = new MapMaker().weakKeys().makeMap();
+  private static final PerHolder<LivingEntity, Hold> HOLDS = new PerHolder<>();
 
   private GunHolds() {}
 
@@ -25,11 +24,11 @@ public final class GunHolds {
   }
 
   public static Optional<Hold> of(final LivingEntity holder) {
-    return Optional.ofNullable(HOLDS.get(holder));
+    return HOLDS.get(holder);
   }
 
   public static boolean is(final LivingEntity holder, final Hold hold) {
-    return HOLDS.get(holder) == hold;
+    return of(holder).filter(held -> held == hold).isPresent();
   }
 
   public static void release(final LivingEntity holder) {

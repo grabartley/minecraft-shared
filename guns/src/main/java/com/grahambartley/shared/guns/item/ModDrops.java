@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.item;
 
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.api.GunItem;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import java.util.List;

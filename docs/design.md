@@ -35,7 +35,7 @@ The API and the internals live in separate packages, so an import shows which on
 
 Everything a mod needs is in the API: types, events, registration, every type those name in their signatures, and what a mod needs to test its own use of the module. When a class mixes calls for mods with calls for the module, split it.
 
-`verifyApiSignatures`, part of each module's `check`, reads the built jar and fails when a public or protected class, method or field in an API package names a library type outside the API packages: as a parameter, return or field type, a generic argument, a supertype or a thrown type. It runs `ApiSignatures` from `gradle-plugin`. A new module is covered without any extra step. The root build lists the modules that are not covered yet in `modulesWithoutFullApi`. Only `guns` is left there, and giving it a full API ends with removing it from that list.
+`verifyApiSignatures`, part of each module's `check`, reads the built jar and fails when a public or protected class, method or field in an API package names a library type outside the API packages: as a parameter, return or field type, a generic argument, a supertype or a thrown type. It runs `ApiSignatures` from `gradle-plugin`. A new module is covered without any extra step.
 
 ### Test Modules
 

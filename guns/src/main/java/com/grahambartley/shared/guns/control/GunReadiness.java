@@ -1,9 +1,8 @@
 package com.grahambartley.shared.guns.control;
 
-import com.grahambartley.shared.guns.data.GunStats;
-import java.util.Collections;
-import java.util.Map;
-import java.util.WeakHashMap;
+import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.guns.state.PerHolder;
+import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -11,8 +10,7 @@ import net.minecraft.util.Hand;
 
 public final class GunReadiness {
 
-  private static final Map<PlayerEntity, Handling> SEEN =
-      Collections.synchronizedMap(new WeakHashMap<>());
+  private static final PerHolder<PlayerEntity, Handling> SEEN = new PerHolder<>();
 
   private GunReadiness() {}
 
@@ -26,14 +24,14 @@ public final class GunReadiness {
     final Item off = player.getOffHandStack().getItem();
     final boolean sprinting = player.isSprinting();
     final long now = player.getWorld().getTime();
-    final Handling seen = SEEN.get(player);
-    if (seen == null) {
+    final Optional<Handling> seen = SEEN.get(player);
+    if (seen.isEmpty()) {
       final Handling fresh = new Handling(slot, main, off, sprinting, now);
       SEEN.put(player, fresh);
       return fresh;
     }
-    seen.see(slot, main, off, sprinting, now);
-    return seen;
+    seen.get().see(slot, main, off, sprinting, now);
+    return seen.get();
   }
 
   public static boolean ready(final LivingEntity holder, final Hand hand, final GunStats stats) {
@@ -59,9 +57,5 @@ public final class GunReadiness {
 
   public static boolean sprintedSince(final PlayerEntity player, final long tick) {
     return watched(player).sprintedSince(tick);
-  }
-
-  public static void clear() {
-    SEEN.clear();
   }
 }

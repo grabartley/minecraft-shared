@@ -2,10 +2,10 @@ package com.grahambartley.shared.guns.reload;
 
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunHolder;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.api.GunSupply;
 import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.data.ReloadStep;
 import com.grahambartley.shared.guns.data.StepAction;
 import com.grahambartley.shared.guns.fire.GunNoise;
@@ -92,8 +92,8 @@ public final class Reloader {
       return false;
     }
     if (usedTicks == 0) {
-      GunEvents.CUE.invoker().cued(holder, hand, pass.getFirst().name());
       showStep(holder, hand, gun, resolved.get(), usedTicks);
+      GunEvents.CUE.invoker().cued(holder, hand, pass.getFirst().name());
     }
     if (!ReloadPlan.stepEnds(usedTicks, stepTicks(holder, gun, spec, stats))) {
       return true;
@@ -115,8 +115,8 @@ public final class Reloader {
         || Feeds.full(spec, stats, next.get())) {
       return false;
     }
-    GunEvents.CUE.invoker().cued(holder, hand, left.getFirst().name());
     showStep(holder, hand, gun, resolved.get(), usedTicks);
+    GunEvents.CUE.invoker().cued(holder, hand, left.getFirst().name());
     return available(left.getFirst(), spec, stats, next.get(), supply.get());
   }
 

@@ -1,20 +1,22 @@
 package com.grahambartley.shared.config.spec;
 
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.ConfigSpec;
+import com.grahambartley.shared.config.api.Setting;
+
 public final class Declared {
 
   private Declared() {}
 
-  public static <T> Setting<T> setting(
-      final com.grahambartley.shared.config.api.Setting<T> setting) {
-    return (Setting<T>) setting;
+  public static <T> DeclaredSetting<T> setting(final Setting<T> setting) {
+    return (DeclaredSetting<T>) setting;
   }
 
-  public static ConfigSection section(
-      final com.grahambartley.shared.config.api.ConfigSection section) {
-    return (ConfigSection) section;
+  public static DeclaredSection section(final ConfigSection section) {
+    return (DeclaredSection) section;
   }
 
-  public static ConfigSpec spec(final com.grahambartley.shared.config.api.ConfigSpec spec) {
-    return (ConfigSpec) spec;
+  public static DeclaredSpec spec(final ConfigSpec spec) {
+    return (DeclaredSpec) spec;
   }
 }

@@ -2,7 +2,7 @@ package com.grahambartley.shared.config.client.screen;
 
 import com.grahambartley.shared.config.access.ConfigAccess;
 import com.grahambartley.shared.config.client.SyncedConfigs;
-import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.server.integrated.IntegratedServer;
 
@@ -18,7 +18,7 @@ public enum ScreenAccess {
     return canEdit ? EDITABLE : READ_ONLY;
   }
 
-  public static ScreenAccess of(final MinecraftClient client, final ConfigSpec spec) {
+  public static ScreenAccess of(final MinecraftClient client, final DeclaredSpec spec) {
     final IntegratedServer server = client.getServer();
     final boolean inWorld =
         client.player != null && client.world != null && SyncedConfigs.synced(spec);

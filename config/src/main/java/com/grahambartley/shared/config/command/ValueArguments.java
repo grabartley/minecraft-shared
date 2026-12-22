@@ -4,9 +4,9 @@ import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.spec.BoolKind;
 import com.grahambartley.shared.config.spec.ChoiceKind;
 import com.grahambartley.shared.config.spec.DecimalKind;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
 import com.grahambartley.shared.config.spec.IntegerKind;
-import com.grahambartley.shared.config.spec.Setting;
 import com.grahambartley.shared.config.spec.SettingKind;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.BoolArgumentType;
@@ -40,7 +40,7 @@ final class ValueArguments {
   }
 
   static <S> Optional<SuggestionProvider<S>> suggestions(
-      final CommandTarget<S> target, final Setting<?> setting) {
+      final CommandTarget<S> target, final DeclaredSetting<?> setting) {
     return switch (setting.kind()) {
       case ChoiceKind<?> choice ->
           Optional.of(
@@ -66,7 +66,7 @@ final class ValueArguments {
     };
   }
 
-  static <S, T> Value<T> read(final CommandContext<S> context, final Setting<T> setting) {
+  static <S, T> Value<T> read(final CommandContext<S> context, final DeclaredSetting<T> setting) {
     final Object raw =
         switch (setting.kind()) {
           case BoolKind bool -> BoolArgumentType.getBool(context, VALUE);
@@ -85,7 +85,7 @@ final class ValueArguments {
     return Value.of(setting.cast(raw));
   }
 
-  private static Text unreadable(final Setting<?> setting, final String text) {
+  private static Text unreadable(final DeclaredSetting<?> setting, final String text) {
     if (setting.kind() instanceof ChoiceKind<?> choice) {
       return Text.translatable(
           Config.key("command.unknown_choice"), text, String.join(", ", choice.suggestions()));

@@ -1,5 +1,10 @@
 package com.grahambartley.shared.guns.data;
 
+import com.grahambartley.shared.guns.api.Feed;
+import com.grahambartley.shared.guns.api.FireAction;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.guns.api.Hands;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

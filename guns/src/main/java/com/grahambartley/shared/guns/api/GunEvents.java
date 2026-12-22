@@ -1,7 +1,5 @@
 package com.grahambartley.shared.guns.api;
 
-import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.GunStats;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.event.Event;
@@ -53,7 +51,7 @@ public final class GunEvents {
 
   @FunctionalInterface
   public interface Stats {
-    GunStats modify(LivingEntity holder, ItemStack gun, GunSpec spec, GunStats stats);
+    GunStats modify(LivingEntity holder, ItemStack gun, GunStats stats);
   }
 
   @FunctionalInterface
@@ -115,10 +113,10 @@ public final class GunEvents {
       EventFactory.createArrayBacked(
           Stats.class,
           listeners ->
-              (holder, gun, spec, stats) -> {
+              (holder, gun, stats) -> {
                 GunStats modified = stats;
                 for (final Stats listener : listeners) {
-                  modified = listener.modify(holder, gun, spec, modified);
+                  modified = listener.modify(holder, gun, modified);
                 }
                 return modified;
               });

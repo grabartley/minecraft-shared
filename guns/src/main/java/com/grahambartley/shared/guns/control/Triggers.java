@@ -1,24 +1,22 @@
 package com.grahambartley.shared.guns.control;
 
-import com.grahambartley.shared.guns.data.FireAction;
-import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.api.FireAction;
+import com.grahambartley.shared.guns.api.GunShooting;
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.fire.Bursts;
 import com.grahambartley.shared.guns.fire.GunNoise;
-import com.grahambartley.shared.guns.fire.Gunfire;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Ticks;
-import com.grahambartley.shared.guns.item.GunItem;
+import com.grahambartley.shared.guns.fire.TriggerPull;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
+import com.grahambartley.shared.guns.reload.Reloading;
 import com.grahambartley.shared.guns.rule.GunControls;
 import com.grahambartley.shared.guns.rule.ReloadPlan;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.Map;
+import com.grahambartley.shared.guns.state.PerHolder;
 import java.util.Optional;
-import java.util.WeakHashMap;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
@@ -38,8 +36,7 @@ public final class Triggers {
     }
   }
 
-  private static final Map<ServerPlayerEntity, Trigger> TRIGGERS =
-      Collections.synchronizedMap(new WeakHashMap<>());
+  private static final PerHolder<ServerPlayerEntity, Trigger> TRIGGERS = new PerHolder<>();
 
   private Triggers() {}
 
@@ -50,7 +47,7 @@ public final class Triggers {
     }
     final ItemStack stack = player.getMainHandStack();
     final Trigger trigger = trigger(player, stack);
-    GunItem.attacking(player, Hand.MAIN_HAND);
+    Reloading.attacking(player, Hand.MAIN_HAND);
     trigger.pulledAt = player.getServerWorld().getTime();
     if (!GunReadiness.ready(player, Hand.MAIN_HAND, gun.get().stats())) {
       trigger.held = true;
@@ -78,7 +75,7 @@ public final class Triggers {
     }
     if (!ReloadPlan.fireable(gun.spec(), state)) {
       trigger.held = false;
-      if (!GunItem.reloading(player)) {
+      if (!Reloading.reloading(player)) {
         emptyPress(player, gun, trigger);
       }
       return;
@@ -88,30 +85,12 @@ public final class Triggers {
   }
 
   public static void release(final ServerPlayerEntity player) {
-    final Trigger trigger = TRIGGERS.get(player);
-    if (trigger != null) {
-      trigger.held = false;
-    }
+    TRIGGERS.get(player).ifPresent(trigger -> trigger.held = false);
   }
 
   public static void tick() {
-    synchronized (TRIGGERS) {
-      final Iterator<Map.Entry<ServerPlayerEntity, Trigger>> triggers =
-          TRIGGERS.entrySet().iterator();
-      while (triggers.hasNext()) {
-        final Map.Entry<ServerPlayerEntity, Trigger> entry = triggers.next();
-        if (!entry.getValue().held && !entry.getValue().waiting) {
-          continue;
-        }
-        if (!held(entry.getKey(), entry.getValue())) {
-          triggers.remove();
-        }
-      }
-    }
-  }
-
-  public static void clear() {
-    TRIGGERS.clear();
+    TRIGGERS.keepIf(
+        (player, trigger) -> !trigger.held && !trigger.waiting || held(player, trigger));
   }
 
   private static boolean held(final ServerPlayerEntity player, final Trigger trigger) {
@@ -166,9 +145,9 @@ public final class Triggers {
       final ServerPlayerEntity player, final ResolvedGun gun, final Trigger trigger) {
     trigger.dry = false;
     trigger.firedAt = player.getServerWorld().getTime();
-    final Gunfire.Outcome outcome =
-        GunItem.shoot(player.getServerWorld(), player, Hand.MAIN_HAND, trigger.gun, gun);
-    if (outcome != Gunfire.Outcome.FIRED) {
+    final GunShooting.Outcome outcome =
+        TriggerPull.pull(player.getServerWorld(), player, Hand.MAIN_HAND, trigger.gun, gun);
+    if (outcome != GunShooting.Outcome.FIRED) {
       trigger.held = false;
     }
   }
@@ -197,9 +176,9 @@ public final class Triggers {
   }
 
   private static Trigger trigger(final ServerPlayerEntity player, final ItemStack gun) {
-    final Trigger trigger = TRIGGERS.get(player);
-    if (trigger != null && trigger.gun == gun) {
-      return trigger;
+    final Optional<Trigger> trigger = TRIGGERS.get(player);
+    if (trigger.isPresent() && trigger.get().gun == gun) {
+      return trigger.get();
     }
     final Trigger fresh = new Trigger(gun);
     TRIGGERS.put(player, fresh);

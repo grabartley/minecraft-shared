@@ -13,6 +13,7 @@ import com.grahambartley.shared.config.network.WireBatch;
 import com.grahambartley.shared.config.network.WireValue;
 import com.grahambartley.shared.config.network.WireValues;
 import com.grahambartley.shared.config.spec.Declared;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
 import com.grahambartley.shared.gametest.ClientActions;
 import com.grahambartley.shared.gametest.ReceivedPackets;
@@ -276,7 +277,7 @@ public final class ConfigGameTest implements FabricGameTest {
   }
 
   private static int saved(final MinecraftServer server, final Setting<?> declared) {
-    final com.grahambartley.shared.config.spec.Setting<?> setting = Declared.setting(declared);
+    final DeclaredSetting<?> setting = Declared.setting(declared);
     final Path file =
         server.getSavePath(WorldSavePath.ROOT).resolve(ConfigFixtures.SPEC.worldFile());
     try {

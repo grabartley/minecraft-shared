@@ -1,8 +1,6 @@
 package com.grahambartley.shared.guns;
 
-import com.grahambartley.shared.config.ConfigRegistry;
 import com.grahambartley.shared.guns.control.Aims;
-import com.grahambartley.shared.guns.control.Bashes;
 import com.grahambartley.shared.guns.control.ControlHints;
 import com.grahambartley.shared.guns.control.GunGuards;
 import com.grahambartley.shared.guns.control.GunReadiness;
@@ -10,7 +8,6 @@ import com.grahambartley.shared.guns.control.Triggers;
 import com.grahambartley.shared.guns.data.GunDataLoader;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
-import com.grahambartley.shared.guns.fire.Blooms;
 import com.grahambartley.shared.guns.fire.Bursts;
 import com.grahambartley.shared.guns.fire.GunBlocks;
 import com.grahambartley.shared.guns.fire.GunEntities;
@@ -43,7 +40,7 @@ public final class GunsMod implements ModInitializer {
     GunGuards.register();
     CommandRegistrationCallback.EVENT.register(
         (dispatcher, registries, environment) -> GunSettingsCommand.register(dispatcher));
-    ConfigRegistry.register(GunsConfig.SPEC);
+    GunsConfig.SPEC.register();
     ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new GunDataLoader());
     ServerLifecycleEvents.SERVER_STARTING.register(GunSettingsStore::load);
     ServerLifecycleEvents.END_DATA_PACK_RELOAD.register(
@@ -52,13 +49,6 @@ public final class GunsMod implements ModInitializer {
         server -> {
           GunDefinitions.overrides(GunOverrides.NONE);
           Bursts.clear();
-          KeyedReloads.clear();
-          Aims.clear();
-          Triggers.clear();
-          GunReadiness.clear();
-          Blooms.clear();
-          Bashes.clear();
-          ControlHints.clear();
         });
     ServerPlayConnectionEvents.JOIN.register(
         (handler, sender, server) -> GunNetworking.sync(handler.getPlayer()));

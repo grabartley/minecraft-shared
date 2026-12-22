@@ -1,7 +1,7 @@
 package com.grahambartley.shared.guns.mixin;
 
 import com.grahambartley.shared.guns.item.GunHolds;
-import com.grahambartley.shared.guns.item.GunItem;
+import com.grahambartley.shared.guns.item.GunUse;
 import com.grahambartley.shared.guns.reload.Cleaning;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -34,7 +34,7 @@ abstract class ItemStackMixin {
   private void gbGuns$cleaningTime(
       final LivingEntity user, final CallbackInfoReturnable<Integer> info) {
     if (cleaning(user)) {
-      info.setReturnValue(GunItem.USE_TICKS);
+      info.setReturnValue(GunUse.TICKS);
     }
   }
 
@@ -42,7 +42,7 @@ abstract class ItemStackMixin {
   private void gbGuns$cleaningTick(
       final World world, final LivingEntity user, final int remaining, final CallbackInfo info) {
     if (cleaning(user)) {
-      Cleaning.tick(user, (ItemStack) (Object) this, GunItem.USE_TICKS - remaining);
+      Cleaning.tick(user, (ItemStack) (Object) this, GunUse.TICKS - remaining);
       info.cancel();
     }
   }

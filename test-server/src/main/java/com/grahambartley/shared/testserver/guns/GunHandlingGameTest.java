@@ -4,14 +4,15 @@ import com.grahambartley.shared.gametest.ClientActions;
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.api.GunShooting;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.control.Bashes;
 import com.grahambartley.shared.guns.control.Inspections;
 import com.grahambartley.shared.guns.control.Triggers;
 import com.grahambartley.shared.guns.data.GunOverrides;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
-import com.grahambartley.shared.guns.fire.Gunfire;
+import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.fire.Unsteadiness;
 import com.grahambartley.shared.guns.network.RecoilPayload;
 import java.util.ArrayList;
@@ -109,8 +110,8 @@ public final class GunHandlingGameTest implements FabricGameTest {
     shooter.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, target.getBoundingBox().getCenter());
     shooter.setStackInHand(Hand.MAIN_HAND, gun);
     context.assertEquals(
-        Gunfire.fire(context.getWorld(), shooter, Hand.MAIN_HAND, gun, 0.0F, null),
-        Gunfire.Outcome.FIRED,
+        Shooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, gun, 0.0F, null),
+        GunShooting.Outcome.FIRED,
         "the outcome of a clean loaded shot");
   }
 
@@ -359,9 +360,9 @@ public final class GunHandlingGameTest implements FabricGameTest {
         GunOverrides.NONE, GunFixtures.SERVICE_PISTOL, GunStat.DRAW_TICKS, DRAW_TICKS);
   }
 
-  private static Gunfire.Outcome fireHeld(
+  private static GunShooting.Outcome fireHeld(
       final TestContext context, final ServerPlayerEntity player) {
-    return Gunfire.fire(
+    return Shooting.fire(
         context.getWorld(), player, Hand.MAIN_HAND, player.getMainHandStack(), 0.0F, null);
   }
 
@@ -377,20 +378,20 @@ public final class GunHandlingGameTest implements FabricGameTest {
         () -> {
           player.setStackInHand(Hand.MAIN_HAND, pistol());
           context.assertEquals(
-              fireHeld(context, player), Gunfire.Outcome.NOT_READY, "a shot as it is drawn");
+              fireHeld(context, player), GunShooting.Outcome.NOT_READY, "a shot as it is drawn");
         });
     context.runAtTick(
         START + DRAW_TICKS - 1,
         () ->
             context.assertEquals(
                 fireHeld(context, player),
-                Gunfire.Outcome.NOT_READY,
+                GunShooting.Outcome.NOT_READY,
                 "a shot one tick before the draw ends"));
     context.runAtTick(
         START + DRAW_TICKS,
         () -> {
           context.assertEquals(
-              fireHeld(context, player), Gunfire.Outcome.FIRED, "a shot once it is drawn");
+              fireHeld(context, player), GunShooting.Outcome.FIRED, "a shot once it is drawn");
           TestPlayers.finish(context, player);
         });
   }
@@ -466,7 +467,7 @@ public final class GunHandlingGameTest implements FabricGameTest {
         () -> {
           player.setSprinting(true);
           context.assertEquals(
-              fireHeld(context, player), Gunfire.Outcome.NOT_READY, "a shot while sprinting");
+              fireHeld(context, player), GunShooting.Outcome.NOT_READY, "a shot while sprinting");
         });
     context.runAtTick(START + 1, () -> player.setSprinting(false));
     context.runAtTick(
@@ -474,13 +475,13 @@ public final class GunHandlingGameTest implements FabricGameTest {
         () ->
             context.assertEquals(
                 fireHeld(context, player),
-                Gunfire.Outcome.NOT_READY,
+                GunShooting.Outcome.NOT_READY,
                 "a shot one tick before the gun is back up"));
     context.runAtTick(
         START + 1 + SPRINT_TO_FIRE_TICKS,
         () -> {
           context.assertEquals(
-              fireHeld(context, player), Gunfire.Outcome.FIRED, "a shot once the gun is up");
+              fireHeld(context, player), GunShooting.Outcome.FIRED, "a shot once the gun is up");
           TestPlayers.finish(context, player);
         });
   }
@@ -544,7 +545,7 @@ public final class GunHandlingGameTest implements FabricGameTest {
               Unsteadiness.spread(player, stats, 0.0), hip, "the spread before a shot");
           ReceivedPackets.forget(player);
           context.assertEquals(
-              fireHeld(context, player), Gunfire.Outcome.FIRED, "a clean hip shot");
+              fireHeld(context, player), GunShooting.Outcome.FIRED, "a clean hip shot");
           context.assertEquals(
               Unsteadiness.spread(player, stats, 0.0), hip + bloom, "the spread after a shot");
           final List<RecoilPayload> recoil = ReceivedPackets.payloads(player, RecoilPayload.class);

@@ -1,11 +1,11 @@
 package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.grahambartley.shared.guns.api.GunShooting;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.GunOverrides;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
-import com.grahambartley.shared.guns.fire.Gunfire;
-import com.grahambartley.shared.guns.item.GunItem;
+import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
@@ -43,7 +43,7 @@ public final class WheellockGameTest implements FabricGameTest {
               GunKit.gun(GunFixtures.WHEELLOCK_PISTOL, GunState.EMPTY.withCharge(20)));
           player.getInventory().insertStack(new ItemStack(GunFixtures.IRON_BALL, 3));
           GunKit.press(player, Hand.MAIN_HAND);
-          context.assertTrue(GunItem.reloading(player), "holding use starts the reload");
+          context.assertTrue(GunShooting.reloading(player), "holding use starts the reload");
         });
     context.runAtTick(
         RELOADED - 6,
@@ -239,8 +239,8 @@ public final class WheellockGameTest implements FabricGameTest {
           zombie.setStackInHand(Hand.MAIN_HAND, gun);
           before[0] = target.getHealth();
           context.assertEquals(
-              Gunfire.fire(context.getWorld(), zombie, Hand.MAIN_HAND, gun, 0.0F, target),
-              Gunfire.Outcome.FIRED,
+              Shooting.fire(context.getWorld(), zombie, Hand.MAIN_HAND, gun, 0.0F, target),
+              GunShooting.Outcome.FIRED,
               "the outcome of the mob's shot");
         });
     context.runAtTick(
@@ -455,8 +455,8 @@ public final class WheellockGameTest implements FabricGameTest {
           player.setStackInHand(Hand.MAIN_HAND, gun);
           for (int attempt = 1; attempt <= 2; attempt++) {
             context.assertEquals(
-                Gunfire.fire(context.getWorld(), player, Hand.MAIN_HAND, gun, 0.0F, target),
-                Gunfire.Outcome.MISFIRE,
+                Shooting.fire(context.getWorld(), player, Hand.MAIN_HAND, gun, 0.0F, target),
+                GunShooting.Outcome.MISFIRE,
                 "the outcome of a fully choked shot");
             context.assertTrue(
                 GunComponents.state(gun).chamber().isOf(GunFixtures.IRON_BALL),

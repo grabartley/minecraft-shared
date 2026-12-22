@@ -4,12 +4,12 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.guns.Guns;
+import com.grahambartley.shared.guns.api.LegacySettings;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
-import com.grahambartley.shared.guns.data.LegacySettings;
 import com.grahambartley.shared.guns.network.GunNetworking;
-import com.grahambartley.shared.guns.state.GunMigration;
+import com.grahambartley.shared.guns.state.Adoptions;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
@@ -40,7 +40,7 @@ public final class GunSettingsStore {
   public static void load(final MinecraftServer server) {
     final Path world = server.getSavePath(WorldSavePath.ROOT);
     if (!Files.exists(file(world))) {
-      GunDefinitions.overrides(load(world, GunDefinitions.loaded(), GunMigration.legacySettings()));
+      GunDefinitions.overrides(load(world, GunDefinitions.loaded(), Adoptions.settings()));
     }
   }
 
@@ -65,7 +65,7 @@ public final class GunSettingsStore {
       final Path old = world.resolve(settings.file());
       final Optional<JsonElement> json = Files.exists(old) ? json(old) : Optional.empty();
       if (json.isPresent() && json.get().isJsonObject()) {
-        moved = settings.read(json.get().getAsJsonObject(), data, moved);
+        moved = LegacyReading.read(settings, json.get().getAsJsonObject(), data, moved);
       }
     }
     write(file, moved);

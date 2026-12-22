@@ -1,7 +1,8 @@
 package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
-import com.grahambartley.shared.guns.fire.Gunfire;
+import com.grahambartley.shared.guns.api.GunShooting;
+import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
@@ -179,8 +180,8 @@ public final class ServicePistolGameTest implements FabricGameTest {
             GunComponents.set(
                 gun, GunComponents.state(gun).withChamber(new ItemStack(GunFixtures.PISTOL_ROUND)));
             context.assertEquals(
-                Gunfire.fire(context.getWorld(), player, Hand.MAIN_HAND, gun, 0.0F, null),
-                Gunfire.Outcome.FIRED,
+                Shooting.fire(context.getWorld(), player, Hand.MAIN_HAND, gun, 0.0F, null),
+                GunShooting.Outcome.FIRED,
                 "the outcome of shot " + shot);
           }
           context.assertEquals(

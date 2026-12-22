@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.shared.config.TestLanguage;
 import com.grahambartley.shared.config.TestSpecs;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.value.SettingValues;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,18 +19,18 @@ import org.junit.jupiter.api.Test;
 class ConfigEditsTest {
 
   private final TestSpecs specs = new TestSpecs();
-  private final List<Setting<?>> scope = specs.spec.worldSettings();
-  private final ConfigValues base = ConfigValues.defaults(scope);
+  private final List<DeclaredSetting<?>> scope = specs.spec.worldSettings();
+  private final SettingValues base = SettingValues.defaults(scope);
 
   @BeforeAll
   static void language() {
     TestLanguage.install();
   }
 
-  private static Map<Setting<?>, Object> edits(final Object... pairs) {
-    final Map<Setting<?>, Object> edits = new LinkedHashMap<>();
+  private static Map<DeclaredSetting<?>, Object> edits(final Object... pairs) {
+    final Map<DeclaredSetting<?>, Object> edits = new LinkedHashMap<>();
     for (int index = 0; index < pairs.length; index += 2) {
-      edits.put((Setting<?>) pairs[index], pairs[index + 1]);
+      edits.put((DeclaredSetting<?>) pairs[index], pairs[index + 1]);
     }
     return edits;
   }
@@ -57,7 +57,7 @@ class ConfigEditsTest {
   @Test
   @DisplayName("dependent edits in one batch pass whatever order they arrive in")
   void batchOrder() {
-    final ConfigValues tight = base.with(specs.low, 2).with(specs.high, 3);
+    final SettingValues tight = base.with(specs.low, 2).with(specs.high, 3);
     assertInstanceOf(
         EditOutcome.Accepted.class,
         ConfigEdits.apply(scope, tight, edits(specs.low, 7, specs.high, 9)));
@@ -77,7 +77,7 @@ class ConfigEditsTest {
   @Test
   @DisplayName("a rule already broken before the edit does not block unrelated edits")
   void alreadyBroken() {
-    final ConfigValues broken = base.with(specs.low, 9).with(specs.high, 1);
+    final SettingValues broken = base.with(specs.low, 9).with(specs.high, 1);
     assertInstanceOf(
         EditOutcome.Accepted.class, ConfigEdits.apply(scope, broken, edits(specs.delay, 50)));
     assertEquals(1, ConfigEdits.problems(scope, broken, edits(specs.high, 2)).size());

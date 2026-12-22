@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.TestItems;
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.ModSpec;
 import com.grahambartley.shared.guns.data.StatChange;
 import com.grahambartley.shared.guns.data.StatChanges;
@@ -66,6 +66,17 @@ class GunModsTest {
     assertEquals(MUZZLE, GunMods.fitting(slotted(), data(), suppressor).orElseThrow().slot());
     assertTrue(GunMods.fitting(TestGuns.servicePistol(), data(), suppressor).isEmpty());
     assertTrue(GunMods.fitting(slotted(), data(), new ItemStack(Items.STICK)).isEmpty());
+  }
+
+  @Test
+  @DisplayName("a gun names the slot a mod would go in, even when another mod is in it")
+  void slotFor() {
+    final ItemStack gun = new ItemStack(TestItems.PISTOL);
+    final ItemStack suppressor = new ItemStack(TestItems.SUPPRESSOR);
+    assertEquals(Optional.of(MUZZLE), GunMods.slotFor(gun, suppressor, data()));
+    GunMods.fit(gun, suppressor, data());
+    assertEquals(Optional.of(MUZZLE), GunMods.slotFor(gun, suppressor, data()));
+    assertEquals(Optional.empty(), GunMods.slotFor(gun, new ItemStack(Items.STICK), data()));
   }
 
   @Test

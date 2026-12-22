@@ -1,15 +1,12 @@
 package com.grahambartley.shared.guns.reload;
 
-import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.network.ReloadStepPayload;
+import com.grahambartley.shared.guns.state.PerHolder;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.Map;
 import java.util.Optional;
-import java.util.WeakHashMap;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
@@ -27,13 +24,12 @@ public final class KeyedReloads {
     }
   }
 
-  private static final Map<LivingEntity, Keyed> RELOADING =
-      Collections.synchronizedMap(new WeakHashMap<>());
+  private static final PerHolder<LivingEntity, Keyed> RELOADING = new PerHolder<>();
 
   private KeyedReloads() {}
 
   public static boolean start(final LivingEntity holder) {
-    if (holder.isUsingItem() || RELOADING.containsKey(holder)) {
+    if (holder.isUsingItem() || RELOADING.get(holder).isPresent()) {
       return false;
     }
     final Optional<Keyed> keyed =
@@ -57,39 +53,23 @@ public final class KeyedReloads {
   }
 
   public static boolean reloading(final LivingEntity holder) {
-    return RELOADING.containsKey(holder);
+    return RELOADING.get(holder).isPresent();
   }
 
   public static void stop(final LivingEntity holder) {
-    if (RELOADING.remove(holder) != null) {
+    if (RELOADING.remove(holder).isPresent()) {
       GunNetworking.reloadStep(holder, ReloadStepPayload.ENDED);
     }
   }
 
   public static void attacking(final LivingEntity holder, final Hand attackingHand) {
-    final Keyed keyed = RELOADING.get(holder);
-    if (keyed != null && keyed.hand != attackingHand) {
+    if (RELOADING.get(holder).filter(keyed -> keyed.hand != attackingHand).isPresent()) {
       stop(holder);
     }
   }
 
   public static void tick() {
-    synchronized (RELOADING) {
-      final Iterator<Map.Entry<LivingEntity, Keyed>> entries = RELOADING.entrySet().iterator();
-      while (entries.hasNext()) {
-        final Map.Entry<LivingEntity, Keyed> entry = entries.next();
-        final Optional<Keyed> next = next(entry.getKey(), entry.getValue());
-        if (next.isEmpty()) {
-          entries.remove();
-        } else {
-          entry.setValue(next.get());
-        }
-      }
-    }
-  }
-
-  public static void clear() {
-    RELOADING.clear();
+    RELOADING.advance(KeyedReloads::next);
   }
 
   private static Optional<Keyed> next(final LivingEntity holder, final Keyed keyed) {

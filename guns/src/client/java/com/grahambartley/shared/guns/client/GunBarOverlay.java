@@ -1,12 +1,13 @@
 package com.grahambartley.shared.guns.client;
 
+import com.grahambartley.shared.guns.api.GunItem;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
+import com.grahambartley.shared.guns.data.StatChanges;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
-import com.grahambartley.shared.guns.item.GunItem;
 import com.grahambartley.shared.guns.rule.GunBars;
 import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
@@ -37,7 +38,7 @@ public final class GunBarOverlay {
     }
     final GunState state = GunComponents.state(stack);
     final GunStats stats =
-        spec.get().stats().apply(ResolvedGun.changes(data, spec.get(), state, false));
+        StatChanges.apply(spec.get().stats(), ResolvedGun.changes(data, spec.get(), state, false));
     context.getMatrices().push();
     context.getMatrices().translate(0.0F, 0.0F, Z);
     if (spec.get().charge().isPresent()) {

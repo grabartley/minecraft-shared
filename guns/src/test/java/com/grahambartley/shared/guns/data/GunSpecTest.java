@@ -6,6 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.guns.TestGuns;
+import com.grahambartley.shared.guns.api.Feed;
+import com.grahambartley.shared.guns.api.FireAction;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.guns.api.Hands;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import java.util.List;

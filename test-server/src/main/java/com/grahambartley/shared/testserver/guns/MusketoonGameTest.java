@@ -1,11 +1,11 @@
 package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.grahambartley.shared.guns.api.GunShooting;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.GunOverrides;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
-import com.grahambartley.shared.guns.fire.Gunfire;
-import com.grahambartley.shared.guns.item.GunItem;
+import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
@@ -85,8 +85,8 @@ public final class MusketoonGameTest implements FabricGameTest {
           player.setStackInHand(Hand.MAIN_HAND, gun);
           before[0] = player.getZ();
           context.assertEquals(
-              Gunfire.fire(context.getWorld(), player, Hand.MAIN_HAND, gun, 0.0F, null),
-              Gunfire.Outcome.FIRED,
+              Shooting.fire(context.getWorld(), player, Hand.MAIN_HAND, gun, 0.0F, null),
+              GunShooting.Outcome.FIRED,
               "the outcome of a loaded musketoon's shot");
         });
     context.runAtTick(
@@ -158,7 +158,7 @@ public final class MusketoonGameTest implements FabricGameTest {
               Hand.MAIN_HAND, GunKit.gun(GunFixtures.MUSKETOON, GunState.EMPTY.withCharge(10)));
           player.getInventory().insertStack(new ItemStack(GunFixtures.IRON_SHOT, 2));
           GunKit.press(player, Hand.MAIN_HAND);
-          context.assertTrue(GunItem.reloading(player), "holding use starts the reload");
+          context.assertTrue(GunShooting.reloading(player), "holding use starts the reload");
         });
     context.runAtTick(
         RELOADED - 10,

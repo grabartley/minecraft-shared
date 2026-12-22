@@ -2,12 +2,12 @@ package com.grahambartley.shared.config.file;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.grahambartley.shared.config.spec.ConfigSection;
-import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.DeclaredSection;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.spec.JsonPath;
 import com.grahambartley.shared.config.spec.MovedFrom;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.value.SettingValues;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -16,23 +16,23 @@ import java.util.Optional;
 
 final class ConfigReader {
 
-  private final List<ConfigSection> sections;
+  private final List<DeclaredSection> sections;
   private final List<String> warnings = new ArrayList<>();
   private boolean changed;
 
-  ConfigReader(final List<ConfigSection> sections) {
+  ConfigReader(final List<DeclaredSection> sections) {
     this.sections = sections;
   }
 
-  ConfigValues read(final JsonObject root) {
-    final List<Setting<?>> settings =
+  SettingValues read(final JsonObject root) {
+    final List<DeclaredSetting<?>> settings =
         sections.stream().flatMap(s -> s.settings().stream()).toList();
-    final Map<Setting<?>, Object> values = new HashMap<>();
-    for (final Setting<?> setting : settings) {
+    final Map<DeclaredSetting<?>, Object> values = new HashMap<>();
+    for (final DeclaredSetting<?> setting : settings) {
       values.put(setting, value(root, setting));
     }
     dropUnknown(root);
-    return ConfigValues.defaults(settings).withRaw(values);
+    return SettingValues.defaults(settings).withRaw(values);
   }
 
   List<String> warnings() {
@@ -43,7 +43,7 @@ final class ConfigReader {
     return changed;
   }
 
-  private <T> T value(final JsonObject root, final Setting<T> setting) {
+  private <T> T value(final JsonObject root, final DeclaredSetting<T> setting) {
     Optional<JsonElement> json = setting.jsonPath().get(root);
     if (json.isEmpty() && setting.movedFrom().isPresent()) {
       json = setting.movedFrom().get().path().get(root);
@@ -58,14 +58,15 @@ final class ConfigReader {
     final Optional<T> read = setting.kind().fromJson(json.get());
     if (read.isEmpty()) {
       changed = true;
-      warnings.add("Setting '" + setting.id() + "' has the wrong type, so it uses its default");
+      warnings.add(
+          "DeclaredSetting '" + setting.id() + "' has the wrong type, so it uses its default");
       return setting.defaultValue();
     }
     final T normalised = setting.kind().normalise(read.get());
     if (!normalised.equals(read.get())) {
       changed = true;
       warnings.add(
-          "Setting '"
+          "DeclaredSetting '"
               + setting.id()
               + "' was "
               + json.get()
@@ -79,7 +80,7 @@ final class ConfigReader {
     final List<JsonPath> known =
         sections.stream()
             .flatMap(section -> section.settings().stream())
-            .map(Setting::jsonPath)
+            .map(DeclaredSetting::jsonPath)
             .toList();
     final List<JsonPath> moved =
         sections.stream()
@@ -88,7 +89,7 @@ final class ConfigReader {
             .map(MovedFrom::path)
             .toList();
     for (final Map.Entry<String, JsonElement> top : root.entrySet()) {
-      if (!top.getKey().equals(ConfigSpec.SCHEMA_VERSION_KEY)) {
+      if (!top.getKey().equals(DeclaredSpec.SCHEMA_VERSION_KEY)) {
         dropUnknown(List.of(top.getKey()), top.getValue(), known, moved);
       }
     }

@@ -1,10 +1,11 @@
 package com.grahambartley.shared.guns.reload;
 
+import com.grahambartley.shared.guns.api.GunItem;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
-import com.grahambartley.shared.guns.item.GunItem;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
 import java.util.Optional;
@@ -30,7 +31,7 @@ public final class Charging {
     if (!(gun.getItem() instanceof GunItem item)) {
       return false;
     }
-    final Optional<GunSpec> spec = item.spec(player.getWorld());
+    final Optional<GunSpec> spec = GunDefinitions.gun(player.getWorld(), item.gun());
     final GunState state = GunComponents.state(gun);
     if (!takes(spec, state, powder)) {
       return false;

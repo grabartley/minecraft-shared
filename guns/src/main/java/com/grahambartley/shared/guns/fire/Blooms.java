@@ -1,19 +1,16 @@
 package com.grahambartley.shared.guns.fire;
 
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.rule.Bloom;
-import java.util.Collections;
-import java.util.Map;
-import java.util.WeakHashMap;
+import com.grahambartley.shared.guns.state.PerHolder;
 import net.minecraft.entity.LivingEntity;
 
 public final class Blooms {
 
   private record Bloomed(double degrees, long at) {}
 
-  private static final Map<LivingEntity, Bloomed> BLOOMS =
-      Collections.synchronizedMap(new WeakHashMap<>());
+  private static final PerHolder<LivingEntity, Bloomed> BLOOMS = new PerHolder<>();
 
   private Blooms() {}
 
@@ -40,15 +37,12 @@ public final class Blooms {
   }
 
   static double current(final LivingEntity holder, final GunStats stats, final long now) {
-    final Bloomed bloomed = BLOOMS.get(holder);
-    if (bloomed == null) {
-      return 0.0;
-    }
-    return Bloom.recovered(
-        bloomed.degrees(), stats.get(GunStat.BLOOM_RECOVERY), now - bloomed.at());
-  }
-
-  public static void clear() {
-    BLOOMS.clear();
+    return BLOOMS
+        .get(holder)
+        .map(
+            bloomed ->
+                Bloom.recovered(
+                    bloomed.degrees(), stats.get(GunStat.BLOOM_RECOVERY), now - bloomed.at()))
+        .orElse(0.0);
   }
 }

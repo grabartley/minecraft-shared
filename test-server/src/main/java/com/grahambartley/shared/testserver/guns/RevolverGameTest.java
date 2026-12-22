@@ -1,7 +1,8 @@
 package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
-import com.grahambartley.shared.guns.fire.Gunfire;
+import com.grahambartley.shared.guns.api.GunShooting;
+import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
@@ -111,8 +112,8 @@ public final class RevolverGameTest implements FabricGameTest {
           player.setStackInHand(Hand.MAIN_HAND, revolver);
           player.setPitch(90.0F);
           context.assertEquals(
-              Gunfire.fire(context.getWorld(), player, Hand.MAIN_HAND, revolver, 0.0F, null),
-              Gunfire.Outcome.FIRED,
+              Shooting.fire(context.getWorld(), player, Hand.MAIN_HAND, revolver, 0.0F, null),
+              GunShooting.Outcome.FIRED,
               "the outcome of a loaded revolver's shot");
           context.assertTrue(
               GunComponents.state(revolver).chambered(), "the next round turns under the hammer");

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.config.spec.Setting;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,7 +35,7 @@ class ConfigRegistryTest {
   @DisplayName("a setting outside any registered spec is a programming error")
   void unregistered() {
     assertThrows(
-        IllegalStateException.class, () -> ConfigRegistry.require(Setting.bool("x", true)));
+        IllegalStateException.class, () -> ConfigRegistry.require(DeclaredSetting.bool("x", true)));
     assertThrows(
         IllegalStateException.class,
         () -> ConfigRegistry.require(new TestSpecs("registry_never").delay));

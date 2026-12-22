@@ -2,9 +2,9 @@ package com.grahambartley.shared.config.client.screen;
 
 import com.grahambartley.shared.config.spec.ChoiceKind;
 import com.grahambartley.shared.config.spec.DecimalKind;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
 import com.grahambartley.shared.config.spec.IntegerKind;
-import com.grahambartley.shared.config.spec.Setting;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -27,37 +27,37 @@ public final class SettingControls {
   private final TextRenderer font;
   private final ConfigDraft draft;
   private final Runnable edited;
-  private final Consumer<Setting<List<Identifier>>> openList;
+  private final Consumer<DeclaredSetting<List<Identifier>>> openList;
 
   public SettingControls(
       final TextRenderer font,
       final ConfigDraft draft,
       final Runnable edited,
-      final Consumer<Setting<List<Identifier>>> openList) {
+      final Consumer<DeclaredSetting<List<Identifier>>> openList) {
     this.font = font;
     this.draft = draft;
     this.edited = edited;
     this.openList = openList;
   }
 
-  public ClickableWidget create(final Setting<?> setting) {
+  public ClickableWidget create(final DeclaredSetting<?> setting) {
     final ClickableWidget widget = build(setting);
     widget.active = draft.editable(setting);
     return widget;
   }
 
   @SuppressWarnings("unchecked")
-  private ClickableWidget build(final Setting<?> setting) {
+  private ClickableWidget build(final DeclaredSetting<?> setting) {
     return switch (ControlChoice.of(setting.kind())) {
-      case TOGGLE -> toggle((Setting<Boolean>) setting);
-      case CYCLE -> cycle((Setting<Enum<?>>) setting);
+      case TOGGLE -> toggle((DeclaredSetting<Boolean>) setting);
+      case CYCLE -> cycle((DeclaredSetting<Enum<?>>) setting);
       case SLIDER -> slider(setting);
       case FIELD -> field(setting);
-      case LIST -> list((Setting<List<Identifier>>) setting);
+      case LIST -> list((DeclaredSetting<List<Identifier>>) setting);
     };
   }
 
-  private ClickableWidget toggle(final Setting<Boolean> setting) {
+  private ClickableWidget toggle(final DeclaredSetting<Boolean> setting) {
     return CyclingButtonWidget.onOffBuilder(draft.get(setting))
         .omitKeyText()
         .build(
@@ -69,7 +69,7 @@ public final class SettingControls {
             (button, value) -> change(setting, value));
   }
 
-  private ClickableWidget cycle(final Setting<Enum<?>> setting) {
+  private ClickableWidget cycle(final DeclaredSetting<Enum<?>> setting) {
     final ChoiceKind<?> kind = (ChoiceKind<?>) setting.kind();
     final List<Enum<?>> values = List.copyOf(kind.values());
     return CyclingButtonWidget.<Enum<?>>builder(setting::shown)
@@ -86,9 +86,9 @@ public final class SettingControls {
   }
 
   @SuppressWarnings("unchecked")
-  private ClickableWidget slider(final Setting<?> setting) {
+  private ClickableWidget slider(final DeclaredSetting<?> setting) {
     if (setting.kind() instanceof IntegerKind integer) {
-      final Setting<Integer> whole = (Setting<Integer>) setting;
+      final DeclaredSetting<Integer> whole = (DeclaredSetting<Integer>) setting;
       return new SettingSlider(
           (int) integer.steps(),
           draft.get(whole) - integer.min(),
@@ -96,7 +96,7 @@ public final class SettingControls {
           step -> change(whole, integer.min() + step));
     }
     final DecimalKind decimal = (DecimalKind) setting.kind();
-    final Setting<Double> fraction = (Setting<Double>) setting;
+    final DeclaredSetting<Double> fraction = (DeclaredSetting<Double>) setting;
     return new SettingSlider(
         (int) decimal.steps(),
         decimal.stepOf(draft.get(fraction)),
@@ -104,7 +104,7 @@ public final class SettingControls {
         step -> change(fraction, decimal.atStep(step)));
   }
 
-  private ClickableWidget field(final Setting<?> setting) {
+  private ClickableWidget field(final DeclaredSetting<?> setting) {
     final TextFieldWidget field =
         new TextFieldWidget(
             font, 0, 0, ConfigLayout.CONTROL_WIDTH, ConfigLayout.CONTROL_HEIGHT, setting.label());
@@ -119,7 +119,7 @@ public final class SettingControls {
     return field;
   }
 
-  private ClickableWidget list(final Setting<List<Identifier>> setting) {
+  private ClickableWidget list(final DeclaredSetting<List<Identifier>> setting) {
     return ButtonWidget.builder(
             IdentifierListKind.chosen(draft.get(setting).size()),
             button -> openList.accept(setting))
@@ -127,7 +127,7 @@ public final class SettingControls {
         .build();
   }
 
-  static Predicate<String> allowed(final Setting<?> setting) {
+  static Predicate<String> allowed(final DeclaredSetting<?> setting) {
     final Pattern pattern =
         switch (setting.kind()) {
           case IntegerKind integer -> integer.min() < 0 ? WHOLE : WHOLE_POSITIVE;
@@ -137,15 +137,15 @@ public final class SettingControls {
     return text -> pattern.matcher(text).matches();
   }
 
-  private static <T> String text(final Setting<T> setting, final ConfigDraft draft) {
+  private static <T> String text(final DeclaredSetting<T> setting, final ConfigDraft draft) {
     return setting.kind().text(draft.get(setting));
   }
 
-  private String text(final Setting<?> setting) {
+  private String text(final DeclaredSetting<?> setting) {
     return text(setting, draft);
   }
 
-  private <T> void change(final Setting<T> setting, final T value) {
+  private <T> void change(final DeclaredSetting<T> setting, final T value) {
     draft.set(setting, value);
     edited.run();
   }

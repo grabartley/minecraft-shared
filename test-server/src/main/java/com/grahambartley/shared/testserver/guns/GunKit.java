@@ -2,17 +2,17 @@ package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.api.GunShooting;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.control.Triggers;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.fire.BulletEntity;
-import com.grahambartley.shared.guns.fire.Gunfire;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.fire.Unsteadiness;
-import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
@@ -128,8 +128,8 @@ final class GunKit {
     final float before = target.getHealth();
     shooter.setStackInHand(Hand.MAIN_HAND, gun);
     context.assertEquals(
-        Gunfire.fire(context.getWorld(), shooter, Hand.MAIN_HAND, gun, 0.0F, target),
-        Gunfire.Outcome.FIRED,
+        Shooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, gun, 0.0F, target),
+        GunShooting.Outcome.FIRED,
         "the outcome of a clean loaded shot");
     return before - target.getHealth();
   }
@@ -184,9 +184,6 @@ final class GunKit {
   }
 
   static void isolate(final GunOverrides overrides) {
-    KeyedReloads.clear();
-    Triggers.clear();
-    Aims.clear();
     GunDefinitions.overrides(overrides);
   }
 

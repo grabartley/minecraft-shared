@@ -1,61 +1,44 @@
 package com.grahambartley.shared.guns.control;
 
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.WeakHashMap;
+import com.grahambartley.shared.guns.state.PerHolder;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 
 public final class Aims {
 
-  private static final Map<PlayerEntity, AimState> AIMS =
-      Collections.synchronizedMap(new WeakHashMap<>());
+  private static final PerHolder<PlayerEntity, AimState> AIMS = new PerHolder<>();
 
   private Aims() {}
 
   public static void want(final PlayerEntity player, final boolean wanted) {
-    if (wanted) {
-      AIMS.computeIfAbsent(player, key -> new AimState()).want(true);
-    } else {
-      final AimState aim = AIMS.get(player);
-      if (aim != null) {
-        aim.want(false);
-      }
+    if (wanted && AIMS.get(player).isEmpty()) {
+      AIMS.put(player, new AimState());
     }
+    AIMS.get(player).ifPresent(aim -> aim.want(wanted));
   }
 
   public static double share(final LivingEntity holder) {
-    if (!(holder instanceof PlayerEntity player)) {
-      return 1.0;
-    }
-    final AimState aim = AIMS.get(player);
-    return aim == null ? 0.0 : aim.share();
+    return holder instanceof PlayerEntity player
+        ? AIMS.get(player).map(AimState::share).orElse(0.0)
+        : 1.0;
   }
 
   public static boolean aiming(final PlayerEntity player) {
-    final AimState aim = AIMS.get(player);
-    return aim != null && aim.raised();
+    return AIMS.get(player).map(AimState::raised).orElse(false);
   }
 
   public static void tick() {
-    synchronized (AIMS) {
-      final Iterator<Map.Entry<PlayerEntity, AimState>> aims = AIMS.entrySet().iterator();
-      while (aims.hasNext()) {
-        final Map.Entry<PlayerEntity, AimState> entry = aims.next();
-        final PlayerEntity player = entry.getKey();
-        if (player.isRemoved() || !player.isAlive()) {
-          aims.remove();
-        } else if (entry.getValue().advance(player)) {
-          player.setSprinting(false);
-        } else if (!entry.getValue().active()) {
-          aims.remove();
-        }
-      }
-    }
+    AIMS.keepIf(Aims::advanced);
   }
 
-  public static void clear() {
-    AIMS.clear();
+  private static boolean advanced(final PlayerEntity player, final AimState aim) {
+    if (player.isRemoved() || !player.isAlive()) {
+      return false;
+    }
+    if (aim.advance(player)) {
+      player.setSprinting(false);
+      return true;
+    }
+    return aim.active();
   }
 }

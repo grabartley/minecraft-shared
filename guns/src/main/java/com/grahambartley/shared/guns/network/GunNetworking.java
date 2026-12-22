@@ -8,8 +8,8 @@ import com.grahambartley.shared.guns.control.Triggers;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
-import com.grahambartley.shared.guns.item.GunItem;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
+import com.grahambartley.shared.guns.reload.Reloading;
 import com.grahambartley.shared.guns.rule.RecoilKick;
 import java.util.Arrays;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -87,7 +87,7 @@ public final class GunNetworking {
   }
 
   static void reloadKey(final ServerPlayerEntity player) {
-    if (GunItem.reloading(player) || KeyedReloads.start(player)) {
+    if (Reloading.reloading(player) || KeyedReloads.start(player)) {
       return;
     }
     Arrays.stream(Hand.values())

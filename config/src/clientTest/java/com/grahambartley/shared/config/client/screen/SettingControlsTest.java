@@ -3,7 +3,7 @@ package com.grahambartley.shared.config.client.screen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.grahambartley.shared.config.spec.Setting;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,11 +13,14 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class SettingControlsTest {
 
-  private static final Setting<Integer> POSITIVE = Setting.integer("positive", 5, 0, 99999);
-  private static final Setting<Integer> SIGNED = Setting.integer("signed", 5, -99999, 99999);
-  private static final Setting<Double> FRACTION = Setting.decimal("fraction", 1, 0, 9999, 0.5);
-  private static final Setting<Double> SIGNED_FRACTION =
-      Setting.decimal("signed_fraction", 1, -9999, 9999, 0.5);
+  private static final DeclaredSetting<Integer> POSITIVE =
+      DeclaredSetting.integer("positive", 5, 0, 99999);
+  private static final DeclaredSetting<Integer> SIGNED =
+      DeclaredSetting.integer("signed", 5, -99999, 99999);
+  private static final DeclaredSetting<Double> FRACTION =
+      DeclaredSetting.decimal("fraction", 1, 0, 9999, 0.5);
+  private static final DeclaredSetting<Double> SIGNED_FRACTION =
+      DeclaredSetting.decimal("signed_fraction", 1, -9999, 9999, 0.5);
 
   static Stream<Arguments> typed() {
     return Stream.of(
@@ -40,7 +43,7 @@ class SettingControlsTest {
   @ParameterizedTest(name = "{0} accepts \"{1}\": {2}")
   @MethodSource("typed")
   @DisplayName("a number field only lets through text that can become a number in its range")
-  void allowed(final Setting<?> setting, final String text, final boolean expected) {
+  void allowed(final DeclaredSetting<?> setting, final String text, final boolean expected) {
     assertEquals(expected, SettingControls.allowed(setting).test(text));
   }
 
@@ -48,6 +51,7 @@ class SettingControlsTest {
   @DisplayName("a setting that is not a number has no text field")
   void notANumber() {
     assertThrows(
-        IllegalArgumentException.class, () -> SettingControls.allowed(Setting.bool("flag", true)));
+        IllegalArgumentException.class,
+        () -> SettingControls.allowed(DeclaredSetting.bool("flag", true)));
   }
 }

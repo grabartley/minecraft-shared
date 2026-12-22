@@ -1,13 +1,13 @@
 package com.grahambartley.shared.guns;
 
+import com.grahambartley.shared.guns.api.Feed;
+import com.grahambartley.shared.guns.api.FireAction;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.guns.api.Hands;
 import com.grahambartley.shared.guns.data.FailureKind;
-import com.grahambartley.shared.guns.data.Feed;
-import com.grahambartley.shared.guns.data.FireAction;
 import com.grahambartley.shared.guns.data.GunSounds;
 import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
-import com.grahambartley.shared.guns.data.Hands;
 import com.grahambartley.shared.guns.data.ItemMatch;
 import com.grahambartley.shared.guns.data.ReloadStep;
 import com.grahambartley.shared.guns.data.StatChanges;
