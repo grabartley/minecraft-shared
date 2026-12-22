@@ -17,28 +17,18 @@ class SearchDecisionTest {
 
   @Test
   void anAlertedFollowerFollowsWhetherOrNotItSeesThePlayer() {
-    assertEquals(Choice.FOLLOW, SearchDecision.next(new Facts(true, true, false, 10, 10)));
-    assertEquals(Choice.FOLLOW, SearchDecision.next(new Facts(true, false, true, 10, 5)));
+    assertEquals(Choice.FOLLOW, SearchDecision.next(new Facts(true, true)));
+    assertEquals(Choice.FOLLOW, SearchDecision.next(new Facts(true, false)));
   }
 
   @Test
   void seeingThePlayerAgainStopsTheSearch() {
-    assertEquals(Choice.STOP, SearchDecision.next(new Facts(false, true, false, 20, 10)));
+    assertEquals(Choice.STOP, SearchDecision.next(new Facts(false, true)));
   }
 
   @Test
-  void losingThePlayerAgainAtANewSpotSearchesThere() {
-    assertEquals(Choice.SEARCH_AGAIN, SearchDecision.next(new Facts(false, false, true, 20, 10)));
-  }
-
-  @Test
-  void theSameSightingCarriesOnTheSearch() {
-    assertEquals(Choice.CARRY_ON, SearchDecision.next(new Facts(false, false, true, 10, 10)));
-  }
-
-  @Test
-  void aNewerSightingBelowHalfWayDoesNotStartAnotherSearch() {
-    assertEquals(Choice.CARRY_ON, SearchDecision.next(new Facts(false, false, false, 20, 10)));
+  void outOfSightTheSearchCarriesOn() {
+    assertEquals(Choice.CARRY_ON, SearchDecision.next(new Facts(false, false)));
   }
 
   @Test

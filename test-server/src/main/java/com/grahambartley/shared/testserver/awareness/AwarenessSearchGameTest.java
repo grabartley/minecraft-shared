@@ -277,37 +277,9 @@ public final class AwarenessSearchGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessSearchGameTest.seeingThePlayerOnTheWayHomeEndsTheSearch",
-      tickLimit = LOST + LOOK_TICKS + 20)
-  public void seeingThePlayerOnTheWayHomeEndsTheSearch(final TestContext context) {
-    final AwarenessChannel channel = AwarenessFixtures.shown();
-    final HuskEntity guard = standingGuard(context);
-    final Watcher watcher = Watcher.of(guard);
-    final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
-    final AwarenessSearchGoal goal = new AwarenessSearchGoal(guard, channel, plan(context, false));
-    final Vec3d spot = context.getAbsolute(SPOT);
-    context.runAtTick(
-        START,
-        () -> {
-          channel.set(watcher, player, 80.0);
-          channel.saw(watcher, player, spot);
-        });
-    context.runAtTick(
-        LOST,
-        () -> {
-          searchUntilHomeward(context, goal, guard, spot);
-          channel.saw(watcher, player, player.getPos());
-          goal.tick();
-          context.assertFalse(goal.shouldContinue(), "the player is back in sight");
-          TestPlayers.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessSearchGameTest.losingThePlayerAgainOnTheWayHomeSearchesTheNewSpot",
+      batchId = "AwarenessSearchGameTest.seeingThenLosingThePlayerOnTheWayHomeSearchesTheNewSpot",
       tickLimit = LOST + LOST + 20)
-  public void losingThePlayerAgainOnTheWayHomeSearchesTheNewSpot(final TestContext context) {
+  public void seeingThenLosingThePlayerOnTheWayHomeSearchesTheNewSpot(final TestContext context) {
     final AwarenessChannel channel = AwarenessFixtures.shown();
     final HuskEntity guard = standingGuard(context);
     final Watcher watcher = Watcher.of(guard);
@@ -327,10 +299,15 @@ public final class AwarenessSearchGameTest implements FabricGameTest {
           searchUntilHomeward(context, goal, guard, spot);
           channel.set(watcher, player, 70.0);
           channel.saw(watcher, player, newSpot);
+          goal.tick();
+          context.assertFalse(goal.shouldContinue(), "seeing the player ends the old search");
+          goal.stop();
         });
     context.runAtTick(
         LOST + LOST,
         () -> {
+          context.assertTrue(goal.canStart(), "losing the player again starts a new search");
+          goal.start();
           goal.tick();
           assertHeading(context, guard, BlockPos.ofFloored(newSpot), "walks to the new spot");
           TestPlayers.finish(context, player);

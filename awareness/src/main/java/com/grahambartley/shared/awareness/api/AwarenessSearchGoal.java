@@ -22,7 +22,6 @@ public final class AwarenessSearchGoal extends Goal {
   private final SearchPlan plan;
   private final SearchRoutine routine = new SearchRoutine();
   private UUID quarry;
-  private long searchedTick;
   private int sinceRepath;
 
   public AwarenessSearchGoal(
@@ -74,25 +73,15 @@ public final class AwarenessSearchGoal extends Goal {
     }
     final ServerPlayerEntity target = player.get();
     final Optional<LastSighting> seen = channel.lastSighting(watcher(), target);
-    switch (SearchDecision.next(facts(target, seen))) {
+    switch (SearchDecision.next(facts(target))) {
       case FOLLOW -> follow(target, seen.orElseThrow());
       case STOP -> routine.stop();
-      case SEARCH_AGAIN -> {
-        searchFrom(seen.orElseThrow());
-        walkTo(routine.spot());
-      }
       case CARRY_ON -> carryOn();
     }
   }
 
-  private SearchDecision.Facts facts(
-      final ServerPlayerEntity target, final Optional<LastSighting> seen) {
-    return new SearchDecision.Facts(
-        following(target),
-        channel.inSight(watcher(), target),
-        channel.searches(watcher(), target),
-        seen.map(LastSighting::tick).orElse(Long.MIN_VALUE),
-        searchedTick);
+  private SearchDecision.Facts facts(final ServerPlayerEntity target) {
+    return new SearchDecision.Facts(following(target), channel.inSight(watcher(), target));
   }
 
   private void follow(final ServerPlayerEntity target, final LastSighting seen) {
@@ -100,13 +89,11 @@ public final class AwarenessSearchGoal extends Goal {
     if (routine.step() != SearchRoutine.Step.WALK) {
       repathNow();
     }
-    searchedTick = seen.tick();
     routine.walkTo(spot);
     walkTo(spot);
   }
 
   private void searchFrom(final LastSighting seen) {
-    searchedTick = seen.tick();
     routine.walkTo(seen.at());
     repathNow();
   }

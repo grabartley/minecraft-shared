@@ -14,14 +14,14 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
-public final class AwarenessSightingGameTest implements FabricGameTest {
+public final class AwarenessHoldAndSearchGameTest implements FabricGameTest {
 
   private static final int START = 2;
   private static final Vec3d SPOT = new Vec3d(2.5, 2.0, 6.5);
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessSightingGameTest.seeingAnAlertedWatcherHoldsItForTenSecondsMore",
+      batchId = "AwarenessHoldAndSearchGameTest.seeingAnAlertedWatcherHoldsItForTenSecondsMore",
       tickLimit = START + 220)
   public void seeingAnAlertedWatcherHoldsItForTenSecondsMore(final TestContext context) {
     final AwarenessChannel channel = AwarenessFixtures.shown();
@@ -46,7 +46,7 @@ public final class AwarenessSightingGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessSightingGameTest.seeingASuspiciousWatcherDoesNotHoldIt",
+      batchId = "AwarenessHoldAndSearchGameTest.seeingASuspiciousWatcherDoesNotHoldIt",
       tickLimit = START + 10)
   public void seeingASuspiciousWatcherDoesNotHoldIt(final TestContext context) {
     final AwarenessChannel channel = AwarenessFixtures.shown();
@@ -65,7 +65,7 @@ public final class AwarenessSightingGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessSightingGameTest.aWatcherIsInSightOnlyUntilTheNextScanMisses",
+      batchId = "AwarenessHoldAndSearchGameTest.aWatcherIsInSightOnlyUntilTheNextScanMisses",
       tickLimit = START + 10)
   public void aWatcherIsInSightOnlyUntilTheNextScanMisses(final TestContext context) {
     final AwarenessChannel channel = AwarenessFixtures.shown();
@@ -95,7 +95,7 @@ public final class AwarenessSightingGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessSightingGameTest.aWatcherSearchesOnlyIfItWasHalfWayWhenSightWasLost",
+      batchId = "AwarenessHoldAndSearchGameTest.aWatcherSearchesOnlyIfItWasHalfWayWhenSightWasLost",
       tickLimit = START + 10)
   public void aWatcherSearchesOnlyIfItWasHalfWayWhenSightWasLost(final TestContext context) {
     final AwarenessChannel channel = AwarenessFixtures.shown();
@@ -122,7 +122,7 @@ public final class AwarenessSightingGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessSightingGameTest.forgetUnalertedKeepsOnlyAlertedPlayers",
+      batchId = "AwarenessHoldAndSearchGameTest.forgetUnalertedKeepsOnlyAlertedPlayers",
       tickLimit = START + 10)
   public void forgetUnalertedKeepsOnlyAlertedPlayers(final TestContext context) {
     final AwarenessChannel channel = AwarenessFixtures.shown();
@@ -143,7 +143,7 @@ public final class AwarenessSightingGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessSightingGameTest.aVillagerFacesTheSpotThroughItsBrain")
+      batchId = "AwarenessHoldAndSearchGameTest.aVillagerFacesTheSpotThroughItsBrain")
   public void aVillagerFacesTheSpotThroughItsBrain(final TestContext context) {
     final VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, AwarenessKit.GUARD);
     villager.setAiDisabled(true);

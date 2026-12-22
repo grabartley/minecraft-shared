@@ -12,13 +12,7 @@ final class SearchDecision {
     if (facts.following()) {
       return Choice.FOLLOW;
     }
-    if (facts.inSight()) {
-      return Choice.STOP;
-    }
-    if (facts.searches() && facts.sightingTick() > facts.searchedTick()) {
-      return Choice.SEARCH_AGAIN;
-    }
-    return Choice.CARRY_ON;
+    return facts.inSight() ? Choice.STOP : Choice.CARRY_ON;
   }
 
   static Optional<UUID> quarry(final Collection<Candidate> candidates) {
@@ -32,15 +26,13 @@ final class SearchDecision {
     return Optional.ofNullable(best).map(Candidate::player);
   }
 
-  record Facts(
-      boolean following, boolean inSight, boolean searches, long sightingTick, long searchedTick) {}
+  record Facts(boolean following, boolean inSight) {}
 
   record Candidate(UUID player, double value, boolean following, boolean searches) {}
 
   enum Choice {
     FOLLOW,
     STOP,
-    SEARCH_AGAIN,
     CARRY_ON
   }
 }
