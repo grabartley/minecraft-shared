@@ -61,7 +61,7 @@ final class LoomConventions {
 
     configureRuns(project, loom);
     configureClientTests(project, sourceSets, main, client);
-    autodetectTestExtensions(project);
+    configureTests(project);
     addDependencies(project.getDependencies(), mod.getVersions());
     expandModJson(project, "processResources", mod.getVersions());
   }
@@ -146,11 +146,20 @@ final class LoomConventions {
             });
   }
 
-  private static void autodetectTestExtensions(Project project) {
+  private static void configureTests(Project project) {
+    int processes = testProcesses(Runtime.getRuntime().availableProcessors());
     project
         .getTasks()
         .withType(Test.class)
-        .configureEach(test -> test.systemProperty(EXTENSION_AUTODETECTION, "true"));
+        .configureEach(
+            test -> {
+              test.systemProperty(EXTENSION_AUTODETECTION, "true");
+              test.setMaxParallelForks(processes);
+            });
+  }
+
+  static int testProcesses(int processors) {
+    return Math.max(1, processors / 2);
   }
 
   private static void addDependencies(DependencyHandler dependencies, SharedVersions versions) {
