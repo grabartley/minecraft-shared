@@ -22,6 +22,7 @@
   "key.gb_guns.bash": "Удар прикладом",
   "hud.gb_guns.capacity": "/ %s",
   "hud.gb_guns.low": "Мало",
+  "hud.gb_guns.empty": "Пусто",
   "hud.gb_guns.reload": "Перезарядка: %s",
   "hud.gb_guns.reload_held": "Удерживайте %s для перезарядки",
   "hud.gb_guns.reloading": "Перезаряжается",

@@ -22,6 +22,7 @@
   "key.gb_guns.bash": "Kolbenschlag",
   "hud.gb_guns.capacity": "/ %s",
   "hud.gb_guns.low": "Wenig",
+  "hud.gb_guns.empty": "Leer",
   "hud.gb_guns.reload": "Nachladen: %s",
   "hud.gb_guns.reload_held": "%s halten zum Nachladen",
   "hud.gb_guns.reloading": "Lädt nach",

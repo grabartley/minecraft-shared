@@ -126,7 +126,11 @@ public class GunItem extends RangedWeaponItem {
       return fired(world, user, hand, stack, resolved.get());
     }
     if (Reloader.canStart(user, hand, stack)) {
-      return held(user, hand, stack, GunHolds.Hold.RELOAD);
+      return held(
+          user,
+          hand,
+          stack,
+          KeyedReloads.reloading(user) ? GunHolds.Hold.KEYED_RELOAD : GunHolds.Hold.RELOAD);
     }
     if (!world.isClient()) {
       GunNoise.play(user, spec.sounds().click());
@@ -246,12 +250,13 @@ public class GunItem extends RangedWeaponItem {
           case TRIGGER, CLEAN -> true;
           case AUTOMATIC -> automatic(server, user, hand, stack, used);
           case RELOAD -> Reloader.tick(user, hand, stack, used);
+          case KEYED_RELOAD -> KeyedReloads.reloading(user);
           case CLEAR -> clearing(user, hand, stack, used);
         };
     if (!going) {
       user.stopUsingItem();
     }
-    if (hold == GunHolds.Hold.RELOAD) {
+    if (hold == GunHolds.Hold.RELOAD || hold == GunHolds.Hold.KEYED_RELOAD) {
       user.setSprinting(false);
     }
   }

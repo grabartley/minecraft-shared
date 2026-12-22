@@ -22,6 +22,7 @@
   "key.gb_guns.bash": "Coup de crosse",
   "hud.gb_guns.capacity": "/ %s",
   "hud.gb_guns.low": "Faible",
+  "hud.gb_guns.empty": "Vide",
   "hud.gb_guns.reload": "Recharger : %s",
   "hud.gb_guns.reload_held": "Maintenir %s pour recharger",
   "hud.gb_guns.reloading": "Rechargement",

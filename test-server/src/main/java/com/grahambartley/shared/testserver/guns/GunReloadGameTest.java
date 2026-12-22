@@ -3,6 +3,7 @@ package com.grahambartley.shared.testserver.guns;
 import com.grahambartley.shared.gametest.ClientActions;
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.grahambartley.shared.guns.item.GunItem;
 import com.grahambartley.shared.guns.network.ReloadPayload;
 import com.grahambartley.shared.guns.network.ReloadStepPayload;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
@@ -24,6 +25,7 @@ public final class GunReloadGameTest implements FabricGameTest {
 
   static final int START = TestPlayers.READY;
   static final int RELOAD_TICKS = 24;
+  static final int EMPTY_RELOAD_TICKS = 33;
   static final int FULL = 12;
 
   private static ItemStack pistol(final int inFeed) {
@@ -101,6 +103,70 @@ public final class GunReloadGameTest implements FabricGameTest {
           context.assertEquals(inFeed(player, Hand.OFF_HAND), FULL, "the other gun's rounds");
           context.assertEquals(
               player.getInventory().count(GunFixtures.PISTOL_ROUND), 4, "the loose rounds left");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunReloadGameTest.holdingUseDuringAKeyedReloadDoesNotSpeedItUp",
+      tickLimit = START + 40)
+  public void holdingUseDuringAKeyedReloadDoesNotSpeedItUp(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(
+              Hand.MAIN_HAND, GunKit.gun(GunFixtures.SERVICE_PISTOL, GunState.EMPTY));
+          player.getInventory().insertStack(GunKit.rounds(20));
+          pressReload(player);
+        });
+    context.runAtTick(START + 2, () -> GunKit.press(player, Hand.MAIN_HAND));
+    context.runAtTick(
+        START + EMPTY_RELOAD_TICKS - 3,
+        () -> {
+          context.assertTrue(player.isUsingItem(), "use is held through the reload");
+          context.assertTrue(KeyedReloads.reloading(player), "the reload keeps its own time");
+          context.assertFalse(
+              GunComponents.state(player.getMainHandStack()).chambered(), "nothing chambered yet");
+        });
+    context.runAtTick(
+        START + EMPTY_RELOAD_TICKS + 3,
+        () -> {
+          context.assertTrue(
+              GunComponents.state(player.getMainHandStack()).chambered(), "the gun is ready");
+          context.assertFalse(GunItem.reloading(player), "no second reload follows");
+          context.assertFalse(player.isUsingItem(), "the hold ends with the reload");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunReloadGameTest.holdingUseOnTheOtherGunWaitsForTheKeyedReload",
+      tickLimit = START + 40)
+  public void holdingUseOnTheOtherGunWaitsForTheKeyedReload(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, pistol(3));
+          player.setStackInHand(
+              Hand.OFF_HAND, GunKit.gun(GunFixtures.SERVICE_PISTOL, GunState.EMPTY));
+          player.getInventory().insertStack(GunKit.rounds(30));
+          pressReload(player);
+          GunKit.press(player, Hand.OFF_HAND);
+        });
+    context.runAtTick(
+        START + RELOAD_TICKS + 2,
+        () -> {
+          context.assertEquals(inFeed(player, Hand.MAIN_HAND), FULL, "the main hand gun's rounds");
+          final GunState other = GunComponents.state(player.getOffHandStack());
+          context.assertTrue(
+              other.progress() == 0 && inFeed(player, Hand.OFF_HAND) == 0,
+              "the other gun has not started before its turn");
           TestPlayers.finish(context, player);
         });
   }

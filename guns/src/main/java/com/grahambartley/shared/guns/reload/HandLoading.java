@@ -30,7 +30,7 @@ public final class HandLoading {
     }
     final int used = taken(spec, resolved.get().stats(), state, rounds);
     if (used == 0) {
-      GunNoise.play(player, spec.sounds().click());
+      GunNoise.byHand(player, spec.sounds().click());
       return true;
     }
     GunComponents.set(gun, loaded(state, rounds.copyWithCount(used)));
@@ -38,7 +38,7 @@ public final class HandLoading {
     spec.steps().stream()
         .filter(step -> isLoading(step.action()))
         .findFirst()
-        .ifPresent(step -> GunNoise.play(player, step.sound(false)));
+        .ifPresent(step -> GunNoise.byHand(player, step.sound(false)));
     return true;
   }
 

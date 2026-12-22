@@ -12,6 +12,7 @@ public final class GunHolds {
     TRIGGER,
     AUTOMATIC,
     RELOAD,
+    KEYED_RELOAD,
     CLEAR,
     CLEAN
   }

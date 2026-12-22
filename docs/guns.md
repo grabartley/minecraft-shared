@@ -51,12 +51,12 @@ The reload key, R by default, reloads any held gun that is not full. It is regis
 - A gun reloaded with a round still chambered keeps it, so a pistol with a `capacity` of 12 can hold 13. A gun with no `chamber` step, such as a revolver, counts its chamber in its capacity.
 - With a gun in each hand, one press reloads the main hand gun and then the other.
 - Firing a gun that is ready breaks off its reload, and so does attacking with the other hand or taking the gun out of the hand. Sprinting breaks off a reload started with the key, while holding use to reload stops the sprint instead. The gun keeps the steps already done, so the next reload carries on from where it stopped.
-- Pressing the key when nothing can be reloaded clicks. Pressing it again during a reload does nothing.
+- Pressing the key when nothing can be reloaded clicks. Pressing it again during a reload does nothing, and neither does holding use, so a reload always takes its full time.
 - Right clicking rounds onto a gun in an inventory loads as many as fit at once, and clicks when the gun is full. Gunpowder fills a gun with a charge the same way.
 
 ### The Ammo Counter
 
-While a gun is held, a counter beside the hotbar shows the rounds loaded, the capacity, the ammo type and how many rounds of that type the player carries, ammo carriers included. At a quarter of the capacity or less it turns red and says so in words. When the gun is empty it names the reload key, or holding use for a gun with `key_reloads` at 0. During a reload a bar fills until the reload is done. With a gun in each hand, each gun has its own counter, on the side of the hand that holds it.
+While a gun is held, a counter beside the hotbar shows the rounds loaded, the capacity, the ammo type and how many rounds of that type the player carries, ammo carriers included. At a quarter of the capacity or less it turns red and says so in words. When the gun is empty it names the reload key, or holding use for a gun with `key_reloads` at 0. Such a gun in the main hand with a gun in the other hand only says it is empty, since use then works the other gun. Put the other gun away to reload it. During a reload a bar fills until the reload is done. With a gun in each hand, each gun has its own counter, on the side of the hand that holds it.
 
 The counter shows the item's own name for the ammo type, so give each round a translated name. While the counter is on the right, the game's subtitles sit above it.
 

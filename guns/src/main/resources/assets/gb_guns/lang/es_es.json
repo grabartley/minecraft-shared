@@ -22,6 +22,7 @@
   "key.gb_guns.bash": "Culatazo",
   "hud.gb_guns.capacity": "/ %s",
   "hud.gb_guns.low": "Poca",
+  "hud.gb_guns.empty": "Vacía",
   "hud.gb_guns.reload": "Recargar: %s",
   "hud.gb_guns.reload_held": "Mantén %s para recargar",
   "hud.gb_guns.reloading": "Recargando",

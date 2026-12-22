@@ -22,6 +22,7 @@
   "key.gb_guns.bash": "Bash",
   "hud.gb_guns.capacity": "/ %s",
   "hud.gb_guns.low": "Low",
+  "hud.gb_guns.empty": "Empty",
   "hud.gb_guns.reload": "Reload: %s",
   "hud.gb_guns.reload_held": "Hold %s to reload",
   "hud.gb_guns.reloading": "Reloading",

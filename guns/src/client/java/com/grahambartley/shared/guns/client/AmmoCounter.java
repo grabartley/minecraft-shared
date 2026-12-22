@@ -3,6 +3,7 @@ package com.grahambartley.shared.guns.client;
 import com.grahambartley.shared.guns.api.GunKeyNames;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.network.ReloadStepPayload;
 import com.grahambartley.shared.guns.reload.AmmoCount;
 import java.util.EnumMap;
@@ -38,7 +39,7 @@ final class AmmoCounter {
   static final int BAR_WIDTH = 60;
   static final float POP = 0.25F;
 
-  private record Shown(AmmoCount count, boolean keyReloads) {}
+  private record Shown(AmmoCount count, boolean keyReloads, boolean heldReloads) {}
 
   private static final Map<Hand, Shown> SHOWN = new EnumMap<>(Hand.class);
   private static final Map<Hand, CounterTrack> TRACKS =
@@ -79,7 +80,8 @@ final class AmmoCounter {
             SHOWN.remove(hand);
             track.reset();
           } else {
-            SHOWN.put(hand, new Shown(count.get(), keyReloads(player, hand)));
+            SHOWN.put(
+                hand, new Shown(count.get(), keyReloads(player, hand), heldReloads(player, hand)));
             track.tick(held(player, hand), count.get().loaded());
           }
         });
@@ -99,6 +101,10 @@ final class AmmoCounter {
         .orElse(false);
   }
 
+  private static boolean heldReloads(final ClientPlayerEntity player, final Hand hand) {
+    return hand == Hand.OFF_HAND || !HeldGuns.dual(player);
+  }
+
   static boolean showsOnRight() {
     final MinecraftClient client = MinecraftClient.getInstance();
     return visible(client)
@@ -110,7 +116,7 @@ final class AmmoCounter {
   }
 
   private static boolean onRight(final ClientPlayerEntity player, final Hand hand) {
-    return (player.getMainArm() == Arm.RIGHT) == (hand == Hand.MAIN_HAND);
+    return CounterPlace.onRight(player.getMainArm() == Arm.RIGHT, hand == Hand.MAIN_HAND);
   }
 
   private static void render(final DrawContext context, final RenderTickCounter counter) {
@@ -199,9 +205,12 @@ final class AmmoCounter {
       return Text.translatable(PREFIX + "reloading");
     }
     if (shown.count().empty()) {
-      return shown.keyReloads() && ReloadKey.bound()
-          ? Text.translatable(PREFIX + "reload", ReloadKey.name())
-          : Text.translatable(PREFIX + "reload_held", Text.keybind(GunKeyNames.USE));
+      if (shown.keyReloads() && ReloadKey.bound()) {
+        return Text.translatable(PREFIX + "reload", ReloadKey.name());
+      }
+      return shown.heldReloads()
+          ? Text.translatable(PREFIX + "reload_held", Text.keybind(GunKeyNames.USE))
+          : Text.translatable(PREFIX + "empty");
     }
     return shown.count().low() ? Text.translatable(PREFIX + "low") : Text.empty();
   }

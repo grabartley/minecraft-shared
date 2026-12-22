@@ -8,6 +8,10 @@ public final class CounterSubtitles {
   private CounterSubtitles() {}
 
   public static int lift() {
-    return AmmoCounter.showsOnRight() ? AmmoCounter.HEIGHT + GAP - VANILLA_BOTTOM : 0;
+    return lift(AmmoCounter.showsOnRight());
+  }
+
+  static int lift(final boolean counterOnRight) {
+    return counterOnRight ? AmmoCounter.HEIGHT + GAP - VANILLA_BOTTOM : 0;
   }
 }

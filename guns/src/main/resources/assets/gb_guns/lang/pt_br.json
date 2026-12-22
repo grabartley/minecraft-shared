@@ -22,6 +22,7 @@
   "key.gb_guns.bash": "Coronhada",
   "hud.gb_guns.capacity": "/ %s",
   "hud.gb_guns.low": "Pouca",
+  "hud.gb_guns.empty": "Vazia",
   "hud.gb_guns.reload": "Recarregar: %s",
   "hud.gb_guns.reload_held": "Segure %s para recarregar",
   "hud.gb_guns.reloading": "Recarregando",

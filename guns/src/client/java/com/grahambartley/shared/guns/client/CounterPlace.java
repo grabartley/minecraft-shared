@@ -8,6 +8,10 @@ record CounterPlace(int edge, int width, boolean right) {
   static final int OFF_HAND_SLOT = 29;
   static final int MARGIN = 2;
 
+  static boolean onRight(final boolean rightHanded, final boolean mainHand) {
+    return rightHanded == mainHand;
+  }
+
   static CounterPlace of(
       final int screenWidth,
       final boolean right,

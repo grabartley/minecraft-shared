@@ -41,4 +41,11 @@ class CounterPlaceTest {
   void fit(final int text, final float space, final float scale) {
     assertEquals(scale, CounterPlace.fit(text, space), 1.0E-6F);
   }
+
+  @ParameterizedTest(name = "right handed {0}, main hand {1}: on the right {2}")
+  @CsvSource({"true, true, true", "true, false, false", "false, true, false", "false, false, true"})
+  @DisplayName("each counter sits on the side of the hand that holds its gun")
+  void side(final boolean rightHanded, final boolean mainHand, final boolean right) {
+    assertEquals(right, CounterPlace.onRight(rightHanded, mainHand));
+  }
 }
