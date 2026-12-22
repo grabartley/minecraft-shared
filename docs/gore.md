@@ -26,7 +26,7 @@ Each living entity can carry a body, the `gb_gore:body` attachment. It is saved 
 
 Every hit that does damage is read as a blow. A hit cuts a part off when all of these hold:
 
-- Gore is on, and the victim can be maimed: a player when `playersMaimed` is on (and, when the attacker is a player, only with PvP on), or a mob whose body rule says `maimable`.
+- Gore is on, no mod's [`MAY_LOSE_PART`](#hooks) listener objects, and the victim can be maimed: a player when `playersMaimed` is on (and, when the attacker is a player, only with PvP on), or a mob whose body rule says `maimable`.
 - The blow cuts: it is severing, or it took at least `massiveBlow` percent of the victim's maximum health. A blow that is barred never cuts.
 - The blow took at least `strongBlow` percent of the victim's maximum health.
 - The victim is open to it: staggered, or below `badlyHurt` percent of its maximum health. A body rule with `only_when_staggered` needs the stagger.
@@ -88,7 +88,7 @@ A body rule says whether a mob type can lose parts and how it cuts others. Its i
 | --- | --- | --- |
 | `maimable` | required | Whether the mob can lose parts |
 | `only_when_staggered` | `false` | Only a staggered mob can lose parts, not one that is badly hurt |
-| `chance_scale` | `1` | Multiplier on `severChance`, from 0 to 1 |
+| `chance_scale` | `1` | Multiplier on `severChance`, and on the chance a mod gives `Blows.cut`, from 0 to 1 |
 | `cutting` | `weapon` | How this mob's own blows cut: `weapon` (melee with an item in `gb_gore:severing_weapons`), `all` (any melee blow) or `marked` (only blows whose damage type is in `gb_gore:severing`, and nothing else ever cuts) |
 | `bites_without_arms` | `false` | The mob still attacks with no arms while it has a head |
 | `stands_when_maimed` | `false` | Carried for mods that make maimed mobs flee, to say this one stands and fights |
@@ -147,6 +147,7 @@ The module adds its bleeding and searing damage types to the vanilla tags that l
 | Event | Use |
 | --- | --- |
 | `STAGGERED` | Say a body is staggered, so it can lose parts before it is badly hurt. Nightborn's held and stunned bodies |
+| `MAY_LOSE_PART` | Say a body may not lose parts now, for a mod's own switch such as HeistCraft's `dismembermentEnabled`. Every listener has to agree, so one mod's switch stops the cuts of every mod in that world. It covers the module's cuts, `Blows.cut`, `Blows.beheads` and `Blows.mayTakePart`, but not `Bodies.sever` |
 | `BLOW` | Change how a blow reads: severing, barred, or a shot. Nightborn's hunting knife, bite and stake. It runs once for each hit that does damage, and once on death |
 | `BLEEDS` | Say a body bleeds or not, over the `bloodless` tag. A vampire always bleeds |
 | `BLEED_TICKS` | Change how long a new wound bleeds. A vampire's wound bleeds for 20 seconds |
@@ -162,7 +163,8 @@ A mod also calls the module directly:
 - `BodyRule.of(entity)` gives the entity's [body rule](#body-rules).
 - `Wounds.gash`, `closeGash`, `close` and `bleeding` open and close wounds.
 - `Sprays.spray(entity, spray, yaw, entryShare)` sends a burst of blood to every client that can see the entity. `Sprays.yaw(entity, source)` gives the direction away from whatever struck it. A `Spray` is a number of drops, a height, a speed, a spread, whether it sprays all around, and a number of pools. `Spray.SEVER`, `Spray.SHOT` and `Spray.SCATTER` are the module's own.
-- `Blows` lets a mod cut a part on its own terms. `Blows.aimed(victim, source)` gives the part a blow is aimed at, if any. `Blows.mayTakePart(victim, source)` says whether the blow may take a part at all: gore is on, the victim can be maimed, and it lost no part in the last 10 seconds. A mod with its own chances, such as HeistCraft's gun limb rolls, asks both and then rolls.
+- `Blows` lets a mod cut a part on its own terms. `Blows.aimed(victim, source)` gives the part a blow is aimed at, if any. `Blows.mayTakePart(victim, source)` says whether the blow may take a part at all: gore is on, no mod objects, the victim can be maimed, and it lost no part in the last 10 seconds.
+- `Blows.cut(victim, source, part, chance)` is for a mod with its own chances, such as HeistCraft's gun limb rolls. It cuts the part off when the blow may take one, the part is still there and a roll lands under `chance`, from 0 to 1, times the body rule's `chance_scale`. A body rule with `only_when_staggered` still needs the stagger. It says whether the part came off. The mod picks the part, usually with `Blows.aimed`, which gives a random arm or leg for an explosion or any other hit with no one point of impact.
 - `Blows.beheads(victim, source, taken)` rolls whether a killing blow takes the head, by the same rules as any other cut. It is false when the victim is still alive, the blow is not aimed at the head or the victim holds a totem of undying. Call it once for each killing blow, from Fabric's `ALLOW_DEATH` event or later, and cut the head with `Bodies.sever`. It reads the blow through the `BLOW` event again. The test server's `GoreFixtures` shows it.
 - `Hands`, `Crawling` and `LimbPenalties` say what a body can do:
 

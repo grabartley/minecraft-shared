@@ -241,7 +241,7 @@ A `gun_ammo` file has `items` and `changes`. A `gun_mods` file has `items`, `slo
 | `MOD_REFUSED` | Hear a gun mod being refused, with the line shown to the player. It runs on the client and the server |
 | `IDLE_INTERACT` | Use the interact key when it finds nothing to use, for example to switch an underbarrel flashlight on or off |
 
-A `HIT` listener gets the shooter, the target, the bullet, the point on the target's body where it hit, the gun, the round, how many pellets landed, whether the blow knocked the target back, and the limb chance.
+A `HIT` listener gets the shooter, the target, the bullet, the point on the target's body where it hit, the gun, the round, how many pellets landed, whether the blow knocked the target back, and the limb chance. To act once the damage has been dealt, read the same hit with [`GunShooting.hit`](#using-guns-from-code).
 
 A mob reloads only when it implements `GunHolder`, which gives the module a `GunSupply` to take rounds from. A supply that says it is `free` never runs out. The module tracks how steady a mob is and soaks its gun under water on its own, so a mod's mobs need no tick code.
 
@@ -266,6 +266,7 @@ It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and 
 | `canReload(holder, hand)` | Whether the gun has room and the holder has rounds for it |
 | `startReload(holder, hand)` | Starts a reload and says whether it did. A jammed gun has to be cleared first: a mob does that by using the hand that holds it, with `setCurrentHand` |
 | `reloading(holder)`, `stopReloading(holder)` | Whether the holder is reloading, and stopping it. The gun keeps the steps already done |
+| `hit(source)` | The hit a gun's damage came from, with everything a `HIT` listener gets. Use it from a damage or death event, such as Fabric's `AFTER_DAMAGE`. It is there only while that damage is dealt, and is nothing for any other damage or when the bullet has no living shooter |
 | `round(projectile)` | The round a projectile was fired with, or nothing when no gun fired it |
 
 `fire` is one pull of the trigger for one shot. The caller decides when a mob fires next, using the gun's `fire_interval` and burst stats from `GunInfo`.

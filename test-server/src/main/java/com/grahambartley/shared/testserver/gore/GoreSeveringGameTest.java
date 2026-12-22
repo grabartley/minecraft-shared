@@ -4,6 +4,7 @@ import static com.grahambartley.shared.testserver.gore.GoreKit.START;
 
 import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.gore.api.Blow;
+import com.grahambartley.shared.gore.api.Blows;
 import com.grahambartley.shared.gore.api.Bodies;
 import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.settings.GoreSetting;
@@ -420,6 +421,47 @@ public final class GoreSeveringGameTest implements FabricGameTest {
           context.assertTrue(unmarked.barred(), "a marked-only attacker's plain blow is barred");
           final Blow bare = BlowReading.read(GoreKit.blowFrom(plain), husk);
           context.assertFalse(bare.severing(), "a weapon-only attacker's bare blow is no cut");
+          GoreKit.finish(context);
+        });
+  }
+
+  @GameTest(
+      templateName = GoreKit.ARENA,
+      batchId = "GoreSeveringGameTest.aBodyAModProtectsKeepsItsParts",
+      tickLimit = START + 5)
+  public void aBodyAModProtectsKeepsItsParts(final TestContext context) {
+    GoreKit.settings(context, GoreKit.CERTAIN);
+    final HuskEntity husk = GoreKit.husk(context, BADLY_HURT_HEALTH);
+    husk.addCommandTag(GoreFixtures.PROTECTED);
+    final ServerPlayerEntity fighter = GoreKit.fighter(context, Items.IRON_SWORD);
+    swingAtTheRightLeg(context, fighter, husk);
+    expectWhole(context, husk, "a body a mod protects keeps its parts", fighter);
+  }
+
+  @GameTest(
+      templateName = GoreKit.ARENA,
+      batchId = "GoreSeveringGameTest.aModCutsAPartByItsOwnChance",
+      tickLimit = 10)
+  public void aModCutsAPartByItsOwnChance(final TestContext context) {
+    GoreKit.settings(context, GoreKit.NEVER);
+    final HuskEntity husk = GoreKit.husk(context, 20.0F);
+    final HuskEntity guarded = GoreKit.mob(context, EntityType.HUSK, new BlockPos(6, 2, 4));
+    guarded.addCommandTag(GoreFixtures.PROTECTED);
+    final ZombieEntity attacker = GoreKit.mob(context, EntityType.ZOMBIE, GoreKit.FIGHTER);
+    context.runAtTick(
+        1,
+        () -> {
+          final DamageSource blow = GoreKit.blowFrom(attacker);
+          context.assertFalse(
+              Blows.cut(husk, blow, BodyPart.LEFT_ARM, 0.0), "a chance of 0 cuts nothing");
+          context.assertFalse(
+              Blows.cut(guarded, blow, BodyPart.LEFT_ARM, 1.0), "a protected body is not cut");
+          context.assertTrue(GoreKit.whole(husk) && GoreKit.whole(guarded), "both are whole");
+          context.assertTrue(
+              Blows.cut(husk, blow, BodyPart.LEFT_ARM, 1.0), "a chance of 1 cuts the arm");
+          context.assertTrue(Bodies.missing(husk, BodyPart.LEFT_ARM), "the left arm is gone");
+          context.assertFalse(
+              Blows.cut(husk, blow, BodyPart.RIGHT_ARM, 1.0), "no second part comes off so soon");
           GoreKit.finish(context);
         });
   }

@@ -14,8 +14,10 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.SkeletonEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
@@ -30,6 +32,7 @@ public final class GunApiGameTest implements FabricGameTest {
 
   private static final int START = 20;
   private static final Map<UUID, List<ItemStack>> ROUNDS = new ConcurrentHashMap<>();
+  private static final Map<UUID, List<GunEvents.Hit>> HITS = new ConcurrentHashMap<>();
 
   static {
     GunEvents.FIRED.register(
@@ -40,6 +43,21 @@ public final class GunApiGameTest implements FabricGameTest {
                   GunShooting.round(shot.projectile()).ifPresent(rounds::add);
                   return rounds;
                 }));
+    ServerLivingEntityEvents.AFTER_DAMAGE.register(
+        (victim, source, dealt, taken, blocked) -> hear(source));
+    ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> hear(source));
+  }
+
+  private static void hear(final DamageSource source) {
+    GunShooting.hit(source)
+        .ifPresent(
+            hit ->
+                HITS.computeIfPresent(
+                    hit.target().getUuid(),
+                    (target, hits) -> {
+                      hits.add(hit);
+                      return hits;
+                    }));
   }
 
   @GameTest(
@@ -73,6 +91,48 @@ public final class GunApiGameTest implements FabricGameTest {
           context.assertTrue(
               fired.getFirst().isOf(GunFixtures.HOLLOW_POINT_ROUND), "the round that was fired");
           context.assertEquals(GunContents.of(gun).count(), 3, "the rounds left in the gun");
+          context.complete();
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunApiGameTest.aHitIsReadBackWhileItsDamageIsDealt",
+      tickLimit = START + 2 * GunKit.FLIGHT_TICKS + 10)
+  public void aHitIsReadBackWhileItsDamageIsDealt(final TestContext context) {
+    GunKit.isolate();
+    final SkeletonEntity shooter = context.spawnEntity(EntityType.SKELETON, new BlockPos(2, 2, 2));
+    shooter.setAiDisabled(true);
+    final IronGolemEntity target = GunKit.golem(context, new BlockPos(2, 2, 5));
+    shooter.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.SERVICE_PISTOL, 1));
+    HITS.put(target.getUuid(), new ArrayList<>());
+    context.runAtTick(
+        START,
+        () -> {
+          target.setHealth(100.0F);
+          GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, target);
+        });
+    context.runAtTick(
+        START + GunKit.FLIGHT_TICKS,
+        () -> {
+          final List<GunEvents.Hit> hits = HITS.get(target.getUuid());
+          context.assertEquals(hits.size(), 1, "the hits read back from a hit that hurt");
+          final GunEvents.Hit hurt = hits.getFirst();
+          context.assertTrue(hurt.shooter() == shooter, "the shooter");
+          context.assertTrue(hurt.gun().isOf(GunFixtures.SERVICE_PISTOL), "the gun");
+          context.assertEquals(hurt.pellets(), 1, "the pellets");
+          context.assertTrue(
+              GunShooting.hit(target.getDamageSources().thrown(hurt.bullet(), shooter)).isEmpty(),
+              "the hit is gone once its damage has been dealt");
+          target.setHealth(1.0F);
+          GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, target);
+        });
+    context.runAtTick(
+        START + 2 * GunKit.FLIGHT_TICKS,
+        () -> {
+          context.assertTrue(target.isDead(), "the second shot kills");
+          context.assertEquals(
+              HITS.remove(target.getUuid()).size(), 2, "the hits read back after the kill");
           context.complete();
         });
   }
