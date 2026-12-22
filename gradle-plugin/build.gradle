@@ -30,6 +30,7 @@ dependencies {
 	implementation "com.modrinth.minotaur:Minotaur:${minotaur_version}"
 	implementation "net.darkhax.curseforgegradle:CurseForgeGradle:${curseforge_gradle_version}"
 	implementation "com.google.code.gson:gson:${gson_version}"
+	implementation "org.ow2.asm:asm:${asm_version}"
 
 	testImplementation "com.puppycrawl.tools:checkstyle:${checkstyle_version}"
 }

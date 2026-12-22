@@ -132,6 +132,7 @@ configure(runtimeModules.collect { project(":${it}") } + project(':test-server')
 		testImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
 		buildChecks project(':gradle-plugin')
 		buildChecks "com.google.code.gson:gson:${gson_version}"
+		buildChecks "org.ow2.asm:asm:${asm_version}"
 	}
 
 	def moduleName = name
@@ -234,6 +235,30 @@ configure(runtimeModules.collect { project(":${it}") }) {
 	}
 	tasks.named('check') {
 		dependsOn verifyRemappedNames
+	}
+}
+
+def apiPackages = [
+	chunks: ['chunks'],
+	controls: ['controls', 'controls.client'],
+	gametest: ['gametest'],
+].withDefault { ["${it}.api", "${it}.client.api"] }
+def modulesWithoutFullApi = ['guns']
+def modulesWithFullApi = runtimeModules - modulesWithoutFullApi
+def allApiPackages = modulesWithFullApi.collectMany { apiPackages[it] }.collect { "com.grahambartley.shared.${it}" }.join(',')
+
+configure(modulesWithFullApi.collect { project(":${it}") }) {
+	def verifyApiSignatures = tasks.register('verifyApiSignatures', JavaExec) {
+		group = 'verification'
+		description = 'Fails if an API class exposes a library type outside the API packages.'
+		def jar = tasks.named('remapJar').flatMap { it.archiveFile }
+		inputs.file(jar)
+		classpath = configurations.buildChecks
+		mainClass = 'com.grahambartley.shared.gradle.ApiSignatures'
+		argumentProviders.add({ [allApiPackages, jar.get().asFile.absolutePath] } as CommandLineArgumentProvider)
+	}
+	tasks.named('check') {
+		dependsOn verifyApiSignatures
 	}
 }
 
