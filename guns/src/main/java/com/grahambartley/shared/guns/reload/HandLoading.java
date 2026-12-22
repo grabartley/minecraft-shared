@@ -25,9 +25,13 @@ public final class HandLoading {
     }
     final GunSpec spec = resolved.get().spec();
     final GunState state = GunComponents.state(gun);
+    if (!loads(spec, rounds)) {
+      return false;
+    }
     final int used = taken(spec, resolved.get().stats(), state, rounds);
     if (used == 0) {
-      return false;
+      GunNoise.play(player, spec.sounds().click());
+      return true;
     }
     GunComponents.set(gun, loaded(state, rounds.copyWithCount(used)));
     rounds.decrementUnlessCreative(used, player);
@@ -40,10 +44,14 @@ public final class HandLoading {
 
   static int taken(
       final GunSpec spec, final GunStats stats, final GunState state, final ItemStack rounds) {
-    if (!spec.cycles() || !spec.ammo().matches(rounds)) {
+    if (!loads(spec, rounds)) {
       return 0;
     }
     return Math.min(rounds.getCount(), ReloadPlan.room(stats, state) + (state.chambered() ? 0 : 1));
+  }
+
+  private static boolean loads(final GunSpec spec, final ItemStack rounds) {
+    return spec.cycles() && spec.ammo().matches(rounds);
   }
 
   static GunState loaded(final GunState state, final ItemStack rounds) {

@@ -1,4 +1,4 @@
-package com.grahambartley.shared.guns.control;
+package com.grahambartley.shared.guns.api;
 
 public final class GunKeyNames {
 

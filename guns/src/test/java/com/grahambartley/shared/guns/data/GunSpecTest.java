@@ -101,7 +101,10 @@ class GunSpecTest {
       delimiter = '|',
       value = {
         "no steps | {\"feed\": \"muzzle\", \"ammo\": \"a:b\", \"reload_steps\": []}",
+        "magazine with no capacity | {\"feed\": \"magazine\", \"ammo\": \"a:b\","
+            + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"swap_magazine\"}]}",
         "magazine with no swap | {\"feed\": \"magazine\", \"ammo\": \"a:b\","
+            + " \"stats\": {\"capacity\": 12},"
             + " \"reload_steps\": [{\"name\": \"x\"}]}",
         "muzzle with no seat | {\"feed\": \"muzzle\", \"ammo\": \"a:b\","
             + " \"reload_steps\": [{\"name\": \"x\"}]}",

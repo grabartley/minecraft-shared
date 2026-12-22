@@ -1,6 +1,6 @@
 package com.grahambartley.shared.guns.client;
 
-import com.grahambartley.shared.guns.control.GunKeyNames;
+import com.grahambartley.shared.guns.api.GunKeyNames;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.network.ReloadStepPayload;
@@ -15,8 +15,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.AttackIndicator;
 import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.text.Text;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
@@ -37,21 +36,13 @@ final class AmmoCounter {
   static final int CARRIED_Y = NAME_Y + LINE;
   static final int BAR_Y = 19;
   static final int BAR_WIDTH = 60;
-  static final int POP_TICKS = 4;
   static final float POP = 0.25F;
 
-  private static final class Shown {
-    private AmmoCount count;
-    private boolean keyReloads;
-    private int pop;
-  }
+  private record Shown(AmmoCount count, boolean keyReloads) {}
 
   private static final Map<Hand, Shown> SHOWN = new EnumMap<>(Hand.class);
-  private static final ReloadBar BAR = new ReloadBar();
-
-  private static Hand barHand = Hand.MAIN_HAND;
-  private static Item barGun = Items.AIR;
-  private static int barSlot;
+  private static final Map<Hand, CounterTrack> TRACKS =
+      new EnumMap<>(Map.of(Hand.MAIN_HAND, new CounterTrack(), Hand.OFF_HAND, new CounterTrack()));
 
   private AmmoCounter() {}
 
@@ -61,21 +52,18 @@ final class AmmoCounter {
 
   static void reset() {
     SHOWN.clear();
-    BAR.end();
+    TRACKS.values().forEach(CounterTrack::reset);
   }
 
   static void reload(final ClientPlayerEntity player, final ReloadStepPayload payload) {
-    if (player == null || payload.ended()) {
-      BAR.end();
-      return;
-    }
-    if (payload.hand() != barHand) {
-      BAR.end();
-    }
-    barHand = payload.hand();
-    barGun = player.getStackInHand(barHand).getItem();
-    barSlot = player.getInventory().selectedSlot;
-    BAR.step(payload.stepsLeft(), payload.ticks());
+    TRACKS.forEach(
+        (hand, track) -> {
+          if (player == null || payload.ended() || payload.hand() != hand) {
+            track.endReload();
+          } else {
+            track.step(held(player, hand), payload.stepsLeft(), payload.ticks());
+          }
+        });
   }
 
   static void tick(final MinecraftClient client) {
@@ -84,57 +72,68 @@ final class AmmoCounter {
       reset();
       return;
     }
-    BAR.tick();
-    if (!player.getStackInHand(barHand).isOf(barGun)
-        || player.getInventory().selectedSlot != barSlot) {
-      BAR.end();
-    }
-    for (final Hand hand : Hand.values()) {
-      final Optional<AmmoCount> count = AmmoCount.of(player, hand);
-      if (count.isEmpty()) {
-        SHOWN.remove(hand);
-      } else {
-        update(player, hand, count.get());
-      }
-    }
+    TRACKS.forEach(
+        (hand, track) -> {
+          final Optional<AmmoCount> count = AmmoCount.of(player, hand);
+          if (count.isEmpty()) {
+            SHOWN.remove(hand);
+            track.reset();
+          } else {
+            SHOWN.put(hand, new Shown(count.get(), keyReloads(player, hand)));
+            track.tick(held(player, hand), count.get().loaded());
+          }
+        });
   }
 
-  private static void update(
-      final ClientPlayerEntity player, final Hand hand, final AmmoCount count) {
-    final Shown shown = SHOWN.computeIfAbsent(hand, created -> new Shown());
-    if (shown.count != null && shown.count.loaded() != count.loaded()) {
-      shown.pop = POP_TICKS;
-    } else if (shown.pop > 0) {
-      shown.pop--;
-    }
-    shown.count = count;
-    shown.keyReloads =
-        ResolvedGun.of(player, hand, player.getStackInHand(hand))
-            .map(gun -> gun.stats().flag(GunStat.KEY_RELOADS))
-            .orElse(false);
+  private static CounterTrack.Held held(final ClientPlayerEntity player, final Hand hand) {
+    return new CounterTrack.Held(
+        player.getStackInHand(hand).getItem(),
+        hand == Hand.MAIN_HAND
+            ? player.getInventory().selectedSlot
+            : PlayerInventory.OFF_HAND_SLOT);
+  }
+
+  private static boolean keyReloads(final ClientPlayerEntity player, final Hand hand) {
+    return ResolvedGun.of(player, hand, player.getStackInHand(hand))
+        .map(gun -> gun.stats().flag(GunStat.KEY_RELOADS))
+        .orElse(false);
+  }
+
+  static boolean showsOnRight() {
+    final MinecraftClient client = MinecraftClient.getInstance();
+    return visible(client)
+        && SHOWN.keySet().stream().anyMatch(hand -> onRight(client.player, hand));
+  }
+
+  private static boolean visible(final MinecraftClient client) {
+    return client.player != null && !client.options.hudHidden && !client.player.isSpectator();
+  }
+
+  private static boolean onRight(final ClientPlayerEntity player, final Hand hand) {
+    return (player.getMainArm() == Arm.RIGHT) == (hand == Hand.MAIN_HAND);
   }
 
   private static void render(final DrawContext context, final RenderTickCounter counter) {
     final MinecraftClient client = MinecraftClient.getInstance();
-    final ClientPlayerEntity player = client.player;
-    if (player == null || client.options.hudHidden || player.isSpectator()) {
+    if (!visible(client)) {
       return;
     }
     final boolean indicator =
         client.options.getAttackIndicator().getValue() == AttackIndicator.HOTBAR;
     final float delta = counter.getTickDelta(false);
     SHOWN.forEach(
-        (hand, shown) -> {
-          final boolean main = hand == Hand.MAIN_HAND;
-          final boolean right = (player.getMainArm() == Arm.RIGHT) == main;
-          draw(
-              context,
-              client.textRenderer,
-              CounterPlace.of(context.getScaledWindowWidth(), right, main, indicator),
-              shown,
-              BAR.active() && barHand == hand,
-              delta);
-        });
+        (hand, shown) ->
+            draw(
+                context,
+                client.textRenderer,
+                CounterPlace.of(
+                    context.getScaledWindowWidth(),
+                    onRight(client.player, hand),
+                    hand == Hand.MAIN_HAND,
+                    indicator),
+                shown,
+                TRACKS.get(hand),
+                delta));
   }
 
   private static void draw(
@@ -142,9 +141,10 @@ final class AmmoCounter {
       final TextRenderer text,
       final CounterPlace place,
       final Shown shown,
-      final boolean reloading,
+      final CounterTrack track,
       final float delta) {
-    final AmmoCount count = shown.count;
+    final AmmoCount count = shown.count();
+    final boolean reloading = track.reloading();
     final int top = context.getScaledWindowHeight() - HEIGHT;
     final int colour = count.low() ? LOW : NORMAL;
     final Text loaded = Text.literal(Integer.toString(count.loaded()));
@@ -160,7 +160,7 @@ final class AmmoCounter {
                 Math.max(
                     text.getWidth(status) * statusScale, text.getWidth(capacity) * capacityScale));
     final int left = place.left(number + SMALL_GAP + beside);
-    final float pop = POP * Math.max(0.0F, shown.pop - delta) / POP_TICKS;
+    final float pop = POP * track.pop(delta);
     write(
         context,
         text,
@@ -180,7 +180,7 @@ final class AmmoCounter {
       context.fill(
           barLeft,
           barTop,
-          barLeft + Math.round(width * BAR.share(delta)),
+          barLeft + Math.round(width * track.reloaded(delta)),
           barTop + BAR_HEIGHT,
           NORMAL);
     }
@@ -198,12 +198,12 @@ final class AmmoCounter {
     if (reloading) {
       return Text.translatable(PREFIX + "reloading");
     }
-    if (shown.count.empty()) {
-      return shown.keyReloads && ReloadKey.bound()
+    if (shown.count().empty()) {
+      return shown.keyReloads() && ReloadKey.bound()
           ? Text.translatable(PREFIX + "reload", ReloadKey.name())
           : Text.translatable(PREFIX + "reload_held", Text.keybind(GunKeyNames.USE));
     }
-    return shown.count.low() ? Text.translatable(PREFIX + "low") : Text.empty();
+    return shown.count().low() ? Text.translatable(PREFIX + "low") : Text.empty();
   }
 
   private static void line(

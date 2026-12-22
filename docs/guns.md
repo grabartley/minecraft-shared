@@ -41,24 +41,24 @@ With a gun in the main hand, attack fires it and use aims down the sights. Neith
 - The inspect key, I by default, plays the `inspect` cue. The bash key, Y by default, strikes with the gun in the main hand: 3 damage one-handed or 4 two-handed, with the usual knockback of a hit, once a second. It plays the `bash` cue.
 - Mobs that fire guns always count as fully aimed.
 
-The first time a player holds a gun in a world, the action bar shows the controls in two parts, 3 seconds apart: fire, aim and reload, then interact, inspect and bash. It names the player's own keys and is shown once per player. A gun with `key_reloads` at 0 shows holding use as its reload.
+The first time a player holds a gun in the main hand in a world, the action bar shows the controls in two parts, 3 seconds apart: fire, aim and reload, then interact, inspect and bash. It names the player's own keys and is shown once per player. `GunKeyNames` holds the id of each key, for a mod's own guide or hints. A gun with `key_reloads` at 0 shows holding use as its reload.
 
 ## Reloading
 
 The reload key, R by default, reloads any held gun that is not full. It is registered through [`controls`](controls.md) with the conditions `inWorld()` and `holdingItem(GunItem.class)`. With a gun held, reload gets the key over a binding on the same key that only needs the world, such as Nightborn's first power, and without a gun that binding gets it. Holding use with an empty gun reloads it too.
 
-- A reload takes rounds of the type the gun last held first, then any other type that fits. The gun fires its rounds in the order they went in, newest first.
+- A reload takes rounds of the type the gun last held first, then any other type that fits. The last round loaded is the first one fired.
 - A gun reloaded with a round still chambered keeps it, so a pistol with a `capacity` of 12 can hold 13. A gun with no `chamber` step, such as a revolver, counts its chamber in its capacity.
 - With a gun in each hand, one press reloads the main hand gun and then the other.
-- Firing a gun that is ready breaks off its reload, and so does sprinting, attacking with the other hand or switching item. The gun keeps the steps already done, so the next reload carries on from where it stopped.
+- Firing a gun that is ready breaks off its reload, and so does attacking with the other hand or taking the gun out of the hand. Sprinting breaks off a reload started with the key, while holding use to reload stops the sprint instead. The gun keeps the steps already done, so the next reload carries on from where it stopped.
 - Pressing the key when nothing can be reloaded clicks. Pressing it again during a reload does nothing.
-- Right clicking rounds onto a gun in an inventory loads as many as fit at once. Gunpowder fills a gun with a charge the same way.
+- Right clicking rounds onto a gun in an inventory loads as many as fit at once, and clicks when the gun is full. Gunpowder fills a gun with a charge the same way.
 
 ### The Ammo Counter
 
 While a gun is held, a counter beside the hotbar shows the rounds loaded, the capacity, the ammo type and how many rounds of that type the player carries, ammo carriers included. At a quarter of the capacity or less it turns red and says so in words. When the gun is empty it names the reload key, or holding use for a gun with `key_reloads` at 0. During a reload a bar fills until the reload is done. With a gun in each hand, each gun has its own counter, on the side of the hand that holds it.
 
-The counter shows the item's own name for the ammo type, so give each round a translated name.
+The counter shows the item's own name for the ammo type, so give each round a translated name. While the counter is on the right, the game's subtitles sit above it.
 
 ### Fitting Gun Mods
 
@@ -146,7 +146,7 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `fire_interval` | 10 | Ticks between shots, or between bursts |
 | `burst_shots` | 1 | Shots in each burst |
 | `burst_gap` | 2 | Ticks between the shots of a burst |
-| `capacity` | 1 | Rounds a `magazine` or `by_hand` gun holds, not counting the chamber. A six round cylinder is 5. An extended magazine multiplies it, such as by 1.5 |
+| `capacity` | 1 | Rounds a `magazine` or `by_hand` gun holds, not counting the chamber. A `magazine` gun must set it. A six round cylinder is 5. An extended magazine multiplies it, such as by 1.5 |
 | `reload_ticks` | 20 | Ticks for a reload with a round chambered |
 | `empty_reload_ticks` | 0 | Ticks for a reload from empty. 0 uses `reload_ticks` |
 | `speedloader_reload_ticks` | 0 | Ticks for a speedloader to load the gun |
@@ -188,7 +188,7 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 
 Out of range values are clamped to each stat's bounds.
 
-Older gun files still load. The old `steady_spread` stat sets both `hip_spread` and `aimed_spread`, unless the file also sets the new stat itself. The old `aims` field is ignored, since every gun can now aim. The old `magazines` field and `magazine_scale` stat are ignored, since a gun now holds its own rounds: set `capacity` on the gun, and multiply it in the file of each magazine gun mod. `zoom` used to default to 1 and now defaults to 1.25, so a gun that sets no zoom now zooms a little when aimed.
+Older gun files still load. The old `steady_spread` stat sets both `hip_spread` and `aimed_spread`, unless the file also sets the new stat itself. The old `aims` field is ignored, since every gun can now aim. The old `magazines` field and `magazine_scale` stat are ignored, since a gun now holds its own rounds, and the log names each file that still has them. A `magazine` gun with no `capacity` is skipped with an error in the log: set `capacity` on the gun, and multiply it in the file of each magazine gun mod. `zoom` used to default to 1 and now defaults to 1.25, so a gun that sets no zoom now zooms a little when aimed.
 
 Every hit lands even when the target was just hurt, so pellets and fast shots are never lost to hurt immunity. Like an arrow's, each blow is rounded up to a whole point before armour.
 
@@ -243,7 +243,7 @@ The mod stops registering that component itself in the same change, since adopti
 
 The module registers it with the old codec for good, so stacks in chests and unvisited chunks still load. A gun reads either component, and the old one moves into the module's component the first time the gun is used or ticks in an inventory.
 
-A gun saved with a magazine item in it keeps the rounds that magazine held. Loose magazine items were registered by each mod, so a mod that removes its own decides what happens to them, such as turning each one into its rounds.
+A gun saved with a magazine item in it keeps the rounds that magazine held. Loose magazine items go when their mod removes them, and the rounds in them are lost. No released mod had magazine items.
 
 The migration gametest loads stacks saved with Nightborn v0.5.0's component fields (`powder`, `round`, `steps`, `fouling` and `sparks`). It uses a test server component in place of `nightborn:gun`, since Nightborn's items are not in the test server.
 

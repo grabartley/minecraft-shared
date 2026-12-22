@@ -71,6 +71,13 @@ public final class GunInventoryGameTest implements FabricGameTest {
           context.assertTrue(state.chambered(), "the first round goes in the chamber");
           context.assertEquals(Stacks.count(state.feed()), 12, "the rounds in the magazine");
           context.assertEquals(left.getCount(), 7, "the rounds left on the cursor");
+          context.assertEquals(
+              drop(player, left, RIGHT).getCount(),
+              7,
+              "a full gun leaves the rounds on the cursor");
+          context.assertTrue(
+              player.getMainHandStack().isOf(GunFixtures.SERVICE_PISTOL),
+              "the full gun stays in its slot");
           TestPlayers.finish(context, player);
         });
   }
@@ -96,6 +103,15 @@ public final class GunInventoryGameTest implements FabricGameTest {
               inMagazineSlot(player).isOf(GunFixtures.DRUM_MAGAZINE), "the new mod is fitted");
           context.assertTrue(
               back.isOf(GunFixtures.EXTENDED_MAGAZINE), "the old mod is on the cursor");
+          final ItemStack stack =
+              drop(player, new ItemStack(GunFixtures.EXTENDED_MAGAZINE, 2), LEFT);
+          context.assertTrue(
+              stack.isOf(GunFixtures.EXTENDED_MAGAZINE) && stack.getCount() == 1,
+              "one mod of a stack is fitted and the rest stay on the cursor");
+          context.assertEquals(
+              player.getInventory().count(GunFixtures.DRUM_MAGAZINE),
+              1,
+              "the old mod goes to the inventory when the cursor is taken");
           TestPlayers.finish(context, player);
         });
   }
@@ -118,6 +134,31 @@ public final class GunInventoryGameTest implements FabricGameTest {
           context.assertTrue(
               reason.contains(new ItemStack(GunFixtures.SUBMACHINE_GUN).getName().getString()),
               "the refusal names the gun it fits: " + reason);
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunInventoryGameTest.swappingAFullDrumGivesBackTheRoundsThatNoLongerFit",
+      tickLimit = START + 5)
+  public void swappingAFullDrumGivesBackTheRoundsThatNoLongerFit(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(
+              Hand.MAIN_HAND,
+              with(GunKit.chambered(GunFixtures.SUBMACHINE_GUN, 60), GunFixtures.DRUM_MAGAZINE));
+          final ItemStack back = drop(player, new ItemStack(GunFixtures.EXTENDED_MAGAZINE), LEFT);
+          context.assertTrue(back.isOf(GunFixtures.DRUM_MAGAZINE), "the drum is on the cursor");
+          context.assertEquals(
+              Stacks.count(GunComponents.state(player.getMainHandStack()).feed()),
+              45,
+              "the rounds left in the gun");
+          context.assertEquals(
+              player.getInventory().count(GunFixtures.PISTOL_ROUND), 15, "the rounds given back");
           TestPlayers.finish(context, player);
         });
   }

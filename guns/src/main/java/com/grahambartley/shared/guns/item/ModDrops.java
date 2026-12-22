@@ -13,7 +13,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
 
-public final class ModDrops {
+final class ModDrops {
 
   static final SoundEvent FITTED = SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE;
   static final SoundEvent REFUSED = SoundEvents.BLOCK_DISPENSER_FAIL;

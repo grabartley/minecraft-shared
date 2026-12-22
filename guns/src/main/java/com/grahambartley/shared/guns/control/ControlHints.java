@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.control;
 
 import com.grahambartley.shared.guns.Guns;
+import com.grahambartley.shared.guns.api.GunKeyNames;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.item.HeldGuns;
@@ -29,9 +30,7 @@ public final class ControlHints {
 
   private ControlHints() {}
 
-  public static void register() {
-    SHOWN.identifier();
-  }
+  public static void register() {}
 
   public static void tick(final ServerPlayerEntity player) {
     if (shown(player)) {

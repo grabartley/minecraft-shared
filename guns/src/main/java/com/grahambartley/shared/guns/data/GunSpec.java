@@ -109,6 +109,10 @@ public record GunSpec(
     if (spec.stats().get(GunStat.SPENT_RANGE) <= spec.stats().get(GunStat.TRUE_RANGE)) {
       return DataResult.error(() -> "A gun's spent range must be beyond its true range");
     }
+    if (spec.feed() == Feed.MAGAZINE && !spec.stats().explicit().containsKey(GunStat.CAPACITY)) {
+      return DataResult.error(
+          () -> "A magazine gun needs a capacity stat, the rounds its magazine holds");
+    }
     final StepAction loads =
         switch (spec.feed()) {
           case MUZZLE -> StepAction.SEAT_ROUND;
