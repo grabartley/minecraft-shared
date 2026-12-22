@@ -187,6 +187,19 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
       damage =
           ArmourRule.typed(damage, living.getArmor() > 0, flight.unarmoured(), flight.armoured());
     }
+    try {
+      land(hit, at, damage);
+    } finally {
+      landing = null;
+    }
+    if (!isRemoved() && !getWorld().isClient() && getPierceLevel() <= 0) {
+      discard();
+    }
+  }
+
+  private void land(final EntityHitResult hit, final Vec3d at, final double blown) {
+    final Entity target = hit.getEntity();
+    double damage = blown;
     if (getOwner() instanceof LivingEntity shooter) {
       landing =
           new GunEvents.Hit(
@@ -212,13 +225,9 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
       super.onEntityHit(hit);
     } finally {
       shared.forEach(instance -> instance.removeModifier(ARMOUR_SHARE));
-      landing = null;
     }
     if (target instanceof LivingEntity living) {
       living.setStuckArrowCount(stuck);
-    }
-    if (!isRemoved() && !getWorld().isClient() && getPierceLevel() <= 0) {
-      discard();
     }
   }
 

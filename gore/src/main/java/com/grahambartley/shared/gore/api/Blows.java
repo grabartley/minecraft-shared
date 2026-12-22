@@ -38,7 +38,8 @@ public final class Blows {
       final BodyPart part,
       final double chance) {
     final boolean cut =
-        !Bodies.missing(victim, part)
+        !victim.getWorld().isClient()
+            && !Bodies.missing(victim, part)
             && SeverRules.takes(
                 GoreSettingsStore.current(),
                 Severing.victim(victim),
