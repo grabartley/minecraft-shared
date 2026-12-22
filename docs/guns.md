@@ -56,9 +56,20 @@ The reload key, R by default, reloads any held gun that is not full. It is regis
 
 ### The Ammo Counter
 
-While a gun is held, a counter beside the hotbar shows the rounds loaded, the capacity, the ammo type and how many rounds of that type the player carries, ammo carriers included. At a quarter of the capacity or less it turns red and says so in words. When the gun is empty it names the reload key, or holding use for a gun with `key_reloads` at 0. Such a gun in the main hand with a gun in the other hand only says it is empty, since use then works the other gun. Put the other gun away to reload it. During a reload a bar fills until the reload is done. With a gun in each hand, each gun has its own counter, on the side of the hand that holds it.
+While a gun is held, a small counter beside the hotbar shows the rounds loaded, the capacity, how many rounds the player carries and their ammo type, ammo carriers included. Under the rounds is a bar with a segment for each round, or for every few rounds in a big magazine. During a reload the bar fills until the reload is done. The counter fades back after 3 seconds with no change, and comes forward again when the gun fires, reloads or is swapped. At a quarter of the capacity or less it turns red, says so in words and stays bright.
 
-The counter shows the item's own name for the ammo type, so give each round a translated name. While the counter is on the right, the game's subtitles sit above it.
+When the gun is empty it shows the reload key, or holding use for a gun with `key_reloads` at 0. With two guns held, use works only one of them: the off-hand gun when both are one-handed, or the main hand gun when either is two-handed. Such a gun in the hand that use does not work only says it is empty. Put the other gun away to reload it. With a gun in each hand, each gun has its own counter, on the side of the hand that holds it.
+
+The ammo's name follows the number carried, as in "1 Pistol round" and "40 Pistol rounds". Give each ammo item a plural in the mod's language files by adding `.other` to its name key. Languages with more plural forms, such as Russian, can also add `.few` and `.many`. An item with no plural always shows its name as it is.
+
+```json
+{
+"item.my_mod.pistol_round": "Pistol round",
+"item.my_mod.pistol_round.other": "Pistol rounds"
+}
+```
+
+While the counter is on the right, the game's subtitles sit above it.
 
 ### Fitting Gun Mods
 

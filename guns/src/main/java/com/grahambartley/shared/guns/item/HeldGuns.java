@@ -49,6 +49,10 @@ public final class HeldGuns {
         Reloader.canStart(holder, Hand.MAIN_HAND, stack));
   }
 
+  public static boolean useReaches(final LivingEntity holder, final Hand hand) {
+    return GunControls.useReaches(inMainHand(holder), dual(holder), hand == Hand.OFF_HAND);
+  }
+
   public static boolean aimable(final LivingEntity holder) {
     final Optional<ResolvedGun> main = main(holder);
     return GunControls.aimable(

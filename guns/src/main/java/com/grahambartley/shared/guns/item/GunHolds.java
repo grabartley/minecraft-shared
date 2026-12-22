@@ -1,9 +1,8 @@
 package com.grahambartley.shared.guns.item;
 
-import java.util.Collections;
+import com.google.common.collect.MapMaker;
 import java.util.Map;
 import java.util.Optional;
-import java.util.WeakHashMap;
 import net.minecraft.entity.LivingEntity;
 
 public final class GunHolds {
@@ -17,8 +16,7 @@ public final class GunHolds {
     CLEAN
   }
 
-  private static final Map<LivingEntity, Hold> HOLDS =
-      Collections.synchronizedMap(new WeakHashMap<>());
+  private static final Map<LivingEntity, Hold> HOLDS = new MapMaker().weakKeys().makeMap();
 
   private GunHolds() {}
 

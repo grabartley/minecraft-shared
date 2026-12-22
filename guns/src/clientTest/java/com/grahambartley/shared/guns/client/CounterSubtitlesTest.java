@@ -12,7 +12,7 @@ class CounterSubtitlesTest {
   @DisplayName("subtitles clear the top of a counter on the right and otherwise stay put")
   void lift() {
     final int bottomRow = CounterSubtitles.VANILLA_BOTTOM + CounterSubtitles.lift(true);
-    assertTrue(bottomRow > AmmoCounter.HEIGHT);
+    assertTrue(bottomRow > CounterPanel.HEIGHT);
     assertEquals(0, CounterSubtitles.lift(false));
   }
 }

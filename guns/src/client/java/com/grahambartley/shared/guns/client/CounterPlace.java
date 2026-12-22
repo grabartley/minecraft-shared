@@ -24,8 +24,12 @@ record CounterPlace(int edge, int width, boolean right) {
     return new CounterPlace(edge, (right ? screenWidth - edge : edge) - MARGIN, right);
   }
 
-  int left(final int drawn) {
-    return right ? edge : edge - drawn;
+  int at(final int offset, final int drawn) {
+    return right ? offset : -offset - drawn;
+  }
+
+  float scale(final int wanted) {
+    return fit(wanted, width);
   }
 
   static float fit(final int textWidth, final float space) {

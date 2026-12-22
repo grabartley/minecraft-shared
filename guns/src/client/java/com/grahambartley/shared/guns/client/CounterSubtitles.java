@@ -12,6 +12,6 @@ public final class CounterSubtitles {
   }
 
   static int lift(final boolean counterOnRight) {
-    return counterOnRight ? AmmoCounter.HEIGHT + GAP - VANILLA_BOTTOM : 0;
+    return counterOnRight ? CounterPanel.HEIGHT + GAP - VANILLA_BOTTOM : 0;
   }
 }

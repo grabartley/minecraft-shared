@@ -33,6 +33,46 @@ class CounterTrackTest {
   }
 
   @Test
+  @DisplayName("a counter left alone fades back until the rounds change or a reload starts")
+  void fadesBack() {
+    final CounterTrack track = new CounterTrack();
+    rest(track, 5);
+    assertEquals(CounterTrack.RESTING, track.attention(0.0F));
+    track.tick(PISTOL, 4);
+    assertEquals(1.0F, track.attention(0.0F));
+    rest(track, 4);
+    track.step(PISTOL, 1, 10);
+    track.tick(PISTOL, 4);
+    assertEquals(1.0F, track.attention(0.0F));
+  }
+
+  @Test
+  @DisplayName("taking out a gun brings its counter forward")
+  void newGunIsSeen() {
+    final CounterTrack track = new CounterTrack();
+    rest(track, 5);
+    track.tick(RIFLE, 5);
+    assertEquals(1.0F, track.attention(0.0F));
+  }
+
+  @Test
+  @DisplayName("the rounds just fired are known only while the number pops")
+  void before() {
+    final CounterTrack track = new CounterTrack();
+    track.tick(PISTOL, 5);
+    track.tick(PISTOL, 3);
+    assertEquals(5, track.before());
+    rest(track, 3);
+    assertEquals(3, track.before());
+  }
+
+  private static void rest(final CounterTrack track, final int loaded) {
+    for (int tick = 0; tick <= CounterTrack.QUIET_TICKS + CounterTrack.FADE_TICKS; tick++) {
+      track.tick(PISTOL, loaded);
+    }
+  }
+
+  @Test
   @DisplayName("holding another gun with other rounds does not pop")
   void swapDoesNotPop() {
     final CounterTrack track = new CounterTrack();

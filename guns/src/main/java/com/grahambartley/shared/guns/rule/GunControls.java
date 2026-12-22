@@ -35,6 +35,11 @@ public final class GunControls {
     return MainUse.AIM;
   }
 
+  public static boolean useReaches(
+      final boolean mainGun, final boolean dual, final boolean offHand) {
+    return !mainGun || dual == offHand;
+  }
+
   public static boolean aimable(
       final boolean mainGun, final boolean dual, final boolean blocked, final boolean usingItem) {
     return mainGun && !dual && !blocked && !usingItem;

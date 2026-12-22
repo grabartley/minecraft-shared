@@ -29,10 +29,10 @@ class CounterPlaceTest {
   }
 
   @ParameterizedTest(name = "right {0}: {1}")
-  @CsvSource({"true, 100", "false, 60"})
-  @DisplayName("text grows away from the hotbar on either side")
-  void left(final boolean right, final int left) {
-    assertEquals(left, new CounterPlace(100, 80, right).left(40));
+  @CsvSource({"true, 10", "false, -50"})
+  @DisplayName("the left counter is a mirror of the right one, growing away from the hotbar")
+  void at(final boolean right, final int left) {
+    assertEquals(left, new CounterPlace(100, 80, right).at(10, 40));
   }
 
   @ParameterizedTest(name = "{0} wide in {1}: {2}")

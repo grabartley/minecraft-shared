@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "gb_guns:font/counter.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        "0123456789"
+      ]
+    }
+  ]
+}
