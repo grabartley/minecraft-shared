@@ -6,6 +6,7 @@ import com.grahambartley.shared.gametest.TestPlayerItems;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeverBlock;
@@ -188,5 +189,23 @@ public final class ClientActionsGameTest implements FabricGameTest {
 
     context.assertEquals(player.getYaw(), TURNED, "the server takes the client turning again");
     TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "ClientActionsGameTest.aPlayerWhoWatchesTheirSurroundingsIsShownTheOthersNearby",
+      tickLimit = TestPlayers.READY + 5)
+  public void aPlayerWhoWatchesTheirSurroundingsIsShownTheOthersNearby(TestContext context) {
+    ServerPlayerEntity watcher = TestPlayers.join(context, PlayerArena.STAND);
+    ServerPlayerEntity other = TestPlayers.join(context, PlayerArena.BESIDE);
+    TestPlayers.beforeEachTick(watcher, () -> ClientActions.watchSurroundings(watcher));
+
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          context.assertTrue(
+              PlayerLookup.tracking(other).contains(watcher), "the watcher is shown the other");
+          TestPlayers.finish(context, watcher, other);
+        });
   }
 }
