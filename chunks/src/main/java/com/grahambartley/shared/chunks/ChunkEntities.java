@@ -14,12 +14,14 @@ public final class ChunkEntities {
   private ChunkEntities() {}
 
   public static boolean shown(final ServerWorld world, final ChunkPos chunk) {
-    final EntityTrackingStatus status = status(world, chunk);
-    return world.isChunkLoaded(chunk.toLong()) && status != null && status.shouldTrack();
+    return world.isChunkLoaded(chunk.toLong()) && status(world, chunk).shouldTrack();
   }
 
   public static <T> T whileHidden(
       final ServerWorld world, final ChunkPos chunk, final Supplier<T> action) {
+    if (!world.getServer().isOnThread()) {
+      throw new IllegalStateException("A chunk's entities can only be hidden on the server thread");
+    }
     if (!shown(world, chunk)) {
       throw new IllegalStateException("Only a chunk whose entities are shown can be hidden");
     }

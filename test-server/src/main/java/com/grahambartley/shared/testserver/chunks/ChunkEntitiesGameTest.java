@@ -22,6 +22,7 @@ public final class ChunkEntitiesGameTest implements FabricGameTest {
     final ChunkPos chunk = stand.getChunkPos();
     final Box around = stand.getBoundingBox().expand(1.0);
     final boolean shownBefore = ChunkEntities.shown(world, chunk);
+    final boolean tickingBefore = world.shouldTickEntity(stand.getBlockPos());
     final boolean foundBefore =
         !world.getEntitiesByClass(ArmorStandEntity.class, around, stand::equals).isEmpty();
     final boolean[] whileHidden =
@@ -35,6 +36,7 @@ public final class ChunkEntitiesGameTest implements FabricGameTest {
                   !world.getEntitiesByClass(ArmorStandEntity.class, around, stand::equals).isEmpty()
                 });
     final boolean shownAfter = ChunkEntities.shown(world, chunk);
+    final boolean tickingAfter = world.shouldTickEntity(stand.getBlockPos());
     final boolean foundAfter =
         !world.getEntitiesByClass(ArmorStandEntity.class, around, stand::equals).isEmpty();
     stand.discard();
@@ -44,6 +46,36 @@ public final class ChunkEntitiesGameTest implements FabricGameTest {
     context.assertFalse(whileHidden[1], "A hidden chunk should not count as shown");
     context.assertFalse(whileHidden[2], "A hidden chunk's entities should not be found");
     context.assertTrue(shownAfter && foundAfter, "The chunk should be shown again afterwards");
+    context.assertTrue(
+        tickingBefore && tickingAfter, "The chunk should tick its entities again afterwards");
+    context.complete();
+  }
+
+  @GameTest(templateName = EMPTY_STRUCTURE)
+  public void aChunkIsShownAgainWhenTheActionFails(final TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final ArmorStandEntity stand = context.spawnEntity(EntityType.ARMOR_STAND, BlockPos.ORIGIN);
+    final ChunkPos chunk = stand.getChunkPos();
+    boolean failed = false;
+    try {
+      ChunkEntities.whileHidden(
+          world,
+          chunk,
+          () -> {
+            throw new IllegalArgumentException("the action failed");
+          });
+    } catch (final IllegalArgumentException expected) {
+      failed = true;
+    }
+    final boolean shown = ChunkEntities.shown(world, chunk);
+    final boolean found =
+        !world
+            .getEntitiesByClass(
+                ArmorStandEntity.class, stand.getBoundingBox().expand(1.0), stand::equals)
+            .isEmpty();
+    stand.discard();
+    context.assertTrue(failed, "The action's failure should reach the caller");
+    context.assertTrue(shown && found, "The chunk should be shown again after a failed action");
     context.complete();
   }
 
