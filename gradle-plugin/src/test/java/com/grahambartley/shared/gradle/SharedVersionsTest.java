@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gradle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -20,6 +21,8 @@ class SharedVersionsTest {
 
   @Test
   void theBundledVersionsAreTheOnesThisRepoBuildsWith() throws IOException {
+    String library = System.getProperty(LIBRARY_VERSION_PROPERTY);
+    assertNotNull(library, LIBRARY_VERSION_PROPERTY + " is set only by the Gradle test task");
     Properties build = new Properties();
     try (Reader reader = Files.newBufferedReader(BUILD_VERSIONS)) {
       build.load(reader);
@@ -37,7 +40,7 @@ class SharedVersionsTest {
             build.getProperty("mockito_version"),
             build.getProperty("jacoco_version"),
             build.getProperty("google_java_format_version"),
-            System.getProperty(LIBRARY_VERSION_PROPERTY)),
+            library),
         SharedVersions.load());
   }
 

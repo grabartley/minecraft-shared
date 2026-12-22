@@ -182,7 +182,7 @@ class LoomConventionsTest {
   @Test
   void unitTestsGetTheTestSupportOfTheirOwnLibraryVersion() {
     Project project = ModProjects.applied(folder);
-    String testSupport = LoomConventions.TEST_SUPPORT + SharedVersions.load().library();
+    String testSupport = "com.grahambartley.shared:test-support:" + SharedVersions.load().library();
 
     for (String sourceSet : List.of("test", "clientTest")) {
       assertTrue(coordinates(project, sourceSet + "RuntimeOnly").contains(testSupport), sourceSet);
@@ -200,7 +200,8 @@ class LoomConventionsTest {
                 Collectors.toMap(
                     Task::getName,
                     test ->
-                        test.getSystemProperties().get(LoomConventions.EXTENSION_AUTODETECTION)));
+                        test.getSystemProperties()
+                            .get("junit.jupiter.extensions.autodetection.enabled")));
 
     assertEquals(Map.of("test", "true", "clientTest", "true", "laterTest", "true"), properties);
   }

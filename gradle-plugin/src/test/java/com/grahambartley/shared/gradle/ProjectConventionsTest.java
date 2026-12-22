@@ -74,9 +74,10 @@ class ProjectConventionsTest {
   void sharedMavenPointsTheSharedModulesAtAFolderRelativeToTheMod() throws IOException {
     Project project =
         ModProjects.applied(
-            folder, ProjectConventions.SHARED_MAVEN_PROPERTY + "=../release-repository\n");
+            folder.resolve("mod"),
+            ProjectConventions.SHARED_MAVEN_PROPERTY + "=../release-repository\n");
     project.getGradle().getStartParameter().setOffline(true);
-    publish(folder.resolve("../release-repository"), "com.grahambartley.shared", "lib", "1.0");
+    publish(folder.resolve("release-repository"), "com.grahambartley.shared", "lib", "1.0");
     Configuration configuration =
         project
             .getConfigurations()

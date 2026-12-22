@@ -1,5 +1,6 @@
 package com.grahambartley.shared.testsupport;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -9,7 +10,9 @@ import static org.mockito.Mockito.mock;
 
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.util.Optional;
 import java.util.ServiceLoader;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -77,7 +80,7 @@ class GameClassLoaderExtensionTest {
   @Test
   void theTestClassComesFromALoaderOtherThanTheCallers() {
     assertSame(gameLoader, testClass.getClassLoader());
-    assertNotSame(Thread.currentThread().getContextClassLoader(), gameLoader);
+    assertNotSame(GameClassLoaderExtensionTest.class.getClassLoader(), gameLoader);
   }
 
   @ParameterizedTest
@@ -128,6 +131,48 @@ class GameClassLoaderExtensionTest {
   }
 
   @Test
+  void aContextWithoutATestClassTakesTheLoaderOfTheNearestOneAboveIt() throws Throwable {
+    ExtensionContext dynamicTest =
+        context(
+            Optional.empty(),
+            Optional.of(context(Optional.empty(), Optional.of(contextFor(testClass)))));
+    AtomicReference<ClassLoader> seen = new AtomicReference<>();
+
+    EXTENSION.interceptDynamicTest(
+        () -> {
+          seen.set(Thread.currentThread().getContextClassLoader());
+          return null;
+        },
+        null,
+        dynamicTest);
+
+    assertSame(gameLoader, seen.get());
+  }
+
+  @Test
+  void aContextWithNoTestClassAboveItIsRefusedWithoutRunningTheInvocation() throws Throwable {
+    ClassLoader caller = new ClassLoader(null) {};
+    AtomicBoolean ran = new AtomicBoolean();
+    ExtensionContext engine = context(Optional.empty(), Optional.empty());
+
+    inCaller(
+        caller,
+        () ->
+            assertThrows(
+                IllegalStateException.class,
+                () ->
+                    EXTENSION.interceptDynamicTest(
+                        () -> {
+                          ran.set(true);
+                          return null;
+                        },
+                        null,
+                        engine)));
+
+    assertFalse(ran.get());
+  }
+
+  @Test
   void isRegisteredForJunitAutodetection() {
     assertTrue(
         ServiceLoader.load(Extension.class).stream()
@@ -135,8 +180,15 @@ class GameClassLoaderExtensionTest {
   }
 
   private static ExtensionContext contextFor(Class<?> testClass) {
+    return context(Optional.of(testClass), Optional.empty());
+  }
+
+  private static ExtensionContext context(
+      Optional<Class<?>> testClass, Optional<ExtensionContext> parent) {
     ExtensionContext context = mock(ExtensionContext.class);
-    doReturn(testClass).when(context).getRequiredTestClass();
+    doReturn(testClass).when(context).getTestClass();
+    doReturn(parent).when(context).getParent();
+    doReturn("[engine:junit-jupiter]").when(context).getUniqueId();
     return context;
   }
 
