@@ -41,6 +41,10 @@ public abstract class ModExtension {
     return modJson.generatesData();
   }
 
+  public boolean listsGametests() {
+    return modJson.listsGametests();
+  }
+
   public SharedVersions getVersions() {
     return versions;
   }

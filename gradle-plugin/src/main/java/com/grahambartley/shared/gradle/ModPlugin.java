@@ -25,6 +25,7 @@ public class ModPlugin implements Plugin<Project> {
 
     ProjectConventions.apply(project, mod);
     LoomConventions.apply(project, mod);
+    GametestConventions.apply(project, mod);
     QualityConventions.apply(project, versions);
     CheckConventions.apply(project, mod);
     StoreConventions.apply(project, mod);
