@@ -23,8 +23,9 @@ public final class ScopeSway {
       reset();
       return;
     }
+    final boolean playing = !client.isPaused() && client.currentScreen == null;
     final Optional<ResolvedGun> gun =
-        GunInput.controls(client) ? HeldGuns.main(player) : Optional.empty();
+        playing && GunInput.controls(client) ? HeldGuns.main(player) : Optional.empty();
     final double share = ClientAim.share();
     if (gun.isEmpty() || share <= 0.0 || !Sway.scoped(gun.get().stats().get(GunStat.ZOOM))) {
       BREATH.rest();
@@ -33,7 +34,7 @@ public final class ScopeSway {
     final GunStats stats = gun.get().stats();
     final boolean held =
         BREATH.tick(
-            client.options.sneakKey.isPressed(),
+            client.options.sprintKey.isPressed(),
             stats.integer(GunStat.BREATH_TICKS),
             stats.integer(GunStat.BREATH_RECOVERY_TICKS));
     if (held) {

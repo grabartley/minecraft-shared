@@ -57,6 +57,10 @@ public final class Penetrating {
     return new Cast(hit, List.copyOf(passes));
   }
 
+  public static List<Pass> before(final List<Pass> passes, final Vec3d from, final double stop) {
+    return passes.stream().filter(pass -> pass.at().distanceTo(from) < stop).toList();
+  }
+
   private static BlockHitResult missed(final Vec3d start, final Vec3d end) {
     final Vec3d back = start.subtract(end);
     return BlockHitResult.createMissed(

@@ -9,8 +9,7 @@ import net.minecraft.util.Hand;
 
 final class Handling {
 
-  private int slot;
-  private Item main;
+  private final HeldSlot held = new HeldSlot();
   private Item off;
   private long mainDrawnAt;
   private long offDrawnAt;
@@ -20,8 +19,7 @@ final class Handling {
 
   Handling(
       final int slot, final Item main, final Item off, final boolean sprinting, final long now) {
-    this.slot = slot;
-    this.main = main;
+    held.changed(slot, main);
     this.off = off;
     this.mainDrawnAt = now;
     this.offDrawnAt = now;
@@ -31,9 +29,7 @@ final class Handling {
 
   void see(
       final int slot, final Item main, final Item off, final boolean sprinting, final long now) {
-    if (slot != this.slot || main != this.main) {
-      this.slot = slot;
-      this.main = main;
+    if (held.changed(slot, main)) {
       mainDrawnAt = now;
     }
     if (off != this.off) {

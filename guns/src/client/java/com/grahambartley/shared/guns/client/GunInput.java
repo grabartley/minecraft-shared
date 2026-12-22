@@ -24,8 +24,7 @@ public final class GunInput {
 
   static final int USE_COOLDOWN = 4;
 
-  private static boolean pulled;
-  private static boolean waiting;
+  private static final SprintHold HOLD = new SprintHold();
 
   private GunInput() {}
 
@@ -42,7 +41,6 @@ public final class GunInput {
       return;
     }
     while (client.options.attackKey.wasPressed()) {
-      waiting = true;
       trigger(true);
     }
     if (!client.player.isUsingItem()) {
@@ -61,27 +59,20 @@ public final class GunInput {
   }
 
   static void tick(final MinecraftClient client) {
-    if (pulled && (!controls(client) || !client.options.attackKey.isPressed())) {
+    final boolean controls = controls(client);
+    if (HOLD.pulled() && (!controls || !client.options.attackKey.isPressed())) {
       trigger(false);
     }
-    if (waiting && (!controls(client) || ready(client))) {
-      waiting = false;
-    }
+    HOLD.tick(controls, controls && ready(client));
   }
 
   static void reset() {
-    pulled = false;
-    waiting = false;
+    HOLD.reset();
   }
 
   static boolean holdsSprint(final MinecraftClient client) {
     final boolean controls = controls(client);
-    return holdsSprint(controls, pulled, waiting, controls && ready(client));
-  }
-
-  static boolean holdsSprint(
-      final boolean controls, final boolean pulled, final boolean waiting, final boolean ready) {
-    return controls && (pulled || waiting && !ready);
+    return HOLD.holds(controls, controls && ready(client));
   }
 
   private static boolean ready(final MinecraftClient client) {
@@ -167,7 +158,11 @@ public final class GunInput {
   }
 
   private static void trigger(final boolean pull) {
-    pulled = pull;
+    if (pull) {
+      HOLD.pull();
+    } else {
+      HOLD.release();
+    }
     if (ClientPlayNetworking.canSend(TriggerPayload.ID)) {
       ClientPlayNetworking.send(new TriggerPayload(pull));
     }

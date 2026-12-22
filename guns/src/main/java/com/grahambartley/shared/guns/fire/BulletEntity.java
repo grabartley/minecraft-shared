@@ -62,7 +62,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   private int pellets = 1;
   private boolean knocked;
   private final Set<BlockPos> passed = new HashSet<>();
-  private final List<Double> passedAt = new ArrayList<>();
+  private final List<Penetrating.Pass> passes = new ArrayList<>();
   private final List<Penetrating.Pass> unchipped = new ArrayList<>();
   private double stoppedAt = Double.POSITIVE_INFINITY;
 
@@ -244,7 +244,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
         Penetrating.cast(getWorld(), context, dataTracker.get(PENETRATION), passed);
     for (final Penetrating.Pass pass : cast.passes()) {
       passed.add(pass.pos());
-      passedAt.add(pass.at().distanceTo(origin));
+      passes.add(pass);
       unchipped.add(pass);
     }
     return cast.hit();
@@ -252,10 +252,8 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
 
   private void chipPassed() {
     if (getWorld() instanceof ServerWorld world) {
-      for (final Penetrating.Pass pass : unchipped) {
-        if (pass.at().distanceTo(origin) < stoppedAt) {
-          BlockChips.chip(world, pass.pos(), pass.at(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
-        }
+      for (final Penetrating.Pass pass : Penetrating.before(unchipped, origin, stoppedAt)) {
+        BlockChips.chip(world, pass.pos(), pass.at(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
       }
     }
     unchipped.clear();
@@ -267,7 +265,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   }
 
   int passedBefore(final double travelled) {
-    return (int) passedAt.stream().filter(at -> at < travelled).count();
+    return Penetrating.before(passes, origin, travelled).size();
   }
 
   private Vec3d impact(final Entity target) {

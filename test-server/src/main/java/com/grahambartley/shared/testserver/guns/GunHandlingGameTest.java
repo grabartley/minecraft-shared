@@ -227,7 +227,7 @@ public final class GunHandlingGameTest implements FabricGameTest {
           context.assertEquals(
               golem[0].getHealth(),
               golem[0].getMaxHealth(),
-              "the golem behind a third pane is unhurt");
+              "the golem behind a third glass block is unhurt");
           context.assertEquals(GunKit.bullets(context), 0, "the bullet is gone");
           TestPlayers.finish(context, shooter);
         });

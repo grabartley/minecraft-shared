@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.control;
 
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.fire.Rays;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Ticks;
 import com.grahambartley.shared.guns.item.HeldGuns;
@@ -11,12 +12,10 @@ import java.util.Optional;
 import java.util.WeakHashMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 
@@ -61,19 +60,7 @@ public final class Bashes {
                     RaycastContext.ShapeType.COLLIDER,
                     RaycastContext.FluidHandling.NONE,
                     player));
-    final Vec3d stop = block.getType() == HitResult.Type.MISS ? eye.add(reach) : block.getPos();
-    final EntityHitResult hit =
-        ProjectileUtil.raycast(
-            player,
-            eye,
-            stop,
-            player.getBoundingBox().stretch(reach).expand(1.0),
-            candidate ->
-                candidate != player
-                    && !candidate.isSpectator()
-                    && candidate.canHit()
-                    && !player.isConnectedThroughVehicle(candidate),
-            eye.squaredDistanceTo(stop));
+    final EntityHitResult hit = Rays.firstEntity(player, eye, Rays.stop(block, eye.add(reach)));
     if (hit == null) {
       return Optional.empty();
     }

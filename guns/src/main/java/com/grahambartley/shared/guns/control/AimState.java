@@ -5,13 +5,11 @@ import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.rule.AimProgress;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 
 public final class AimState {
 
   private Object holder;
-  private int slot = -1;
-  private Item item;
+  private final HeldSlot held = new HeldSlot();
   private boolean wanted;
   private int raised;
   private int ticks;
@@ -43,18 +41,13 @@ public final class AimState {
     this.holder = holder;
     final boolean lowered = wanted;
     wanted = false;
-    slot = -1;
-    item = null;
+    held.forget();
     raised = 0;
     return lowered;
   }
 
   public boolean advance(final PlayerEntity player) {
-    final int selected = player.getInventory().selectedSlot;
-    final Item held = player.getMainHandStack().getItem();
-    if (selected != slot || held != item) {
-      slot = selected;
-      item = held;
+    if (held.changed(player.getInventory().selectedSlot, player.getMainHandStack().getItem())) {
       raised = 0;
     }
     final Optional<ResolvedGun> gun = HeldGuns.main(player);

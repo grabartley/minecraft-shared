@@ -6,17 +6,16 @@ import com.grahambartley.shared.guns.rule.HitZone;
 import com.grahambartley.shared.guns.rule.PelletCone;
 import com.grahambartley.shared.guns.rule.Shove;
 import com.grahambartley.shared.guns.rule.VolleyHits;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import org.jetbrains.annotations.Nullable;
@@ -92,26 +91,11 @@ public final class Volley {
             flight.penetration(),
             Set.of());
     final BlockHitResult block = cast.hit();
-    final Vec3d stop = block.getType() == HitResult.Type.MISS ? end : block.getPos();
-    final EntityHitResult entity =
-        ProjectileUtil.raycast(
-            shooter,
-            eye,
-            stop,
-            new Box(eye, stop).expand(1.0),
-            candidate ->
-                candidate != shooter
-                    && !candidate.isSpectator()
-                    && candidate.canHit()
-                    && !shooter.isConnectedThroughVehicle(candidate),
-            eye.squaredDistanceTo(stop));
+    final EntityHitResult entity = Rays.firstEntity(shooter, eye, Rays.stop(block, end));
     final double reach = entity == null ? Double.MAX_VALUE : eye.distanceTo(entity.getPos());
-    int passed = 0;
-    for (final Penetrating.Pass pass : cast.passes()) {
-      if (eye.distanceTo(pass.at()) < reach) {
-        passed++;
-        BlockChips.chip(world, pass.pos(), pass.at(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
-      }
+    final List<Penetrating.Pass> passed = Penetrating.before(cast.passes(), eye, reach);
+    for (final Penetrating.Pass pass : passed) {
+      BlockChips.chip(world, pass.pos(), pass.at(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
     }
     if (entity != null) {
       final Entity struck = entity.getEntity();
@@ -119,7 +103,7 @@ public final class Volley {
           struck instanceof LivingEntity && HitZone.head(struck.getBoundingBox(), entity.getPos());
       hits.land(
           struck,
-          flight.throughBlocks(flight.onPart(flight.blow(reach), head), passed),
+          flight.throughBlocks(flight.onPart(flight.blow(reach), head), passed.size()),
           entity.getPos());
       return;
     }

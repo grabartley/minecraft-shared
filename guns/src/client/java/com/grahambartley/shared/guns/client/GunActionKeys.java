@@ -18,8 +18,8 @@ public final class GunActionKeys {
   private GunActionKeys() {}
 
   static void register() {
-    inspect = key(INSPECT, GLFW.GLFW_KEY_H);
-    bash = key(BASH, GLFW.GLFW_KEY_V);
+    inspect = key(INSPECT, GLFW.GLFW_KEY_I);
+    bash = key(BASH, GLFW.GLFW_KEY_Y);
   }
 
   private static KeyBinding key(final String id, final int code) {

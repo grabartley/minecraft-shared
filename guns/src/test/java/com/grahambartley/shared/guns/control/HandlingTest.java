@@ -16,17 +16,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class HandlingTest {
 
-  private static final Item RIFLE = TestItems.PISTOL;
-  private static final Item PISTOL = TestItems.SUPPRESSOR;
-  private static final Item TORCH = TestItems.WORN_SUPPRESSOR;
+  private static final Item GUN = TestItems.PISTOL;
+  private static final Item OTHER_GUN = TestItems.SUPPRESSOR;
+  private static final Item NOT_A_GUN = TestItems.WORN_SUPPRESSOR;
   private static final GunStats STATS =
       GunStats.DEFAULTS.with(GunStat.DRAW_TICKS, 10).with(GunStat.SPRINT_TO_FIRE_TICKS, 4);
 
   @Test
   @DisplayName("a gun drawn into the main hand fires only once its draw time has passed")
   void drawsMainHand() {
-    final Handling handling = new Handling(0, TORCH, TORCH, false, 0);
-    handling.see(0, RIFLE, TORCH, false, 100);
+    final Handling handling = new Handling(0, NOT_A_GUN, NOT_A_GUN, false, 0);
+    handling.see(0, GUN, NOT_A_GUN, false, 100);
     assertFalse(handling.ready(Hand.MAIN_HAND, 109, STATS));
     assertTrue(handling.ready(Hand.MAIN_HAND, 110, STATS));
   }
@@ -34,16 +34,16 @@ class HandlingTest {
   @Test
   @DisplayName("switching to another slot with the same gun draws it again")
   void slotSwitchDraws() {
-    final Handling handling = new Handling(0, RIFLE, TORCH, false, 0);
-    handling.see(1, RIFLE, TORCH, false, 100);
+    final Handling handling = new Handling(0, GUN, NOT_A_GUN, false, 0);
+    handling.see(1, GUN, NOT_A_GUN, false, 100);
     assertFalse(handling.ready(Hand.MAIN_HAND, 105, STATS));
   }
 
   @Test
   @DisplayName("drawing into one hand does not lower the gun already held in the other")
   void handsDrawApart() {
-    final Handling handling = new Handling(0, RIFLE, TORCH, false, 0);
-    handling.see(0, RIFLE, PISTOL, false, 100);
+    final Handling handling = new Handling(0, GUN, NOT_A_GUN, false, 0);
+    handling.see(0, GUN, OTHER_GUN, false, 100);
     assertTrue(handling.ready(Hand.MAIN_HAND, 101, STATS));
     assertFalse(handling.ready(Hand.OFF_HAND, 101, STATS));
     assertTrue(handling.ready(Hand.OFF_HAND, 110, STATS));
@@ -52,10 +52,10 @@ class HandlingTest {
   @Test
   @DisplayName("a gun cannot fire while sprinting or until the sprint to fire time has passed")
   void sprintToFire() {
-    final Handling handling = new Handling(0, RIFLE, TORCH, false, 0);
-    handling.see(0, RIFLE, TORCH, true, 100);
+    final Handling handling = new Handling(0, GUN, NOT_A_GUN, false, 0);
+    handling.see(0, GUN, NOT_A_GUN, true, 100);
     assertFalse(handling.sprintReady(102, STATS));
-    handling.see(0, RIFLE, TORCH, false, 110);
+    handling.see(0, GUN, NOT_A_GUN, false, 110);
     assertFalse(handling.ready(Hand.MAIN_HAND, 113, STATS));
     assertTrue(handling.ready(Hand.MAIN_HAND, 114, STATS));
   }
@@ -63,9 +63,9 @@ class HandlingTest {
   @Test
   @DisplayName("a sprint is noticed only when it starts after the given tick")
   void sprintedSince() {
-    final Handling handling = new Handling(0, RIFLE, TORCH, false, 0);
+    final Handling handling = new Handling(0, GUN, NOT_A_GUN, false, 0);
     assertFalse(handling.sprintedSince(50));
-    handling.see(0, RIFLE, TORCH, true, 60);
+    handling.see(0, GUN, NOT_A_GUN, true, 60);
     assertTrue(handling.sprintedSince(50));
     assertFalse(handling.sprintedSince(60));
   }
@@ -73,7 +73,7 @@ class HandlingTest {
   @Test
   @DisplayName("a holder first seen sprinting counts the sprint as started then")
   void firstSeenSprinting() {
-    final Handling handling = new Handling(0, RIFLE, TORCH, true, 40);
+    final Handling handling = new Handling(0, GUN, NOT_A_GUN, true, 40);
     assertTrue(handling.sprintedSince(39));
     assertFalse(handling.sprintReady(41, STATS));
   }
@@ -81,8 +81,8 @@ class HandlingTest {
   @Test
   @DisplayName("with no draw or sprint time a gun is ready at once")
   void defaultsReady() {
-    final Handling handling = new Handling(0, TORCH, TORCH, false, 0);
-    handling.see(0, RIFLE, TORCH, false, 100);
+    final Handling handling = new Handling(0, NOT_A_GUN, NOT_A_GUN, false, 0);
+    handling.see(0, GUN, NOT_A_GUN, false, 100);
     assertTrue(handling.ready(Hand.MAIN_HAND, 100, GunStats.DEFAULTS));
   }
 }
