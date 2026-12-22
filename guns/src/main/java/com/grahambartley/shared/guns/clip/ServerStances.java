@@ -1,0 +1,28 @@
+package com.grahambartley.shared.guns.clip;
+
+import com.grahambartley.shared.animation.api.ClipChannel;
+import com.grahambartley.shared.animation.api.ClipPlay;
+import com.grahambartley.shared.animation.api.PlayerClips;
+import com.grahambartley.shared.guns.control.Aims;
+import net.minecraft.server.network.ServerPlayerEntity;
+
+public final class ServerStances {
+
+  private record ToOthers(ServerPlayerEntity player) implements ClipOutput {
+    @Override
+    public void start(final ClipPlay play) {
+      PlayerClips.startForOthers(player, play);
+    }
+
+    @Override
+    public void stop(final ClipChannel channel) {
+      PlayerClips.stop(player, channel);
+    }
+  }
+
+  private ServerStances() {}
+
+  public static void follow(final ServerPlayerEntity player) {
+    GunStances.follow(player, Aims.raising(player), false, new ToOthers(player));
+  }
+}

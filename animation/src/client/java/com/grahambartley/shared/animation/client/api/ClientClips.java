@@ -4,12 +4,10 @@ import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.ClipPlay;
 import com.grahambartley.shared.animation.client.clip.ClipFiles;
-import com.grahambartley.shared.animation.client.clip.ExpectedClips;
 import com.grahambartley.shared.animation.client.play.ClientPlays;
 import java.util.Collection;
 import java.util.List;
 import java.util.OptionalDouble;
-import java.util.function.Supplier;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 
 public final class ClientClips {
@@ -37,7 +35,7 @@ public final class ClientClips {
     return ClipFiles.seconds(clip);
   }
 
-  public static void expect(final Supplier<? extends Collection<Clip>> clips) {
-    ExpectedClips.add(clips);
+  public static void check(final Collection<Clip> clips) {
+    clips.forEach(ClipFiles.LOADED::has);
   }
 }

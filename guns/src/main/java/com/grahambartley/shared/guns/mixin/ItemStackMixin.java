@@ -51,7 +51,7 @@ abstract class ItemStackMixin {
   private void gbGuns$stopCleaning(
       final World world, final LivingEntity user, final int remaining, final CallbackInfo info) {
     if (cleaning(user)) {
-      GunHolds.release(user);
+      Cleaning.stopped(user);
       info.cancel();
     }
   }

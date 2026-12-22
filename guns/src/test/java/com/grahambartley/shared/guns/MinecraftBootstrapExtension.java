@@ -12,6 +12,7 @@ public final class MinecraftBootstrapExtension implements BeforeAllCallback {
 
   @Override
   public void beforeAll(final ExtensionContext context) {
+    Thread.currentThread().setContextClassLoader(getClass().getClassLoader());
     if (!INITIALIZED.compareAndSet(false, true)) {
       return;
     }

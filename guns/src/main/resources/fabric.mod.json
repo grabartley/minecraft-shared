@@ -34,6 +34,7 @@
     "java": ">=21",
     "fabric-api": ">=${fabricVersion}",
     "gb_controls": "${libraryRange}",
-    "gb_config": "${libraryRange}"
+    "gb_config": "${libraryRange}",
+    "gb_animation": "${libraryRange}"
   }
 }

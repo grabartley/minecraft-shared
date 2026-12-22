@@ -27,7 +27,11 @@ public final class GunsClient implements ClientModInitializer {
     RefusalLine.register();
     EntityRendererRegistry.register(GunEntities.BULLET, FlyingItemEntityRenderer::new);
     ClientPlayNetworking.registerGlobalReceiver(
-        GunDataPayload.ID, (payload, context) -> GunDefinitions.client(payload.data()));
+        GunDataPayload.ID,
+        (payload, context) -> {
+          GunDefinitions.client(payload.data());
+          GunClipPlayer.check(payload.data());
+        });
     ClientPlayNetworking.registerGlobalReceiver(
         RecoilPayload.ID,
         (payload, context) -> {
@@ -60,6 +64,7 @@ public final class GunsClient implements ClientModInitializer {
           GunInput.tick(client);
           ClientAim.tick(client);
           ScopeSway.tick(client);
+          GunClipPlayer.tick(client);
           LoweredGun.tick(client);
           AmmoCounter.tick(client);
           RefusalLine.tick(client);

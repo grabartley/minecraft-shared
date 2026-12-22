@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns;
 
+import com.grahambartley.shared.guns.clip.ServerStances;
 import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.control.ControlHints;
 import com.grahambartley.shared.guns.control.GunGuards;
@@ -60,6 +61,7 @@ public final class GunsMod implements ModInitializer {
           KeyedReloads.tick();
           Aims.tick();
           Triggers.tick();
+          server.getPlayerManager().getPlayerList().forEach(ServerStances::follow);
         });
   }
 }

@@ -46,6 +46,10 @@ public final class ScopeSway {
     player.setPitch(player.getPitch() + (float) step.pitch());
   }
 
+  static synchronized boolean steadying() {
+    return BREATH.holding();
+  }
+
   static synchronized void reset() {
     BREATH.reset();
     swayed = 0;

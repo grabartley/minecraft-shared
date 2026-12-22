@@ -3,6 +3,8 @@ package com.grahambartley.shared.guns.reload;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunItem;
 import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.clip.GunActions;
+import com.grahambartley.shared.guns.data.GunClip;
 import com.grahambartley.shared.guns.data.GunTags;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
@@ -38,10 +40,24 @@ public final class Cleaning {
     holder.setCurrentHand(toolHand);
     if (!holder.getWorld().isClient()) {
       ResolvedGun.of(holder, gunHand.get(), holder.getStackInHand(gunHand.get()))
-          .ifPresent(gun -> GunNoise.play(holder, gun.spec().sounds().clean()));
+          .ifPresent(
+              gun -> {
+                GunNoise.play(holder, gun.spec().sounds().clean());
+                GunActions.play(
+                    holder,
+                    gunHand.get(),
+                    gun.spec(),
+                    GunClip.CLEAN,
+                    gun.stats().integer(GunStat.CLEANING_TICKS));
+              });
       GunEvents.CUE.invoker().cued(holder, gunHand.get(), GunEvents.CLEAN);
     }
     return true;
+  }
+
+  public static void stopped(final LivingEntity holder) {
+    GunActions.end(holder, GunClip.CLEAN);
+    GunHolds.release(holder);
   }
 
   public static void tick(final LivingEntity holder, final ItemStack tool, final int used) {

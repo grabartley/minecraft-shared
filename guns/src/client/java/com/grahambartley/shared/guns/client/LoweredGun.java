@@ -27,7 +27,9 @@ public final class LoweredGun {
     before = share;
     final ClientPlayerEntity player = client.player;
     final Optional<ResolvedGun> gun =
-        player == null || player.isSpectator() ? Optional.empty() : HeldGuns.main(player);
+        player == null || player.isSpectator()
+            ? Optional.empty()
+            : HeldGuns.main(player).filter(held -> !GunClipPlayer.sprints(held.spec()));
     if (gun.isEmpty()) {
       share = 0.0F;
       before = 0.0F;

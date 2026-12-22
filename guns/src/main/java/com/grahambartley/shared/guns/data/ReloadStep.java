@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.data;
 
+import com.grahambartley.shared.animation.api.Clip;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
@@ -10,7 +11,8 @@ public record ReloadStep(
     StepAction action,
     boolean onlyWhenChamberEmpty,
     Optional<Identifier> sound,
-    Optional<Identifier> fouledSound) {
+    Optional<Identifier> fouledSound,
+    Optional<Clip> clip) {
 
   public static final String CHARGE = "charge";
 
@@ -29,11 +31,13 @@ public record ReloadStep(
                       Identifier.CODEC.optionalFieldOf("sound").forGetter(ReloadStep::sound),
                       Identifier.CODEC
                           .optionalFieldOf("fouled_sound")
-                          .forGetter(ReloadStep::fouledSound))
+                          .forGetter(ReloadStep::fouledSound),
+                      Clip.CODEC.optionalFieldOf("clip").forGetter(ReloadStep::clip))
                   .apply(instance, ReloadStep::new));
 
   public static ReloadStep charge(final Optional<Identifier> sound) {
-    return new ReloadStep(CHARGE, StepAction.NONE, false, sound, Optional.empty());
+    return new ReloadStep(
+        CHARGE, StepAction.NONE, false, sound, Optional.empty(), Optional.empty());
   }
 
   public Optional<Identifier> sound(final boolean fouled) {

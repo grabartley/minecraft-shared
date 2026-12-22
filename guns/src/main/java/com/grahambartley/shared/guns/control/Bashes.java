@@ -1,6 +1,8 @@
 package com.grahambartley.shared.guns.control;
 
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.clip.GunActions;
+import com.grahambartley.shared.guns.data.GunClip;
 import com.grahambartley.shared.guns.fire.Rays;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Ticks;
@@ -34,6 +36,7 @@ public final class Bashes {
     }
     LAST.put(player, now);
     player.swingHand(Hand.MAIN_HAND, true);
+    GunActions.play(player, Hand.MAIN_HAND, gun.get().spec(), GunClip.BASH);
     GunEvents.CUE.invoker().cued(player, Hand.MAIN_HAND, GunEvents.BASH);
     target(player)
         .ifPresent(

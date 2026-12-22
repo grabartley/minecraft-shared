@@ -27,6 +27,10 @@ public final class Aims {
     return AIMS.get(player).map(AimState::raised).orElse(false);
   }
 
+  public static boolean raising(final PlayerEntity player) {
+    return AIMS.get(player).map(AimState::raising).orElse(false);
+  }
+
   public static void tick() {
     AIMS.keepIf(Aims::advanced);
   }

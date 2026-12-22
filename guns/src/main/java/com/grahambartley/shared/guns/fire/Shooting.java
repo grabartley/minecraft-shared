@@ -4,9 +4,11 @@ import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.guns.clip.GunActions;
 import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.control.GunReadiness;
 import com.grahambartley.shared.guns.data.FailureKind;
+import com.grahambartley.shared.guns.data.GunClip;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.WaterRule;
@@ -56,11 +58,11 @@ public final class Shooting {
     final GunStats stats = resolved.get().stats();
     final GunState state = GunComponents.state(gun);
     if (resolved.get().blocked()) {
-      GunNoise.play(shooter, spec.sounds().click());
+      GunActions.dryClick(shooter, hand, spec);
       return GunShooting.Outcome.BLOCKED;
     }
     if (state.jammed()) {
-      GunNoise.play(shooter, spec.sounds().click());
+      GunActions.dryClick(shooter, hand, spec);
       return GunShooting.Outcome.JAMMED;
     }
     if (!ReloadPlan.fireable(spec, state) || !GunReadiness.ready(shooter, hand, stats)) {
@@ -87,6 +89,7 @@ public final class Shooting {
           PUFF_SPREAD,
           PUFF_SPEED);
       GunNoise.play(shooter, spec.sounds().misfire());
+      GunActions.play(shooter, hand, spec, GunClip.DRY_CLICK);
       GunEvents.CUE.invoker().cued(shooter, hand, GunEvents.MISFIRE);
       return GunShooting.Outcome.MISFIRE;
     }
@@ -105,6 +108,7 @@ public final class Shooting {
     gun.damage(1, shooter, LivingEntity.getSlotForHand(hand));
     report(world, shooter, muzzle, spec, stats);
     kick(shooter, aim, stats);
+    GunActions.shot(shooter, hand, spec);
     GunEvents.CUE.invoker().cued(shooter, hand, GunEvents.SHOT);
     GunEvents.FIRED
         .invoker()
@@ -133,6 +137,7 @@ public final class Shooting {
     GunComponents.set(gun, state.withJammed(true).sparked());
     GunNoise.play(shooter, spec.sounds().click());
     GunNoise.play(shooter, spec.sounds().jam());
+    GunActions.play(shooter, hand, spec, GunClip.JAM);
     GunEvents.CUE.invoker().cued(shooter, hand, GunEvents.JAM);
     return GunShooting.Outcome.JAMMED;
   }
