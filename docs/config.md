@@ -2,13 +2,15 @@
 
 The `config` module (mod id `gb_config`) gives every mod the same settings system. A mod declares its settings once, in sections. From that one spec the module makes the JSON files, the operator commands, the sync to players and the config screen, and checks every edit with the same rules wherever it comes from.
 
+Mods import only from `com.grahambartley.shared.config.api` and, in client code, `com.grahambartley.shared.config.client.api`. Every other package is internal and can change in any release.
+
 The test server's `ConfigFixtures` is a worked example. It declares a world section with every kind of setting and a client section, and `ConfigGameTest` proves its commands, screen edits and sync on a running server.
 
 ## Adding Config To A Mod
 
 1. Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says, including the version range in `depends`.
-2. Declare the mod's settings in a [spec](#declaring-settings) and register it in the mod's main entrypoint with `ConfigRegistry.register(SPEC)`. Register it in `onInitialize`, so the spec is known before any world's save is opened and its file loads then.
-3. Add the [lang keys](#lang-keys) for every section and setting, and a unit test that runs `ConfigLangCheck` over them.
+2. Declare the mod's settings in a [spec](#declaring-settings) and register it in the mod's main entrypoint with `SPEC.register()`. Register it in `onInitialize`, so the spec is known before any world's save is opened and its file loads then.
+3. Add the [lang keys](#lang-keys) for every section and setting, and a unit test that checks none are [missing](#testing-a-mods-settings).
 4. Read values where the mod needs them, as [Reading Values](#reading-values) says.
 5. Add the [Mod Menu entry](#mod-menu).
 6. A mod that already had settings keeps its file, keys and commands with the [overrides](#keeping-an-old-mods-names).
@@ -34,6 +36,8 @@ public static final ConfigSpec SPEC =
 		.clientSection("visuals", PARTICLES)
 		.build();
 ```
+
+`Setting`, `ConfigSection` and `ConfigSpec` are made only through these calls. A mod never implements them itself.
 
 `section` makes a world section: its settings belong to the world, sync to players and only operators change them. `clientSection` makes a client section: each player keeps their own copy on their machine.
 
@@ -61,7 +65,7 @@ A default outside its range or off its step is refused when the setting is decla
 | `moved(oldSection, oldKey)` | Reads the old key when the new one is missing from the file. The next save drops the old key. |
 | `hidden()` | Kept in the file and the commands, but not shown on the screen or in `status`. |
 | `onChange(listener)` | Runs after an edit changes the value: on the server for a world setting, on the player's machine for a client setting. |
-| `customRow()` | Marks the rare setting the standard controls cannot show. The mod's client code then registers a widget for it with `CustomRows.register(setting, factory)`. |
+| `customRow()` | Marks the rare setting the standard controls cannot show. The mod's client code then registers a widget for it with `CustomRow.register(setting, draft -> widget)`. The widget reads the value being edited with `draft.value()` and changes it with `draft.set(value)`. |
 | `jsonKey(key)`, `langKey(key)` | Keep an old mod's names. See [Keeping An Old Mod's Names](#keeping-an-old-mods-names). |
 
 ## Files
@@ -128,15 +132,19 @@ Client settings get their own command root, `/<root>client` by default, that run
 
 | Where | Call |
 | --- | --- |
-| A world setting, on the server | `WorldConfigs.value(SETTING)` |
-| A world setting, on the client | `SyncedConfigs.value(SETTING)`, the values the server last sent |
-| A client setting, on the client | `ClientConfigs.value(SETTING)` |
+| A world setting, on the server | `WorldSettings.value(SETTING)` |
+| A world setting, on the client | `SyncedSettings.value(SETTING)`, the values the server last sent |
+| A client setting, on the client | `ClientSettings.value(SETTING)` |
 
-Before the client has heard from a server, `SyncedConfigs` gives the defaults.
+Before the client has heard from a server, `SyncedSettings` gives the defaults.
+
+`WorldSettings.values(SPEC)` and `SyncedSettings.values(SPEC)` give every world setting at once as `ConfigValues`, for a mod that builds its own settings records from them. `values.get(SETTING)` reads one, `values.with(SETTING, value)` makes a changed copy, and `ConfigValues.defaults(SPEC)` gives the defaults.
+
+`WorldSettings.set(server, SETTING, value)` changes a world setting from the mod's own code. It checks, saves, syncs and announces the change as a command does. It returns the reason when the value is refused, and nothing when it is accepted.
 
 ## The Screen
 
-`ConfigScreen.create(SPEC, parent)` opens the mod's config screen. It is the same screen for every mod.
+`ConfigScreens.create(SPEC, parent)` makes the mod's config screen. It is the same screen for every mod.
 
 - Client sections come first, because they are always there and always editable. World sections follow, in the spec's order.
 - Each section has a heading and a one-line description.
@@ -158,7 +166,7 @@ public final class MyModMenu implements ModMenuApi {
 
 	@Override
 	public ConfigScreenFactory<?> getModConfigScreenFactory() {
-		return parent -> ConfigScreen.create(MyModConfig.SPEC, parent);
+		return parent -> ConfigScreens.create(MyModConfig.SPEC, parent);
 	}
 }
 ```
@@ -180,7 +188,14 @@ Each spec needs these keys, under `config.<modid>` unless the mod sets another p
 
 The shared wording, such as hint lines, footer buttons, reasons and the no-world line, lives once in the module's own lang files, in 7 languages. A mod rewords any of it by adding the same keys to its own `assets/gb_config/lang/` files.
 
-`ConfigLangCheck.missing(SPEC, keys)` lists every key the spec needs that `keys` does not hold. Each mod runs it in a unit test over its own lang file, so a new setting cannot ship without its label and description.
+## Testing A Mod's Settings
+
+| Call | What a test checks with it |
+| --- | --- |
+| `SPEC.missingLangKeys(keys)` | Lists every lang key the spec needs that `keys` does not hold. Each mod runs it in a unit test over its own lang file, so a new setting cannot ship without its label and description. |
+| `ConfigFiles.loadWorld(SPEC, worldRoot)`, `ConfigFiles.loadClient(SPEC, configDir)` | Loads the spec's file from a folder exactly as the game does and returns its `ConfigValues`. The file is written if it is missing, and saved again if loading had to change it. A unit test puts an old settings file in a temporary folder and checks that every value is kept. |
+| `SPEC.worldFile()`, `clientFile()`, `commandRoot()`, `clientCommandRoot()` | The names the mod's players rely on |
+| `WorldSettings.set(server, SETTING, value)` | Sets a world setting that a gametest needs |
 
 ## Keeping An Old Mod's Names
 
