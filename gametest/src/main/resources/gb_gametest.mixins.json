@@ -4,6 +4,7 @@
   "package": "com.grahambartley.shared.gametest.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ChunkDataSenderAccessor",
     "GameTestStateAccessor",
     "ServerConfigListAccessor",
     "ServerPlayNetworkHandlerAccessor",

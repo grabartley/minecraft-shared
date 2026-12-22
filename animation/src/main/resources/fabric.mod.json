@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "${modId}",
+  "version": "${version}",
+  "description": "Player clips in first and third person, blended, synced to other players and replaceable by resource packs, for Graham Bartley's mods.",
+  "authors": [
+    "Vit\u00f3ria Vedana",
+    "Graham Bartley"
+  ],
+  "contact": {
+    "sources": "https://github.com/grabartley/minecraft-shared",
+    "issues": "https://github.com/grabartley/minecraft-shared/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.grahambartley.shared.animation.AnimationMod"
+    ],
+    "client": [
+      "com.grahambartley.shared.animation.client.AnimationClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "gb_animation.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": ">=${fabricVersion}",
+    "geckolib": ">=${geckolibVersion}"
+  }
+}

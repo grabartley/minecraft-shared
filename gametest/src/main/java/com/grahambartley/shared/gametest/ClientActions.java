@@ -1,11 +1,13 @@
 package com.grahambartley.shared.gametest;
 
+import com.grahambartley.shared.gametest.mixin.ChunkDataSenderAccessor;
 import com.grahambartley.shared.gametest.mixin.ServerPlayNetworkHandlerAccessor;
 import java.util.List;
 import net.fabricmc.fabric.impl.networking.RegistrationPayload;
 import net.minecraft.network.message.ChatVisibility;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
+import net.minecraft.network.packet.c2s.play.AcknowledgeChunksC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.TeleportConfirmC2SPacket;
@@ -23,6 +25,7 @@ public final class ClientActions {
 
   private static final double FACE_OFFSET = 0.5;
   private static final int FIRST_SEQUENCE = 0;
+  private static final float CHUNKS_PER_TICK = 64.0F;
 
   private ClientActions() {}
 
@@ -43,6 +46,16 @@ public final class ClientActions {
       player.networkHandler.onTeleportConfirm(
           new TeleportConfirmC2SPacket(handler.getPendingTeleportId()));
     }
+  }
+
+  public static void watchSurroundings(ServerPlayerEntity player) {
+    int waiting =
+        ((ChunkDataSenderAccessor) player.networkHandler.chunkDataSender)
+            .getUnacknowledgedBatches();
+    for (int batch = 0; batch < waiting; batch++) {
+      player.networkHandler.onAcknowledgeChunks(new AcknowledgeChunksC2SPacket(CHUNKS_PER_TICK));
+    }
+    player.getServerWorld().getChunkManager().updatePosition(player);
   }
 
   public static int sequenceToAcknowledge(ServerPlayerEntity player) {

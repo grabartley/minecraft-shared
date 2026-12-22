@@ -7,8 +7,16 @@
   "water": "jam",
   "failure": "jam",
   "reload_steps": [
-    {"name": "load", "action": "insert_round"}
+    {"name": "load", "action": "insert_round", "clip": "gb_test_server:service_pistol#partial_reload"}
   ],
+  "clips": {
+    "hip_idle": "gb_test_server:service_pistol#hip_idle",
+    "aimed_idle": "gb_test_server:service_pistol#aimed_idle",
+    "sprint": "gb_test_server:service_pistol#sprint",
+    "draw": "gb_test_server:service_pistol#draw",
+    "hip_fire": "gb_test_server:service_pistol#hip_fire",
+    "aimed_fire": "gb_test_server:service_pistol#aimed_fire"
+  },
   "stats": {
     "damage": 10,
     "fire_interval": 10,

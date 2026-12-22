@@ -11,11 +11,21 @@ public final class AimState {
   private Object holder;
   private final HeldSlot held = new HeldSlot();
   private boolean wanted;
+  private boolean raising;
+  private boolean steady;
   private int raised;
   private int ticks;
 
   public void want(final boolean wanted) {
     this.wanted = wanted;
+  }
+
+  public void steady(final boolean steady) {
+    this.steady = steady;
+  }
+
+  public boolean steadying() {
+    return steady && raising;
   }
 
   public boolean wanted() {
@@ -30,6 +40,10 @@ public final class AimState {
     return raised > 0;
   }
 
+  public boolean raising() {
+    return raising;
+  }
+
   public boolean active() {
     return wanted || raised > 0;
   }
@@ -41,7 +55,9 @@ public final class AimState {
     this.holder = holder;
     final boolean lowered = wanted;
     wanted = false;
+    steady = false;
     held.forget();
+    raising = false;
     raised = 0;
     return lowered;
   }
@@ -51,7 +67,7 @@ public final class AimState {
       raised = 0;
     }
     final Optional<ResolvedGun> gun = HeldGuns.main(player);
-    final boolean raising =
+    raising =
         wanted
             && gun.isPresent()
             && HeldGuns.aimable(player)

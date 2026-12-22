@@ -2,8 +2,6 @@ package com.grahambartley.shared.guns.reload;
 
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
-import com.grahambartley.shared.guns.network.GunNetworking;
-import com.grahambartley.shared.guns.network.ReloadStepPayload;
 import com.grahambartley.shared.guns.state.PerHolder;
 import java.util.Arrays;
 import java.util.Optional;
@@ -58,7 +56,7 @@ public final class KeyedReloads {
 
   public static void stop(final LivingEntity holder) {
     if (RELOADING.remove(holder).isPresent()) {
-      GunNetworking.reloadStep(holder, ReloadStepPayload.ENDED);
+      Reloader.ended(holder);
     }
   }
 
@@ -77,7 +75,7 @@ public final class KeyedReloads {
         || holder.isRemoved()
         || holder.isSprinting()
         || holder.getStackInHand(keyed.hand) != keyed.gun) {
-      GunNetworking.reloadStep(holder, ReloadStepPayload.ENDED);
+      Reloader.ended(holder);
       return Optional.empty();
     }
     final boolean going = Reloader.tick(holder, keyed.hand, keyed.gun, keyed.used);

@@ -4,14 +4,14 @@ import com.grahambartley.shared.guns.api.FireAction;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.clip.GunActions;
 import com.grahambartley.shared.guns.control.GunReadiness;
+import com.grahambartley.shared.guns.data.GunClip;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.fire.TriggerPull;
-import com.grahambartley.shared.guns.network.GunNetworking;
-import com.grahambartley.shared.guns.network.ReloadStepPayload;
 import com.grahambartley.shared.guns.reload.Feeds;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.reload.Reloader;
@@ -61,7 +61,7 @@ public final class GunUse {
           KeyedReloads.reloading(user) ? GunHolds.Hold.KEYED_RELOAD : GunHolds.Hold.RELOAD);
     }
     if (!world.isClient()) {
-      GunNoise.play(user, spec.sounds().click());
+      GunActions.dryClick(user, hand, spec);
     }
     return TypedActionResult.fail(stack);
   }
@@ -74,7 +74,7 @@ public final class GunUse {
       final ResolvedGun resolved) {
     if (resolved.blocked()) {
       if (!world.isClient()) {
-        GunNoise.play(user, resolved.spec().sounds().click());
+        GunActions.dryClick(user, hand, resolved.spec());
       }
       return TypedActionResult.fail(stack);
     }
@@ -152,7 +152,11 @@ public final class GunUse {
     if (resolved.isEmpty() || !GunComponents.state(stack).jammed()) {
       return false;
     }
-    if (used < resolved.get().stats().integer(GunStat.CLEAR_TICKS)) {
+    final int clearTicks = resolved.get().stats().integer(GunStat.CLEAR_TICKS);
+    if (used == 0) {
+      GunActions.play(user, hand, resolved.get().spec(), GunClip.CLEAR, clearTicks);
+    }
+    if (used < clearTicks) {
       return true;
     }
     GunComponents.set(stack, cleared(resolved.get().spec(), GunComponents.state(stack)));
@@ -168,8 +172,9 @@ public final class GunUse {
 
   public static void stopped(final World world, final LivingEntity user) {
     if (!world.isClient() && GunHolds.is(user, GunHolds.Hold.RELOAD)) {
-      GunNetworking.reloadStep(user, ReloadStepPayload.ENDED);
+      Reloader.ended(user);
     }
+    GunActions.end(user, GunClip.CLEAR);
     GunHolds.release(user);
   }
 }

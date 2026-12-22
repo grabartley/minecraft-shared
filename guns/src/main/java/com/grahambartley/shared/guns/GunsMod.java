@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns;
 
+import com.grahambartley.shared.guns.clip.ServerStances;
 import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.control.ControlHints;
 import com.grahambartley.shared.guns.control.GunGuards;
@@ -13,6 +14,7 @@ import com.grahambartley.shared.guns.fire.GunBlocks;
 import com.grahambartley.shared.guns.fire.GunEntities;
 import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.reload.Charging;
+import com.grahambartley.shared.guns.reload.Cleaning;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.settings.GunSettingsCommand;
 import com.grahambartley.shared.guns.settings.GunSettingsStore;
@@ -60,6 +62,8 @@ public final class GunsMod implements ModInitializer {
           KeyedReloads.tick();
           Aims.tick();
           Triggers.tick();
+          server.getPlayerManager().getPlayerList().forEach(Cleaning::watch);
+          server.getPlayerManager().getPlayerList().forEach(ServerStances::follow);
         });
   }
 }

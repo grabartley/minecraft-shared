@@ -6,6 +6,7 @@ import com.grahambartley.shared.guns.client.mixin.MinecraftClientAccessor;
 import com.grahambartley.shared.guns.control.EmptyHand;
 import com.grahambartley.shared.guns.control.GunReadiness;
 import com.grahambartley.shared.guns.control.Interactions;
+import com.grahambartley.shared.guns.item.GunHolds;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.network.InteractPayload;
 import com.grahambartley.shared.guns.network.TriggerPayload;
@@ -25,6 +26,7 @@ public final class GunInput {
   static final int USE_COOLDOWN = 4;
 
   private static final SprintHold HOLD = new SprintHold();
+  private static final CleaningPress CLEANING = new CleaningPress();
 
   private GunInput() {}
 
@@ -37,6 +39,9 @@ public final class GunInput {
   }
 
   public static void beforeInput(final MinecraftClient client) {
+    CLEANING.tick(
+        client.options.useKey.isPressed(),
+        client.player != null && GunHolds.is(client.player, GunHolds.Hold.CLEAN));
     if (!controls(client)) {
       return;
     }
@@ -51,6 +56,9 @@ public final class GunInput {
   }
 
   public static boolean heldUse(final MinecraftClient client) {
+    if (CLEANING.spent()) {
+      return true;
+    }
     if (!controls(client)) {
       return false;
     }
@@ -149,11 +157,8 @@ public final class GunInput {
 
   private static void useItem(final MinecraftClient client, final Hand hand) {
     final ActionResult result = client.interactionManager.interactItem(client.player, hand);
-    if (result.isAccepted()) {
-      if (result.shouldSwingHand()) {
-        client.player.swingHand(hand);
-      }
-      client.gameRenderer.firstPersonRenderer.resetEquipProgress(hand);
+    if (result.isAccepted() && result.shouldSwingHand()) {
+      client.player.swingHand(hand);
     }
   }
 

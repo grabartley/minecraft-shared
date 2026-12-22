@@ -17,6 +17,14 @@ public final class Aims {
     AIMS.get(player).ifPresent(aim -> aim.want(wanted));
   }
 
+  public static void steady(final PlayerEntity player, final boolean steady) {
+    AIMS.get(player).ifPresent(aim -> aim.steady(steady));
+  }
+
+  public static boolean steadying(final PlayerEntity player) {
+    return AIMS.get(player).map(AimState::steadying).orElse(false);
+  }
+
   public static double share(final LivingEntity holder) {
     return holder instanceof PlayerEntity player
         ? AIMS.get(player).map(AimState::share).orElse(0.0)
@@ -25,6 +33,10 @@ public final class Aims {
 
   public static boolean aiming(final PlayerEntity player) {
     return AIMS.get(player).map(AimState::raised).orElse(false);
+  }
+
+  public static boolean raising(final PlayerEntity player) {
+    return AIMS.get(player).map(AimState::raising).orElse(false);
   }
 
   public static void tick() {

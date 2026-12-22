@@ -29,6 +29,7 @@ public final class GunNetworking {
     PayloadTypeRegistry.playS2C().register(ReloadStepPayload.ID, ReloadStepPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(ReloadPayload.ID, ReloadPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(AimPayload.ID, AimPayload.CODEC);
+    PayloadTypeRegistry.playC2S().register(SteadyPayload.ID, SteadyPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(TriggerPayload.ID, TriggerPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(InteractPayload.ID, InteractPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(GunActionPayload.ID, GunActionPayload.CODEC);
@@ -36,6 +37,8 @@ public final class GunNetworking {
         ReloadPayload.ID, (payload, context) -> reloadKey(context.player()));
     ServerPlayNetworking.registerGlobalReceiver(
         AimPayload.ID, (payload, context) -> Aims.want(context.player(), payload.aiming()));
+    ServerPlayNetworking.registerGlobalReceiver(
+        SteadyPayload.ID, (payload, context) -> Aims.steady(context.player(), payload.steadying()));
     ServerPlayNetworking.registerGlobalReceiver(TriggerPayload.ID, GunNetworking::trigger);
     ServerPlayNetworking.registerGlobalReceiver(
         InteractPayload.ID, (payload, context) -> Interactions.interact(context.player(), payload));

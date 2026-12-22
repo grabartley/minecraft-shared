@@ -3,8 +3,8 @@ package com.grahambartley.shared.guns.control;
 import com.grahambartley.shared.guns.api.FireAction;
 import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.clip.GunActions;
 import com.grahambartley.shared.guns.fire.Bursts;
-import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Ticks;
 import com.grahambartley.shared.guns.fire.TriggerPull;
@@ -70,7 +70,7 @@ public final class Triggers {
     final GunState state = GunComponents.state(stack);
     if (gun.blocked() || state.jammed()) {
       trigger.held = false;
-      GunNoise.play(player, gun.spec().sounds().click());
+      GunActions.dryClick(player, Hand.MAIN_HAND, gun.spec());
       return;
     }
     if (!ReloadPlan.fireable(gun.spec(), state)) {
@@ -115,7 +115,7 @@ public final class Triggers {
       return true;
     }
     if (!ReloadPlan.fireable(gun.get().spec(), GunComponents.state(trigger.gun))) {
-      GunNoise.play(player, gun.get().spec().sounds().click());
+      GunActions.dryClick(player, Hand.MAIN_HAND, gun.get().spec());
       trigger.held = false;
       trigger.dry = true;
       return true;
@@ -171,7 +171,7 @@ public final class Triggers {
       trigger.dry = false;
       return;
     }
-    GunNoise.play(player, gun.spec().sounds().click());
+    GunActions.dryClick(player, Hand.MAIN_HAND, gun.spec());
     trigger.dry = true;
   }
 

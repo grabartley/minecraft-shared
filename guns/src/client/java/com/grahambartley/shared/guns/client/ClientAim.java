@@ -44,6 +44,10 @@ public final class ClientAim {
         || GunInput.holdsSprint(MinecraftClient.getInstance());
   }
 
+  static boolean raising() {
+    return state.raising();
+  }
+
   static void tick(final MinecraftClient client) {
     final ClientPlayerEntity player = client.player;
     if (state.follow(player)) {

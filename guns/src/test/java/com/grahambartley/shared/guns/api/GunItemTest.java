@@ -13,6 +13,7 @@ import com.grahambartley.shared.guns.item.GunUse;
 import java.util.Map;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.Hand;
 import net.minecraft.util.UseAction;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -39,6 +40,17 @@ class GunItemTest {
     assertEquals(GunUse.TICKS, TestItems.PISTOL.getMaxUseTime(gun, null));
     assertEquals(UseAction.NONE, TestItems.PISTOL.getUseAction(gun));
     assertEquals(TestItems.PISTOL_ID, TestItems.PISTOL.gun());
+  }
+
+  @Test
+  @DisplayName("firing or loading a held gun does not play the game's item swap movement")
+  void allowComponentsUpdateAnimation() {
+    final ItemStack loaded = new ItemStack(TestItems.PISTOL);
+    final ItemStack fired = loaded.copy();
+    fired.setDamage(1);
+    for (final Hand hand : Hand.values()) {
+      assertFalse(TestItems.PISTOL.allowComponentsUpdateAnimation(null, hand, loaded, fired));
+    }
   }
 
   @Test

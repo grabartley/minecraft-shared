@@ -27,7 +27,8 @@ public record GunSpec(
     GunStats stats,
     StatChanges crowded,
     Map<String, List<ItemMatch>> modSlots,
-    Optional<ItemMatch> repair) {
+    Optional<ItemMatch> repair,
+    GunClips clips) {
 
   private static final Codec<GunSpec> FIELDS =
       RecordCodecBuilder.create(
@@ -63,7 +64,10 @@ public record GunSpec(
                       Codec.unboundedMap(Codec.STRING, ItemMatch.CODEC.listOf())
                           .optionalFieldOf("mod_slots", Map.of())
                           .forGetter(GunSpec::modSlots),
-                      ItemMatch.CODEC.optionalFieldOf("repair").forGetter(GunSpec::repair))
+                      ItemMatch.CODEC.optionalFieldOf("repair").forGetter(GunSpec::repair),
+                      GunClips.CODEC
+                          .optionalFieldOf("clips", GunClips.NONE)
+                          .forGetter(GunSpec::clips))
                   .apply(instance, GunSpec::new));
 
   public static final Codec<GunSpec> CODEC = FIELDS.validate(GunSpec::checked);
@@ -88,7 +92,8 @@ public record GunSpec(
         next,
         crowded,
         modSlots,
-        repair);
+        repair,
+        clips);
   }
 
   public boolean repairedBy(final ItemStack ingredient) {

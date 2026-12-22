@@ -124,6 +124,7 @@ A player made with Minecraft's own mock player methods is not connected through 
 | `command` | Runs a command as the player, with the player's own permissions |
 | `setChatVisibility` | Changes the player's chat setting |
 | `confirmTeleports` | Confirms the teleport the server is waiting on, if there is one. Joining already confirms the first one |
+| `watchSurroundings` | Answers the chunks the server has sent and reports the player's position, as a client standing still does. The server needs both before it shows a player the others and the creatures nearby, so without it one test player never receives what is sent to those watching another. Run it each tick with `TestPlayers.beforeEachTick` |
 | `respawn` | Respawns a dead player as the respawn button does and returns the new player entity. It refuses a living player, as the game does |
 | `sequenceToAcknowledge` | The block change sequence the server acknowledges on its next tick, or -1 when there is none. A client rolls back the block changes it predicted up to that sequence |
 

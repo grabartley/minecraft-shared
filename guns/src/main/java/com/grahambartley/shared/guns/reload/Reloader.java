@@ -5,6 +5,8 @@ import com.grahambartley.shared.guns.api.GunHolder;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.api.GunSupply;
+import com.grahambartley.shared.guns.clip.GunActions;
+import com.grahambartley.shared.guns.data.GunClip;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.ReloadStep;
 import com.grahambartley.shared.guns.data.StepAction;
@@ -72,9 +74,15 @@ public final class Reloader {
       final LivingEntity holder, final Hand hand, final ItemStack gun, final int usedTicks) {
     final boolean going = ticked(holder, hand, gun, usedTicks);
     if (!going) {
-      GunNetworking.reloadStep(holder, ReloadStepPayload.ENDED);
+      ended(holder);
     }
     return going;
+  }
+
+  public static void ended(final LivingEntity holder) {
+    GunNetworking.reloadStep(holder, ReloadStepPayload.ENDED);
+    GunActions.end(holder, GunClip.PARTIAL_RELOAD);
+    GunActions.end(holder, GunClip.EMPTY_RELOAD);
   }
 
   private static boolean ticked(
@@ -93,6 +101,7 @@ public final class Reloader {
     }
     if (usedTicks == 0) {
       showStep(holder, hand, gun, resolved.get(), usedTicks);
+      ReloadClips.started(holder, hand, gun, resolved.get(), pass.getFirst());
       GunEvents.CUE.invoker().cued(holder, hand, pass.getFirst().name());
     }
     if (!ReloadPlan.stepEnds(usedTicks, stepTicks(holder, gun, spec, stats))) {
@@ -116,8 +125,12 @@ public final class Reloader {
       return false;
     }
     showStep(holder, hand, gun, resolved.get(), usedTicks);
+    final boolean goesOn = available(left.getFirst(), spec, stats, next.get(), supply.get());
+    if (goesOn) {
+      ReloadClips.stepped(holder, hand, gun, resolved.get(), left.getFirst());
+    }
     GunEvents.CUE.invoker().cued(holder, hand, left.getFirst().name());
-    return available(left.getFirst(), spec, stats, next.get(), supply.get());
+    return goesOn;
   }
 
   private static void showStep(
@@ -129,19 +142,24 @@ public final class Reloader {
     if (!(holder instanceof ServerPlayerEntity player)) {
       return;
     }
-    final GunSpec spec = resolved.spec();
-    final CarriedSupply supply = new CarriedSupply(player);
     GunNetworking.reloadStep(
         player,
         new ReloadStepPayload(
             hand == Hand.MAIN_HAND,
-            ReloadPlan.stepsLeft(
-                spec,
-                resolved.stats(),
-                GunComponents.state(gun),
-                supply.free() ? Integer.MAX_VALUE : supply.count(rounds(spec)),
-                speedloads(spec, resolved.stats(), supply)),
-            ReloadPlan.ticksLeft(usedTicks, stepTicks(holder, gun, spec, resolved.stats()))));
+            stepsLeft(player, gun, resolved),
+            ReloadPlan.ticksLeft(
+                usedTicks, stepTicks(holder, gun, resolved.spec(), resolved.stats()))));
+  }
+
+  static int stepsLeft(
+      final ServerPlayerEntity player, final ItemStack gun, final ResolvedGun resolved) {
+    final CarriedSupply supply = new CarriedSupply(player);
+    return ReloadPlan.stepsLeft(
+        resolved.spec(),
+        resolved.stats(),
+        GunComponents.state(gun),
+        supply.free() ? Integer.MAX_VALUE : supply.count(rounds(resolved.spec())),
+        speedloads(resolved.spec(), resolved.stats(), supply));
   }
 
   static Optional<GunState> step(

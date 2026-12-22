@@ -1,0 +1,24 @@
+description = 'Player clips in first and third person, blended, synced to other players and replaceable by resource packs.'
+
+repositories {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'GeckoLib'
+				url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+			}
+		}
+		filter {
+			includeGroup 'software.bernie.geckolib'
+		}
+	}
+}
+
+dependencies {
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+	clientTestImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
+	modApi("software.bernie.geckolib:geckolib-fabric-1.21.1:${geckolib_version}") {
+		exclude group: 'net.fabricmc'
+		exclude group: 'net.fabricmc.fabric-api'
+	}
+}

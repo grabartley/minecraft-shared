@@ -6,6 +6,7 @@ import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.api.Hands;
 import com.grahambartley.shared.guns.data.FailureKind;
+import com.grahambartley.shared.guns.data.GunClips;
 import com.grahambartley.shared.guns.data.GunSounds;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.ItemMatch;
@@ -27,11 +28,12 @@ public final class TestGuns {
   private TestGuns() {}
 
   public static ReloadStep step(final String name, final StepAction action) {
-    return new ReloadStep(name, action, false, Optional.empty(), Optional.empty());
+    return new ReloadStep(
+        name, action, false, Optional.empty(), Optional.empty(), Optional.empty());
   }
 
   public static ReloadStep emptyOnly(final String name, final StepAction action) {
-    return new ReloadStep(name, action, true, Optional.empty(), Optional.empty());
+    return new ReloadStep(name, action, true, Optional.empty(), Optional.empty(), Optional.empty());
   }
 
   public static GunSpec wheellock() {
@@ -99,7 +101,8 @@ public final class TestGuns {
         base.stats(),
         base.crowded(),
         base.modSlots(),
-        base.repair());
+        base.repair(),
+        base.clips());
   }
 
   public static GunSpec reshaped(
@@ -121,7 +124,8 @@ public final class TestGuns {
         base.stats(),
         base.crowded(),
         modSlots,
-        base.repair());
+        base.repair(),
+        base.clips());
   }
 
   public static GunSpec mendedWith(final GunSpec base, final ItemMatch repair) {
@@ -139,7 +143,8 @@ public final class TestGuns {
         base.stats(),
         base.crowded(),
         base.modSlots(),
-        Optional.of(repair));
+        Optional.of(repair),
+        base.clips());
   }
 
   public static GunSpec spec(
@@ -161,6 +166,7 @@ public final class TestGuns {
         stats,
         StatChanges.NONE,
         Map.of(),
-        Optional.empty());
+        Optional.empty(),
+        GunClips.NONE);
   }
 }
