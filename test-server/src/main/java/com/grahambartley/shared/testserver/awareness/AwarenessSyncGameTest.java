@@ -92,7 +92,7 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
     final AwarenessChannel channel = AwarenessFixtures.shown();
     final HuskEntity husk = AwarenessKit.guard(context, AwarenessKit.GUARD);
     final ServerPlayerEntity alex = AwarenessKit.listener(context);
-    final ServerPlayerEntity sam = AwarenessKit.listener(context, new BlockPos(2, 1, 1));
+    final ServerPlayerEntity sam = AwarenessKit.listener(context, new BlockPos(2, 2, 1));
     context.runAtTick(
         START,
         () -> {

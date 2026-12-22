@@ -1,12 +1,15 @@
 package com.grahambartley.shared.awareness.level;
 
+import com.grahambartley.shared.awareness.api.LastSighting;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import net.minecraft.util.math.Vec3d;
 
 public final class PairTable<W> {
 
@@ -32,6 +35,33 @@ public final class PairTable<W> {
 
   public Set<Crossing> holdUntilReleased(final W watcher, final UUID player, final long now) {
     return change(watcher, player, level -> level.holdUntilReleased(now));
+  }
+
+  public void saw(final W watcher, final UUID player, final Vec3d at, final long now) {
+    final AwarenessLevel level = level(watcher, player);
+    if (level != null) {
+      level.saw(at, now);
+    }
+  }
+
+  public Optional<LastSighting> lastSighting(final W watcher, final UUID player) {
+    final AwarenessLevel level = level(watcher, player);
+    return level == null ? Optional.empty() : level.lastSighting();
+  }
+
+  public Set<UUID> playersOf(final W watcher) {
+    final Map<UUID, AwarenessLevel> byPlayer = levels.get(watcher);
+    return byPlayer == null ? Set.of() : Set.copyOf(byPlayer.keySet());
+  }
+
+  public void clearBelow(final W watcher, final double value) {
+    final Map<UUID, AwarenessLevel> byPlayer = levels.get(watcher);
+    if (byPlayer != null) {
+      byPlayer.values().removeIf(level -> level.value() < value);
+      if (byPlayer.isEmpty()) {
+        levels.remove(watcher);
+      }
+    }
   }
 
   public void release(final W watcher, final UUID player) {
