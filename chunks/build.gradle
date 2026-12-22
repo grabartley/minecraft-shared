@@ -1,4 +1,4 @@
-description = 'Whether a chunk is ready to use: its entities held and shown, so entity lookups see them.'
+description = 'Whether a chunk is ready to use: its entities held and shown, so entity lookups see them, and its surface safe to stand on.'
 
 dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"

@@ -56,7 +56,8 @@
       "com.grahambartley.shared.testserver.awareness.AwarenessWatcherSightGameTest",
       "com.grahambartley.shared.testserver.awareness.AwarenessHoldAndSearchGameTest",
       "com.grahambartley.shared.testserver.awareness.AwarenessSearchGameTest",
-      "com.grahambartley.shared.testserver.chunks.ChunkEntitiesGameTest"
+      "com.grahambartley.shared.testserver.chunks.ChunkEntitiesGameTest",
+      "com.grahambartley.shared.testserver.chunks.SurfaceSpotsGameTest"
     ]
   },
   "mixins": [
