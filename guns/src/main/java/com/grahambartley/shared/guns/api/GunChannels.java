@@ -1,4 +1,4 @@
-package com.grahambartley.shared.guns.clip;
+package com.grahambartley.shared.guns.api;
 
 import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.guns.Guns;

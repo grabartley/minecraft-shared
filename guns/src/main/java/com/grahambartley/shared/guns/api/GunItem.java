@@ -78,6 +78,15 @@ public class GunItem extends RangedWeaponItem {
   }
 
   @Override
+  public boolean allowComponentsUpdateAnimation(
+      final PlayerEntity player,
+      final Hand hand,
+      final ItemStack oldStack,
+      final ItemStack newStack) {
+    return false;
+  }
+
+  @Override
   public int getMaxUseTime(final ItemStack stack, final LivingEntity user) {
     return GunUse.TICKS;
   }

@@ -26,15 +26,20 @@ final class PlayerPlays {
 
   private Optional<Drawn> drawn = Optional.empty();
 
-  void start(final ClipPlay play, final double now, final int elapsed, final ClipSource clips) {
+  void start(
+      final ClipPlay play,
+      final double now,
+      final int elapsed,
+      final PlayedBy by,
+      final ClipSource clips) {
     channels
         .computeIfAbsent(play.channel().id(), id -> new ChannelState())
-        .start(play, now, elapsed, clips);
+        .start(play, now, elapsed, by, clips);
     drawn = Optional.empty();
   }
 
-  void stop(final Identifier channel, final double now, final ClipSource clips) {
-    Optional.ofNullable(channels.get(channel)).ifPresent(state -> state.stop(now, clips));
+  void stop(final Identifier channel, final double now, final PlayedBy by, final ClipSource clips) {
+    Optional.ofNullable(channels.get(channel)).ifPresent(state -> state.stop(now, by, clips));
     drawn = Optional.empty();
   }
 

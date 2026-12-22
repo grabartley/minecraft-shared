@@ -21,6 +21,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public final class ClipSyncGameTest implements FabricGameTest {
 
@@ -181,6 +182,28 @@ public final class ClipSyncGameTest implements FabricGameTest {
               List.of(HELD, HELD),
               "the player is shown it before and after");
           TestPlayers.finish(context, returned);
+        });
+  }
+
+  @GameTest(
+      templateName = ARENA,
+      batchId = "ClipSyncGameTest.aHeldClipCarriesOnInAnotherDimension",
+      tickLimit = START + 5)
+  public void aHeldClipCarriesOnInAnotherDimension(final TestContext context) {
+    final ServerPlayerEntity actor = join(context, ACTOR);
+    context.runAtTick(
+        START,
+        () -> {
+          PlayerClips.start(actor, HELD);
+          PlayerClips.startForOthers(actor, ONCE);
+          actor.teleport(actor.server.getWorld(World.NETHER), 0.5, 100.0, 0.5, 0.0F, 0.0F);
+          context.assertEquals(
+              starts(actor, actor).stream().map(StartClipPayload::play).toList(),
+              List.of(HELD, HELD),
+              "the player is shown their own clip before and after");
+          context.assertEquals(
+              PlayerClips.playing(actor, ClipChannel.POSE), Optional.of(HELD), "what is playing");
+          TestPlayers.finish(context, actor);
         });
   }
 }

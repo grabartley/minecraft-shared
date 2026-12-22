@@ -9,9 +9,9 @@ import com.grahambartley.shared.animation.api.ClipHand;
 import com.grahambartley.shared.animation.api.ClipPlay;
 import com.grahambartley.shared.animation.api.PlayerClips;
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.grahambartley.shared.guns.api.GunChannels;
 import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.api.GunStat;
-import com.grahambartley.shared.guns.clip.GunChannels;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.network.AimPayload;
@@ -24,6 +24,8 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
+import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -33,6 +35,7 @@ import net.minecraft.util.math.BlockPos;
 public final class GunActionClipsGameTest implements FabricGameTest {
 
   private static final int START = TestPlayers.READY;
+  private static final int PARTIAL_RELOAD_TICKS = 24;
   private static final int RELOAD_STEPS = 3;
   private static final int STEP_TICKS = 11;
   private static final int ROUND_TICKS = 12;
@@ -288,6 +291,78 @@ public final class GunActionClipsGameTest implements FabricGameTest {
               List.of("aimed_idle", "steady", "aimed_idle"),
               "the poses others see");
           TestPlayers.finish(context, player, watcher);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunActionClipsGameTest.puttingTheCleaningToolAwayEndsTheClip",
+      tickLimit = START + 10)
+  public void puttingTheCleaningToolAwayEndsTheClip(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = join(context, SHOOTER);
+    final ClipChannel offHand = GunChannels.action(Hand.OFF_HAND);
+    context.runAtTick(
+        START,
+        () -> {
+          final ItemStack gun = pistol();
+          GunComponents.set(gun, GunComponents.state(gun).withWear(40));
+          player.setStackInHand(Hand.OFF_HAND, gun);
+          player.setStackInHand(Hand.MAIN_HAND, new ItemStack(GunFixtures.CLEANING_KIT));
+          GunKit.press(player, Hand.MAIN_HAND);
+        });
+    context.runAtTick(
+        START + 3,
+        () -> {
+          context.assertEquals(
+              PlayerClips.playing(player, offHand).orElseThrow().clip().name(),
+              "clean",
+              "the clip while cleaning");
+          player.getInventory().selectedSlot = 5;
+        });
+    context.runAtTick(
+        START + 6,
+        () -> {
+          context.assertTrue(
+              PlayerClips.playing(player, offHand).isEmpty(), "the clip ends with the cleaning");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunActionClipsGameTest.noGunClipIsLeftOverAfterLeavingTheEnd",
+      tickLimit = START + 10)
+  public void noGunClipIsLeftOverAfterLeavingTheEnd(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = join(context, SHOOTER);
+    final ServerPlayNetworkHandler client = player.networkHandler;
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, pistol());
+          player.getInventory().insertStack(GunKit.rounds(20));
+          pressReload(player);
+        });
+    context.runAtTick(
+        START + 3,
+        () -> {
+          checkAction(context, player, "partial_reload", PARTIAL_RELOAD_TICKS);
+          player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+          player.notInAnyWorld = true;
+          client.onClientStatus(
+              new ClientStatusC2SPacket(ClientStatusC2SPacket.Mode.PERFORM_RESPAWN));
+        });
+    context.runAtTick(
+        START + 6,
+        () -> {
+          context.assertTrue(client.player != player, "the game makes a new player");
+          context.assertTrue(
+              PlayerClips.playing(client.player, ACTION).isEmpty(), "the reload is over");
+          context.assertTrue(
+              PlayerClips.playing(client.player, GunChannels.pose(Hand.MAIN_HAND)).isEmpty(),
+              "no gun is held");
+          TestPlayers.finish(context, client.player);
         });
   }
 }

@@ -10,7 +10,7 @@ import com.grahambartley.shared.gametest.ClientActions;
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
-import com.grahambartley.shared.guns.clip.GunChannels;
+import com.grahambartley.shared.guns.api.GunChannels;
 import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.network.ReloadPayload;
 import java.util.List;

@@ -2,6 +2,7 @@ package com.grahambartley.shared.guns.clip;
 
 import com.grahambartley.shared.animation.api.ClipHand;
 import com.grahambartley.shared.animation.api.ClipPlay;
+import com.grahambartley.shared.guns.api.GunChannels;
 import com.grahambartley.shared.guns.data.GunClip;
 import com.grahambartley.shared.guns.data.GunClips;
 import java.util.Optional;

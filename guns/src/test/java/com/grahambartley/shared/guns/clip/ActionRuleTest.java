@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.animation.api.ClipOption;
 import com.grahambartley.shared.animation.api.ClipPlay;
+import com.grahambartley.shared.guns.api.GunChannels;
 import com.grahambartley.shared.guns.data.GunClip;
 import java.util.Optional;
 import net.minecraft.util.Hand;

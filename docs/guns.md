@@ -143,7 +143,7 @@ A gun with a charge and an empty charge first runs a charge step. The reload tim
 }
 ```
 
-Every clip is optional. A gun with none is held as the game holds any item. A missing clip uses its stand in, when it has one:
+Every clip is optional. A gun with none is held as the game holds any item. Firing, loading or clearing a gun never plays the game's item swap movement, so it cannot cut across a clip. A missing clip uses its stand in, when it has one:
 
 | Clip | Plays | Stand in |
 | --- | --- | --- |
@@ -162,6 +162,14 @@ Every clip is optional. A gun with none is held as the game holds any item. A mi
 | `inspect`, `bash` | On those keys. A bash with no clip swings the arm | none |
 
 A gun loaded one round at a time gives its reload step a `clip` of its own, which plays over each step in place of the reload clip. Putting the gun away, or stopping a reload, a clear or a cleaning, blends its clip out. A dry click, an inspection or a bash does not cut into any of those: the clip that is playing carries on.
+
+`GunChannels` names the channel each clip plays on, for each hand, so a mod can ask `PlayerClips.playing` what a gun is doing or play a clip of its own over it:
+
+| Channel | Priority | Clips |
+| --- | --- | --- |
+| `pose(hand)` | 0 | The idle, walking, steady and sprinting clips |
+| `move(hand)` | 50 | `draw`, `aim_in` and `aim_out` |
+| `action(hand)` | 100 | Every other clip |
 
 With a gun in each hand, each hand plays its own clips and moves only its own arm. With the other hand empty, both arms move, so the free hand can support the gun.
 

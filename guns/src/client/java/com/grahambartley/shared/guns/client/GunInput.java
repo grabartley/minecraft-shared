@@ -149,11 +149,8 @@ public final class GunInput {
 
   private static void useItem(final MinecraftClient client, final Hand hand) {
     final ActionResult result = client.interactionManager.interactItem(client.player, hand);
-    if (result.isAccepted()) {
-      if (result.shouldSwingHand()) {
-        client.player.swingHand(hand);
-      }
-      client.gameRenderer.firstPersonRenderer.resetEquipProgress(hand);
+    if (result.isAccepted() && result.shouldSwingHand()) {
+      client.player.swingHand(hand);
     }
   }
 

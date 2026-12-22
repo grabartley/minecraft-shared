@@ -6,6 +6,7 @@ import com.grahambartley.shared.animation.api.ClipPlay;
 import com.grahambartley.shared.animation.client.clip.ClipFiles;
 import com.grahambartley.shared.animation.client.clip.ClipVariables;
 import com.grahambartley.shared.animation.client.play.ClientPlays;
+import com.grahambartley.shared.animation.client.play.PlayedBy;
 import java.util.Collection;
 import java.util.List;
 import java.util.OptionalDouble;
@@ -16,11 +17,11 @@ public final class ClientClips {
   private ClientClips() {}
 
   public static void start(final AbstractClientPlayerEntity player, final ClipPlay play) {
-    ClientPlays.start(player.getId(), play, 0);
+    ClientPlays.start(player.getId(), play, 0, PlayedBy.THIS_CLIENT);
   }
 
   public static void stop(final AbstractClientPlayerEntity player, final ClipChannel channel) {
-    ClientPlays.stop(player.getId(), channel.id());
+    ClientPlays.stop(player.getId(), channel.id(), PlayedBy.THIS_CLIENT);
   }
 
   public static List<PlayingClip> playing(

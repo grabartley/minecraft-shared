@@ -21,15 +21,16 @@ public final class ClientPlays {
 
   private ClientPlays() {}
 
-  public static void start(final int entityId, final ClipPlay play, final int elapsed) {
+  public static void start(
+      final int entityId, final ClipPlay play, final int elapsed, final PlayedBy by) {
     ClipFiles.LOADED.has(play.clip());
     enterWorld();
-    STAGE.start(entityId, play, elapsed);
+    STAGE.start(entityId, play, elapsed, by);
   }
 
-  public static void stop(final int entityId, final Identifier channel) {
+  public static void stop(final int entityId, final Identifier channel, final PlayedBy by) {
     enterWorld();
-    STAGE.stop(entityId, channel);
+    STAGE.stop(entityId, channel, by);
   }
 
   public static ClipPose pose(final AbstractClientPlayerEntity player, final float tickDelta) {

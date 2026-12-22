@@ -33,6 +33,10 @@ public final class GunStances {
 
   private GunStances() {}
 
+  static boolean isNew(final PlayerEntity player) {
+    return SEEN.get(player).isEmpty();
+  }
+
   public static void follow(
       final PlayerEntity player,
       final boolean aimed,

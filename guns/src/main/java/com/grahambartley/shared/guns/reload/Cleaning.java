@@ -60,6 +60,12 @@ public final class Cleaning {
     GunHolds.release(holder);
   }
 
+  public static void watch(final LivingEntity holder) {
+    if (GunHolds.is(holder, GunHolds.Hold.CLEAN) && !cleans(holder.getActiveItem())) {
+      stopped(holder);
+    }
+  }
+
   public static void tick(final LivingEntity holder, final ItemStack tool, final int used) {
     if (holder.getWorld().isClient()) {
       return;

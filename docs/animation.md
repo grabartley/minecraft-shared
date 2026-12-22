@@ -29,7 +29,7 @@ PlayerClips.start(player, ClipPlay.once(wave, ClipChannel.ACTION));
 | --- | --- |
 | `start(player, play)` | Plays a clip for the player and everyone who can see them. Starting a held clip that is already playing changes nothing |
 | `startForOthers(player, play)` | Plays it for everyone but the player, for a clip the player's own game starts at once by itself |
-| `stop(player, channel)` | Blends out whatever plays on the channel |
+| `stop(player, channel)` | Blends out whatever the server started on the channel. A clip the player's own game started there plays on |
 | `playing(player, channel)` | What is playing on the channel. A clip played once with no length counts as playing until it is replaced or stopped, since the server does not read clip files |
 
 A player who arrives while a clip plays sees it from where it has got to. Clips keep playing when a player changes world or returns from the End, and end when they die.
@@ -64,7 +64,7 @@ Make every clip for a right handed player. `ClipHand` mirrors it when the item i
 
 | Method | What it does |
 | --- | --- |
-| `start(player, play)`, `stop(player, channel)` | Plays or stops a clip on this client only |
+| `start(player, play)`, `stop(player, channel)` | Plays or stops a clip on this client only. This stops any clip, even one the server started |
 | `playing(player, tickDelta)` | Each clip playing on the player and how many seconds into it they are, for a model with parts of its own to move, such as a magazine |
 | `pose(player, tickDelta)` | The blended pose, by bone. `bodyBone` is third person and `viewBone` is first person |
 | `seconds(clip)` | How long a loaded clip is |
@@ -88,6 +88,10 @@ Make clips in Blockbench on a rig the size of the vanilla player, with these bon
 | `right_leg`, `left_leg` | `root` | 2, 12, 0 and -2, 12, 0 |
 | `item_right`, `item_left` | the arm on that side | 6, 12, 0 and -6, 12, 0 |
 
+`item_right` and `item_left` move the held item in the [first person version](#in-first-person) only. In third person the item stays in the hand and follows the arm.
+
+The module moves no other bone, but it still reads them. A mod that draws a player rig of its own, such as one with knees, gets every bone of a clip from `ClientClips.pose`.
+
 A bone the clip does not turn keeps what the game does with it, so the legs still walk under a clip that moves only the arms. An arm turned 90 degrees on x points forward.
 
 ### In First Person
@@ -106,4 +110,4 @@ The test server's service pistol is a worked example with every gun clip, in `te
 
 ## Testing Clips
 
-In a [gametest](gametest.md), ask `PlayerClips.playing` what a player is playing. The module's own tests cover sending it to everyone nearby.
+In a [gametest](gametest.md), ask `PlayerClips.playing` what a player is playing. The channels of gun clips are in [`GunChannels`](guns.md#clips). The module's own tests cover sending it to everyone nearby.

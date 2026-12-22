@@ -36,16 +36,16 @@ final class PlayStage {
     }
   }
 
-  void start(final int entityId, final ClipPlay play, final int elapsed) {
+  void start(final int entityId, final ClipPlay play, final int elapsed, final PlayedBy by) {
     players
         .computeIfAbsent(entityId, id -> new PlayerPlays())
-        .start(play, now(), elapsed, clips(entityId, now()));
+        .start(play, now(), elapsed, by, clips(entityId, now()));
   }
 
-  void stop(final int entityId, final Identifier channel) {
+  void stop(final int entityId, final Identifier channel, final PlayedBy by) {
     final PlayerPlays plays = players.get(entityId);
     if (plays != null) {
-      plays.stop(channel, now(), clips(entityId, now()));
+      plays.stop(channel, now(), by, clips(entityId, now()));
     }
   }
 

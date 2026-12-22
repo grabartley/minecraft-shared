@@ -17,8 +17,15 @@ final class ChannelState {
   private double startedAt;
   private int blend = ClipPlay.MIN_BLEND;
   private int priority;
+  private PlayedBy starter = PlayedBy.SERVER;
 
-  void start(final ClipPlay next, final double now, final int elapsed, final ClipSource clips) {
+  void start(
+      final ClipPlay next,
+      final double now,
+      final int elapsed,
+      final PlayedBy by,
+      final ClipSource clips) {
+    starter = by;
     if (next.held() && play.filter(next::equals).isPresent()) {
       return;
     }
@@ -29,7 +36,10 @@ final class ChannelState {
     priority = next.channel().priority();
   }
 
-  void stop(final double now, final ClipSource clips) {
+  void stop(final double now, final PlayedBy by, final ClipSource clips) {
+    if (!by.mayStop(starter)) {
+      return;
+    }
     play.ifPresent(
         stopped -> {
           from = pose(now, clips);
