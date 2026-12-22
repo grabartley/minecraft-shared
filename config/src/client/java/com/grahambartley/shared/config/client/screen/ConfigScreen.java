@@ -11,9 +11,9 @@ import com.grahambartley.shared.config.network.ConfigEditPayload;
 import com.grahambartley.shared.config.network.ConfigReplyPayload;
 import com.grahambartley.shared.config.network.WireBatch;
 import com.grahambartley.shared.config.network.WireValues;
-import com.grahambartley.shared.config.spec.ConfigSection;
-import com.grahambartley.shared.config.spec.ConfigSpec;
-import com.grahambartley.shared.config.spec.Setting;
+import com.grahambartley.shared.config.spec.DeclaredSection;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +33,7 @@ import net.minecraft.util.Identifier;
 public final class ConfigScreen extends Screen {
 
   private final Screen parent;
-  private final ConfigSpec spec;
+  private final DeclaredSpec spec;
   private final ConfigDraft draft;
   private ScreenAccess access = ScreenAccess.NO_WORLD;
   private List<Problem> problems = List.of();
@@ -47,7 +47,7 @@ public final class ConfigScreen extends Screen {
   private ButtonWidget reset;
   private double scroll;
 
-  public ConfigScreen(final ConfigSpec spec, final Screen parent) {
+  public ConfigScreen(final DeclaredSpec spec, final Screen parent) {
     super(Text.translatable(spec.titleKey()));
     this.parent = parent;
     this.spec = spec;
@@ -104,7 +104,7 @@ public final class ConfigScreen extends Screen {
     final SettingControls controls =
         new SettingControls(textRenderer, draft, this::edited, this::openList);
     boolean noWorldShown = false;
-    for (final ConfigSection section : spec.sections()) {
+    for (final DeclaredSection section : spec.sections()) {
       if (!section.client() && access == ScreenAccess.NO_WORLD) {
         if (!noWorldShown) {
           list.add(
@@ -114,7 +114,7 @@ public final class ConfigScreen extends Screen {
         }
         continue;
       }
-      final List<Setting<?>> visible =
+      final List<DeclaredSetting<?>> visible =
           section.settings().stream().filter(setting -> !setting.isHidden()).toList();
       if (visible.isEmpty()) {
         continue;
@@ -130,7 +130,7 @@ public final class ConfigScreen extends Screen {
       if (!section.client() && access == ScreenAccess.READ_ONLY) {
         list.add(new TextRows.Note(textRenderer, ConfigAccess.readOnlyReason(), rowWidth));
       }
-      for (final Setting<?> setting : visible) {
+      for (final DeclaredSetting<?> setting : visible) {
         list.add(
             new SettingRow(
                 textRenderer,
@@ -144,7 +144,8 @@ public final class ConfigScreen extends Screen {
     }
   }
 
-  private ClickableWidget control(final SettingControls controls, final Setting<?> setting) {
+  private ClickableWidget control(
+      final SettingControls controls, final DeclaredSetting<?> setting) {
     if (!setting.usesCustomRow()) {
       return controls.create(setting);
     }
@@ -153,7 +154,7 @@ public final class ConfigScreen extends Screen {
     return widget;
   }
 
-  private static SettingRow.Parts parts(final Setting<?> setting) {
+  private static SettingRow.Parts parts(final DeclaredSetting<?> setting) {
     final List<Text> tooltip = new ArrayList<>();
     tooltip.add(setting.description());
     if (setting.needsRestart()) {
@@ -212,7 +213,7 @@ public final class ConfigScreen extends Screen {
     clearAndInit();
   }
 
-  private void openList(final Setting<List<Identifier>> setting) {
+  private void openList(final DeclaredSetting<List<Identifier>> setting) {
     client.setScreen(
         new IdentifierListScreen(
             this,
@@ -238,7 +239,7 @@ public final class ConfigScreen extends Screen {
     if (!problems.isEmpty() || waiting()) {
       return;
     }
-    final Map<Setting<?>, Object> clientChanges = draft.clientChanges();
+    final Map<DeclaredSetting<?>, Object> clientChanges = draft.clientChanges();
     if (!clientChanges.isEmpty()) {
       final EditOutcome outcome = ClientConfigs.edit(spec, clientChanges);
       if (outcome instanceof EditOutcome.Rejected rejected) {
@@ -248,7 +249,7 @@ public final class ConfigScreen extends Screen {
       }
       draft.rebase(ClientConfigs.values(spec), SyncedConfigs.values(spec));
     }
-    final Map<Setting<?>, Object> worldChanges = draft.worldChanges();
+    final Map<DeclaredSetting<?>, Object> worldChanges = draft.worldChanges();
     if (worldChanges.isEmpty() || access != ScreenAccess.EDITABLE) {
       close();
       return;

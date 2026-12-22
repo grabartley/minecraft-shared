@@ -3,8 +3,8 @@ package com.grahambartley.shared.guns.fire;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import org.junit.jupiter.api.DisplayName;
@@ -80,5 +80,16 @@ class BloomsTest {
       Blooms.shot(holder, STATS, 0.0, 100);
     }
     assertEquals(3.0, Blooms.current(holder, STATS, 100), CLOSE);
+  }
+
+  @Test
+  @DisplayName("a singleplayer client and server player share an id but not their bloom")
+  void sameIdIsNotTheSameHolder() {
+    final ArmorStandEntity server = holder();
+    final ArmorStandEntity client = holder();
+    client.setId(server.getId());
+    Blooms.shot(server, STATS, 0.0, 100);
+    assertEquals(0.5, Blooms.current(server, STATS, 100), CLOSE);
+    assertEquals(0.0, Blooms.current(client, STATS, 100), CLOSE);
   }
 }

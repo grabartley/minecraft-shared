@@ -7,11 +7,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.api.LegacyReader;
-import com.grahambartley.shared.config.spec.ConfigSection;
-import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.DeclaredSection;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.spec.LegacyFile;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.value.SettingValues;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -30,7 +30,7 @@ public final class ConfigFile {
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
   private final Path file;
-  private final List<ConfigSection> sections;
+  private final List<DeclaredSection> sections;
   private final int schemaVersion;
   private final Optional<LegacyReader> legacyReader;
   private final List<LegacyFile> legacyFiles;
@@ -39,7 +39,7 @@ public final class ConfigFile {
 
   public ConfigFile(
       final Path file,
-      final List<ConfigSection> sections,
+      final List<DeclaredSection> sections,
       final int schemaVersion,
       final Optional<LegacyReader> legacyReader,
       final List<LegacyFile> legacyFiles,
@@ -54,7 +54,7 @@ public final class ConfigFile {
     this.clock = clock;
   }
 
-  public static ConfigFile world(final ConfigSpec spec, final Path worldRoot) {
+  public static ConfigFile world(final DeclaredSpec spec, final Path worldRoot) {
     return new ConfigFile(
         worldRoot.resolve(spec.worldFile()),
         spec.worldSections(),
@@ -65,7 +65,7 @@ public final class ConfigFile {
         Clock.systemUTC());
   }
 
-  public static ConfigFile client(final ConfigSpec spec, final Path configDir) {
+  public static ConfigFile client(final DeclaredSpec spec, final Path configDir) {
     return new ConfigFile(
         configDir.resolve(spec.clientFile()),
         spec.clientSections(),
@@ -125,7 +125,7 @@ public final class ConfigFile {
       }
     }
     final ConfigReader reader = new ConfigReader(sections);
-    final ConfigValues values = reader.read(root);
+    final SettingValues values = reader.read(root);
     warnings.addAll(reader.warnings());
     final boolean needsWrite = converted || older(version) || reader.changed();
     return new LoadResult(values, needsWrite, false, warnings);
@@ -137,11 +137,11 @@ public final class ConfigFile {
         .orElse(true);
   }
 
-  public void save(final ConfigValues values) throws IOException {
+  public void save(final SettingValues values) throws IOException {
     final JsonObject root = new JsonObject();
-    root.addProperty(ConfigSpec.SCHEMA_VERSION_KEY, schemaVersion);
-    for (final ConfigSection section : sections) {
-      for (final Setting<?> setting : section.settings()) {
+    root.addProperty(DeclaredSpec.SCHEMA_VERSION_KEY, schemaVersion);
+    for (final DeclaredSection section : sections) {
+      for (final DeclaredSetting<?> setting : section.settings()) {
         setting.jsonPath().put(root, json(setting, values));
       }
     }
@@ -166,7 +166,8 @@ public final class ConfigFile {
     }
   }
 
-  private static <T> JsonElement json(final Setting<T> setting, final ConfigValues values) {
+  private static <T> JsonElement json(
+      final DeclaredSetting<T> setting, final SettingValues values) {
     return setting.kind().toJson(values.get(setting));
   }
 
@@ -182,7 +183,7 @@ public final class ConfigFile {
               .flatMap(json -> legacy.reader().read(json.getAsJsonObject()));
       if (current.isPresent()) {
         final ConfigReader reader = new ConfigReader(sections);
-        final ConfigValues values = reader.read(current.get());
+        final SettingValues values = reader.read(current.get());
         warnings.add("Read the old settings file " + old);
         warnings.addAll(reader.warnings());
         return new LoadResult(values, true, false, warnings);
@@ -192,8 +193,8 @@ public final class ConfigFile {
     return new LoadResult(defaults(), true, false, warnings);
   }
 
-  private ConfigValues defaults() {
-    return ConfigValues.defaults(
+  private SettingValues defaults() {
+    return SettingValues.defaults(
         sections.stream().flatMap(section -> section.settings().stream()).toList());
   }
 
@@ -213,7 +214,7 @@ public final class ConfigFile {
   }
 
   private static Optional<BigDecimal> version(final JsonObject root) {
-    final JsonElement version = root.get(ConfigSpec.SCHEMA_VERSION_KEY);
+    final JsonElement version = root.get(DeclaredSpec.SCHEMA_VERSION_KEY);
     if (version == null || !version.isJsonPrimitive() || !version.getAsJsonPrimitive().isNumber()) {
       return Optional.empty();
     }

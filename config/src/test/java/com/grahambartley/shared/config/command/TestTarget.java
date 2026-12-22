@@ -2,10 +2,10 @@ package com.grahambartley.shared.config.command;
 
 import com.grahambartley.shared.config.edit.ConfigEdits;
 import com.grahambartley.shared.config.edit.EditOutcome;
-import com.grahambartley.shared.config.spec.ConfigSection;
-import com.grahambartley.shared.config.spec.ConfigSpec;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.spec.DeclaredSection;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
+import com.grahambartley.shared.config.value.SettingValues;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayList;
@@ -26,13 +26,13 @@ final class TestTarget implements CommandTarget<TestTarget.Source> {
     }
   }
 
-  private final ConfigSpec spec;
-  private ConfigValues values;
+  private final DeclaredSpec spec;
+  private SettingValues values;
   final CommandDispatcher<Source> dispatcher = new CommandDispatcher<>();
 
-  TestTarget(final ConfigSpec spec) {
+  TestTarget(final DeclaredSpec spec) {
     this.spec = spec;
-    this.values = ConfigValues.defaults(spec.worldSettings());
+    this.values = SettingValues.defaults(spec.worldSettings());
     new ConfigCommandTree<>(this).register(dispatcher, spec.commandAliases());
   }
 
@@ -40,12 +40,12 @@ final class TestTarget implements CommandTarget<TestTarget.Source> {
     return dispatcher.execute(command, source);
   }
 
-  ConfigValues current() {
+  SettingValues current() {
     return values;
   }
 
   @Override
-  public ConfigSpec spec() {
+  public DeclaredSpec spec() {
     return spec;
   }
 
@@ -55,17 +55,17 @@ final class TestTarget implements CommandTarget<TestTarget.Source> {
   }
 
   @Override
-  public List<ConfigSection> sections() {
+  public List<DeclaredSection> sections() {
     return spec.worldSections();
   }
 
   @Override
-  public ConfigValues values(final Source source) {
+  public SettingValues values(final Source source) {
     return values;
   }
 
   @Override
-  public EditOutcome edit(final Source source, final Map<Setting<?>, Object> edits) {
+  public EditOutcome edit(final Source source, final Map<DeclaredSetting<?>, Object> edits) {
     final EditOutcome outcome = ConfigEdits.apply(spec.worldSettings(), values, edits);
     if (outcome instanceof EditOutcome.Accepted accepted) {
       values = accepted.values();

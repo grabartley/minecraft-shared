@@ -3,7 +3,7 @@ package com.grahambartley.shared.testserver.guns;
 import com.grahambartley.shared.gametest.ClientActions;
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayers;
-import com.grahambartley.shared.guns.item.GunItem;
+import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.network.ReloadPayload;
 import com.grahambartley.shared.guns.network.ReloadStepPayload;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
@@ -136,7 +136,7 @@ public final class GunReloadGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(
               GunComponents.state(player.getMainHandStack()).chambered(), "the gun is ready");
-          context.assertFalse(GunItem.reloading(player), "no second reload follows");
+          context.assertFalse(GunShooting.reloading(player), "no second reload follows");
           context.assertFalse(player.isUsingItem(), "the hold ends with the reload");
           TestPlayers.finish(context, player);
         });

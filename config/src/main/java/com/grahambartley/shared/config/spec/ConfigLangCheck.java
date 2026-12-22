@@ -10,13 +10,13 @@ public final class ConfigLangCheck {
 
   private ConfigLangCheck() {}
 
-  public static List<String> requiredKeys(final ConfigSpec spec) {
+  public static List<String> requiredKeys(final DeclaredSpec spec) {
     final Set<String> keys = new LinkedHashSet<>();
     keys.add(spec.titleKey());
-    for (final ConfigSection section : spec.sections()) {
+    for (final DeclaredSection section : spec.sections()) {
       keys.add(section.titleKey());
       keys.add(section.descriptionKey());
-      for (final Setting<?> setting : section.settings()) {
+      for (final DeclaredSetting<?> setting : section.settings()) {
         keys.add(setting.langStem());
         keys.add(setting.descriptionKey());
         if (setting.kind() instanceof ChoiceKind<?> choice) {
@@ -27,7 +27,7 @@ public final class ConfigLangCheck {
     return List.copyOf(keys);
   }
 
-  public static List<String> missing(final ConfigSpec spec, final Collection<String> present) {
+  public static List<String> missing(final DeclaredSpec spec, final Collection<String> present) {
     final Set<String> known = Set.copyOf(present);
     final List<String> missing = new ArrayList<>();
     for (final String key : requiredKeys(spec)) {

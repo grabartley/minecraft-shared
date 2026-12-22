@@ -3,8 +3,8 @@ package com.grahambartley.shared.config.file;
 import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.edit.ConfigEdits;
 import com.grahambartley.shared.config.edit.EditOutcome;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.value.SettingValues;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -13,10 +13,10 @@ import net.minecraft.text.Text;
 public final class StoredConfig {
 
   private final ConfigFile file;
-  private volatile ConfigValues values;
+  private volatile SettingValues values;
   private final boolean locked;
 
-  private StoredConfig(final ConfigFile file, final ConfigValues values, final boolean locked) {
+  private StoredConfig(final ConfigFile file, final SettingValues values, final boolean locked) {
     this.file = file;
     this.values = values;
     this.locked = locked;
@@ -35,7 +35,7 @@ public final class StoredConfig {
     return new StoredConfig(file, result.values(), result.locked());
   }
 
-  public ConfigValues values() {
+  public SettingValues values() {
     return values;
   }
 
@@ -43,7 +43,7 @@ public final class StoredConfig {
     return locked;
   }
 
-  void commit(final ConfigValues next) throws IOException {
+  void commit(final SettingValues next) throws IOException {
     if (locked) {
       throw new IOException(file.path() + " is from a newer version and is never overwritten");
     }
@@ -52,7 +52,9 @@ public final class StoredConfig {
   }
 
   public synchronized EditOutcome edit(
-      final List<Setting<?>> scope, final Map<Setting<?>, Object> edits, final String failedKey) {
+      final List<DeclaredSetting<?>> scope,
+      final Map<DeclaredSetting<?>, Object> edits,
+      final String failedKey) {
     if (locked) {
       return new EditOutcome.Rejected(Text.translatable(Config.key("reason.newer_file")));
     }

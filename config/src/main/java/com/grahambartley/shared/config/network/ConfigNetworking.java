@@ -4,7 +4,7 @@ import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.ConfigRegistry;
 import com.grahambartley.shared.config.access.ConfigAccess;
 import com.grahambartley.shared.config.edit.EditOutcome;
-import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.world.WorldEditor;
 import java.util.Optional;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -48,7 +48,7 @@ public final class ConfigNetworking {
       return refuse("", ConfigReplyPayload.UNKNOWN_REQUEST, Config.key("reason.malformed"));
     }
     final WireBatch batch = decoded.get();
-    final Optional<ConfigSpec> spec = ConfigRegistry.spec(batch.modId());
+    final Optional<DeclaredSpec> spec = ConfigRegistry.spec(batch.modId());
     if (spec.isEmpty()) {
       return refuse(batch.modId(), batch.requestId(), Config.key("reason.unknown_mod"));
     }

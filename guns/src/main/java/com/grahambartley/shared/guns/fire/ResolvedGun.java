@@ -1,14 +1,14 @@
 package com.grahambartley.shared.guns.fire;
 
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.api.GunItem;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.AmmoSpec;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.data.ModSpec;
 import com.grahambartley.shared.guns.data.StatChanges;
-import com.grahambartley.shared.guns.item.GunItem;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
 import java.util.ArrayList;
@@ -41,9 +41,9 @@ public record ResolvedGun(Identifier id, GunSpec spec, GunStats stats, boolean c
                       .modify(
                           holder,
                           gun,
-                          spec,
-                          spec.stats()
-                              .apply(changes(data, spec, GunComponents.state(gun), crowded)));
+                          StatChanges.apply(
+                              spec.stats(),
+                              changes(data, spec, GunComponents.state(gun), crowded)));
               return new ResolvedGun(item.gun(), spec, stats, crowded);
             });
   }

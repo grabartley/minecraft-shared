@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
+import com.grahambartley.shared.guns.api.GunStat;
 import com.mojang.serialization.JsonOps;
 import java.util.Optional;
 import net.minecraft.util.Identifier;

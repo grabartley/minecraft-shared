@@ -1,8 +1,8 @@
 package com.grahambartley.shared.guns.settings;
 
-import com.grahambartley.shared.config.spec.ConfigSection;
-import com.grahambartley.shared.config.spec.ConfigSpec;
-import com.grahambartley.shared.config.spec.Setting;
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.ConfigSpec;
+import com.grahambartley.shared.config.api.Setting;
 import com.grahambartley.shared.guns.Guns;
 
 public final class GunsConfig {

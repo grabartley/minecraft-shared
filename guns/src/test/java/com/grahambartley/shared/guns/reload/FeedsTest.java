@@ -8,9 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.TestItems;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
 import com.grahambartley.shared.guns.data.StatChange;
 import com.grahambartley.shared.guns.data.StatChanges;
 import com.grahambartley.shared.guns.state.GunState;
@@ -114,7 +114,8 @@ class FeedsTest {
   void magazineMods(final double times, final int capacity) {
     final GunSpec spec = TestGuns.servicePistol();
     final GunStats stats =
-        spec.stats().apply(List.of(StatChanges.of(GunStat.CAPACITY, StatChange.multiply(times))));
+        StatChanges.apply(
+            spec.stats(), List.of(StatChanges.of(GunStat.CAPACITY, StatChange.multiply(times))));
     assertEquals(capacity, Feeds.capacity(spec, stats));
     assertTrue(Feeds.full(spec, stats, fed(true, capacity)));
     assertFalse(Feeds.full(spec, stats, fed(true, capacity - 1)));

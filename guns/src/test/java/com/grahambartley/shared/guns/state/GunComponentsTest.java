@@ -22,7 +22,8 @@ class GunComponentsTest {
 
   private static ComponentType<LegacyGunState> legacy() {
     if (legacy == null) {
-      legacy = GunMigration.adoptComponent(Identifier.of("old_mod", "components_test_gun"));
+      Adoptions.component(Identifier.of("old_mod", "components_test_gun"));
+      legacy = Adoptions.components().getLast();
     }
     return legacy;
   }

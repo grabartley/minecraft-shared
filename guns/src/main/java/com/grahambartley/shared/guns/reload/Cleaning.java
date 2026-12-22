@@ -1,12 +1,12 @@
 package com.grahambartley.shared.guns.reload;
 
 import com.grahambartley.shared.guns.api.GunEvents;
-import com.grahambartley.shared.guns.data.GunStat;
+import com.grahambartley.shared.guns.api.GunItem;
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.data.GunTags;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.item.GunHolds;
-import com.grahambartley.shared.guns.item.GunItem;
 import com.grahambartley.shared.guns.state.GunComponents;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;

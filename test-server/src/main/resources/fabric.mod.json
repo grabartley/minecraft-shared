@@ -35,6 +35,7 @@
       "com.grahambartley.shared.testserver.guns.GunSettingsGameTest",
       "com.grahambartley.shared.testserver.guns.GunMigrationGameTest",
       "com.grahambartley.shared.testserver.guns.GunTargetsGameTest",
+      "com.grahambartley.shared.testserver.guns.GunApiGameTest",
       "com.grahambartley.shared.testserver.guns.GunControlsGameTest",
       "com.grahambartley.shared.testserver.guns.GunHandlingGameTest",
       "com.grahambartley.shared.testserver.guns.GunReloadGameTest",

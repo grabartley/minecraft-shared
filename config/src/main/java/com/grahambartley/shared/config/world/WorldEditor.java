@@ -5,9 +5,9 @@ import com.grahambartley.shared.config.access.ConfigAccess;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.file.StoredConfig;
 import com.grahambartley.shared.config.network.ConfigSync;
-import com.grahambartley.shared.config.spec.ConfigSpec;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
+import com.grahambartley.shared.config.value.SettingValues;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.server.MinecraftServer;
@@ -21,8 +21,8 @@ public final class WorldEditor {
 
   public static EditOutcome edit(
       final MinecraftServer server,
-      final ConfigSpec spec,
-      final Map<Setting<?>, Object> edits,
+      final DeclaredSpec spec,
+      final Map<DeclaredSetting<?>, Object> edits,
       final Optional<ServerPlayerEntity> editor) {
     final Optional<StoredConfig> store = WorldConfigs.store(spec);
     if (store.isEmpty()) {
@@ -39,7 +39,7 @@ public final class WorldEditor {
   }
 
   private static Text changeMessage(
-      final ConfigSpec spec, final Setting<?> setting, final ConfigValues values) {
+      final DeclaredSpec spec, final DeclaredSetting<?> setting, final SettingValues values) {
     return Text.translatable(
         Config.key("changed"),
         Text.translatable(spec.titleKey()),
@@ -47,16 +47,16 @@ public final class WorldEditor {
         shown(setting, values));
   }
 
-  private static <T> Text shown(final Setting<T> setting, final ConfigValues values) {
+  private static <T> Text shown(final DeclaredSetting<T> setting, final SettingValues values) {
     return setting.shown(values.get(setting));
   }
 
   private static void announce(
       final MinecraftServer server,
-      final ConfigSpec spec,
+      final DeclaredSpec spec,
       final EditOutcome.Accepted accepted,
       final Optional<ServerPlayerEntity> editor) {
-    for (final Setting<?> setting : accepted.changed()) {
+    for (final DeclaredSetting<?> setting : accepted.changed()) {
       final Text message = changeMessage(spec, setting, accepted.values());
       Config.LOGGER.info("{}", message.getString());
       final Text shown = message.copy().formatted(Formatting.GRAY, Formatting.ITALIC);

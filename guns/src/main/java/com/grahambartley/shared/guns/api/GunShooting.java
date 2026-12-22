@@ -1,0 +1,67 @@
+package com.grahambartley.shared.guns.api;
+
+import com.grahambartley.shared.guns.control.GunReadiness;
+import com.grahambartley.shared.guns.fire.BulletEntity;
+import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.fire.Shooting;
+import com.grahambartley.shared.guns.reload.Reloader;
+import com.grahambartley.shared.guns.reload.Reloading;
+import com.grahambartley.shared.guns.rule.ReloadPlan;
+import com.grahambartley.shared.guns.state.GunComponents;
+import java.util.Optional;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Hand;
+import org.jetbrains.annotations.Nullable;
+
+public final class GunShooting {
+
+  public enum Outcome {
+    NOT_READY,
+    BLOCKED,
+    JAMMED,
+    MISFIRE,
+    FIRED
+  }
+
+  private GunShooting() {}
+
+  public static Outcome fire(
+      final ServerWorld world,
+      final LivingEntity shooter,
+      final Hand hand,
+      final float leastSpread,
+      @Nullable final LivingEntity target) {
+    return Shooting.fire(world, shooter, hand, shooter.getStackInHand(hand), leastSpread, target);
+  }
+
+  public static boolean ready(final LivingEntity holder, final Hand hand) {
+    final ItemStack gun = holder.getStackInHand(hand);
+    return ResolvedGun.of(holder, hand, gun)
+        .filter(resolved -> !resolved.blocked())
+        .filter(resolved -> !GunComponents.state(gun).jammed())
+        .filter(resolved -> ReloadPlan.fireable(resolved.spec(), GunComponents.state(gun)))
+        .filter(resolved -> GunReadiness.ready(holder, hand, resolved.stats()))
+        .isPresent();
+  }
+
+  public static boolean canReload(final LivingEntity holder, final Hand hand) {
+    return Reloader.canStart(holder, hand, holder.getStackInHand(hand));
+  }
+
+  public static boolean reloading(final LivingEntity holder) {
+    return Reloading.reloading(holder);
+  }
+
+  public static void stopReloading(final LivingEntity holder) {
+    Reloading.stopReloading(holder);
+  }
+
+  public static Optional<ItemStack> round(final Entity projectile) {
+    return projectile instanceof BulletEntity bullet
+        ? Optional.of(bullet.getItemStack().copy())
+        : Optional.empty();
+  }
+}

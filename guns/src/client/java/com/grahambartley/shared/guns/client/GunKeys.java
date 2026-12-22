@@ -3,7 +3,7 @@ package com.grahambartley.shared.guns.client;
 import com.grahambartley.shared.controls.Condition;
 import com.grahambartley.shared.controls.client.Conditions;
 import com.grahambartley.shared.controls.client.Controls;
-import com.grahambartley.shared.guns.item.GunItem;
+import com.grahambartley.shared.guns.api.GunItem;
 import java.util.Set;
 import net.minecraft.client.option.KeyBinding;
 

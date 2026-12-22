@@ -243,11 +243,9 @@ def apiPackages = [
 	controls: ['controls', 'controls.client'],
 	gametest: ['gametest'],
 ].withDefault { ["${it}.api", "${it}.client.api"] }
-def modulesWithoutFullApi = ['guns']
-def modulesWithFullApi = runtimeModules - modulesWithoutFullApi
-def allApiPackages = modulesWithFullApi.collectMany { apiPackages[it] }.collect { "com.grahambartley.shared.${it}" }.join(',')
+def allApiPackages = runtimeModules.collectMany { apiPackages[it] }.collect { "com.grahambartley.shared.${it}" }.join(',')
 
-configure(modulesWithFullApi.collect { project(":${it}") }) {
+configure(runtimeModules.collect { project(":${it}") }) {
 	def verifyApiSignatures = tasks.register('verifyApiSignatures', JavaExec) {
 		group = 'verification'
 		description = 'Fails if an API class exposes a library type outside the API packages.'

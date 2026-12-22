@@ -1,8 +1,8 @@
 package com.grahambartley.shared.testserver.guns;
 
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
-import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.settings.GunSettingsStore;
 import java.util.List;
 import java.util.Map;

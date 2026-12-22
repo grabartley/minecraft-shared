@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.shared.config.TestLanguage;
 import com.grahambartley.shared.config.TestSpecs;
 import com.grahambartley.shared.config.TestSpecs.Mode;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.value.SettingValues;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class WireValuesTest {
 
   private final TestSpecs specs = new TestSpecs();
-  private final List<Setting<?>> scope = specs.spec.worldSettings();
+  private final List<DeclaredSetting<?>> scope = specs.spec.worldSettings();
 
   @BeforeAll
   static void language() {
@@ -27,7 +27,7 @@ class WireValuesTest {
   @Test
   @DisplayName("every world value goes to the wire by id and resolves back")
   void roundTrip() {
-    final ConfigValues values = ConfigValues.defaults(scope).with(specs.mode, Mode.EVERYONE);
+    final SettingValues values = SettingValues.defaults(scope).with(specs.mode, Mode.EVERYONE);
     final Map<String, WireValue> wire = WireValues.of(scope, values);
     assertEquals(scope.size(), wire.size());
     final WireValues.Resolved resolved = WireValues.resolve(scope, wire);

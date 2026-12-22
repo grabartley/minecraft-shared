@@ -6,10 +6,8 @@ import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Ticks;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.rule.BashRule;
-import java.util.Collections;
-import java.util.Map;
+import com.grahambartley.shared.guns.state.PerHolder;
 import java.util.Optional;
-import java.util.WeakHashMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -21,8 +19,7 @@ import net.minecraft.world.RaycastContext;
 
 public final class Bashes {
 
-  private static final Map<ServerPlayerEntity, Long> LAST =
-      Collections.synchronizedMap(new WeakHashMap<>());
+  private static final PerHolder<ServerPlayerEntity, Long> LAST = new PerHolder<>();
 
   private Bashes() {}
 
@@ -32,7 +29,7 @@ public final class Bashes {
       return false;
     }
     final long now = player.getServerWorld().getTime();
-    if (!BashRule.ready(now, LAST.getOrDefault(player, Ticks.NEVER))) {
+    if (!BashRule.ready(now, LAST.get(player).orElse(Ticks.NEVER))) {
       return false;
     }
     LAST.put(player, now);
@@ -66,9 +63,5 @@ public final class Bashes {
     }
     final Entity struck = hit.getEntity();
     return struck instanceof LivingEntity living ? Optional.of(living) : Optional.empty();
-  }
-
-  public static void clear() {
-    LAST.clear();
   }
 }

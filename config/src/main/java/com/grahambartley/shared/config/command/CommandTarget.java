@@ -1,10 +1,10 @@
 package com.grahambartley.shared.config.command;
 
 import com.grahambartley.shared.config.edit.EditOutcome;
-import com.grahambartley.shared.config.spec.ConfigSection;
-import com.grahambartley.shared.config.spec.ConfigSpec;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.spec.DeclaredSection;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
+import com.grahambartley.shared.config.value.SettingValues;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -15,15 +15,15 @@ import net.minecraft.util.Identifier;
 
 public interface CommandTarget<S> {
 
-  ConfigSpec spec();
+  DeclaredSpec spec();
 
   String root();
 
-  List<ConfigSection> sections();
+  List<DeclaredSection> sections();
 
-  ConfigValues values(S source);
+  SettingValues values(S source);
 
-  EditOutcome edit(S source, Map<Setting<?>, Object> edits);
+  EditOutcome edit(S source, Map<DeclaredSetting<?>, Object> edits);
 
   boolean canEdit(S source);
 
@@ -33,7 +33,7 @@ public interface CommandTarget<S> {
 
   Stream<Identifier> registryIds(S source, RegistryKey<? extends Registry<?>> registry);
 
-  default List<Setting<?>> settings() {
+  default List<DeclaredSetting<?>> settings() {
     return sections().stream().flatMap(section -> section.settings().stream()).toList();
   }
 }

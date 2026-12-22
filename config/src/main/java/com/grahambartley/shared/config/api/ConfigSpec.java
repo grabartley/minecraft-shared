@@ -1,12 +1,13 @@
 package com.grahambartley.shared.config.api;
 
+import com.grahambartley.shared.config.spec.DeclaredSpec;
 import java.util.Collection;
 import java.util.List;
 
 public interface ConfigSpec {
 
   static Builder builder(final String modId) {
-    return com.grahambartley.shared.config.spec.ConfigSpec.builder(modId);
+    return DeclaredSpec.builder(modId);
   }
 
   void register();

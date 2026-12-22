@@ -29,7 +29,7 @@ public final class GunComponents {
   }
 
   public static void set(final ItemStack gun, final GunState state) {
-    GunMigration.legacyComponents().forEach(gun::remove);
+    Adoptions.components().forEach(gun::remove);
     gun.set(STATE, state);
   }
 
@@ -43,7 +43,7 @@ public final class GunComponents {
   }
 
   private static Optional<LegacyGunState> legacy(final ItemStack gun) {
-    for (final ComponentType<LegacyGunState> type : GunMigration.legacyComponents()) {
+    for (final ComponentType<LegacyGunState> type : Adoptions.components()) {
       final LegacyGunState state = gun.get(type);
       if (state != null) {
         return Optional.of(state);

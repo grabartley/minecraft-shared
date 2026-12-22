@@ -1,6 +1,6 @@
 package com.grahambartley.shared.guns.mixin;
 
-import com.grahambartley.shared.guns.item.GunItem;
+import com.grahambartley.shared.guns.reload.Reloading;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Hand;
@@ -14,6 +14,6 @@ abstract class PlayerEntityMixin {
 
   @Inject(method = "attack", at = @At("HEAD"))
   private void gbGuns$pauseReload(final Entity target, final CallbackInfo info) {
-    GunItem.attacking((PlayerEntity) (Object) this, Hand.MAIN_HAND);
+    Reloading.attacking((PlayerEntity) (Object) this, Hand.MAIN_HAND);
   }
 }

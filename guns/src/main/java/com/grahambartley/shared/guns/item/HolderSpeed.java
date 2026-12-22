@@ -1,8 +1,9 @@
 package com.grahambartley.shared.guns.item;
 
 import com.grahambartley.shared.guns.Guns;
+import com.grahambartley.shared.guns.api.GunItem;
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.control.Aims;
-import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.rule.Blend;
 import java.util.Optional;

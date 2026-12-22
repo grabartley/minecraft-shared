@@ -2,11 +2,11 @@ package com.grahambartley.shared.config.command;
 
 import com.grahambartley.shared.config.access.ConfigAccess;
 import com.grahambartley.shared.config.edit.EditOutcome;
-import com.grahambartley.shared.config.spec.ConfigSection;
-import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.DeclaredSection;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.value.SettingValues;
 import com.grahambartley.shared.config.world.WorldConfigs;
 import com.grahambartley.shared.config.world.WorldEditor;
 import com.mojang.brigadier.CommandDispatcher;
@@ -20,10 +20,11 @@ import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-public record ServerConfigCommands(ConfigSpec spec) implements CommandTarget<ServerCommandSource> {
+public record ServerConfigCommands(DeclaredSpec spec)
+    implements CommandTarget<ServerCommandSource> {
 
   public static void register(
-      final CommandDispatcher<ServerCommandSource> dispatcher, final ConfigSpec spec) {
+      final CommandDispatcher<ServerCommandSource> dispatcher, final DeclaredSpec spec) {
     if (spec.worldSections().isEmpty()) {
       return;
     }
@@ -37,17 +38,18 @@ public record ServerConfigCommands(ConfigSpec spec) implements CommandTarget<Ser
   }
 
   @Override
-  public List<ConfigSection> sections() {
+  public List<DeclaredSection> sections() {
     return spec.worldSections();
   }
 
   @Override
-  public ConfigValues values(final ServerCommandSource source) {
+  public SettingValues values(final ServerCommandSource source) {
     return WorldConfigs.values(spec);
   }
 
   @Override
-  public EditOutcome edit(final ServerCommandSource source, final Map<Setting<?>, Object> edits) {
+  public EditOutcome edit(
+      final ServerCommandSource source, final Map<DeclaredSetting<?>, Object> edits) {
     if (!canEdit(source)) {
       return new EditOutcome.Rejected(ConfigAccess.readOnlyReason());
     }

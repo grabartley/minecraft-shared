@@ -1,9 +1,10 @@
 package com.grahambartley.shared.guns.item;
 
+import com.grahambartley.shared.guns.api.GunItem;
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.ItemMatch;
 import com.grahambartley.shared.guns.data.ModSpec;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
@@ -48,6 +49,11 @@ public final class GunMods {
               GunComponents.set(gun, state.withMods(mods));
               return removed;
             });
+  }
+
+  public static Optional<String> slotFor(
+      final ItemStack gun, final ItemStack mod, final GunData data) {
+    return spec(gun, data).flatMap(spec -> fitting(spec, data, mod)).map(ModSpec::slot);
   }
 
   public static ItemStack remove(final ItemStack gun, final String slot) {

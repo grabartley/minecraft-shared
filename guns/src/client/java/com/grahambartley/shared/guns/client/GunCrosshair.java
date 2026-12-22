@@ -1,8 +1,8 @@
 package com.grahambartley.shared.guns.client;
 
 import com.grahambartley.shared.guns.Guns;
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.client.mixin.GameRendererAccessor;
-import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Unsteadiness;
 import com.grahambartley.shared.guns.item.HeldGuns;

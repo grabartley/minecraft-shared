@@ -1,7 +1,7 @@
 package com.grahambartley.shared.guns;
 
+import com.grahambartley.shared.guns.api.GunItem;
 import com.grahambartley.shared.guns.data.ItemMatch;
-import com.grahambartley.shared.guns.item.GunItem;
 import java.util.List;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;

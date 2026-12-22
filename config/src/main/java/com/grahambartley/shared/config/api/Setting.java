@@ -1,5 +1,6 @@
 package com.grahambartley.shared.config.api;
 
+import com.grahambartley.shared.config.spec.DeclaredSetting;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -10,12 +11,12 @@ import net.minecraft.util.Identifier;
 public interface Setting<T> {
 
   static Setting<Boolean> bool(final String key, final boolean defaultValue) {
-    return com.grahambartley.shared.config.spec.Setting.bool(key, defaultValue);
+    return DeclaredSetting.bool(key, defaultValue);
   }
 
   static Setting<Integer> integer(
       final String key, final int defaultValue, final int min, final int max) {
-    return com.grahambartley.shared.config.spec.Setting.integer(key, defaultValue, min, max);
+    return DeclaredSetting.integer(key, defaultValue, min, max);
   }
 
   static Setting<Double> decimal(
@@ -24,18 +25,18 @@ public interface Setting<T> {
       final double min,
       final double max,
       final double step) {
-    return com.grahambartley.shared.config.spec.Setting.decimal(key, defaultValue, min, max, step);
+    return DeclaredSetting.decimal(key, defaultValue, min, max, step);
   }
 
   static <E extends Enum<E>> Setting<E> choice(final String key, final E defaultValue) {
-    return com.grahambartley.shared.config.spec.Setting.choice(key, defaultValue);
+    return DeclaredSetting.choice(key, defaultValue);
   }
 
   static Setting<List<Identifier>> identifierList(
       final String key,
       final RegistryKey<? extends Registry<?>> registry,
       final List<Identifier> defaultValue) {
-    return com.grahambartley.shared.config.spec.Setting.identifierList(key, registry, defaultValue);
+    return DeclaredSetting.identifierList(key, registry, defaultValue);
   }
 
   Setting<T> unit(SettingUnit unit);

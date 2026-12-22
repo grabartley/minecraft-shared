@@ -1,7 +1,7 @@
 package com.grahambartley.shared.guns.client.mixin;
 
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.client.ClientAim;
-import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.rule.AimProgress;
 import net.minecraft.client.MinecraftClient;

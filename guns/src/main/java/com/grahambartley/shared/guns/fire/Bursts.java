@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.fire;
 
+import com.grahambartley.shared.guns.api.GunShooting;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -67,9 +68,9 @@ public final class Bursts {
       }
       burst.left--;
       burst.lastShot = now;
-      final Gunfire.Outcome outcome =
-          Gunfire.fire(world, burst.shooter, burst.hand, burst.gun, 0.0F, null);
-      if (outcome != Gunfire.Outcome.FIRED || burst.left <= 0) {
+      final GunShooting.Outcome outcome =
+          Shooting.fire(world, burst.shooter, burst.hand, burst.gun, 0.0F, null);
+      if (outcome != GunShooting.Outcome.FIRED || burst.left <= 0) {
         bursts.remove();
       }
     }

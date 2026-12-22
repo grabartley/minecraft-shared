@@ -8,11 +8,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.TestSpecs;
 import com.grahambartley.shared.config.api.LegacyReader;
-import com.grahambartley.shared.config.spec.ConfigSection;
-import com.grahambartley.shared.config.spec.ConfigSpec;
+import com.grahambartley.shared.config.spec.DeclaredSection;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.spec.LegacyFile;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.value.SettingValues;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -63,8 +63,8 @@ class ConfigFileTest {
         .getAsJsonObject();
   }
 
-  private ConfigValues defaults() {
-    return ConfigValues.defaults(specs.spec.worldSettings());
+  private SettingValues defaults() {
+    return SettingValues.defaults(specs.spec.worldSettings());
   }
 
   @Test
@@ -149,8 +149,9 @@ class ConfigFileTest {
   @DisplayName("a moved setting reads its old key only when the new key is missing")
   void moved() throws IOException {
     final Path path = dir.resolve("moved.json");
-    final Setting<Integer> radius = Setting.integer("radius", 16, 1, 64).moved("old", "range");
-    final ConfigSpec spec = ConfigSpec.builder("m").section("area", radius).build();
+    final DeclaredSetting<Integer> radius =
+        DeclaredSetting.integer("radius", 16, 1, 64).moved("old", "range");
+    final DeclaredSpec spec = DeclaredSpec.builder("m").section("area", radius).build();
     final ConfigFile moved =
         new ConfigFile(path, spec.worldSections(), 1, Optional.empty(), List.of(), dir, CLOCK);
     Files.writeString(path, "{\"schemaVersion\": 1, \"old\": {\"range\": 30}}");
@@ -261,18 +262,18 @@ class ConfigFileTest {
   @Test
   @DisplayName("settings save at their JSON paths, top level and nested, and load back clean")
   void nestedPaths() throws IOException {
-    final Setting<Boolean> top = Setting.bool("enabled", true);
-    final Setting<Integer> deep = Setting.integer("delayTicks", 10, 1, 99);
-    final ConfigSpec spec =
-        ConfigSpec.builder("nested")
-            .add(ConfigSection.world("main", top).jsonKey(""))
-            .add(ConfigSection.world("gunpowder", deep).jsonKey("explosive.gunpowder"))
+    final DeclaredSetting<Boolean> top = DeclaredSetting.bool("enabled", true);
+    final DeclaredSetting<Integer> deep = DeclaredSetting.integer("delayTicks", 10, 1, 99);
+    final DeclaredSpec spec =
+        DeclaredSpec.builder("nested")
+            .add(DeclaredSection.world("main", top).jsonKey(""))
+            .add(DeclaredSection.world("gunpowder", deep).jsonKey("explosive.gunpowder"))
             .build();
     final Path path = dir.resolve("nested.json");
     final ConfigFile nested =
         new ConfigFile(path, spec.worldSections(), 1, Optional.empty(), List.of(), dir, CLOCK);
 
-    nested.save(ConfigValues.defaults(spec.worldSettings()).with(deep, 20));
+    nested.save(SettingValues.defaults(spec.worldSettings()).with(deep, 20));
 
     assertEquals(
         JsonParser.parseString(

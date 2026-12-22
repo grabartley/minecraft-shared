@@ -3,6 +3,7 @@ package com.grahambartley.shared.guns.data;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.shared.guns.TestGuns;
+import com.grahambartley.shared.guns.api.GunStat;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.util.Identifier;

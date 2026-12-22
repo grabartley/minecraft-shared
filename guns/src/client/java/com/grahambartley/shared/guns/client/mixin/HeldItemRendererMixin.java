@@ -1,7 +1,7 @@
 package com.grahambartley.shared.guns.client.mixin;
 
+import com.grahambartley.shared.guns.api.GunItem;
 import com.grahambartley.shared.guns.client.LoweredGun;
-import com.grahambartley.shared.guns.item.GunItem;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;

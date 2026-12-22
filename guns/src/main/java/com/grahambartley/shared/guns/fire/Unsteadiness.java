@@ -1,12 +1,10 @@
 package com.grahambartley.shared.guns.fire;
 
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.rule.Bloom;
 import com.grahambartley.shared.guns.rule.Steadiness;
-import java.util.Collections;
-import java.util.Map;
-import java.util.WeakHashMap;
+import com.grahambartley.shared.guns.state.PerHolder;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.Vec3d;
 
@@ -21,8 +19,7 @@ public final class Unsteadiness {
       long movedAt,
       long shakenAt) {}
 
-  private static final Map<LivingEntity, Seen> SEEN =
-      Collections.synchronizedMap(new WeakHashMap<>());
+  private static final PerHolder<LivingEntity, Seen> SEEN = new PerHolder<>();
 
   private Unsteadiness() {}
 
@@ -31,7 +28,7 @@ public final class Unsteadiness {
   }
 
   static void watch(final LivingEntity holder, final GunStats stats, final long now) {
-    final Seen before = SEEN.get(holder);
+    final Seen before = SEEN.get(holder).orElse(null);
     if (before != null && before.tick() == now) {
       return;
     }
@@ -67,7 +64,7 @@ public final class Unsteadiness {
   static float spread(
       final LivingEntity holder, final GunStats stats, final double aimShare, final long now) {
     watch(holder, stats, now);
-    final Seen seen = SEEN.get(holder);
+    final Seen seen = SEEN.get(holder).orElseThrow();
     final int settle = stats.integer(GunStat.SETTLE_TICKS);
     final double moving = stats.get(GunStat.MOVING_SPREAD);
     final double hip =

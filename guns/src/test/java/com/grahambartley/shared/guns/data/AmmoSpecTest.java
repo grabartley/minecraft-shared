@@ -3,6 +3,7 @@ package com.grahambartley.shared.guns.data;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonParser;
+import com.grahambartley.shared.guns.api.GunStat;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;

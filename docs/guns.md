@@ -4,6 +4,8 @@ The `guns` module (mod id `gb_guns`) runs every gun in our mods. A mod registers
 
 The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol, submachine gun and revolver, with HeistCraft's extended and drum magazines, suppressor and armour piercing rounds, in `test-server/src/main/resources/data/gb_test_server/`.
 
+Everything a mod may use from its code is in `com.grahambartley.shared.guns.api`. The other packages are the module's own and can change in any release.
+
 ## Adding Guns To A Mod
 
 1. Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says, including the version range in `depends`.
@@ -75,12 +77,13 @@ While the counter is on the right, the game's subtitles sit above it.
 
 Players fit a gun mod by clicking it onto a gun in any inventory. A slot that is taken swaps, and the old mod goes to the cursor. When the new mod leaves the gun with less room, the rounds that no longer fit go back to the player. A gun mod that does not fit is refused with a sound and a line that names the guns it fits.
 
-`FittedMods` does the same from code, such as a mod's own bench screen. Call it on the server:
+`FittedMods` does the same from code, such as a mod's own bench screen. Call `fit` and `takeOff` on the server:
 
 | Method | What it does |
 | --- | --- |
 | `list(gun)` | The fitted gun mods by slot name. The stacks are copies |
 | `fit(player, gun, mod)` | Fits one of the stack and returns the gun mod it replaced, or an empty stack when the slot was free. Returns nothing when it does not fit. The caller takes the item from the player |
+| `slotFor(world, gun, mod)` | The slot the gun mod would go in, or nothing when it does not fit |
 | `takeOff(player, gun, slot)` | Takes the gun mod off and returns it, or an empty stack when the slot is free. Rounds that no longer fit go to the player |
 
 ## Data Files
@@ -233,14 +236,38 @@ A `gun_ammo` file has `items` and `changes`. A `gun_mods` file has `items`, `slo
 | `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile |
 | `HIT` | Change the damage of a hit, for headshots, silver against vampires or a server wide damage scale |
 | `CUE` | Play an animation for a shot, a misfire, a jam, a clear, a cleaning, a reload step, an inspect or a bash |
-| `STATS` | Change a gun's stats for one holder |
+| `STATS` | Change a gun's stats for one holder. A listener gets the holder, the gun and its stats, and returns the stats to use |
 | `WORN_SUPPLIES` | Add worn items, such as a bandolier, to the ammo carriers searched first |
 | `MOD_REFUSED` | Hear a gun mod being refused, with the line shown to the player. It runs on the client and the server |
 | `IDLE_INTERACT` | Use the interact key when it finds nothing to use, for example to switch an underbarrel flashlight on or off |
 
 A `HIT` listener gets the shooter, the target, the bullet, the point on the target's body where it hit, the gun, the round, how many pellets landed, whether the blow knocked the target back, and the limb chance.
 
-A mob reloads only when it implements `GunHolder`, which gives the module a `GunSupply` to take rounds from. A supply that says it is `free` never runs out.
+A mob reloads only when it implements `GunHolder`, which gives the module a `GunSupply` to take rounds from. A supply that says it is `free` never runs out. The module tracks how steady a mob is and soaks its gun under water on its own, so a mod's mobs need no tick code.
+
+## Using Guns From Code
+
+`GunInfo` says what a gun's data file holds, with server overrides applied:
+
+| Method | What it does |
+| --- | --- |
+| `of(world, gun)`, `of(world, id)` | The gun of a stack, or the gun with an id. Nothing when the stack is not a gun or has no data file |
+| `held(holder, hand)` | The gun in a hand, with the changes from its round, its gun mods, a full other hand and `STATS` applied |
+| `parse(id, json)` | Reads a data file with no world, for a mod's unit tests |
+
+It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and says whether a stack is a round it `fires`, a speedloader for it (`speedloadedBy`) or an item that mends it (`repairedBy`).
+
+`GunShooting` works a gun from code, such as a mob's attack goal. Call it on the server:
+
+| Method | What it does |
+| --- | --- |
+| `fire(world, shooter, hand, leastSpread, target)` | Fires the gun in the hand and says what happened: `FIRED`, `MISFIRE`, `JAMMED`, `BLOCKED` or `NOT_READY`. `leastSpread` is the least the aim may stray, in degrees. `target` may be null, and then the shot goes where the shooter looks |
+| `ready(holder, hand)` | Whether the gun can fire now |
+| `canReload(holder, hand)` | Whether the gun has room and the holder has rounds for it. To reload, a mob starts using the hand that holds the gun |
+| `reloading(holder)`, `stopReloading(holder)` | Whether the holder is reloading, and stopping it. The gun keeps the steps already done |
+| `round(projectile)` | The round a projectile was fired with, or nothing when no gun fired it |
+
+`GunContents` reads and writes what is in a gun: the chambered round, the other rounds, the charge, wear, and whether it is jammed or soaked. `GunContents.of(gun)` reads it, and `GunContents.loaded(chamber, rounds).putIn(gun)` hands out a loaded gun, for a loot table, a mob's kit or a test.
 
 ## Moving A Mod Onto The Module
 

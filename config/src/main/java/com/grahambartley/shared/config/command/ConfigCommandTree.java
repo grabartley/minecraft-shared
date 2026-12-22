@@ -2,9 +2,9 @@ package com.grahambartley.shared.config.command;
 
 import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.edit.EditOutcome;
-import com.grahambartley.shared.config.spec.ConfigSection;
-import com.grahambartley.shared.config.spec.Setting;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.spec.DeclaredSection;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.value.SettingValues;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -44,12 +44,12 @@ public final class ConfigCommandTree<S> {
             .then(LiteralArgumentBuilder.<S>literal("help").executes(this::help));
     final LiteralArgumentBuilder<S> reset =
         LiteralArgumentBuilder.<S>literal("reset").requires(target::canEdit);
-    for (final ConfigSection section : target.sections()) {
+    for (final DeclaredSection section : target.sections()) {
       final LiteralArgumentBuilder<S> sectionNode = LiteralArgumentBuilder.literal(section.id());
       final LiteralArgumentBuilder<S> resetSection =
           LiteralArgumentBuilder.<S>literal(section.id())
               .executes(context -> reset(context, section.settings()));
-      for (final Setting<?> setting : section.settings()) {
+      for (final DeclaredSetting<?> setting : section.settings()) {
         sectionNode.then(settingNode(setting));
         resetSection.then(
             LiteralArgumentBuilder.<S>literal(setting.key())
@@ -61,7 +61,7 @@ public final class ConfigCommandTree<S> {
     return root.then(reset);
   }
 
-  private LiteralArgumentBuilder<S> settingNode(final Setting<?> setting) {
+  private LiteralArgumentBuilder<S> settingNode(final DeclaredSetting<?> setting) {
     final RequiredArgumentBuilder<S, ?> value =
         RequiredArgumentBuilder.<S, Object>argument(
                 ValueArguments.VALUE, cast(ValueArguments.type(setting.kind())))
@@ -78,38 +78,38 @@ public final class ConfigCommandTree<S> {
     return (ArgumentType<Object>) type;
   }
 
-  private int show(final CommandContext<S> context, final Setting<?> setting) {
-    final ConfigValues values = target.values(context.getSource());
+  private int show(final CommandContext<S> context, final DeclaredSetting<?> setting) {
+    final SettingValues values = target.values(context.getSource());
     target.feedback(context.getSource(), line(setting, values));
     target.feedback(context.getSource(), setting.hint().copy().formatted(Formatting.GRAY));
     return 1;
   }
 
-  private <T> int set(final CommandContext<S> context, final Setting<T> setting) {
+  private <T> int set(final CommandContext<S> context, final DeclaredSetting<T> setting) {
     final ValueArguments.Value<T> value = ValueArguments.read(context, setting);
     if (value.refusal().isPresent()) {
       target.error(context.getSource(), value.refusal().get());
       return 0;
     }
-    final Map<Setting<?>, Object> edit = new LinkedHashMap<>();
+    final Map<DeclaredSetting<?>, Object> edit = new LinkedHashMap<>();
     edit.put(setting, value.value().orElseThrow());
     return apply(context, edit);
   }
 
-  private int reset(final CommandContext<S> context, final List<Setting<?>> settings) {
-    final Map<Setting<?>, Object> edit = new LinkedHashMap<>();
+  private int reset(final CommandContext<S> context, final List<DeclaredSetting<?>> settings) {
+    final Map<DeclaredSetting<?>, Object> edit = new LinkedHashMap<>();
     settings.forEach(setting -> edit.put(setting, setting.defaultValue()));
     return apply(context, edit);
   }
 
-  private int apply(final CommandContext<S> context, final Map<Setting<?>, Object> edit) {
+  private int apply(final CommandContext<S> context, final Map<DeclaredSetting<?>, Object> edit) {
     final EditOutcome outcome = target.edit(context.getSource(), edit);
     if (outcome instanceof EditOutcome.Rejected rejected) {
       target.error(context.getSource(), rejected.reason());
       return 0;
     }
     final EditOutcome.Accepted accepted = (EditOutcome.Accepted) outcome;
-    for (final Setting<?> setting : edit.keySet()) {
+    for (final DeclaredSetting<?> setting : edit.keySet()) {
       target.feedback(
           context.getSource(),
           Text.translatable(
@@ -124,13 +124,13 @@ public final class ConfigCommandTree<S> {
   }
 
   private int status(final CommandContext<S> context) {
-    final ConfigValues values = target.values(context.getSource());
+    final SettingValues values = target.values(context.getSource());
     target.feedback(
         context.getSource(),
         Text.translatable(Config.key("command.status"), Text.translatable(target.spec().titleKey()))
             .formatted(Formatting.YELLOW));
     int shown = 0;
-    for (final Setting<?> setting : target.settings()) {
+    for (final DeclaredSetting<?> setting : target.settings()) {
       if (!setting.isHidden()) {
         target.feedback(context.getSource(), line(setting, values));
         shown++;
@@ -159,7 +159,7 @@ public final class ConfigCommandTree<S> {
         .append(Text.translatable(Config.key(descriptionKey)).formatted(Formatting.GRAY));
   }
 
-  private static Text line(final Setting<?> setting, final ConfigValues values) {
+  private static Text line(final DeclaredSetting<?> setting, final SettingValues values) {
     return Text.translatable(
         Config.key("command.value"),
         setting.label(),
@@ -167,7 +167,7 @@ public final class ConfigCommandTree<S> {
         shown(setting, values));
   }
 
-  private static <T> Text shown(final Setting<T> setting, final ConfigValues values) {
+  private static <T> Text shown(final DeclaredSetting<T> setting, final SettingValues values) {
     return setting.shown(values.get(setting));
   }
 }

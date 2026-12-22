@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.shared.config.TestLanguage;
 import com.grahambartley.shared.config.TestSpecs;
 import com.grahambartley.shared.config.TestSpecs.Mode;
-import com.grahambartley.shared.config.spec.ConfigSpec;
-import com.grahambartley.shared.config.spec.Setting;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
 import net.minecraft.util.Identifier;
@@ -122,9 +122,9 @@ class ConfigCommandTreeTest {
   @Test
   @DisplayName("aliases reach the same commands and show help on their own")
   void aliases() throws CommandSyntaxException {
-    final Setting<Integer> size = Setting.integer("size", 1, 1, 9);
-    final ConfigSpec spec =
-        ConfigSpec.builder("dogs").section("pack", size).commandRoot("dogs", "du").build();
+    final DeclaredSetting<Integer> size = DeclaredSetting.integer("size", 1, 1, 9);
+    final DeclaredSpec spec =
+        DeclaredSpec.builder("dogs").section("pack", size).commandRoot("dogs", "du").build();
     final TestTarget aliased = new TestTarget(spec);
     aliased.run(operator, "du pack size 4");
     assertEquals(4, aliased.current().get(size));

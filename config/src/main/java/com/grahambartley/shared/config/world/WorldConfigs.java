@@ -3,8 +3,8 @@ package com.grahambartley.shared.config.world;
 import com.grahambartley.shared.config.ConfigRegistry;
 import com.grahambartley.shared.config.file.ConfigFile;
 import com.grahambartley.shared.config.file.StoredConfig;
-import com.grahambartley.shared.config.spec.ConfigSpec;
-import com.grahambartley.shared.config.value.ConfigValues;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
+import com.grahambartley.shared.config.value.SettingValues;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
@@ -40,7 +40,7 @@ public final class WorldConfigs {
     return Optional.ofNullable(world);
   }
 
-  public static Optional<StoredConfig> store(final ConfigSpec spec) {
+  public static Optional<StoredConfig> store(final DeclaredSpec spec) {
     final StoredConfig existing = STORES.get(spec.modId());
     if (existing != null || world == null) {
       return Optional.ofNullable(existing);
@@ -52,9 +52,9 @@ public final class WorldConfigs {
     }
   }
 
-  public static ConfigValues values(final ConfigSpec spec) {
+  public static SettingValues values(final DeclaredSpec spec) {
     return store(spec)
         .map(StoredConfig::values)
-        .orElseGet(() -> ConfigValues.defaults(spec.worldSettings()));
+        .orElseGet(() -> SettingValues.defaults(spec.worldSettings()));
   }
 }
