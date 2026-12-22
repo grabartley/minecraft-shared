@@ -18,6 +18,7 @@ import net.minecraft.block.Block;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -67,6 +68,11 @@ public final class AwarenessChannel {
     fire(watcher, player, table.set(watcher, player.getUuid(), value, now(player)));
   }
 
+  public void alert(final Watcher watcher, final ServerPlayerEntity player) {
+    set(watcher, player, MAX);
+    hold(watcher, player, ALERT_HOLD_TICKS);
+  }
+
   public void hold(final Watcher watcher, final ServerPlayerEntity player, final long ticks) {
     fire(watcher, player, table.hold(watcher, player.getUuid(), ticks, now(player)));
   }
@@ -103,6 +109,16 @@ public final class AwarenessChannel {
     return value(watcher, player) > 0.0
         && !inSight(watcher, player)
         && lastSighting(watcher, player).filter(seen -> seen.value() >= HALF).isPresent();
+  }
+
+  public boolean searchesAnyone(final Watcher watcher, final ServerWorld world) {
+    for (final UUID id : playersOf(watcher)) {
+      final ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(id);
+      if (player != null && player.getWorld() == world && searches(watcher, player)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public Set<UUID> playersOf(final Watcher watcher) {
