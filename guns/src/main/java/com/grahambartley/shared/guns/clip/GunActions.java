@@ -85,9 +85,11 @@ public final class GunActions {
     if (!(holder instanceof ServerPlayerEntity player)) {
       return;
     }
-    LAST.get(player).orElse(Map.of()).entrySet().stream()
-        .filter(last -> last.getValue().action() == action)
-        .forEach(last -> PlayerClips.stop(player, GunChannels.action(last.getKey())));
+    for (final Hand hand : Hand.values()) {
+      if (running(player, hand).filter(action::equals).isPresent()) {
+        PlayerClips.stop(player, GunChannels.action(hand));
+      }
+    }
   }
 
   private static Optional<GunClip> running(final ServerPlayerEntity player, final Hand hand) {

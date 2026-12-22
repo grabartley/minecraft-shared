@@ -22,7 +22,7 @@ Everything a mod may use from its code is in `com.grahambartley.shared.guns.api`
 - A gun is a `GunItem` built with the id of its data file, for example `new GunItem(Identifier.of("nightborn", "wheellock_pistol"), settings)`. Give it a durability: each shot costs one point.
 - Rounds, charges and gun mods are plain items, matched by id or tag. There are no magazine items: a gun holds its own rounds, up to its `capacity`.
 - Any item in `c:ammo_carriers` that holds items as a bundle or a container is searched for rounds and charges before the inventory.
-- Any item in `c:tools/gun_cleaning` cleans the gun in the other hand while use is held. A damageable tool loses one point a cleaning.
+- Any item in `c:tools/gun_cleaning` cleans the gun in the other hand while use is held. Once it is clean, use does nothing more until the player lets go of the key, so the gun does not fire by itself. A damageable tool loses one point a cleaning.
 
 The module also defines the tags `c:ammunition`, `c:ammunition/silver` and `c:tools/guns`, for mods to fill and read. It also defines `gb_guns:penetrable`, the blocks a shot can pass through.
 
@@ -143,7 +143,7 @@ A gun with a charge and an empty charge first runs a charge step. The reload tim
 }
 ```
 
-Every clip is optional. A gun with none is held as the game holds any item. Firing, loading or clearing a gun never plays the game's item swap movement, so it cannot cut across a clip. A missing clip uses its stand in, when it has one:
+Every clip is optional. A gun with none is held as the game holds any item. Using a gun never plays the game's item swap movement, in either hand and with or without clips, so it cannot cut across a clip. Changing between two of the same gun does not play it either, so give a gun a `draw` clip to show that change. A missing clip uses its stand in, when it has one:
 
 | Clip | Plays | Stand in |
 | --- | --- | --- |
@@ -163,7 +163,7 @@ Every clip is optional. A gun with none is held as the game holds any item. Firi
 
 A gun loaded one round at a time gives its reload step a `clip` of its own, which plays over each step in place of the reload clip. Putting the gun away, or stopping a reload, a clear or a cleaning, blends its clip out. A dry click, an inspection or a bash does not cut into any of those: the clip that is playing carries on.
 
-`GunChannels` names the channel each clip plays on, for each hand, so a mod can ask `PlayerClips.playing` what a gun is doing or play a clip of its own over it:
+`GunChannels` names the channel each clip plays on, for each hand, so a mod can ask `PlayerClips.playing` what a gun is doing. To play a clip over a gun's, use a channel of your own with a higher priority. A clip started on one of these channels replaces the gun's, and the gun's next clip there replaces yours:
 
 | Channel | Priority | Clips |
 | --- | --- | --- |

@@ -60,7 +60,7 @@ Make every clip for a right handed player. `ClipHand` mirrors it when the item i
 
 ### On The Client
 
-`ClientClips` starts and stops clips on one client without waiting for the server. Use it with `startForOthers`, so the player sees their own clip with no delay. It also tells a renderer what is playing:
+`ClientClips` starts and stops clips on one client without waiting for the server. Use it with `startForOthers`, so the player sees their own clip with no delay. Clips started here end when the player changes world, so start a held one again there. It also tells a renderer what is playing:
 
 | Method | What it does |
 | --- | --- |

@@ -8,6 +8,7 @@ import com.grahambartley.shared.guns.fire.GunEntities;
 import com.grahambartley.shared.guns.network.GunDataPayload;
 import com.grahambartley.shared.guns.network.RecoilPayload;
 import com.grahambartley.shared.guns.network.ReloadStepPayload;
+import com.grahambartley.shared.guns.reload.Cleaning;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -56,6 +57,7 @@ public final class GunsClient implements ClientModInitializer {
         client -> {
           if (client.player != null) {
             GunReadiness.watch(client.player);
+            Cleaning.watch(client.player);
           }
           ViewKick.tick(client.player);
           ReloadKey.tick();

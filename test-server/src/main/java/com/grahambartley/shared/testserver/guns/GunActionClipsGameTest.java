@@ -296,6 +296,33 @@ public final class GunActionClipsGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
+      batchId = "GunActionClipsGameTest.aModsClipInPlaceOfAGunsOutlastsTheAction",
+      tickLimit = START + 10)
+  public void aModsClipInPlaceOfAGunsOutlastsTheAction(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = join(context, SHOOTER);
+    context.runAtTick(
+        START,
+        () -> {
+          final ItemStack gun = pistol();
+          GunComponents.set(gun, GunComponents.state(gun).withJammed(true));
+          player.setStackInHand(Hand.MAIN_HAND, gun);
+          GunKit.press(player, Hand.MAIN_HAND);
+        });
+    context.runAtTick(
+        START + 3,
+        () -> {
+          checkAction(context, player, "clear", CLEAR_TICKS);
+          final ClipPlay own = ClipPlay.once(action(player).clip(), ACTION).lasting(CLEANING_TICKS);
+          PlayerClips.start(player, own);
+          player.stopUsingItem();
+          context.assertEquals(action(player), own, "what plays once the gun is let go");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
       batchId = "GunActionClipsGameTest.puttingTheCleaningToolAwayEndsTheClip",
       tickLimit = START + 10)
   public void puttingTheCleaningToolAwayEndsTheClip(final TestContext context) {
