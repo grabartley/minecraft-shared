@@ -2,11 +2,14 @@ package com.grahambartley.shared.testserver.awareness;
 
 import com.grahambartley.shared.awareness.Awareness;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
+import com.grahambartley.shared.awareness.api.AwarenessEvents;
 import com.grahambartley.shared.awareness.api.Watcher;
 import com.grahambartley.shared.awareness.level.AwarenessState;
 import com.grahambartley.shared.awareness.level.Crossing;
 import com.grahambartley.shared.gametest.TestPlayers;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.registry.Registries;
@@ -18,6 +21,11 @@ import net.minecraft.util.math.BlockPos;
 public final class AwarenessStoreGameTest implements FabricGameTest {
 
   private static final int START = 2;
+  private static final Set<Watcher> REMOVED = new HashSet<>();
+
+  static {
+    AwarenessEvents.WATCHER_REMOVED.register(REMOVED::add);
+  }
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
@@ -171,6 +179,19 @@ public final class AwarenessStoreGameTest implements FabricGameTest {
           context.assertEquals(channel.value(guard, player), 0.0, "the removed guard's value");
           TestPlayers.finish(context, player);
         });
+  }
+
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessStoreGameTest.removingAWatcherTellsListeners")
+  public void removingAWatcherTellsListeners(final TestContext context) {
+    final HuskEntity husk = AwarenessKit.guard(context, AwarenessKit.GUARD);
+    final HuskEntity stays = AwarenessKit.guard(context, AwarenessKit.GUARD.east());
+    REMOVED.clear();
+    husk.discard();
+    context.assertTrue(REMOVED.contains(Watcher.of(husk)), "the removed husk is reported");
+    context.assertFalse(REMOVED.contains(Watcher.of(stays)), "a husk still here is not");
+    context.complete();
   }
 
   @GameTest(

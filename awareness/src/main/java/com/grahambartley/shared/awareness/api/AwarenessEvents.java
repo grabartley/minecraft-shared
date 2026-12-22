@@ -10,6 +10,15 @@ public final class AwarenessEvents {
   public static final Event<Crossed> NOTICED = event();
   public static final Event<Crossed> HALF_WAY = event();
   public static final Event<Crossed> ALERTED = event();
+  public static final Event<Removed> WATCHER_REMOVED =
+      EventFactory.createArrayBacked(
+          Removed.class,
+          listeners ->
+              watcher -> {
+                for (final Removed listener : listeners) {
+                  listener.onRemoved(watcher);
+                }
+              });
 
   private AwarenessEvents() {}
 
@@ -30,6 +39,11 @@ public final class AwarenessEvents {
                 listener.onCrossed(channel, watcher, player);
               }
             });
+  }
+
+  @FunctionalInterface
+  public interface Removed {
+    void onRemoved(Watcher watcher);
   }
 
   @FunctionalInterface

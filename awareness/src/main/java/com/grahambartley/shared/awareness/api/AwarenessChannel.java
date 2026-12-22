@@ -21,6 +21,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -55,6 +56,10 @@ public final class AwarenessChannel {
 
   public boolean clearLine(final World world, final Vec3d from, final Vec3d to) {
     return SightLine.clear(world, from, to, seeThrough) && !blocker.blocks(world, from, to);
+  }
+
+  public BlockHitResult castLine(final World world, final Vec3d from, final Vec3d to) {
+    return SightLine.cast(world, from, to, seeThrough);
   }
 
   public boolean indicatorsOn(final MinecraftServer server) {

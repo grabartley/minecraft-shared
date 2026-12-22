@@ -85,20 +85,22 @@ These pieces work out what a watcher sees and how fast it notices. Each mod deci
 - `Gaze` is where a watcher looks from: its eyes, head yaw and pitch. `Gaze.of(entity)` reads them from a living entity. A block watcher builds one from its lens.
 - `ViewCone` is how far round and up or down it sees. `ViewCone.EYES` is 80° either side and 60° up or down. `ViewCone.LENS` is 30° each way, for a camera.
 - `SightRange` holds the ranges: `FULL`, `NIGHT`, `SNEAKING` and `INVISIBLE`. `SightRange.of(base, player)` gives the shortest that applies to a player, or `FULL` if they glow. `nightOutdoors(world, eye)` says whether a watcher's eyes see the sky between `NIGHT_FROM` and `NIGHT_UNTIL`, for a mod whose watchers see less far at night.
-- `WatcherSight.player(channel, gaze, cone, player, range)` sees a player when their eyes or feet are in range, inside the cone and on a clear line by the channel's `clearLine`. Creative and spectator players are never seen. It returns a `Sighting` with the point seen, its distance and how far off centre it was. `WatcherSight.point` does the same for a thing, and `WatcherSight.path` for any point along a line, such as a tracer's path, in steps of `PATH_STEP`. It casts the line in the player's world, so the caller only passes a player in the watcher's world.
+- `WatcherSight.player(channel, gaze, cone, player, range)` sees a player when their eyes or feet are in range, inside the cone and on a clear line by the channel's `clearLine`. `castLine` casts the same line and returns where it hit, for a mod that needs the point a look stops at rather than a yes or no. Creative and spectator players are never seen. It returns a `Sighting` with the point seen, its distance and how far off centre it was. `WatcherSight.point` does the same for a thing, and `WatcherSight.path` for any point along a line, such as a tracer's path, in steps of `PATH_STEP`. It casts the line in the player's world, so the caller only passes a player in the watcher's world.
 - `NoticeRate.perSecond(sighting, range, light)` is how fast awareness fills: 100 divided by a reaction time from `QUICKEST_SECONDS` at a quarter of the range to `SLOWEST_SECONDS` at the whole of it, halved more than `OFF_CENTRE_DEGREES` off centre, and halved again at `DARK_LIGHT` or less. `NoticeRate.over(perSecond, ticks)` turns a rate into an amount for one scan. `NoticeRate.lightAt(world, playerEye)` reads the light at the player's eyes as mob spawning does: the larger of the block light and the sky light less the sky darkening.
 
 A mod that wants its watchers to search adds `AwarenessSearchGoal` to a mob with a `SearchPlan`, which names the mob's home and whether it follows a player it is alerted to. The goal starts when the watcher `searches` a player, walks to the last sighting, looks four ways 90° apart for 1.25 seconds each, then walks home. Seeing the player again ends it, even on the way home, and losing them again at `HALF` or more starts a new search from the new spot. A path that runs out short of the spot or of home, or finds no way at all, counts as arriving, so a watcher that cannot reach the spot looks around where it stands. While alerted to a player it follows, the goal walks to them while it sees them and to where it last saw them while it does not, and searches from there once its awareness falls below `MAX`. A watcher only follows or searches for a player it has a last sighting of, so an alert from something it did not see, such as an unseen blow, does neither. The steps are in `SearchRoutine`. A mob with a brain, such as a villager, can be turned to face a spot with `WatcherLook.face`. `WatcherLook.faceWhileSearching(channel, mob, player)` turns a mob that `searches` a player to face where it last saw them, for watchers that look rather than walk.
 
 ## Events
 
-`AwarenessEvents` has three Fabric events. Each fires once for each pair that crosses it on the way up, with the channel, the watcher and the player:
+`AwarenessEvents` has three Fabric events for crossings. Each fires once for each pair that crosses it on the way up, with the channel, the watcher and the player:
 
 | Event | Fires when the value |
 | --- | --- |
 | `NOTICED` | Rises above 0 |
 | `HALF_WAY` | Reaches `AwarenessChannel.HALF` from below |
 | `ALERTED` | Reaches `AwarenessChannel.MAX` from below |
+
+`WATCHER_REMOVED` fires with the watcher when an entity is removed for good, such as on death or discard, after every channel has forgotten it. A mod that keeps its own state per watcher clears it there. It does not fire when a chunk unloads.
 
 ## What Players Get
 

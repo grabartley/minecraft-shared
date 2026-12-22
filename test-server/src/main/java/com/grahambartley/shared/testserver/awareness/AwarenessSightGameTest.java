@@ -7,7 +7,10 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 public final class AwarenessSightGameTest implements FabricGameTest {
@@ -51,6 +54,33 @@ public final class AwarenessSightGameTest implements FabricGameTest {
   public void aSolidBlockStopsSight(final TestContext context) {
     context.setBlockState(WALL, Blocks.STONE);
     context.assertFalse(clear(context, true), "stone in the way");
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessSightGameTest.aCastLineNamesTheBlockThatStopsIt")
+  public void aCastLineNamesTheBlockThatStopsIt(final TestContext context) {
+    context.setBlockState(WALL, Blocks.STONE);
+    final BlockHitResult hit =
+        AwarenessFixtures.shown()
+            .castLine(context.getWorld(), context.getAbsolute(FROM), context.getAbsolute(TO));
+    context.assertTrue(hit.getType() == HitResult.Type.BLOCK, "the stone stops the line");
+    context.assertTrue(
+        hit.getBlockPos().equals(context.getAbsolutePos(WALL)), "the hit is on the stone");
+    context.assertTrue(hit.getSide() == Direction.WEST, "the hit is on the side facing the eye");
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = AwarenessKit.ARENA,
+      batchId = "AwarenessSightGameTest.aClearCastLineMissesAtItsEnd")
+  public void aClearCastLineMissesAtItsEnd(final TestContext context) {
+    final Vec3d to = context.getAbsolute(TO);
+    final BlockHitResult hit =
+        AwarenessFixtures.shown().castLine(context.getWorld(), context.getAbsolute(FROM), to);
+    context.assertTrue(hit.getType() == HitResult.Type.MISS, "nothing stops the line");
+    context.assertTrue(hit.getPos().equals(to), "a miss ends where the line ends");
     context.complete();
   }
 
