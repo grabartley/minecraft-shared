@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "${modId}",
   "version": "${version}",
-  "description": "Whether a chunk's entities are held and shown, for Graham Bartley's mods.",
+  "description": "Whether a chunk's entities are held and shown, and where its surface can be stood on, for Graham Bartley's mods.",
   "authors": [
     "Vit\u00f3ria Vedana",
     "Graham Bartley"

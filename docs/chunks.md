@@ -1,6 +1,6 @@
 # Chunks
 
-The `chunks` module (mod id `gb_chunks`) tells a mod whether a chunk's entities can be used.
+The `chunks` module (mod id `gb_chunks`) tells a mod whether a chunk's entities can be used, and finds open ground where a mob can appear.
 
 ## Why `isChunkLoaded` Is Not Enough
 
@@ -15,6 +15,17 @@ The `chunks` module (mod id `gb_chunks`) tells a mod whether a chunk's entities 
 It must run on the server thread, and the action must not change the chunk's tickets or tick the world. It refuses a chunk that is not shown, since showing that chunk afterwards would load entities the game never asked for.
 
 `ChunkEntitiesGameTest` in the test server proves both methods.
+
+## Finding Open Ground
+
+`SurfaceRing` and `SurfaceSpots` find somewhere for a mob to appear at a distance from a player.
+
+- `new SurfaceRing(nearest, farthest).column(centre, random)` picks a random column between the two distances, measured across the ground. The column is rounded to a whole block, so one picked at the very edge can land just outside the ring. `holds(centre, column)` tells whether a column is inside it.
+- `SurfaceSpots.standing(world, column)` gives the block a mob would stand in at the top of that column. It is empty when the chunk is not loaded, when the floor is not a full solid block, when the floor or the spot holds water or lava, or when the sky is not visible from there. Leaves are not ground, so a mob never lands on top of a tree, and the shade under one is not open sky. It never loads a chunk.
+
+A mod adds its own rules on top, such as how many times to try, whether the mob fits, and how far to stay from a player's home.
+
+`SurfaceSpotsGameTest` in the test server proves the ground rules.
 
 ## Using It
 
