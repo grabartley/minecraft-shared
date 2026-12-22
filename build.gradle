@@ -63,6 +63,12 @@ subprojects {
 		finalizedBy jacocoTestReport
 	}
 
+	tasks.withType(Test).configureEach {
+		jacoco {
+			includes = ['com.grahambartley.*']
+		}
+	}
+
 	jacoco {
 		toolVersion = jacoco_version
 	}

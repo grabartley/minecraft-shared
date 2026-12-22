@@ -15,6 +15,7 @@ import org.gradle.api.internal.project.ProjectInternal;
 import org.gradle.api.plugins.quality.CheckstyleExtension;
 import org.gradle.api.tasks.testing.Test;
 import org.gradle.testing.jacoco.plugins.JacocoPluginExtension;
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension;
 import org.gradle.testing.jacoco.tasks.JacocoReport;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -85,5 +86,23 @@ class QualityConventionsTest {
     assertTrue(
         test.getOptions()
             instanceof org.gradle.api.tasks.testing.junitplatform.JUnitPlatformOptions);
+  }
+
+  @org.junit.jupiter.api.Test
+  void coverageWatchesTheModAndNotMinecraftOrTheGametests() {
+    Project project = ModProjects.applied(folder);
+
+    for (String name : List.of("test", "clientTest")) {
+      JacocoTaskExtension coverage =
+          project
+              .getTasks()
+              .named(name, Test.class)
+              .get()
+              .getExtensions()
+              .getByType(JacocoTaskExtension.class);
+
+      assertEquals(List.of("com.grahambartley.*"), coverage.getIncludes());
+      assertEquals(List.of("*.gametest.*"), coverage.getExcludes());
+    }
   }
 }
