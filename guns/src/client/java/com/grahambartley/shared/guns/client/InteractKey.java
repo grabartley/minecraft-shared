@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.client;
 
+import com.grahambartley.shared.controls.Condition;
 import com.grahambartley.shared.controls.client.Conditions;
 import com.grahambartley.shared.guns.api.GunKeyNames;
 import com.grahambartley.shared.guns.effect.LightSwitch;
@@ -13,6 +14,11 @@ import org.lwjgl.glfw.GLFW;
 
 final class InteractKey {
 
+  static final Set<Condition> CONDITIONS =
+      Set.of(
+          Conditions.inWorld(),
+          Conditions.anyOf(GunKeys.GUN_IN_MAIN_HAND, new OffHandLight(InteractKey::offHandLight)));
+
   private static KeyBinding key;
 
   private InteractKey() {}
@@ -22,7 +28,7 @@ final class InteractKey {
         GunKeys.register(
             new KeyBinding(
                 GunKeyNames.INTERACT, InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_O, GunKeys.CATEGORY),
-            Set.of(Conditions.inWorld(), new InteractCondition(InteractKey::offHandLight)));
+            CONDITIONS);
   }
 
   static boolean offHandLight() {

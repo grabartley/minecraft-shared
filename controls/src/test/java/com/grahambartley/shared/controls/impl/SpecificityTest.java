@@ -52,6 +52,21 @@ class SpecificityTest {
   }
 
   @Test
+  @DisplayName("one part, or a narrower one, is more specific than any of several")
+  void anyOf() {
+    final Condition tool = new HoldingItem(ToolItem.class);
+    final Set<Condition> either =
+        Set.of(InWorld.INSTANCE, new AnyOf(Set.of(tool, new HoldingTag(FakeSituation.GUNS))));
+    assertTrue(Specificity.moreSpecific(WORLD_GUN, either));
+    assertTrue(
+        Specificity.moreSpecific(
+            Set.of(InWorld.INSTANCE, new HoldingItem(SwordItem.class)), either));
+    assertTrue(Specificity.moreSpecific(either, WORLD));
+    assertFalse(Specificity.moreSpecific(either, WORLD_GUN));
+    assertTrue(Specificity.tie(either, WORLD_SWORD));
+  }
+
+  @Test
   @DisplayName("conditions that can never hold together are exclusive")
   void exclusive() {
     assertTrue(Specificity.exclusive(WORLD, NUMBER_SCREEN));

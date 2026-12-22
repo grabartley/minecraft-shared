@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FluidDrainable;
 import net.minecraft.enchantment.Enchantments;
@@ -29,6 +30,8 @@ import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
+import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.ServerTickManager;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -482,8 +485,11 @@ public final class GunEffectsGameTest implements FabricGameTest {
     final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
     final ServerPlayerEntity watcher =
         TestPlayers.join(context, TestPlayerSpec.at(WATCHER).declaring(TracerPayload.ID.id()));
-    final IronGolemEntity golem = GunKit.golem(context, new BlockPos(2, 2, 4));
-    context.setBlockState(WALL, Blocks.STONE);
+    final IronGolemEntity golem = GunKit.golem(context, new BlockPos(2, 2, 3));
+    for (final BlockPos wall : List.of(WALL, WALL.down())) {
+      context.setBlockState(wall.north(2), Blocks.GLASS);
+      context.setBlockState(wall, Blocks.STONE);
+    }
     context.runAtTick(
         START,
         () -> {
@@ -510,6 +516,15 @@ public final class GunEffectsGameTest implements FabricGameTest {
               shown.getLast().ends().getFirst().z,
               (double) context.getAbsolutePos(WALL).getZ(),
               "where the tracer ends");
+          for (final Block passed : List.of(Blocks.GLASS, Blocks.STONE)) {
+            context.assertTrue(
+                ReceivedPackets.ofType(watcher, ParticleS2CPacket.class).stream()
+                    .anyMatch(
+                        packet ->
+                            packet.getParameters() instanceof BlockStateParticleEffect chips
+                                && chips.getBlockState().isOf(passed)),
+                "the round chips " + passed);
+          }
           TestPlayers.finish(context, shooter, watcher);
         });
   }

@@ -12,9 +12,7 @@ public final class Specificity {
   }
 
   public static boolean exclusive(final Set<Condition> first, final Set<Condition> second) {
-    return first.stream()
-        .anyMatch(
-            one -> second.stream().anyMatch(other -> one.excludes(other) || other.excludes(one)));
+    return first.stream().anyMatch(one -> second.stream().anyMatch(other -> excludes(one, other)));
   }
 
   public static boolean tie(final Set<Condition> first, final Set<Condition> second) {
@@ -23,8 +21,18 @@ public final class Specificity {
         && !moreSpecific(second, first);
   }
 
+  static boolean implies(final Condition held, final Condition needed) {
+    return held.implies(needed)
+        || needed instanceof AnyOf(final Set<Condition> parts)
+            && parts.stream().anyMatch(part -> implies(held, part));
+  }
+
+  static boolean excludes(final Condition one, final Condition other) {
+    return one.excludes(other) || other.excludes(one);
+  }
+
   private static boolean covers(final Set<Condition> wider, final Set<Condition> narrower) {
     return narrower.stream()
-        .allMatch(needed -> wider.stream().anyMatch(held -> held.implies(needed)));
+        .allMatch(needed -> wider.stream().anyMatch(held -> implies(held, needed)));
   }
 }

@@ -210,8 +210,8 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     final Vec3d at = volley() ? hit.getPos() : impact(target);
     struck = at;
     final double travelled = at.distanceTo(origin);
-    stoppedAt = Math.min(stoppedAt, travelled);
     if (blow < 0.0 && flight.spent(travelled)) {
+      stoppedAt = travelled;
       discard();
       return;
     }
@@ -234,6 +234,9 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     }
     if (!isRemoved() && !getWorld().isClient() && getPierceLevel() <= 0) {
       discard();
+    }
+    if (isRemoved()) {
+      stoppedAt = travelled;
     }
   }
 
