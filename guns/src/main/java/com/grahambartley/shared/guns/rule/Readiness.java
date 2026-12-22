@@ -13,6 +13,15 @@ public final class Readiness {
     return !sprinting && now - sprintEndedAt >= sprintToFire;
   }
 
+  public static float sprintRecovery(
+      final boolean sprinting, final long now, final long sprintEndedAt, final int sprintToFire) {
+    if (sprinting) {
+      return 1.0F;
+    }
+    final long left = sprintToFire - (now - sprintEndedAt);
+    return left <= 0 ? 0.0F : (float) left / sprintToFire;
+  }
+
   public static boolean sprintedSince(final long pulledAt, final long sprintStartedAt) {
     return sprintStartedAt > pulledAt;
   }

@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.control;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -58,6 +59,21 @@ class HandlingTest {
     handling.see(0, GUN, NOT_A_GUN, false, 110);
     assertFalse(handling.ready(Hand.MAIN_HAND, 113, STATS));
     assertTrue(handling.ready(Hand.MAIN_HAND, 114, STATS));
+  }
+
+  @Test
+  @DisplayName("the sprint recovery runs out on the tick the gun can fire again")
+  void sprintRecovery() {
+    final Handling handling = new Handling(0, GUN, NOT_A_GUN, false, 0);
+    assertEquals(0.0F, handling.sprintRecovery(50, STATS));
+    handling.see(0, GUN, NOT_A_GUN, true, 100);
+    assertEquals(1.0F, handling.sprintRecovery(105, STATS));
+    handling.see(0, GUN, NOT_A_GUN, false, 110);
+    assertEquals(0.5F, handling.sprintRecovery(112, STATS));
+    assertTrue(handling.sprintRecovery(113, STATS) > 0.0F);
+    assertFalse(handling.sprintReady(113, STATS));
+    assertEquals(0.0F, handling.sprintRecovery(114, STATS));
+    assertTrue(handling.sprintReady(114, STATS));
   }
 
   @Test

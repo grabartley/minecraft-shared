@@ -34,6 +34,29 @@ class ReadinessTest {
     assertEquals(ready, Readiness.sprintReady(sprinting, now, endedAt, sprintToFire));
   }
 
+  @ParameterizedTest(name = "sprinting {0}, now {1}, ended {2}, delay {3}: {4}")
+  @CsvSource({
+    "true, 200, 0, 4, 1.0",
+    "false, 100, 100, 4, 1.0",
+    "false, 101, 100, 4, 0.75",
+    "false, 103, 100, 4, 0.25",
+    "false, 104, 100, 4, 0.0",
+    "false, 150, 100, 4, 0.0",
+    "false, 100, 100, 0, 0.0",
+    "false, 100, -4611686018427387904, 4, 0.0"
+  })
+  @DisplayName(
+      "the share of the sprint to fire time still to run falls to nothing as the gun is ready")
+  void sprintRecovery(
+      final boolean sprinting,
+      final long now,
+      final long endedAt,
+      final int sprintToFire,
+      final float recovery) {
+    assertEquals(
+        recovery, Readiness.sprintRecovery(sprinting, now, endedAt, sprintToFire), 1.0E-6F);
+  }
+
   @ParameterizedTest(name = "pulled {0}, sprint started {1}: {2}")
   @CsvSource({"100, 99, false", "100, 100, false", "100, 101, true"})
   @DisplayName("a waiting pull is dropped by a sprint that started after it")

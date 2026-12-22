@@ -57,6 +57,11 @@ final class Handling {
         sprinting, now, sprintEndedAt, stats.integer(GunStat.SPRINT_TO_FIRE_TICKS));
   }
 
+  float sprintRecovery(final long now, final GunStats stats) {
+    return Readiness.sprintRecovery(
+        sprinting, now, sprintEndedAt, stats.integer(GunStat.SPRINT_TO_FIRE_TICKS));
+  }
+
   boolean sprintedSince(final long tick) {
     return Readiness.sprintedSince(tick, sprintStartedAt);
   }
