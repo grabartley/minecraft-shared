@@ -12,6 +12,7 @@ pluginManagement {
 rootProject.name = 'minecraft-shared'
 
 include 'common'
+include 'animation'
 include 'guns'
 include 'gore'
 include 'config'
