@@ -154,22 +154,27 @@ class GameClassLoaderExtensionTest {
     ClassLoader caller = new ClassLoader(null) {};
     AtomicBoolean ran = new AtomicBoolean();
     ExtensionContext engine = context(Optional.empty(), Optional.empty());
+    doReturn("[engine:junit-jupiter]").when(engine).getUniqueId();
+    AtomicReference<IllegalStateException> refusal = new AtomicReference<>();
 
     inCaller(
         caller,
         () ->
-            assertThrows(
-                IllegalStateException.class,
-                () ->
-                    EXTENSION.interceptDynamicTest(
-                        () -> {
-                          ran.set(true);
-                          return null;
-                        },
-                        null,
-                        engine)));
+            refusal.set(
+                assertThrows(
+                    IllegalStateException.class,
+                    () ->
+                        EXTENSION.interceptDynamicTest(
+                            () -> {
+                              ran.set(true);
+                              return null;
+                            },
+                            null,
+                            engine))));
 
     assertFalse(ran.get());
+    assertTrue(
+        refusal.get().getMessage().contains("[engine:junit-jupiter]"), refusal.get().getMessage());
   }
 
   @Test
@@ -188,7 +193,6 @@ class GameClassLoaderExtensionTest {
     ExtensionContext context = mock(ExtensionContext.class);
     doReturn(testClass).when(context).getTestClass();
     doReturn(parent).when(context).getParent();
-    doReturn("[engine:junit-jupiter]").when(context).getUniqueId();
     return context;
   }
 

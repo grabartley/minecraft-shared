@@ -12,6 +12,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DynamicContainer;
+import org.junit.jupiter.api.DynamicNode;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
@@ -65,10 +67,15 @@ class GameClassLoaderExtensionTest {
   }
 
   @TestFactory
-  Stream<DynamicTest> testFactoriesAndDynamicTestsRunWithTheGameClassLoader() {
+  Stream<DynamicNode> testFactoriesAndDynamicTestsRunWithTheGameClassLoader() {
     assertTheGameLoaderIsTheContextLoader();
     return Stream.of(
-        DynamicTest.dynamicTest("dynamic test", () -> assertTheGameLoaderIsTheContextLoader()));
+        DynamicTest.dynamicTest("dynamic test", () -> assertTheGameLoaderIsTheContextLoader()),
+        DynamicContainer.dynamicContainer(
+            "dynamic container",
+            Stream.of(
+                DynamicTest.dynamicTest(
+                    "nested dynamic test", () -> assertTheGameLoaderIsTheContextLoader()))));
   }
 
   @ParameterizedTest
