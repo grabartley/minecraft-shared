@@ -15,7 +15,8 @@ public record SharedVersions(
     String junit,
     String mockito,
     String jacoco,
-    String googleJavaFormat) {
+    String googleJavaFormat,
+    String library) {
 
   static final String RESOURCE = "versions.properties";
 
@@ -43,7 +44,8 @@ public record SharedVersions(
         read(properties, "junit"),
         read(properties, "mockito"),
         read(properties, "jacoco"),
-        read(properties, "googleJavaFormat"));
+        read(properties, "googleJavaFormat"),
+        read(properties, "library"));
   }
 
   private static String read(Properties properties, String key) {

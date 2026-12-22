@@ -47,6 +47,7 @@ gradlePlugin {
 
 processResources {
 	def versions = [
+		libraryVersion: project.version.toString(),
 		minecraftVersion: minecraft_version,
 		yarnMappings: yarn_mappings,
 		loaderVersion: loader_version,
@@ -63,4 +64,12 @@ processResources {
 	filesMatching('**/versions.properties') {
 		expand versions
 	}
+}
+
+tasks.named('publishAllPublicationsToReleaseRepository') {
+	dependsOn project(':test-support').tasks.named('publishAllPublicationsToReleaseRepository')
+}
+
+test {
+	systemProperty 'sharedLibraryVersion', project.version.toString()
 }

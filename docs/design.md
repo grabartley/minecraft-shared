@@ -12,7 +12,7 @@ There are four kinds of module.
 | --- | --- | --- |
 | Runtime | `guns`, `gore`, `config`, `awareness`, `controls` | In the game, nested inside each mod that uses it |
 | Test | `gametest` | Only in a mod's gametests. Never ships in a jar |
-| Build | `gradle-plugin`, `structures-tool` | Only while a mod is built. Never ships in a jar |
+| Build | `gradle-plugin`, `structures-tool`, `test-support` | Only while a mod is built. Never ships in a jar |
 | Plain Java | `common` | Anywhere, since it uses no Minecraft classes |
 
 ### Runtime Modules
@@ -86,7 +86,7 @@ The jobs that then run:
 | `root-format` | A Gradle or Markdown file changed: `./gradlew :spotlessCheck --configure-on-demand`. It configures only the root project, so Loom never sets up Minecraft for this job |
 | `publish-check` | A published module is affected: publishes every module to a local Maven repository and resolves it |
 | `gametests` and `server-smoke` | A runtime module or `test-server` is affected |
-| `plugin-comment-check`, `plugin-mod-ci` and `plugin-mod-release` | `gradle-plugin` is affected: builds `gradle-plugin/test-mod`, a mod that applies only the plugin, through the reusable mod workflows, with the release as a dry run, and checks that a comment in its source fails its build |
+| `plugin-comment-check`, `plugin-test-setup-check`, `plugin-mod-ci` and `plugin-mod-release` | `gradle-plugin` or `test-support` is affected: builds `gradle-plugin/test-mod`, a mod that applies only the plugin, through the reusable mod workflows, with the release as a dry run, checks that a comment in its source fails its build, and checks that its stack split test fails when the plugin's test setup is turned off |
 | `ci` | Every run that is not cancelled. It passes only when every job that ran passed |
 
 A push to `main` is compared with the commit before it. A release runs every job, because the CI workflow it calls has an `all` input that is on by default. `ci` is the only check required to merge into `main`, beside one approval from a code owner.
