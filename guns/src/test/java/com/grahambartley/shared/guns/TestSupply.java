@@ -2,11 +2,9 @@ package com.grahambartley.shared.guns;
 
 import com.grahambartley.shared.guns.api.GunSupply;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
-import java.util.function.ToIntFunction;
 import net.minecraft.item.ItemStack;
 
 public final class TestSupply implements GunSupply {
@@ -36,15 +34,6 @@ public final class TestSupply implements GunSupply {
   @Override
   public Optional<ItemStack> take(final Predicate<ItemStack> wanted) {
     return stacks().stream().filter(wanted).findFirst().map(stack -> stack.split(1));
-  }
-
-  @Override
-  public Optional<ItemStack> takeFullest(
-      final Predicate<ItemStack> wanted, final ToIntFunction<ItemStack> fullness) {
-    return stacks().stream()
-        .filter(wanted)
-        .max(Comparator.comparingInt(fullness))
-        .map(stack -> stack.split(1));
   }
 
   @Override

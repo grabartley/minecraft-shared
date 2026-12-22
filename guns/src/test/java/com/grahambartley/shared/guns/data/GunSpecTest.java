@@ -33,7 +33,6 @@ class GunSpecTest {
           "action": "automatic",
           "feed": "magazine",
           "ammo": "#c:ammunition",
-          "magazines": "test:magazine",
           "water": "jam",
           "failure": "jam",
           "reload_steps": [
@@ -55,7 +54,6 @@ class GunSpecTest {
     assertEquals(Feed.MAGAZINE, spec.feed());
     assertTrue(spec.cycles());
     assertEquals(new ItemMatch(Identifier.of("c", "ammunition"), true), spec.ammo());
-    assertEquals(Optional.of(ItemMatch.item(Identifier.of("test", "magazine"))), spec.magazines());
     assertEquals(Optional.empty(), spec.charge());
     assertEquals(WaterRule.JAM, spec.water());
     assertEquals(FailureKind.JAM, spec.failure());
@@ -103,8 +101,11 @@ class GunSpecTest {
       delimiter = '|',
       value = {
         "no steps | {\"feed\": \"muzzle\", \"ammo\": \"a:b\", \"reload_steps\": []}",
-        "no magazines | {\"feed\": \"magazine\", \"ammo\": \"a:b\","
+        "magazine with no capacity | {\"feed\": \"magazine\", \"ammo\": \"a:b\","
             + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"swap_magazine\"}]}",
+        "magazine with no swap | {\"feed\": \"magazine\", \"ammo\": \"a:b\","
+            + " \"stats\": {\"capacity\": 12},"
+            + " \"reload_steps\": [{\"name\": \"x\"}]}",
         "muzzle with no seat | {\"feed\": \"muzzle\", \"ammo\": \"a:b\","
             + " \"reload_steps\": [{\"name\": \"x\"}]}",
         "tube with no insert | {\"feed\": \"by_hand\", \"ammo\": \"a:b\","
@@ -146,6 +147,29 @@ class GunSpecTest {
     assertEquals(1.5, spec.stats().get(GunStat.AIMED_SPREAD));
     assertEquals(1.5, spec.stats().get(GunStat.HIP_SPREAD));
     assertEquals(5.0, spec.stats().get(GunStat.MOVING_SPREAD));
+  }
+
+  @Test
+  @DisplayName("a gun file that still names magazine items loads without them")
+  void oldMagazines() {
+    final GunSpec spec =
+        parse(
+                """
+                {"feed": "magazine", "ammo": "a:b", "magazines": "test:magazine",
+                 "reload_steps": [{"name": "insert", "action": "swap_magazine"}],
+                 "stats": {"capacity": 12, "magazine_scale": 1.5}}
+                """)
+            .getOrThrow();
+    assertEquals(new GunStats(Map.of(GunStat.CAPACITY, 12.0)), spec.stats());
+  }
+
+  @Test
+  @DisplayName("a gun racks when one of its steps chambers a round")
+  void racks() {
+    assertTrue(TestGuns.servicePistol().racks());
+    assertTrue(TestGuns.shotgun().racks());
+    assertFalse(TestGuns.revolver().racks());
+    assertFalse(TestGuns.wheellock().racks());
   }
 
   @Test

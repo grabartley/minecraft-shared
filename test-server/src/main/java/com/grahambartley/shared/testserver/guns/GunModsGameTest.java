@@ -10,6 +10,7 @@ import com.grahambartley.shared.guns.item.GunMods;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.guns.state.Stacks;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -37,9 +38,7 @@ public final class GunModsGameTest implements FabricGameTest {
   static final double THROUGH_NATURAL_ARMOUR = 6.0;
 
   private static ItemStack suppressed() {
-    return fitted(
-        GunKit.magazineFed(GunFixtures.SERVICE_PISTOL, GunFixtures.SERVICE_MAGAZINE, 0),
-        GunFixtures.SUPPRESSOR);
+    return fitted(GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0), GunFixtures.SUPPRESSOR);
   }
 
   private static ItemStack fitted(final ItemStack gun, final Item mod) {
@@ -58,8 +57,7 @@ public final class GunModsGameTest implements FabricGameTest {
   }
 
   private static ItemStack pistolWith(final Item round) {
-    return chambering(
-        GunKit.magazineFed(GunFixtures.SERVICE_PISTOL, GunFixtures.SERVICE_MAGAZINE, 0), round);
+    return chambering(GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0), round);
   }
 
   private static HuskEntity husk(final TestContext context) {
@@ -95,8 +93,7 @@ public final class GunModsGameTest implements FabricGameTest {
               "the subsonic suppressed hearing range");
           final ItemStack bare =
               chambering(
-                  GunKit.magazineFed(GunFixtures.SERVICE_PISTOL, GunFixtures.SERVICE_MAGAZINE, 0),
-                  GunFixtures.SUBSONIC_ROUND);
+                  GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0), GunFixtures.SUBSONIC_ROUND);
           context.assertEquals(
               stats(player, bare).get(GunStat.HEARD_AT), 24.0, "the subsonic hearing range");
           TestPlayers.finish(context, player);
@@ -145,9 +142,9 @@ public final class GunModsGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
-      batchId = "GunModsGameTest.anExtendedMagazineHolds18RoundsToppedUpFromLooseRounds",
+      batchId = "GunModsGameTest.anExtendedMagazineHolds18Rounds",
       tickLimit = START + 30)
-  public void anExtendedMagazineHolds18RoundsToppedUpFromLooseRounds(final TestContext context) {
+  public void anExtendedMagazineHolds18Rounds(final TestContext context) {
     GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     context.runAtTick(
@@ -156,10 +153,8 @@ public final class GunModsGameTest implements FabricGameTest {
           player.setStackInHand(
               Hand.MAIN_HAND,
               fitted(
-                  GunKit.magazineFed(GunFixtures.SERVICE_PISTOL, GunFixtures.SERVICE_MAGAZINE, 0),
-                  GunFixtures.EXTENDED_MAGAZINE));
-          player.getInventory().insertStack(GunKit.magazine(GunFixtures.SERVICE_MAGAZINE, 12));
-          player.getInventory().insertStack(new ItemStack(GunFixtures.PISTOL_ROUND, 10));
+                  GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0), GunFixtures.EXTENDED_MAGAZINE));
+          player.getInventory().insertStack(GunKit.rounds(22));
           context.assertTrue(KeyedReloads.start(player), "the reload key starts a reload");
         });
     context.runAtTick(
@@ -168,14 +163,9 @@ public final class GunModsGameTest implements FabricGameTest {
           context.assertFalse(KeyedReloads.reloading(player), "the reload is done by 26 ticks");
           final GunState state = GunComponents.state(player.getMainHandStack());
           context.assertTrue(state.chambered(), "the chambered round stays");
-          context.assertEquals(
-              GunComponents.magazine(state.magazine()).count(), 18, "the rounds in the magazine");
+          context.assertEquals(Stacks.count(state.feed()), 18, "the rounds in the magazine");
           context.assertEquals(
               player.getInventory().count(GunFixtures.PISTOL_ROUND), 4, "the loose rounds left");
-          context.assertEquals(
-              GunComponents.magazine(GunKit.carried(player, GunFixtures.SERVICE_MAGAZINE)).count(),
-              0,
-              "the rounds in the returned magazine");
           TestPlayers.finish(context, player);
         });
   }
@@ -192,11 +182,9 @@ public final class GunModsGameTest implements FabricGameTest {
         () -> {
           player.setStackInHand(
               Hand.MAIN_HAND,
-              fitted(
-                  GunKit.magazineFed(GunFixtures.SUBMACHINE_GUN, GunFixtures.SMG_MAGAZINE, 0),
-                  GunFixtures.DRUM_MAGAZINE));
-          player.getInventory().insertStack(GunKit.magazine(GunFixtures.SMG_MAGAZINE, 30));
-          player.getInventory().insertStack(new ItemStack(GunFixtures.PISTOL_ROUND, 40));
+              fitted(GunKit.chambered(GunFixtures.SUBMACHINE_GUN, 0), GunFixtures.DRUM_MAGAZINE));
+          player.getInventory().insertStack(GunKit.rounds(64));
+          player.getInventory().insertStack(GunKit.rounds(6));
           context.assertTrue(KeyedReloads.start(player), "the reload key starts a reload");
         });
     context.runAtTick(
@@ -207,8 +195,7 @@ public final class GunModsGameTest implements FabricGameTest {
         () -> {
           context.assertFalse(KeyedReloads.reloading(player), "the reload is done by 57 ticks");
           final GunState state = GunComponents.state(player.getMainHandStack());
-          context.assertEquals(
-              GunComponents.magazine(state.magazine()).count(), 60, "the rounds in the drum");
+          context.assertEquals(Stacks.count(state.feed()), 60, "the rounds in the drum");
           context.assertEquals(
               player.getInventory().count(GunFixtures.PISTOL_ROUND), 10, "the loose rounds left");
           TestPlayers.finish(context, player);
@@ -231,8 +218,7 @@ public final class GunModsGameTest implements FabricGameTest {
             player.setStackInHand(
                 Hand.MAIN_HAND,
                 fitted(
-                    GunKit.magazineFed(GunFixtures.SUBMACHINE_GUN, GunFixtures.SMG_MAGAZINE, 30),
-                    GunFixtures.DRUM_MAGAZINE)));
+                    GunKit.chambered(GunFixtures.SUBMACHINE_GUN, 30), GunFixtures.DRUM_MAGAZINE)));
     context.runAtTick(
         START + 2,
         () -> {

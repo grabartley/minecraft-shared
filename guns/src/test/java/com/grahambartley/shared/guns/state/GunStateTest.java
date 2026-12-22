@@ -30,7 +30,6 @@ class GunStateTest {
         .withSparks(4)
         .withJammed(true)
         .withSoaked(true)
-        .withMagazine(new ItemStack(Items.BUNDLE))
         .withFeed(List.of(new ItemStack(Items.IRON_NUGGET, 3)))
         .withMods(Map.of("sight", new ItemStack(Items.SPYGLASS)));
   }
@@ -53,7 +52,6 @@ class GunStateTest {
     assertEquals(4, state.sparks());
     assertTrue(state.jammed());
     assertTrue(state.soaked());
-    assertEquals(Items.BUNDLE, state.magazine().getItem());
     assertEquals(3, Stacks.count(state.feed()));
     assertEquals(Items.SPYGLASS, state.mods().get("sight").getItem());
     assertEquals(5, state.sparked().sparks());
@@ -130,5 +128,54 @@ class GunStateTest {
     assertEquals(
         GunState.EMPTY,
         GunState.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{}")).getOrThrow());
+  }
+
+  @Test
+  @DisplayName("the gun remembers its last round's type once it is empty")
+  void remembersType() {
+    final GunState loaded =
+        GunState.EMPTY
+            .withFeed(List.of(new ItemStack(Items.GOLD_NUGGET, 3)))
+            .withChamber(new ItemStack(Items.IRON_NUGGET));
+    assertEquals(Items.IRON_NUGGET, loaded.type().getItem());
+    final GunState fed = loaded.withChamber(ItemStack.EMPTY);
+    assertEquals(Items.GOLD_NUGGET, fed.type().getItem());
+    final GunState spent = fed.withFeed(List.of());
+    assertEquals(Items.GOLD_NUGGET, spent.type().getItem());
+    assertEquals(1, spent.type().getCount());
+    assertTrue(GunState.EMPTY.type().isEmpty());
+  }
+
+  @Test
+  @DisplayName("a gun saved with a magazine item keeps the rounds that were in it")
+  void oldMagazine() {
+    final GunState state =
+        GunState.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(
+                    """
+                    {"chamber": {"id": "minecraft:iron_nugget", "count": 1},
+                     "magazine": {"id": "old_mod:gone_magazine", "count": 1, "components": {
+                       "gb_guns:magazine": [{"id": "minecraft:iron_nugget", "count": 9}]}}}
+                    """))
+            .getOrThrow();
+    assertTrue(state.chambered());
+    assertEquals(9, Stacks.count(state.feed()));
+  }
+
+  @Test
+  @DisplayName("a large feed is saved in stacks the game can write")
+  void largeFeed() {
+    GunState state = GunState.EMPTY;
+    for (int round = 0; round < 150; round++) {
+      state = state.withFeed(Stacks.pushed(state.feed(), new ItemStack(Items.IRON_NUGGET)));
+    }
+    final GunState read =
+        GunState.CODEC
+            .parse(
+                JsonOps.INSTANCE, GunState.CODEC.encodeStart(JsonOps.INSTANCE, state).getOrThrow())
+            .getOrThrow();
+    assertEquals(150, Stacks.count(read.feed()));
   }
 }

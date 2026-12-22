@@ -49,6 +49,20 @@ class GunControlsTest {
     assertEquals(use, GunControls.mainUse(dual, blocked, jammed, fireable, canReload));
   }
 
+  @ParameterizedTest(name = "gun in main hand {0}, dual {1}, off hand {2}: {3}")
+  @CsvSource({
+    "true, true, true, true",
+    "true, true, false, false",
+    "true, false, false, true",
+    "true, false, true, false",
+    "false, false, true, true"
+  })
+  @DisplayName("use works the off-hand gun of two one-handed guns, else the main hand gun")
+  void useReaches(
+      final boolean mainGun, final boolean dual, final boolean offHand, final boolean reaches) {
+    assertEquals(reaches, GunControls.useReaches(mainGun, dual, offHand));
+  }
+
   @ParameterizedTest(name = "gun {0}, dual {1}, blocked {2}, using an item {3}: {4}")
   @CsvSource({
     "true, false, false, false, true",

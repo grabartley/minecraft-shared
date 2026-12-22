@@ -22,7 +22,7 @@ public final class TestGuns {
 
   public static final ItemMatch BALL = ItemMatch.item(Identifier.ofVanilla("iron_nugget"));
   public static final ItemMatch POWDER = ItemMatch.item(Identifier.ofVanilla("gunpowder"));
-  public static final ItemMatch MAGAZINE = ItemMatch.item(Identifier.of("test_guns", "magazine"));
+  public static final int PISTOL_CAPACITY = 12;
 
   private TestGuns() {}
 
@@ -37,7 +37,6 @@ public final class TestGuns {
   public static GunSpec wheellock() {
     return spec(
         Feed.MUZZLE,
-        Optional.empty(),
         Optional.of(POWDER),
         List.of(
             step("prime", StepAction.SPEND_CHARGE),
@@ -53,19 +52,21 @@ public final class TestGuns {
   public static GunSpec servicePistol() {
     return spec(
         Feed.MAGAZINE,
-        Optional.of(MAGAZINE),
         Optional.empty(),
         List.of(
             step("drop", StepAction.NONE),
             step("insert", StepAction.SWAP_MAGAZINE),
             emptyOnly("rack", StepAction.CHAMBER)),
-        new GunStats(Map.of(GunStat.RELOAD_TICKS, 30.0, GunStat.EMPTY_RELOAD_TICKS, 40.0)));
+        new GunStats(
+            Map.of(
+                GunStat.CAPACITY, (double) PISTOL_CAPACITY,
+                GunStat.RELOAD_TICKS, 30.0,
+                GunStat.EMPTY_RELOAD_TICKS, 40.0)));
   }
 
   public static GunSpec shotgun() {
     return spec(
         Feed.BY_HAND,
-        Optional.empty(),
         Optional.empty(),
         List.of(step("insert", StepAction.INSERT_ROUND), emptyOnly("rack", StepAction.CHAMBER)),
         new GunStats(Map.of(GunStat.CAPACITY, 5.0)));
@@ -78,7 +79,6 @@ public final class TestGuns {
         spec(
             Feed.BY_HAND,
             Optional.empty(),
-            Optional.empty(),
             List.of(step("insert", StepAction.INSERT_ROUND)),
             new GunStats(
                 Map.of(
@@ -90,7 +90,6 @@ public final class TestGuns {
         base.action(),
         base.feed(),
         base.ammo(),
-        base.magazines(),
         base.charge(),
         Optional.of(SPEEDLOADER),
         base.water(),
@@ -113,7 +112,6 @@ public final class TestGuns {
         action,
         base.feed(),
         base.ammo(),
-        base.magazines(),
         base.charge(),
         base.speedloader(),
         water,
@@ -132,7 +130,6 @@ public final class TestGuns {
         base.action(),
         base.feed(),
         base.ammo(),
-        base.magazines(),
         base.charge(),
         base.speedloader(),
         base.water(),
@@ -147,7 +144,6 @@ public final class TestGuns {
 
   public static GunSpec spec(
       final Feed feed,
-      final Optional<ItemMatch> magazines,
       final Optional<ItemMatch> charge,
       final List<ReloadStep> steps,
       final GunStats stats) {
@@ -156,7 +152,6 @@ public final class TestGuns {
         FireAction.SEMI,
         feed,
         BALL,
-        magazines,
         charge,
         Optional.empty(),
         WaterRule.NONE,

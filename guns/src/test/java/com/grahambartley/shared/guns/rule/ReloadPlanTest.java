@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestGuns;
+import com.grahambartley.shared.guns.TestItems;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
@@ -209,5 +210,62 @@ class ReloadPlanTest {
   @DisplayName("an attack with the other hand pauses a reload in progress")
   void pausedBy(final boolean reloading, final boolean attacks, final boolean paused) {
     assertEquals(paused, ReloadPlan.pausedBy(reloading, attacks));
+  }
+
+  @ParameterizedTest(name = "{0} with {1} fed, chambered {2}: room for {3}, racks {4}")
+  @CsvSource({
+    "shotgun, 3, true, 2, false",
+    "shotgun, 3, false, 2, true",
+    "shotgun, 0, false, 5, false",
+    "revolver, 3, true, 2, false",
+    "revolver, 3, false, 3, false"
+  })
+  @DisplayName(
+      "an empty chamber is racked from the feed, or takes a round itself with no rack step")
+  void insertableAndRacks(
+      final String gun,
+      final int feed,
+      final boolean chambered,
+      final int insertable,
+      final boolean racks) {
+    final GunSpec spec = gun.equals("shotgun") ? TestGuns.shotgun() : TestGuns.revolver();
+    final GunState state = state(0, 0, chambered, false).withFeed(TestItems.feed(feed));
+    assertEquals(insertable, ReloadPlan.insertable(spec, spec.stats(), state));
+    assertEquals(racks, ReloadPlan.racks(spec, state));
+  }
+
+  @ParameterizedTest(name = "{0}, {1} fed, chambered {2}, {3} carried, all at once {4}: {5} steps")
+  @CsvSource({
+    "servicePistol, 0, false, 40, false, 3",
+    "servicePistol, 3, true, 40, false, 2",
+    "shotgun, 0, false, 40, false, 6",
+    "shotgun, 0, false, 2, false, 3",
+    "shotgun, 3, true, 40, false, 2",
+    "revolver, 0, false, 40, false, 6",
+    "revolver, 0, false, 40, true, 1"
+  })
+  @DisplayName("the steps left count one for each round loaded by hand and one for each other step")
+  void stepsLeft(
+      final String gun,
+      final int feed,
+      final boolean chambered,
+      final int rounds,
+      final boolean allAtOnce,
+      final int steps) {
+    final GunSpec spec =
+        switch (gun) {
+          case "shotgun" -> TestGuns.shotgun();
+          case "revolver" -> TestGuns.revolver();
+          default -> TestGuns.servicePistol();
+        };
+    final GunState state = state(0, 0, chambered, false).withFeed(TestItems.feed(feed));
+    assertEquals(steps, ReloadPlan.stepsLeft(spec, spec.stats(), state, rounds, allAtOnce));
+  }
+
+  @ParameterizedTest(name = "{0} used of {1} a step: {2} left")
+  @CsvSource({"0, 10, 10", "10, 10, 10", "13, 10, 7", "9, 10, 1"})
+  @DisplayName("the ticks left run to the end of the step under way")
+  void ticksLeft(final int used, final int step, final int left) {
+    assertEquals(left, ReloadPlan.ticksLeft(used, step));
   }
 }

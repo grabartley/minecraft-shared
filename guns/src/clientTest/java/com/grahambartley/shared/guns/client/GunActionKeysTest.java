@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
+import com.grahambartley.shared.guns.api.GunKeyNames;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -31,7 +32,7 @@ class GunActionKeysTest {
     } catch (final IOException error) {
       throw new UncheckedIOException(error);
     }
-    assertTrue(keys.containsKey(GunActionKeys.INSPECT));
-    assertTrue(keys.containsKey(GunActionKeys.BASH));
+    assertTrue(keys.containsKey(GunKeyNames.INSPECT));
+    assertTrue(keys.containsKey(GunKeyNames.BASH));
   }
 }

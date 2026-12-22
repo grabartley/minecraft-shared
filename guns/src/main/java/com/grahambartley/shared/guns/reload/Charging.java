@@ -41,7 +41,7 @@ public final class Charging {
             .orElse(spec.get().stats().integer(GunStat.CHARGE_SHOTS));
     GunComponents.set(gun, state.withCharge(shots));
     powder.decrementUnlessCreative(1, player);
-    GunNoise.play(player, spec.get().sounds().charge());
+    GunNoise.byHand(player, spec.get().sounds().charge());
     return true;
   }
 

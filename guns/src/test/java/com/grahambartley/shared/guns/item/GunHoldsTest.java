@@ -45,6 +45,19 @@ class GunHoldsTest {
   }
 
   @Test
+  @DisplayName("a singleplayer client and server player share an id but not a hold")
+  void sameIdIsNotTheSameHolder() {
+    final ArmorStandEntity server = holder();
+    final ArmorStandEntity client = holder();
+    client.setId(server.getId());
+    assertEquals(server, client);
+    GunHolds.hold(server, GunHolds.Hold.RELOAD);
+    GunHolds.hold(client, GunHolds.Hold.RELOAD);
+    GunHolds.release(client);
+    assertTrue(GunHolds.is(server, GunHolds.Hold.RELOAD));
+  }
+
+  @Test
   @DisplayName("letting go clears the hold")
   void release() {
     final ArmorStandEntity holder = holder();

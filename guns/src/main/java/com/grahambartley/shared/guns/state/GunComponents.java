@@ -18,15 +18,6 @@ public final class GunComponents {
               .packetCodec(GunState.PACKET_CODEC)
               .build());
 
-  public static final ComponentType<MagazineContents> MAGAZINE =
-      Registry.register(
-          Registries.DATA_COMPONENT_TYPE,
-          Guns.id("magazine"),
-          ComponentType.<MagazineContents>builder()
-              .codec(MagazineContents.CODEC)
-              .packetCodec(MagazineContents.PACKET_CODEC)
-              .build());
-
   private GunComponents() {}
 
   public static void register() {}
@@ -49,14 +40,6 @@ public final class GunComponents {
     }
     set(gun, legacy.get().moved());
     return true;
-  }
-
-  public static MagazineContents magazine(final ItemStack magazine) {
-    return magazine.getOrDefault(MAGAZINE, MagazineContents.EMPTY);
-  }
-
-  public static void setMagazine(final ItemStack magazine, final MagazineContents contents) {
-    magazine.set(MAGAZINE, contents);
   }
 
   private static Optional<LegacyGunState> legacy(final ItemStack gun) {

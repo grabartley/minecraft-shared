@@ -13,7 +13,8 @@
     "HeldItemRendererMixin",
     "InGameHudMixin",
     "MinecraftClientAccessor",
-    "MinecraftClientMixin"
+    "MinecraftClientMixin",
+    "SubtitlesHudMixin"
   ],
   "injectors": {
     "defaultRequire": 1

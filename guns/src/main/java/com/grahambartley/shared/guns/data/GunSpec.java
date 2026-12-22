@@ -13,7 +13,6 @@ public record GunSpec(
     FireAction action,
     Feed feed,
     ItemMatch ammo,
-    Optional<ItemMatch> magazines,
     Optional<ItemMatch> charge,
     Optional<ItemMatch> speedloader,
     WaterRule water,
@@ -36,7 +35,6 @@ public record GunSpec(
                           .forGetter(GunSpec::action),
                       Feed.CODEC.fieldOf("feed").forGetter(GunSpec::feed),
                       ItemMatch.CODEC.fieldOf("ammo").forGetter(GunSpec::ammo),
-                      ItemMatch.CODEC.optionalFieldOf("magazines").forGetter(GunSpec::magazines),
                       ItemMatch.CODEC.optionalFieldOf("charge").forGetter(GunSpec::charge),
                       ItemMatch.CODEC
                           .optionalFieldOf("speedloader")
@@ -76,7 +74,6 @@ public record GunSpec(
         action,
         feed,
         ammo,
-        magazines,
         charge,
         speedloader,
         water,
@@ -101,15 +98,20 @@ public record GunSpec(
     return feed != Feed.MUZZLE;
   }
 
+  public boolean racks() {
+    return steps.stream().anyMatch(step -> step.action() == StepAction.CHAMBER);
+  }
+
   private static DataResult<GunSpec> checked(final GunSpec spec) {
     if (spec.steps().isEmpty()) {
       return DataResult.error(() -> "A gun needs at least one reload step");
     }
-    if (spec.feed() == Feed.MAGAZINE && spec.magazines().isEmpty()) {
-      return DataResult.error(() -> "A magazine-fed gun names its magazines");
-    }
     if (spec.stats().get(GunStat.SPENT_RANGE) <= spec.stats().get(GunStat.TRUE_RANGE)) {
       return DataResult.error(() -> "A gun's spent range must be beyond its true range");
+    }
+    if (spec.feed() == Feed.MAGAZINE && !spec.stats().explicit().containsKey(GunStat.CAPACITY)) {
+      return DataResult.error(
+          () -> "A magazine gun needs a capacity stat, the rounds its magazine holds");
     }
     final StepAction loads =
         switch (spec.feed()) {

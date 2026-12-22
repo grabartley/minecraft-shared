@@ -5,6 +5,7 @@ import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
 import java.util.Optional;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -28,6 +29,11 @@ public final class GunNoise {
 
   public static void play(final Entity source, final Optional<Identifier> sound) {
     play(source, source.getPos(), sound, 0.0);
+  }
+
+  public static void byHand(final PlayerEntity player, final Optional<Identifier> sound) {
+    sound.ifPresent(
+        id -> player.playSound(event(id, 0.0), 1.0F, variedPitch(player.getWorld().getRandom())));
   }
 
   public static void play(

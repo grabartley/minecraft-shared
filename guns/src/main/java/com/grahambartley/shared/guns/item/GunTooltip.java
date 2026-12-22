@@ -1,6 +1,5 @@
 package com.grahambartley.shared.guns.item;
 
-import com.grahambartley.shared.guns.data.Feed;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.GunStat;
 import com.grahambartley.shared.guns.data.GunStats;
@@ -20,15 +19,11 @@ public final class GunTooltip {
   public static List<Text> lines(final GunSpec spec, final GunStats stats, final GunState state) {
     final List<Text> lines = new ArrayList<>();
     lines.add(
-        Text.translatable(
-                PREFIX + "rounds", Feeds.loaded(spec, state), Feeds.capacity(spec, stats, state))
+        Text.translatable(PREFIX + "rounds", Feeds.loaded(spec, state), Feeds.capacity(spec, stats))
             .formatted(Formatting.GRAY));
     if (state.chambered()) {
       lines.add(
           Text.translatable(PREFIX + "ammo", state.chamber().getName()).formatted(Formatting.GRAY));
-    }
-    if (spec.feed() == Feed.MAGAZINE && state.magazine().isEmpty()) {
-      lines.add(Text.translatable(PREFIX + "no_magazine").formatted(Formatting.DARK_GRAY));
     }
     if (spec.charge().isPresent()) {
       lines.add(

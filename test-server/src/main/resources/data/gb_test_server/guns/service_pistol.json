@@ -3,7 +3,6 @@
   "action": "semi",
   "feed": "magazine",
   "ammo": "#gb_test_server:pistol_rounds",
-  "magazines": "gb_test_server:service_magazine",
   "water": "jam",
   "failure": "jam",
   "reload_steps": [
@@ -26,6 +25,7 @@
     "zoom": 1.15,
     "recoil": 2,
     "recoil_settle_ticks": 6,
+    "capacity": 12,
     "reload_ticks": 24,
     "empty_reload_ticks": 32,
     "heard_at": 48,

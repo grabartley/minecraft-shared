@@ -2,6 +2,6 @@
   "items": "gb_test_server:extended_magazine",
   "slot": "magazine",
   "changes": {
-    "magazine_scale": {"set": 1.5}
+    "capacity": {"multiply": 1.5}
   }
 }

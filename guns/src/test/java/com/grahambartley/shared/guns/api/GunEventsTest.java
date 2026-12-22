@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.AfterEach;
@@ -41,10 +42,36 @@ class GunEventsTest {
             listening ? stats.with(GunStat.DAMAGE, stats.get(GunStat.DAMAGE) * 10) : stats);
     GunEvents.IDLE_INTERACT.register((player, gun) -> heard("first idle " + gun.getItem()));
     GunEvents.IDLE_INTERACT.register((player, gun) -> heard("second idle " + gun.getItem()));
+    GunEvents.MOD_REFUSED.register(
+        (player, gun, mod, reason) ->
+            heard(
+                "first refused " + gun.getItem() + " " + mod.getItem() + " " + reason.getString()));
+    GunEvents.MOD_REFUSED.register(
+        (player, gun, mod, reason) ->
+            heard(
+                "second refused "
+                    + gun.getItem()
+                    + " "
+                    + mod.getItem()
+                    + " "
+                    + reason.getString()));
     GunEvents.WORN_SUPPLIES.register(
         player -> listening ? List.of(new ItemStack(Items.BUNDLE)) : List.of());
     GunEvents.WORN_SUPPLIES.register(
         player -> listening ? List.of(new ItemStack(Items.SHULKER_BOX)) : List.of());
+  }
+
+  @Test
+  @DisplayName("every listener hears a refused mod with the gun, the mod and the reason")
+  void modRefused() {
+    GunEvents.MOD_REFUSED
+        .invoker()
+        .refused(null, new ItemStack(Items.CROSSBOW), new ItemStack(Items.STICK), Text.of("no"));
+    assertEquals(
+        List.of(
+            "first refused minecraft:crossbow minecraft:stick no",
+            "second refused minecraft:crossbow minecraft:stick no"),
+        HEARD);
   }
 
   private static void heard(final String line) {

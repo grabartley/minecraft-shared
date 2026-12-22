@@ -1,8 +1,6 @@
 package com.grahambartley.shared.testserver.guns;
 
-import com.grahambartley.shared.guns.data.ItemMatch;
 import com.grahambartley.shared.guns.item.GunItem;
-import com.grahambartley.shared.guns.item.MagazineItem;
 import com.grahambartley.shared.guns.state.GunMigration;
 import com.grahambartley.shared.guns.state.LegacyGunState;
 import net.fabricmc.api.ModInitializer;
@@ -12,16 +10,11 @@ import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 
 public final class GunFixtures implements ModInitializer {
 
   public static final String MOD_ID = "gb_test_server";
-
-  public static final ItemMatch PISTOL_ROUNDS =
-      ItemMatch.tag(TagKey.of(RegistryKeys.ITEM, id("pistol_rounds")));
 
   public static final ComponentType<LegacyGunState> LEGACY_GUN =
       GunMigration.adoptComponent(id("legacy_gun"));
@@ -41,11 +34,6 @@ public final class GunFixtures implements ModInitializer {
   public static final Item HOLLOW_POINT_ROUND = item("hollow_point_round", new Item.Settings());
   public static final Item ARMOUR_PIERCING_ROUND =
       item("armour_piercing_round", new Item.Settings());
-
-  public static final Item SERVICE_MAGAZINE =
-      register("service_magazine", new MagazineItem(new Item.Settings(), 12, PISTOL_ROUNDS));
-  public static final Item SMG_MAGAZINE =
-      register("smg_magazine", new MagazineItem(new Item.Settings(), 30, PISTOL_ROUNDS));
 
   public static final Item CARTRIDGE_BOX =
       item(

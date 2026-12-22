@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -44,7 +45,6 @@ public enum GunStat {
   BURST_SHOTS("burst_shots", 1.0, 1.0, 20.0),
   BURST_GAP("burst_gap", 2.0, 1.0, 100.0),
   CAPACITY("capacity", 1.0, 1.0, 1000.0),
-  MAGAZINE_SCALE("magazine_scale", 1.0, 0.1, 10.0),
   RELOAD_TICKS("reload_ticks", 20.0, 1.0, 2400.0),
   EMPTY_RELOAD_TICKS("empty_reload_ticks", 0.0, 0.0, 2400.0),
   SPEEDLOADER_RELOAD_TICKS("speedloader_reload_ticks", 0.0, 0.0, 2400.0),
@@ -79,6 +79,8 @@ public enum GunStat {
   private static final Map<String, List<GunStat>> RENAMED =
       Map.of("steady_spread", List.of(AIMED_SPREAD, HIP_SPREAD));
 
+  private static final Set<String> REMOVED = Set.of("magazine_scale");
+
   private final String key;
   private final double defaultValue;
   private final double min;
@@ -97,6 +99,10 @@ public enum GunStat {
 
   public static List<GunStat> renamedTo(final String oldKey) {
     return RENAMED.getOrDefault(oldKey, List.of());
+  }
+
+  public static boolean removed(final String oldKey) {
+    return REMOVED.contains(oldKey);
   }
 
   public String key() {

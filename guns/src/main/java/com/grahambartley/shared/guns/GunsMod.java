@@ -3,6 +3,7 @@ package com.grahambartley.shared.guns;
 import com.grahambartley.shared.config.ConfigRegistry;
 import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.control.Bashes;
+import com.grahambartley.shared.guns.control.ControlHints;
 import com.grahambartley.shared.guns.control.GunGuards;
 import com.grahambartley.shared.guns.control.GunReadiness;
 import com.grahambartley.shared.guns.control.Triggers;
@@ -37,6 +38,7 @@ public final class GunsMod implements ModInitializer {
     GunBlocks.register();
     GunEntities.register();
     GunNetworking.register();
+    ControlHints.register();
     UseItemCallback.EVENT.register(Charging::use);
     GunGuards.register();
     CommandRegistrationCallback.EVENT.register(
@@ -56,12 +58,14 @@ public final class GunsMod implements ModInitializer {
           GunReadiness.clear();
           Blooms.clear();
           Bashes.clear();
+          ControlHints.clear();
         });
     ServerPlayConnectionEvents.JOIN.register(
         (handler, sender, server) -> GunNetworking.sync(handler.getPlayer()));
     ServerTickEvents.END_SERVER_TICK.register(
         server -> {
           server.getPlayerManager().getPlayerList().forEach(GunReadiness::watch);
+          server.getPlayerManager().getPlayerList().forEach(ControlHints::tick);
           Bursts.tick();
           KeyedReloads.tick();
           Aims.tick();

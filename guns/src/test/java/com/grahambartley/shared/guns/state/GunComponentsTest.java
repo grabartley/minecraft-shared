@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
-import java.util.List;
 import net.minecraft.component.ComponentType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -29,10 +28,9 @@ class GunComponentsTest {
   }
 
   @Test
-  @DisplayName("the components are registered under the module's ids")
+  @DisplayName("the gun state is registered under the module's id")
   void registered() {
     assertEquals(GunComponents.STATE, Registries.DATA_COMPONENT_TYPE.get(Guns.id("gun")));
-    assertEquals(GunComponents.MAGAZINE, Registries.DATA_COMPONENT_TYPE.get(Guns.id("magazine")));
   }
 
   @Test
@@ -79,16 +77,5 @@ class GunComponentsTest {
     GunComponents.set(gun, GunState.EMPTY.withCharge(1));
     assertFalse(gun.contains(legacy()));
     assertEquals(1, GunComponents.state(gun).charge());
-  }
-
-  @Test
-  @DisplayName("a magazine's contents read back and default to empty")
-  void magazine() {
-    final ItemStack magazine = new ItemStack(Items.BUNDLE);
-    assertEquals(MagazineContents.EMPTY, GunComponents.magazine(magazine));
-    final MagazineContents contents =
-        new MagazineContents(List.of(new ItemStack(Items.IRON_NUGGET, 3)));
-    GunComponents.setMagazine(magazine, contents);
-    assertEquals(contents, GunComponents.magazine(magazine));
   }
 }

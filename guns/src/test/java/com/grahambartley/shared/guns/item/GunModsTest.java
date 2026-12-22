@@ -123,4 +123,29 @@ class GunModsTest {
     final ItemStack plain = new ItemStack(Items.STICK);
     assertEquals(plain, GunMods.worn(plain, data()));
   }
+
+  @Test
+  @DisplayName("the fitted mods are listed by slot as copies")
+  void fitted() {
+    final ItemStack gun = new ItemStack(TestItems.PISTOL);
+    assertTrue(GunMods.fitted(gun).isEmpty());
+    GunMods.fit(gun, new ItemStack(TestItems.SUPPRESSOR), data());
+    final Map<String, ItemStack> fitted = GunMods.fitted(gun);
+    assertEquals(TestItems.SUPPRESSOR, fitted.get(MUZZLE).getItem());
+    fitted.get(MUZZLE).setCount(0);
+    assertEquals(1, GunMods.fitted(gun).get(MUZZLE).getCount());
+  }
+
+  @Test
+  @DisplayName("the guns a mod fits are named, and a gun with no slot for it is not")
+  void gunsFitting() {
+    final ItemStack suppressor = new ItemStack(TestItems.SUPPRESSOR);
+    assertEquals(
+        List.of(new ItemStack(TestItems.PISTOL).getName()),
+        GunMods.gunsFitting(data(), suppressor));
+    assertEquals(
+        List.of(),
+        GunMods.gunsFitting(
+            data(TestGuns.servicePistol(), suppressor(Optional.empty())), suppressor));
+  }
 }

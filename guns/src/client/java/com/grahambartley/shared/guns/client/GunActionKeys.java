@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.client;
 
+import com.grahambartley.shared.guns.api.GunKeyNames;
 import com.grahambartley.shared.guns.network.GunActionPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
@@ -7,10 +8,7 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
-public final class GunActionKeys {
-
-  public static final String INSPECT = "key.gb_guns.inspect";
-  public static final String BASH = "key.gb_guns.bash";
+final class GunActionKeys {
 
   private static KeyBinding inspect;
   private static KeyBinding bash;
@@ -18,8 +16,8 @@ public final class GunActionKeys {
   private GunActionKeys() {}
 
   static void register() {
-    inspect = key(INSPECT, GLFW.GLFW_KEY_I);
-    bash = key(BASH, GLFW.GLFW_KEY_Y);
+    inspect = key(GunKeyNames.INSPECT, GLFW.GLFW_KEY_I);
+    bash = key(GunKeyNames.BASH, GLFW.GLFW_KEY_Y);
   }
 
   private static KeyBinding key(final String id, final int code) {

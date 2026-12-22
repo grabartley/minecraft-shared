@@ -49,6 +49,32 @@ class GunDataLoaderTest {
   }
 
   @Test
+  @DisplayName("files that still use magazine items load, and each old key is reported by id")
+  void reportsMagazineItems() {
+    final List<String> problems = new ArrayList<>();
+    final GunData data =
+        GunDataLoader.read(
+            Map.of(
+                GOOD,
+                json(
+                    "{\"feed\": \"magazine\", \"ammo\": \"a:b\", \"magazines\": \"a:magazine\","
+                        + " \"reload_steps\": [{\"name\": \"in\", \"action\": \"swap_magazine\"}],"
+                        + " \"stats\": {\"capacity\": 12}}")),
+            Map.of(),
+            Map.of(
+                GOOD,
+                json(
+                    "{\"items\": \"a:drum\", \"slot\": \"magazine\","
+                        + " \"changes\": {\"magazine_scale\": {\"multiply\": 2}}}")),
+            problems::add);
+    assertEquals(1, data.guns().size());
+    assertEquals(1, data.mods().size());
+    assertEquals(2, problems.size());
+    assertTrue(problems.get(0).contains(GOOD + " sets magazines"));
+    assertTrue(problems.get(1).contains(GOOD + " sets magazine_scale"));
+  }
+
+  @Test
   @DisplayName("the reload listener is the module's own")
   void fabricId() {
     assertEquals(Identifier.of("gb_guns", "gun_data"), new GunDataLoader().getFabricId());

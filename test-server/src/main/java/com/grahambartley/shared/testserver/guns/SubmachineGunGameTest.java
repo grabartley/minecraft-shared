@@ -4,6 +4,7 @@ import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.guns.state.Stacks;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.passive.IronGolemEntity;
@@ -22,7 +23,7 @@ public final class SubmachineGunGameTest implements FabricGameTest {
   static final int FIRE_INTERVAL = 2;
 
   private static ItemStack loaded() {
-    return GunKit.magazineFed(GunFixtures.SUBMACHINE_GUN, GunFixtures.SMG_MAGAZINE, 29);
+    return GunKit.chambered(GunFixtures.SUBMACHINE_GUN, 29);
   }
 
   @GameTest(
@@ -144,10 +145,8 @@ public final class SubmachineGunGameTest implements FabricGameTest {
     context.runAtTick(
         START,
         () -> {
-          player.setStackInHand(
-              Hand.MAIN_HAND,
-              GunKit.magazineFed(GunFixtures.SUBMACHINE_GUN, GunFixtures.SMG_MAGAZINE, 4));
-          player.getInventory().insertStack(GunKit.magazine(GunFixtures.SMG_MAGAZINE, 30));
+          player.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.SUBMACHINE_GUN, 4));
+          player.getInventory().insertStack(GunKit.rounds(30));
           context.assertTrue(KeyedReloads.start(player), "the reload key starts a reload");
         });
     context.runAtTick(
@@ -159,8 +158,7 @@ public final class SubmachineGunGameTest implements FabricGameTest {
           context.assertFalse(KeyedReloads.reloading(player), "the reload is done by 39 ticks");
           final GunState state = GunComponents.state(player.getMainHandStack());
           context.assertTrue(state.chambered(), "the chambered round stays");
-          context.assertEquals(
-              GunComponents.magazine(state.magazine()).count(), 30, "the rounds in the magazine");
+          context.assertEquals(Stacks.count(state.feed()), 30, "the rounds in the magazine");
           TestPlayers.finish(context, player);
         });
   }
@@ -176,11 +174,8 @@ public final class SubmachineGunGameTest implements FabricGameTest {
         START,
         () -> {
           player.setStackInHand(
-              Hand.MAIN_HAND,
-              GunKit.gun(
-                  GunFixtures.SUBMACHINE_GUN,
-                  GunState.EMPTY.withMagazine(GunKit.magazine(GunFixtures.SMG_MAGAZINE, 0))));
-          player.getInventory().insertStack(GunKit.magazine(GunFixtures.SMG_MAGAZINE, 30));
+              Hand.MAIN_HAND, GunKit.gun(GunFixtures.SUBMACHINE_GUN, GunState.EMPTY));
+          player.getInventory().insertStack(GunKit.rounds(30));
           context.assertTrue(KeyedReloads.start(player), "the reload key starts a reload");
         });
     context.runAtTick(
@@ -192,8 +187,7 @@ public final class SubmachineGunGameTest implements FabricGameTest {
           context.assertFalse(KeyedReloads.reloading(player), "the reload is done by 51 ticks");
           final GunState state = GunComponents.state(player.getMainHandStack());
           context.assertTrue(state.chambered(), "a round is racked");
-          context.assertEquals(
-              GunComponents.magazine(state.magazine()).count(), 29, "the rounds in the magazine");
+          context.assertEquals(Stacks.count(state.feed()), 29, "the rounds in the magazine");
           TestPlayers.finish(context, player);
         });
   }
