@@ -36,6 +36,7 @@ public final class BodyAttachment {
     if (entity.hasAttached(TYPE)) {
       LostHands.tick(entity);
       LimbModifiers.apply(entity);
+      return;
     }
     LimbModifiers.stopBarredSprint(entity);
   }
