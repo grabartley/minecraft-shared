@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "${modId}",
   "version": "${version}",
-  "description": "Parts for container screens, starting with a scrolling list of items a player picks from.",
+  "description": "Parts for container screens: a scrolling list of items a player picks from, and a slot for what a station makes.",
   "authors": [
     "Vit\u00f3ria Vedana",
     "Graham Bartley"

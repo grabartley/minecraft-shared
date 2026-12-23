@@ -1,8 +1,8 @@
 # Menus
 
-The `menus` module (mod id `gb_menus`) holds parts that container screens share. It has no server code and no packets. The mod's own screen handler still decides what the choices are and what picking one does.
+The `menus` module (mod id `gb_menus`) holds parts that container screens share. It sends no packets. The mod's own screen handler still decides what the choices are, what picking one does and what a result costs.
 
-Mods import only from `com.grahambartley.shared.menus.client.api`. Every other package is internal and can change in any release.
+Mods import only from `com.grahambartley.shared.menus.api`, and in client code from `com.grahambartley.shared.menus.client.api`. Every other package is internal and can change in any release.
 
 ## A List To Pick From
 
@@ -39,6 +39,20 @@ The background texture draws the box behind the list and the track behind the sc
 A press on the scroller holds it where it is until the mouse moves. A press elsewhere on the track brings the scroller there.
 
 The list goes back to the top when the items in it change. It stays where it is when only the picked choice or the number of each item changes.
+
+## A Slot For What A Station Makes
+
+`ResultSlot` holds what a crafting station has made. Nothing can be put into it. The screen handler adds one:
+
+```java
+addSlot(new ResultSlot(result, 0, 124, 35, player, this::takeResult));
+```
+
+The arguments are the inventory the result sits in, the slot's index in it, where the slot is drawn, the player using the station, and what to run after each take.
+
+It counts what really leaves the slot, by hand or by shift-click. On each take it tells the item that the player crafted that many, which adds to their statistics. It then calls the mod with the player and the stack, so the mod can use up the ingredients and show the next result.
+
+For a shift-click, `quickMove` calls `onQuickTransfer` with the stack left and the stack before the move, then `onTakeItem`, as vanilla's crafting table does.
 
 ## Using It
 
