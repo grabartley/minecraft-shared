@@ -85,6 +85,7 @@
     "gb_awareness": "*",
     "gb_controls": "*",
     "gb_chunks": "*",
+    "gb_menus": "*",
     "gb_journal": "*",
     "gb_gametest": "*"
   }

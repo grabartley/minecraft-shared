@@ -1,0 +1,43 @@
+# Menus
+
+The `menus` module (mod id `gb_menus`) holds parts that container screens share. It has no server code and no packets. The mod's own screen handler still decides what the choices are and what picking one does.
+
+Mods import only from `com.grahambartley.shared.menus.client.api`. Every other package is internal and can change in any release.
+
+## A List To Pick From
+
+`ChoiceList` is the scrolling list a stonecutter shows: a grid of items, one of them picked, with a scroller beside it. A mod makes one in its screen:
+
+```java
+private static final ChoiceListLayout CHOICES = new ChoiceListLayout(123, 16, 2, 3, 156, 16);
+
+private final ChoiceList choices =
+	new ChoiceList(
+		CHOICES, ChoiceListSprites.STONECUTTER, handler::choices, handler::picked, this::choose);
+```
+
+| Argument | What it is |
+| --- | --- |
+| `ChoiceListLayout` | Where the list starts, how many columns and rows it shows, and where the scroller starts, all measured from the top left of the screen's panel. A cell is 16 by 18 pixels and the scroller is 12 by 15, as in vanilla. The scroller moves along a track as tall as the list |
+| `ChoiceListSprites` | The GUI sprites for an idle, hovered and picked cell and for the scroller when it can move and when it cannot. `STONECUTTER` uses vanilla's, so a resource pack that changes the stonecutter changes the list too |
+| Choices | The items to show now. They are read for every frame and click, so return a list the handler has already worked out |
+| Picked | The index of the picked choice, or -1 for none |
+| Choose | Runs when a choice is clicked, and returns whether the click counted. Send the click to the server and play a sound here |
+
+The screen passes these on:
+
+| In the screen | Call |
+| --- | --- |
+| `init`, after `super.init()` | `placeOn(x, y)` |
+| `drawBackground`, after the background | `draw` |
+| `drawMouseoverTooltip`, when the cursor holds no item | `drawTooltip` |
+| `mouseClicked`, `mouseDragged` and `mouseScrolled` | `click`, `drag` and `wheel`. Each returns true when the list used the input. Otherwise, call `super` |
+| `mouseReleased` | `release`, then `super` |
+
+The background texture draws the box behind the list and the track behind the scroller.
+
+The list goes back to the top when the items in it change. It stays where it is when only the picked choice or the number of each item changes.
+
+## Using It
+
+Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says.
