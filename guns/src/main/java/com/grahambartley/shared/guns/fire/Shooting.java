@@ -137,7 +137,8 @@ public final class Shooting {
             Muzzle.offset(
                 shooter.getRotationVector(),
                 shooter.getYaw(),
-                Muzzle.rightArm(shooter.getMainArm(), hand)));
+                Muzzle.rightArm(shooter.getMainArm(), hand),
+                shooter.isInSwimmingPose()));
   }
 
   private static GunShooting.Outcome jam(

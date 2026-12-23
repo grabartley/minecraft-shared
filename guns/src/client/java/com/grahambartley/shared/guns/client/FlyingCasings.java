@@ -117,7 +117,11 @@ final class FlyingCasings {
         holder
             .getEyePos()
             .add(
-                Muzzle.offset(holder.getRotationVector(), holder.getYaw(), rightArm)
+                Muzzle.offset(
+                        holder.getRotationVector(),
+                        holder.getYaw(),
+                        rightArm,
+                        holder.isInSwimmingPose())
                     .subtract(holder.getRotationVector().multiply(Muzzle.REACH - ALONG_GUN)));
     final Random random = world.random;
     for (int casing = 0; casing < payload.count(); casing++) {

@@ -127,8 +127,8 @@ public final class MuzzleFlashes {
                       holder.getRotationVec(tickDelta),
                       holder.getYaw(tickDelta),
                       Muzzle.rightArm(
-                          holder.getMainArm(),
-                          payload.mainHand() ? Hand.MAIN_HAND : Hand.OFF_HAND)))
+                          holder.getMainArm(), payload.mainHand() ? Hand.MAIN_HAND : Hand.OFF_HAND),
+                      holder.isInSwimmingPose()))
               .subtract(context.camera().getPos());
       draw(context.matrixStack().peek(), context.consumers(), flash, at.toVector3f());
     }

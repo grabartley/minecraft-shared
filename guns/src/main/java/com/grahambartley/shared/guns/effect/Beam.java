@@ -97,7 +97,8 @@ public record Beam(Vec3d from, Vec3d to, @Nullable BlockPos block, @Nullable Ent
             Muzzle.offset(
                 holder.getRotationVec(tickDelta),
                 holder.getYaw(tickDelta),
-                Muzzle.rightArm(holder.getMainArm(), hand)));
+                Muzzle.rightArm(holder.getMainArm(), hand),
+                holder.isInSwimmingPose()));
     return Muzzle.towards(eye, muzzle, end);
   }
 }

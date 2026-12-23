@@ -13,10 +13,11 @@ public final class Muzzle {
 
   private Muzzle() {}
 
-  public static Vec3d offset(final Vec3d facing, final float yaw, final boolean rightArm) {
+  public static Vec3d offset(
+      final Vec3d facing, final float yaw, final boolean rightArm, final boolean lying) {
     return facing
         .multiply(REACH)
-        .add(0.0, -DROP, 0.0)
+        .add(0.0, lying ? 0.0 : -DROP, 0.0)
         .add(right(yaw).multiply(rightArm ? SIDE : -SIDE));
   }
 

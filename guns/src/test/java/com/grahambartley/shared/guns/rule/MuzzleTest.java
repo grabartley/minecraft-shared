@@ -11,21 +11,29 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class MuzzleTest {
 
-  @ParameterizedTest(name = "yaw {0}, right arm {1}: {2}, {3}, {4}")
+  @ParameterizedTest(name = "yaw {0}, right arm {1}, lying {2}: {3}, {4}, {5}")
   @CsvSource({
-    "0, true, -0.35, -0.35, 1.1",
-    "0, false, 0.35, -0.35, 1.1",
-    "90, true, -1.1, -0.35, -0.35",
-    "180, true, 0.35, -0.35, -1.1",
-    "-90, false, 1.1, -0.35, -0.35"
+    "0, true, false, -0.35, -0.35, 1.1",
+    "0, false, false, 0.35, -0.35, 1.1",
+    "90, true, false, -1.1, -0.35, -0.35",
+    "180, true, false, 0.35, -0.35, -1.1",
+    "-90, false, false, 1.1, -0.35, -0.35",
+    "0, true, true, -0.35, 0, 1.1",
+    "-90, false, true, 1.1, 0, -0.35"
   })
   @DisplayName(
-      "the muzzle sits ahead of the shooter, below the eyes and out to the side of the gun hand")
+      "the muzzle sits ahead of the shooter and out to the side of the gun hand, below the eyes"
+          + " of one who stands and level with the eyes of one who lies down")
   void offset(
-      final float yaw, final boolean rightArm, final double x, final double y, final double z) {
+      final float yaw,
+      final boolean rightArm,
+      final boolean lying,
+      final double x,
+      final double y,
+      final double z) {
     final double radians = Math.toRadians(yaw);
     final Vec3d facing = new Vec3d(-Math.sin(radians), 0.0, Math.cos(radians));
-    final Vec3d muzzle = Muzzle.offset(facing, yaw, rightArm);
+    final Vec3d muzzle = Muzzle.offset(facing, yaw, rightArm, lying);
     assertEquals(x, muzzle.x, 1.0E-4);
     assertEquals(y, muzzle.y, 1.0E-4);
     assertEquals(z, muzzle.z, 1.0E-4);
