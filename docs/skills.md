@@ -577,7 +577,7 @@ PowerCues.register(
 
 The skill key opens one screen with a tab for each pool the mods gave one. A tab shows the pool's trees, the player's points and the pool's power bar. It opens on the tab the player last used, which is kept until they leave.
 
-![The skill screen in the default look, with the box of a power open](https://github.com/grabartley/minecraft-shared/blob/images/pr-PRNUM/docs-default.png?raw=true)
+![The skill screen in the default look, with the box of a power open](https://github.com/grabartley/minecraft-shared/blob/images/pr-103/docs-default.png?raw=true)
 
 A mod registers a tab from its client entrypoint, with the name and the icon that stand on it:
 
@@ -696,7 +696,7 @@ The images are GUI sprites, and one that is drawn at more than one size needs ni
 
 `SkillLineStyle.of(unlit, lit)` takes a `SkillStroke` for each state. `SkillStroke.solid(width, colour)` is a plain line, `SkillStroke.textured(width, across, down)` draws one with a sprite for each direction, and `dashed(length, gap)` breaks either up. `withEdge(stroke)` on the style draws a wider line behind, and `reaching(pixels)` makes lines go that far under the frames, for frames that don't fill their square.
 
-![The same screen with a theme of its own](https://github.com/grabartley/minecraft-shared/blob/images/pr-PRNUM/docs-themed.png?raw=true)
+![The same screen with a theme of its own](https://github.com/grabartley/minecraft-shared/blob/images/pr-103/docs-themed.png?raw=true)
 
 ## Switching Off
 
