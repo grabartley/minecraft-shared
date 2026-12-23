@@ -173,7 +173,7 @@ class BookTest {
   @DisplayName("a cover with the wrong kind of value is a problem")
   void mistypedCover() {
     final JsonObject cover = COVER.deepCopy();
-    cover.addProperty("use_resource_pack", "yes");
+    cover.add("name", new JsonObject());
     final List<String> problems =
         new Book(ID, Optional.of(cover), List.of(), List.of(), List.of()).problems(id -> true);
     assertEquals(1, problems.size());
