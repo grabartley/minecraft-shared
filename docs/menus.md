@@ -95,7 +95,7 @@ public void onItemEntityDestroyed(ItemEntity entity) {
 | `contents` | Copies of what is held, newest first. Changing them does not change the item |
 | `tooltip` | The picture of the contents a bundle shows, or nothing while it is empty |
 | `spill` | Drops everything held where a dropped store was destroyed, such as in lava |
-| `clickOnSlot`, `clickWithCursor` | The two right-clicks of a bundle, with its sounds. They return false when vanilla should handle the click: any other button, or a cursor click on a slot the player cannot take from |
+| `clickOnSlot`, `clickWithCursor` | The two right-clicks of a bundle, with its sounds. They return false when vanilla should handle the click: any other button, or a cursor click on a slot the player cannot take from or put its item back in |
 
 The mod's item needs a stack size of 1. A stack of two or more stores takes nothing in and gives nothing out.
 

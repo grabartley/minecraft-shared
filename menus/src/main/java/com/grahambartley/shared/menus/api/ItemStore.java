@@ -145,9 +145,9 @@ public final class ItemStore {
     return take(store, stack -> true, Integer.MAX_VALUE);
   }
 
-  private static void add(final ItemStack store, final ItemStack left) {
-    if (!left.isEmpty()) {
-      hold(store, merged(contents(store), left));
+  private static void add(final ItemStack store, final ItemStack incoming) {
+    if (!incoming.isEmpty()) {
+      hold(store, merged(contents(store), incoming));
     }
   }
 
