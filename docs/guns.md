@@ -322,7 +322,7 @@ Every gun gets these with no extra data, apart from casings, which need an item 
 
 | Effect | What it does | How a gun changes or drops it |
 | --- | --- | --- |
-| Muzzle flash | A flash at the end of the barrel for 2 ticks, seen within 128 blocks, that also lights the blocks around it. It never fills more than half the height of the view, however close | `flash_texture`, `barrel` and `flash_size`. `flash` at 0 or `suppressed` at 1 drops it |
+| Muzzle flash | A flash at the end of the barrel for 2 ticks, seen within 128 blocks, that also lights the blocks around it. It never covers the screen, however close | `flash_texture`, `barrel` and `flash_size`. `flash` at 0 or `suppressed` at 1 drops it |
 | Casings | A casing leaves the gun, bounces, clinks and lies for 3 seconds, then fades | `casing`. Leave it out for none |
 | Impacts | A sound and particles that suit the block | `impacts` |
 | Hit mark | A mark on the crosshair for 6 ticks and a sound, for the shooter only | `hit`, `headshot` and `kill` |

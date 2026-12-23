@@ -34,7 +34,7 @@ class FlashTest {
 
   @ParameterizedTest(name = "{0} blocks away, zoomed {1}: {2}")
   @CsvSource({"0.1, 1.0, 0.05", "0.0, 1.0, 0.0", "0.4, 4.0, 0.05", "2.0, 1.43, 0.2"})
-  @DisplayName("a flash right by the eye fills no more than half the height of the view")
+  @DisplayName("a flash right by the eye is drawn smaller, by its distance and the zoom")
   void staysSmallUpClose(final float distance, final float zoom, final float half) {
     final Flash flash = flash(Optional.empty());
     flash.see(0.0F);
