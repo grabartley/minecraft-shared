@@ -149,11 +149,15 @@ public final class LastingPowersGameTest implements FabricGameTest {
         new ClientStatusC2SPacket(ClientStatusC2SPacket.Mode.PERFORM_RESPAWN));
     final ServerPlayerEntity returned = player.networkHandler.player;
     context.assertTrue(returned != player, "the game made the player anew");
-    context.assertTrue(returned.isInvisible(), "the power works on the new one");
     context.assertEquals(
         PlayerPowers.lastingTicks(returned, CrewSkills.SHROUD), LAST_TICKS, "the ticks left");
-    PlayerPowers.end(returned, CrewSkills.SHROUD);
-    expectEnded(context, returned, PowerEnd.ASKED);
-    TestPlayers.finish(context, returned);
+    context.runAtTick(
+        SkillsKit.LOAD + 5,
+        () -> {
+          context.assertTrue(returned.isInvisible(), "the power works on the new one");
+          PlayerPowers.end(returned, CrewSkills.SHROUD);
+          expectEnded(context, returned, PowerEnd.ASKED);
+          TestPlayers.finish(context, returned);
+        });
   }
 }

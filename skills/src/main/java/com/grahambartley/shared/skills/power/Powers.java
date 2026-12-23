@@ -45,7 +45,7 @@ public final class Powers {
         });
     ServerPlayerEvents.LEAVE.register(player -> stopAll(player, PowerEnd.LEFT));
     ServerPlayerEvents.AFTER_RESPAWN.register(
-        SkillModifiers.AFTER_COPY, (left, player, alive) -> LastingPowers.carryOver(player));
+        SkillModifiers.AFTER_COPY, (left, player, alive) -> LastingPowers.comeBack(player));
     ServerLifecycleEvents.SERVER_STOPPING.register(
         server ->
             server

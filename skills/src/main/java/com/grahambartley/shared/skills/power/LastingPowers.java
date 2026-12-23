@@ -30,6 +30,9 @@ public final class LastingPowers {
   private static final AttachmentType<Map<Identifier, Power>> POWERS =
       AttachmentRegistry.create(SkillsModule.id("lasting_power_data"));
 
+  private static final AttachmentType<Boolean> COMING_BACK =
+      AttachmentRegistry.create(SkillsModule.id("lasting_powers_coming_back"));
+
   private LastingPowers() {}
 
   static void register() {}
@@ -91,13 +94,25 @@ public final class LastingPowers {
     List.copyOf(all(player).keySet()).forEach(skill -> end(player, skill, why));
   }
 
-  static void carryOver(final ServerPlayerEntity player) {
+  static void comeBack(final ServerPlayerEntity player) {
+    player.setAttached(COMING_BACK, true);
+  }
+
+  private static void carryOver(final ServerPlayerEntity player) {
+    player.removeAttached(COMING_BACK);
     powers(player)
         .values()
         .forEach(power -> power.effects().forEach(effect -> effect.carriedOver(player)));
   }
 
   static void tick(final ServerPlayerEntity player) {
+    endDone(player);
+    if (player.age > 0 && player.hasAttached(COMING_BACK)) {
+      carryOver(player);
+    }
+  }
+
+  private static void endDone(final ServerPlayerEntity player) {
     final Map<Identifier, Long> lasting = all(player);
     if (lasting.isEmpty()) {
       return;

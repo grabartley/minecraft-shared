@@ -449,7 +449,7 @@ A power with `last_ticks` starts with its effects and ends by itself when the ti
 
 `isLasting(player, skill)` and `lastingTicks(player, skill)` work on both sides. `setLastingTicks(player, skill, ticks)` changes how long is left, on the server.
 
-A player who comes back from the End is a new entity in the game. The power goes on, and the module calls `carriedOver(user)` on each effect, so an effect that set something on the entity itself, such as making it invisible, sets it again there.
+A player who comes back from the End is a new entity in the game. The power goes on. Once the new entity has had its first tick, which resets things such as being invisible, the module calls `carriedOver(user)` on each effect, so an effect that set something on the entity itself, such as making it invisible, sets it again there.
 
 An effect can give a second press a meaning of its own while the power cools down, such as leaving a form early. `again(use)` is asked before the cooldown and the pool's checks. When it returns an aim, that press does only what the aim says, with no cost and no cooldown:
 
