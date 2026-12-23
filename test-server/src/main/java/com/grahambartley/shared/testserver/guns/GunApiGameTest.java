@@ -19,8 +19,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.SkeletonEntity;
-import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.thrown.SnowballEntity;
@@ -85,7 +84,7 @@ public final class GunApiGameTest implements FabricGameTest {
       tickLimit = START + 10)
   public void aModHandsAMobALoadedGunAndFiresIt(final TestContext context) {
     GunKit.isolate();
-    final SkeletonEntity shooter = context.spawnEntity(EntityType.SKELETON, new BlockPos(2, 2, 2));
+    final HuskEntity shooter = context.spawnEntity(EntityType.HUSK, new BlockPos(2, 2, 2));
     shooter.setAiDisabled(true);
     final IronGolemEntity target = GunKit.golem(context, new BlockPos(2, 2, 5));
     final ItemStack gun = new ItemStack(GunFixtures.SERVICE_PISTOL);
@@ -120,7 +119,7 @@ public final class GunApiGameTest implements FabricGameTest {
       tickLimit = START + 10)
   public void aModFiresItsOwnEntityInPlaceOfTheBullet(final TestContext context) {
     GunKit.isolate();
-    final SkeletonEntity shooter = context.spawnEntity(EntityType.SKELETON, new BlockPos(2, 2, 2));
+    final HuskEntity shooter = context.spawnEntity(EntityType.HUSK, new BlockPos(2, 2, 2));
     shooter.setAiDisabled(true);
     final IronGolemEntity target = GunKit.golem(context, new BlockPos(2, 2, 5));
     final ItemStack gun = GunKit.chambered(GunFixtures.SERVICE_PISTOL, 1);
@@ -161,7 +160,7 @@ public final class GunApiGameTest implements FabricGameTest {
       tickLimit = START + 2 * GunKit.FLIGHT_TICKS + 10)
   public void aHitIsReadBackWhileItsDamageIsDealt(final TestContext context) {
     GunKit.isolate();
-    final SkeletonEntity shooter = context.spawnEntity(EntityType.SKELETON, new BlockPos(2, 2, 2));
+    final HuskEntity shooter = context.spawnEntity(EntityType.HUSK, new BlockPos(2, 2, 2));
     shooter.setAiDisabled(true);
     final IronGolemEntity target = GunKit.golem(context, new BlockPos(2, 2, 5));
     shooter.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.SERVICE_PISTOL, 1));
@@ -243,8 +242,8 @@ public final class GunApiGameTest implements FabricGameTest {
     GunKit.isolate();
     final BlockPos water = new BlockPos(5, 2, 5);
     GunKit.well(context, water);
-    final SkeletonEntity dry = armed(context, new BlockPos(2, 2, 2));
-    final SkeletonEntity wet = armed(context, water);
+    final HuskEntity dry = armed(context, new BlockPos(2, 2, 2));
+    final HuskEntity wet = armed(context, water);
     dry.setOnGround(true);
     context.runAtTick(
         START,
@@ -260,8 +259,8 @@ public final class GunApiGameTest implements FabricGameTest {
         });
   }
 
-  private static SkeletonEntity armed(final TestContext context, final BlockPos at) {
-    final SkeletonEntity mob = context.spawnEntity(EntityType.SKELETON, at);
+  private static HuskEntity armed(final TestContext context, final BlockPos at) {
+    final HuskEntity mob = context.spawnEntity(EntityType.HUSK, at);
     mob.setAiDisabled(true);
     mob.setStackInHand(
         Hand.MAIN_HAND,
@@ -269,10 +268,10 @@ public final class GunApiGameTest implements FabricGameTest {
     return mob;
   }
 
-  private static final class Gunman extends ZombieEntity implements GunHolder {
+  private static final class Gunman extends HuskEntity implements GunHolder {
 
     private Gunman(final World world) {
-      super(world);
+      super(EntityType.HUSK, world);
     }
 
     @Override

@@ -1,0 +1,11 @@
+{
+  "branch": "gb_test_coven:night",
+  "icon": "minecraft:textures/item/blaze_rod.png",
+  "column": 1,
+  "row": 0,
+  "requires": ["gb_test_coven:night/claws"],
+  "extra": { "gb_test_coven:stage": 2 },
+  "ranks": [
+    { "cost": 1 }
+  ]
+}

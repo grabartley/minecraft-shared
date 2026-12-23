@@ -1,0 +1,11 @@
+{
+  "skill_refusal.gb_skills.switched_off": "此世界已关闭技能",
+  "skill_refusal.gb_skills.unknown_skill": "无法学习该技能",
+  "skill_refusal.gb_skills.tree_closed": "你无法学习该技能树",
+  "skill_refusal.gb_skills.already_learned": "你已经学会该技能",
+  "skill_refusal.gb_skills.needs_rank_before": "你需要先学会上一级",
+  "skill_refusal.gb_skills.needs_skill": "你需要先学会前置技能",
+  "skill_refusal.gb_skills.too_few_points": "你的技能点不足",
+  "gb_skills.command.points": "已给予 %2$s %1$s 点技能点",
+  "gb_skills.command.reset": "%s 遗忘了所有技能并取回了技能点"
+}

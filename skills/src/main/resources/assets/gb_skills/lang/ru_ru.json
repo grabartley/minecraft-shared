@@ -1,0 +1,11 @@
+{
+  "skill_refusal.gb_skills.switched_off": "Навыки отключены в этом мире",
+  "skill_refusal.gb_skills.unknown_skill": "Этот навык нельзя изучить",
+  "skill_refusal.gb_skills.tree_closed": "Вы не можете учиться по этому древу",
+  "skill_refusal.gb_skills.already_learned": "Вы уже знаете этот навык",
+  "skill_refusal.gb_skills.needs_rank_before": "Сначала нужен предыдущий ранг",
+  "skill_refusal.gb_skills.needs_skill": "Сначала нужны предыдущие навыки",
+  "skill_refusal.gb_skills.too_few_points": "Не хватает очков навыков",
+  "gb_skills.command.points": "Выдано очков навыков: %1$s, игрок: %2$s",
+  "gb_skills.command.reset": "%s забывает все навыки и получает очки обратно"
+}

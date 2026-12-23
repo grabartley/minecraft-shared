@@ -15,7 +15,9 @@
       "com.grahambartley.shared.testserver.gore.GoreFixtures",
       "com.grahambartley.shared.testserver.config.ConfigFixtures",
       "com.grahambartley.shared.testserver.awareness.AwarenessFixtures",
-      "com.grahambartley.shared.testserver.journal.JournalFixtures"
+      "com.grahambartley.shared.testserver.journal.JournalFixtures",
+      "com.grahambartley.shared.testserver.skills.CrewSkills",
+      "com.grahambartley.shared.testserver.skills.CovenSkills"
     ],
     "client": [
       "com.grahambartley.shared.testserver.client.JournalClientFixtures"
@@ -69,7 +71,9 @@
       "com.grahambartley.shared.testserver.awareness.AwarenessSearchGameTest",
       "com.grahambartley.shared.testserver.chunks.ChunkEntitiesGameTest",
       "com.grahambartley.shared.testserver.chunks.SurfaceSpotsGameTest",
-      "com.grahambartley.shared.testserver.journal.JournalGameTest"
+      "com.grahambartley.shared.testserver.journal.JournalGameTest",
+      "com.grahambartley.shared.testserver.skills.SkillsGameTest",
+      "com.grahambartley.shared.testserver.skills.SkillsMigrationGameTest"
     ]
   },
   "mixins": [
@@ -89,6 +93,7 @@
     "gb_chunks": "*",
     "gb_menus": "*",
     "gb_journal": "*",
+    "gb_skills": "*",
     "gb_gametest": "*"
   }
 }

@@ -1,0 +1,11 @@
+{
+  "skill_refusal.gb_skills.switched_off": "Skills are switched off in this world",
+  "skill_refusal.gb_skills.unknown_skill": "That skill cannot be learned",
+  "skill_refusal.gb_skills.tree_closed": "You cannot learn from that tree",
+  "skill_refusal.gb_skills.already_learned": "You already know that skill",
+  "skill_refusal.gb_skills.needs_rank_before": "You need the rank before this one first",
+  "skill_refusal.gb_skills.needs_skill": "You need the skills before this one first",
+  "skill_refusal.gb_skills.too_few_points": "You do not have enough skill points",
+  "gb_skills.command.points": "Gave %1$s skill points to %2$s",
+  "gb_skills.command.reset": "%s forgot every skill and got the points back"
+}

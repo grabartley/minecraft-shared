@@ -1,0 +1,10 @@
+{
+  "branch": "gb_test_crew:shadow",
+  "icon": "minecraft:textures/item/phantom_membrane.png",
+  "column": 1,
+  "row": 0,
+  "requires": ["gb_test_crew:shadow/soft_step"],
+  "ranks": [
+    { "cost": 2, "values": { "gb_test_crew:quiet_steps": 0.125 } }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "pool": "gb_test_coven:day",
+  "condition": "gb_test_coven:is_day"
+}
