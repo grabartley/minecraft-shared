@@ -7,9 +7,11 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BundleContentsComponent;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsage;
 import net.minecraft.item.tooltip.BundleTooltipData;
 import net.minecraft.item.tooltip.TooltipData;
 import net.minecraft.screen.slot.Slot;
@@ -40,14 +42,17 @@ public final class ItemStore {
 
   public static Optional<TooltipData> tooltip(final ItemStack store) {
     final BundleContentsComponent held = store.get(DataComponentTypes.BUNDLE_CONTENTS);
-    return held == null || held.isEmpty()
+    return held == null
+            || held.isEmpty()
+            || store.contains(DataComponentTypes.HIDE_TOOLTIP)
+            || store.contains(DataComponentTypes.HIDE_ADDITIONAL_TOOLTIP)
         ? Optional.empty()
         : Optional.of(new BundleTooltipData(held));
   }
 
   public static Optional<ItemStack> take(
       final ItemStack store, final Predicate<ItemStack> wanted, final int most) {
-    if (most <= 0) {
+    if (most <= 0 || store.getCount() != 1) {
       return Optional.empty();
     }
     final List<ItemStack> held = contents(store);
@@ -61,11 +66,18 @@ public final class ItemStore {
     return Optional.empty();
   }
 
+  public static void spill(final ItemEntity dropped) {
+    final ItemStack store = dropped.getStack();
+    final List<ItemStack> held = contents(store);
+    hold(store, List.of());
+    ItemUsage.spawnItemContents(dropped, held);
+  }
+
   public int room(final ItemStack store, final ItemStack incoming) {
-    if (incoming.isEmpty() || !incoming.getItem().canBeNested()) {
+    if (store.getCount() != 1 || incoming.isEmpty() || !incoming.getItem().canBeNested()) {
       return 0;
     }
-    return Math.clamp(room.roomFor(contents(store), incoming), 0, incoming.getCount());
+    return Math.clamp(room.roomFor(contents(store), incoming.copy()), 0, incoming.getCount());
   }
 
   public int put(final ItemStack store, final ItemStack incoming) {
@@ -91,18 +103,16 @@ public final class ItemStore {
                 if (left.getCount() < before) {
                   sound(player, SoundEvents.ITEM_BUNDLE_REMOVE_ONE);
                 }
-                putBack(store, left);
+                add(store, left);
               });
       return true;
     }
     final int wanted = room(store, other);
     if (wanted > 0) {
       final ItemStack moving = slot.takeStackRange(other.getCount(), wanted, player);
-      if (put(store, moving) > 0) {
-        sound(player, SoundEvents.ITEM_BUNDLE_INSERT);
-      }
       if (!moving.isEmpty()) {
-        player.getInventory().offerOrDrop(moving);
+        sound(player, SoundEvents.ITEM_BUNDLE_INSERT);
+        add(store, moving);
       }
     }
     return true;
@@ -135,20 +145,27 @@ public final class ItemStore {
     return take(store, stack -> true, Integer.MAX_VALUE);
   }
 
-  private static void putBack(final ItemStack store, final ItemStack left) {
+  private static void add(final ItemStack store, final ItemStack left) {
     if (!left.isEmpty()) {
       hold(store, merged(contents(store), left));
     }
   }
 
   private static List<ItemStack> merged(final List<ItemStack> held, final ItemStack incoming) {
+    final List<ItemStack> toppedUp = new ArrayList<>();
     for (final ItemStack stack : held) {
-      if (ItemStack.areItemsAndComponentsEqual(stack, incoming)) {
-        final int moved =
-            Math.min(incoming.getCount(), Math.max(0, stack.getMaxCount() - stack.getCount()));
+      if (stack.getCount() < stack.getMaxCount()
+          && !incoming.isEmpty()
+          && ItemStack.areItemsAndComponentsEqual(stack, incoming)) {
+        final int moved = Math.min(incoming.getCount(), stack.getMaxCount() - stack.getCount());
         stack.increment(moved);
         incoming.decrement(moved);
+        toppedUp.add(stack);
       }
+    }
+    for (final ItemStack stack : toppedUp) {
+      held.removeIf(other -> other == stack);
+      held.addFirst(stack);
     }
     while (!incoming.isEmpty()) {
       held.addFirst(incoming.split(incoming.getMaxCount()));
@@ -157,9 +174,13 @@ public final class ItemStore {
   }
 
   private static void hold(final ItemStack store, final List<ItemStack> held) {
-    store.set(
-        DataComponentTypes.BUNDLE_CONTENTS,
-        new BundleContentsComponent(held.stream().filter(stack -> !stack.isEmpty()).toList()));
+    final List<ItemStack> kept = held.stream().filter(stack -> !stack.isEmpty()).toList();
+    if (kept.isEmpty()
+        && !store.getDefaultComponents().contains(DataComponentTypes.BUNDLE_CONTENTS)) {
+      store.remove(DataComponentTypes.BUNDLE_CONTENTS);
+    } else {
+      store.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(kept));
+    }
   }
 
   private static void sound(final PlayerEntity player, final SoundEvent sound) {

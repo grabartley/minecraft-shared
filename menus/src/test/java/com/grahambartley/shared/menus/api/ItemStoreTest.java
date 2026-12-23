@@ -7,13 +7,16 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.grahambartley.shared.menus.MinecraftBootstrapExtension;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.StackReference;
@@ -23,12 +26,14 @@ import net.minecraft.screen.slot.Slot;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ClickType;
+import net.minecraft.util.Unit;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.MockedConstruction;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class ItemStoreTest {
@@ -194,6 +199,127 @@ class ItemStoreTest {
     assertFalse(
         store.clickWithCursor(
             bag, new ItemStack(Items.ARROW), slot, ClickType.LEFT, player, cursorReference));
+    assertTrue(ItemStore.contents(bag).isEmpty());
+  }
+
+  @Test
+  @DisplayName("a stack that is topped up becomes the newest")
+  void toppedUpIsNewest() {
+    store.put(bag, new ItemStack(Items.ARROW, 10));
+    store.put(bag, new ItemStack(Items.STICK, 4));
+    store.put(bag, new ItemStack(Items.ARROW, 1));
+    assertEquals(List.of(11, 4), counts());
+    assertEquals(11, ItemStore.take(bag, held -> true, 64).orElseThrow().getCount());
+  }
+
+  @Test
+  @DisplayName("a stack of stores takes nothing in and gives nothing out")
+  void stackedStoresAreLeftAlone() {
+    store.put(bag, new ItemStack(Items.ARROW, 5));
+    bag.setCount(2);
+    final ItemStack incoming = new ItemStack(Items.ARROW, 5);
+    assertEquals(0, store.put(bag, incoming));
+    assertEquals(5, incoming.getCount());
+    assertTrue(ItemStore.take(bag, held -> true, 5).isEmpty());
+    assertEquals(List.of(5), counts());
+  }
+
+  @Test
+  @DisplayName("an emptied store matches one that never held anything")
+  void emptiedMatchesNew() {
+    store.put(bag, new ItemStack(Items.ARROW, 5));
+    ItemStore.take(bag, held -> true, 5);
+    assertTrue(ItemStack.areItemsAndComponentsEqual(bag, new ItemStack(Items.LEATHER)));
+  }
+
+  @Test
+  @DisplayName("a store with its tooltip hidden shows no picture")
+  void hiddenTooltip() {
+    store.put(bag, new ItemStack(Items.ARROW));
+    bag.set(DataComponentTypes.HIDE_ADDITIONAL_TOOLTIP, Unit.INSTANCE);
+    assertTrue(ItemStore.tooltip(bag).isEmpty());
+    bag.remove(DataComponentTypes.HIDE_ADDITIONAL_TOOLTIP);
+    bag.set(DataComponentTypes.HIDE_TOOLTIP, Unit.INSTANCE);
+    assertTrue(ItemStore.tooltip(bag).isEmpty());
+  }
+
+  @Test
+  @DisplayName("a rule cannot change the stack it is asked about")
+  void theRuleGetsACopy() {
+    final ItemStore greedy =
+        new ItemStore(
+            (held, incoming) -> {
+              incoming.setCount(0);
+              return 0;
+            });
+    final ItemStack incoming = new ItemStack(Items.ARROW, 5);
+    greedy.room(bag, incoming);
+    assertEquals(5, incoming.getCount());
+  }
+
+  @Test
+  @DisplayName("a slot that takes only part of a stack leaves the rest in the store")
+  void partlyTakingSlotLosesNothing() {
+    store.put(bag, new ItemStack(Items.ARROW, 7));
+    final Slot single =
+        new Slot(inventory, 0, 0, 0) {
+          @Override
+          public int getMaxItemCount() {
+            return 1;
+          }
+        };
+    assertTrue(store.clickOnSlot(bag, single, ClickType.RIGHT, player));
+    assertEquals(1, inventory.getStack(0).getCount());
+    assertEquals(List.of(6), counts());
+  }
+
+  @Test
+  @DisplayName("a slot that will not give up its item keeps it")
+  void lockedSlotKeepsItsItem() {
+    inventory.setStack(0, new ItemStack(Items.ARROW, 7));
+    final Slot locked =
+        new Slot(inventory, 0, 0, 0) {
+          @Override
+          public boolean canTakeItems(final PlayerEntity taker) {
+            return false;
+          }
+        };
+    assertTrue(store.clickOnSlot(bag, locked, ClickType.RIGHT, player));
+    assertFalse(
+        store.clickWithCursor(
+            bag, new ItemStack(Items.STICK), locked, ClickType.RIGHT, player, cursorReference));
+    assertEquals(7, inventory.getStack(0).getCount());
+    assertTrue(ItemStore.contents(bag).isEmpty());
+  }
+
+  @Test
+  @DisplayName("a cursor stack that only partly fits keeps the rest on the cursor")
+  void partlyFittingCursor() {
+    store.put(bag, new ItemStack(Items.STICK, 60));
+    cursor = new ItemStack(Items.ARROW, 30);
+    assertTrue(store.clickWithCursor(bag, cursor, slot, ClickType.RIGHT, player, cursorReference));
+    assertEquals(10, cursor.getCount());
+    assertEquals(List.of(20, 60), counts());
+  }
+
+  @Test
+  @DisplayName("a destroyed store drops what it held")
+  void spills() {
+    store.put(bag, new ItemStack(Items.ARROW, 7));
+    store.put(bag, new ItemStack(Items.STICK, 3));
+    final World world = player.getWorld();
+    final ItemEntity dropped = mock(ItemEntity.class);
+    when(dropped.getStack()).thenReturn(bag);
+    when(dropped.getWorld()).thenReturn(world);
+    final List<Integer> spilled = new ArrayList<>();
+    try (MockedConstruction<ItemEntity> items =
+        mockConstruction(
+            ItemEntity.class,
+            (item, made) -> spilled.add(((ItemStack) made.arguments().get(4)).getCount()))) {
+      ItemStore.spill(dropped);
+      items.constructed().forEach(item -> verify(world).spawnEntity(item));
+    }
+    assertEquals(List.of(3, 7), spilled);
     assertTrue(ItemStore.contents(bag).isEmpty());
   }
 

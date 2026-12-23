@@ -79,19 +79,29 @@ public boolean onClicked(ItemStack stack, ItemStack cursor, Slot slot, ClickType
 public Optional<TooltipData> getTooltipData(ItemStack stack) {
 	return ItemStore.tooltip(stack);
 }
+
+@Override
+public void onItemEntityDestroyed(ItemEntity entity) {
+	ItemStore.spill(entity);
+}
 ```
 
 | Call | What it does |
 | --- | --- |
-| `StoreRoom` | The mod's rule. It gets copies of what is held and the stack coming in, and returns how many of that stack may go in. A number above the stack's count means all of it |
+| `StoreRoom` | The mod's rule. It gets copies of what is held and of the stack coming in, and returns how many of that stack may go in. A number above the stack's count means all of it |
 | `room` | How many of a stack would go in now. Items that cannot go in a container, such as shulker boxes, never fit |
-| `put` | Moves as many as fit out of the given stack, and returns how many moved. The same items share a stack up to their usual stack size |
+| `put` | Moves as many as fit out of the given stack, and returns how many moved. The same items share a stack up to their usual stack size, and that stack becomes the newest |
 | `take` | Takes up to a number from the newest stack that matches, or nothing |
 | `contents` | Copies of what is held, newest first. Changing them does not change the item |
 | `tooltip` | The picture of the contents a bundle shows, or nothing while it is empty |
-| `clickOnSlot`, `clickWithCursor` | The two right-clicks of a bundle, with its sounds. They return false for any other click, so vanilla handles it |
+| `spill` | Drops everything held where a dropped store was destroyed, such as in lava |
+| `clickOnSlot`, `clickWithCursor` | The two right-clicks of a bundle, with its sounds. They return false when vanilla should handle the click: any other button, or a cursor click on a slot the player cannot take from |
 
-The mod's item needs a stack size of 1, or a click changes a whole stack of stores at once. To stop a player taking something out, check for it in `onStackClicked` and `onClicked` and return true before calling the store. Test the rule on both sides, since a click also runs on the client.
+The mod's item needs a stack size of 1. A stack of two or more stores takes nothing in and gives nothing out.
+
+A right-click in the air does not empty a store. A store can go inside another store, so a rule that only counts items should refuse its own item.
+
+To stop a player taking something out, check for it in `onStackClicked` and `onClicked` and return true before calling the store. The rule and these checks must give the same answer on the client and the server, since a click runs on both.
 
 ## Using It
 
