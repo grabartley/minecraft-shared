@@ -48,6 +48,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Find the shared scripts at the commit of this workflow
+        env:
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$WORKFLOW_REPOSITORY" ] || [ -z "$WORKFLOW_SHA" ]; then
+            echo "::error::GitHub did not say which repository and commit this workflow came from."
+            exit 1
+          fi
+          echo "Shared scripts: ${WORKFLOW_REPOSITORY}@${WORKFLOW_SHA}"
+
       - name: Check out the shared scripts
         uses: actions/checkout@v4
         with:
@@ -165,6 +178,8 @@ jobs:
       - name: Run gametests
         id: gametests
         timeout-minutes: 18
+        env:
+          GRADLE_TASK_LIMIT_SECONDS: 1080
         run: ./gradlew -p "$PROJECT_DIR" runGametest --no-daemon --stacktrace
 
       - name: Show gametest failures

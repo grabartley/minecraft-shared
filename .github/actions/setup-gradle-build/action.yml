@@ -41,8 +41,8 @@ runs:
           ~/.gradle/caches
           ~/.gradle/wrapper
 
-    - name: Stop any Gradle build that stalls while it is configured
+    - name: Stop any Gradle build that stalls
       shell: bash
       run: |
         mkdir -p ~/.gradle/init.d
-        cp "$GITHUB_ACTION_PATH/../../scripts/configuration-watchdog.gradle" ~/.gradle/init.d/
+        cp "$GITHUB_ACTION_PATH/../../scripts/stall-watchdog.gradle" ~/.gradle/init.d/

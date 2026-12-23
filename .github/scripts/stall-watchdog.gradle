@@ -1,0 +1,105 @@
+import java.lang.management.ManagementFactory
+import java.util.concurrent.TimeUnit
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+import org.gradle.build.event.BuildEventsListenerRegistry
+import org.gradle.tooling.events.FinishEvent
+import org.gradle.tooling.events.OperationCompletionListener
+
+class StallWatch implements Runnable {
+	private String activity
+	private int limitSeconds
+	private long deadline
+	private boolean finished
+
+	synchronized void expectProgress(String activity, int limitSeconds) {
+		this.activity = activity
+		this.limitSeconds = limitSeconds
+		deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(limitSeconds)
+		notifyAll()
+	}
+
+	synchronized void finish() {
+		finished = true
+		notifyAll()
+	}
+
+	synchronized void run() {
+		while (!finished) {
+			def remaining = deadline - System.nanoTime()
+			if (remaining <= 0) {
+				stopBuild()
+			}
+			TimeUnit.NANOSECONDS.timedWait(this, remaining)
+		}
+	}
+
+	private void stopBuild() {
+		System.err.println("::error::Gradle was stopped because it stalled: ${activity} for ${limitSeconds} seconds. The thread dump below shows what it was waiting for.")
+		System.err.println(threadDump())
+		System.err.flush()
+		TimeUnit.SECONDS.sleep(5)
+		Runtime.runtime.halt(1)
+	}
+
+	private static String threadDump() {
+		def dump = new StringBuilder()
+		for (thread in ManagementFactory.threadMXBean.dumpAllThreads(false, false)) {
+			dump << "\n\"${thread.threadName}\" ${thread.threadState}\n"
+			for (frame in thread.stackTrace) {
+				dump << "    at ${frame}\n"
+			}
+		}
+		dump.toString()
+	}
+}
+
+abstract class StallWatchdog implements BuildService<Params>, OperationCompletionListener, AutoCloseable {
+	interface Params extends BuildServiceParameters {
+		Property<Integer> getConfigurationLimitSeconds()
+
+		Property<Integer> getTaskLimitSeconds()
+	}
+
+	private final StallWatch watch = new StallWatch()
+	private final Thread thread
+
+	StallWatchdog() {
+		watch.expectProgress('it was still configuring the build', parameters.configurationLimitSeconds.get())
+		thread = new Thread(watch, 'stall-watchdog')
+		thread.daemon = true
+		thread.start()
+	}
+
+	void expectTask() {
+		watch.expectProgress('no task finished', parameters.taskLimitSeconds.get())
+	}
+
+	void onFinish(FinishEvent event) {
+		expectTask()
+	}
+
+	void close() {
+		watch.finish()
+		thread.join()
+	}
+}
+
+abstract class StallWatchdogPlugin implements Plugin<Gradle> {
+	@Inject
+	abstract BuildEventsListenerRegistry getBuildEvents()
+
+	void apply(Gradle gradle) {
+		def watchdog = gradle.sharedServices.registerIfAbsent('stallWatchdog', StallWatchdog) {
+			parameters.configurationLimitSeconds = (System.getenv('GRADLE_CONFIGURATION_LIMIT_SECONDS') ?: '300') as int
+			parameters.taskLimitSeconds = (System.getenv('GRADLE_TASK_LIMIT_SECONDS') ?: '600') as int
+		}
+		buildEvents.onTaskCompletion(watchdog)
+		watchdog.get()
+		gradle.taskGraph.whenReady { watchdog.get().expectTask() }
+	}
+}
+
+if (gradle.parent == null) {
+	apply plugin: StallWatchdogPlugin
+}

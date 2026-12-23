@@ -190,6 +190,8 @@ jobs:
       - name: Run gametests with every runtime and test module loaded
         id: gametests
         timeout-minutes: 18
+        env:
+          GRADLE_TASK_LIMIT_SECONDS: 1080
         run: ./gradlew :test-server:runGametest --no-daemon --stacktrace
 
       - name: Show gametest failures
@@ -247,7 +249,7 @@ jobs:
         uses: ./.github/actions/setup-gradle-build
 
       - name: Test the watchdog that stops a stalled build
-        run: .github/scripts/configuration-watchdog-test.sh
+        run: .github/scripts/stall-watchdog-test.sh
 
   plugin-comment-check:
     needs: [affected, dependencies]
