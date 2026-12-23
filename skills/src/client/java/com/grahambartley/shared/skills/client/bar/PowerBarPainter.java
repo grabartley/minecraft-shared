@@ -23,7 +23,6 @@ record PowerBarPainter(
   private static final int INSET = (SLOT - ICON) / 2;
   private static final int SIGN_HEIGHT = PowerBarLook.PAGE_SIGN_HEIGHT;
   private static final int SIGN_GAP = 1;
-  private static final float SMALL = 0.5F;
 
   void slot(final ClientPlayerEntity player, final int slot, final Optional<Identifier> power) {
     final int x = spot.slotX(slot);
@@ -35,18 +34,32 @@ record PowerBarPainter(
     power
         .flatMap(id -> SkillData.of(player.getWorld()).skill(id))
         .ifPresent(skill -> power(player, skill, power.get(), mark, x + INSET, y + INSET));
-    small(KeyLabel.of(SkillKeys.power(slot)), x + INSET - 1, y + INSET - 1, look.keyColour());
+    SmallText.draw(
+        context,
+        text,
+        KeyLabel.of(SkillKeys.power(slot)),
+        x + INSET - 1,
+        y + INSET - 1,
+        look.keyColour());
   }
 
   void pageSign(final int page, final int pages) {
     final int x = spot.x();
     final int y = spot.y() - SIGN_HEIGHT - SIGN_GAP;
     context.drawGuiTexture(look.pageSign(), x, y, SLOT, SIGN_HEIGHT);
-    small("[" + KeyLabel.of(SkillKeys.page()) + "]", x + INSET, y + INSET, look.keyColour());
+    SmallText.draw(
+        context,
+        text,
+        "[" + KeyLabel.of(SkillKeys.page()) + "]",
+        x + INSET,
+        y + INSET,
+        look.keyColour());
     final String shown = page + "/" + pages;
-    small(
+    SmallText.draw(
+        context,
+        text,
         shown,
-        x + SLOT - INSET - Math.round(text.getWidth(shown) * SMALL),
+        x + SLOT - INSET - SmallText.width(text, shown),
         y + INSET,
         look.secondsColour());
   }
@@ -82,14 +95,6 @@ record PowerBarPainter(
     RenderSystem.disableBlend();
     context.drawCenteredTextWithShadow(
         text, Integer.toString(sweep.seconds()), x + ICON / 2, y + 4, look.secondsColour());
-  }
-
-  private void small(final String shown, final int x, final int y, final int colour) {
-    context.getMatrices().push();
-    context.getMatrices().translate(x, y, 0.0F);
-    context.getMatrices().scale(SMALL, SMALL, 1.0F);
-    context.drawTextWithShadow(text, shown, 0, 0, colour);
-    context.getMatrices().pop();
   }
 
   private void tint(final int colour) {

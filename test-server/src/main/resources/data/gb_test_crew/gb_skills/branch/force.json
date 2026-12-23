@@ -1,4 +1,5 @@
 {
   "tree": "gb_test_crew:force",
-  "order": 2
+  "order": 2,
+  "emblem": "minecraft:textures/item/iron_ingot.png"
 }

@@ -5,13 +5,13 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 import net.minecraft.client.option.KeyBinding;
 
-final class KeyLabel {
+public final class KeyLabel {
 
   private static final int LONGEST = 2;
 
   private KeyLabel() {}
 
-  static String of(final KeyBinding key) {
+  public static String of(final KeyBinding key) {
     return key.isUnbound() ? "" : shortened(key.getBoundKeyLocalizedText().getString());
   }
 

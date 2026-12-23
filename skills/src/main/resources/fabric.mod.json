@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "${modId}",
   "version": "${version}",
-  "description": "Skill trees: skills as data, experience and points, learning and forgetting, attribute modifiers and number values, powers, a power bar and cooldowns for Graham Bartley's mods.",
+  "description": "Skill trees: skills as data, experience and points, learning and forgetting, attribute modifiers and number values, powers, a power bar, cooldowns and a skill screen for Graham Bartley's mods.",
   "authors": [
     "Vit\u00f3ria Vedana",
     "Graham Bartley"

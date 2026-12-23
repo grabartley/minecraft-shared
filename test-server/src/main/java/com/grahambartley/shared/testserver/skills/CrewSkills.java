@@ -58,6 +58,8 @@ public final class CrewSkills implements ModInitializer {
         (dispatcher, access, environment) ->
             dispatcher.register(
                 CommandManager.literal(NAMESPACE)
+                    .then(SkillsKit.toggle("on", player -> setOn(player, true)))
+                    .then(SkillsKit.toggle("off", player -> setOn(player, false)))
                     .then(SkillCommands.add(CommandManager.literal("skills"), POOL))));
     SkillEvents.EXPERIENCE_GAINED.register(
         (player, pool, amount) -> tell(player, "gained " + amount + " in " + pool));

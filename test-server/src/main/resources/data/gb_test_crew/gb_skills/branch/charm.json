@@ -1,4 +1,5 @@
 {
   "tree": "gb_test_crew:charm",
-  "order": 1
+  "order": 1,
+  "emblem": "minecraft:textures/item/emerald.png"
 }

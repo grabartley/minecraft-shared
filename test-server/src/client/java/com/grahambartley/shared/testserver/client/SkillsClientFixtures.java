@@ -27,6 +27,7 @@ public final class SkillsClientFixtures implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
     Controls.alsoWhen(SkillKeys.power(0), Conditions.inWorld(), GunConditions.nothingToReload());
+    SkillTabFixtures.register();
     PowerBarLook.register(
         CovenSkills.NIGHT,
         PowerBarLook.builder()

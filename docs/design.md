@@ -74,7 +74,7 @@ The `build` module from the first plan is named `gradle-plugin`. Gradle writes t
 
 `./gradlew :test-server:showGametestFailures` prints each failed gametest and its reason from the gametest report, so a red run says why in the CI log. It runs `GametestFailures` from `gradle-plugin`, the same code a mod runs through the plugin.
 
-`./gradlew :test-server:runClient` starts a game client with every runtime module and the test server's fixtures loaded, in `test-server/build/client`. It is for checking by eye what a module draws, such as gore's wounds and severed pieces. CI does not run it.
+`./gradlew :test-server:runClient` starts a game client with every runtime module and the test server's fixtures loaded, in the root `run` folder. It is for checking by eye what a module draws, such as gore's wounds and severed pieces, or the skill screen. CI does not run it.
 
 Every runtime module's gametests live in `test-server`, listed under the `fabric-gametest` entrypoint in its `fabric.mod.json`, so no module ships test content to players. Items and data a gametest needs, such as a gun and its data file, live there too, registered under the `gb_test_server` namespace. A mod keeps its own gametests out of its jar with [`src/gametest`](gametest.md#gametests-in-a-mod). A runtime module is any subproject with a `src/main/resources/fabric.mod.json`, so adding one needs no other list to be edited.
 

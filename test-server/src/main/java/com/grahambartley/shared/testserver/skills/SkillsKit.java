@@ -10,6 +10,7 @@ import com.grahambartley.shared.skills.api.SkillTree;
 import com.grahambartley.shared.skills.bar.PlacePowerPayload;
 import com.grahambartley.shared.skills.learn.LearnSkillPayload;
 import com.grahambartley.shared.skills.power.UsePowerPayload;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.Codec;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -18,6 +19,7 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -30,6 +32,8 @@ import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Identifier;
@@ -41,6 +45,7 @@ final class SkillsKit {
   static final String ARENA = "gb_test_server:gun_arena";
   static final BlockPos STAND = new BlockPos(4, 2, 4);
   static final int LOAD = 1;
+  private static final int PERMISSION_LEVEL = 2;
 
   private static final String ATTACHMENTS = "fabric:attachments";
 
@@ -54,6 +59,17 @@ final class SkillsKit {
                 .persistent(Codec.BOOL)
                 .copyOnDeath()
                 .syncWith(PacketCodecs.BOOL.cast(), AttachmentSyncPredicate.targetOnly()));
+  }
+
+  static LiteralArgumentBuilder<ServerCommandSource> toggle(
+      final String name, final Consumer<ServerPlayerEntity> change) {
+    return CommandManager.literal(name)
+        .requires(source -> source.hasPermissionLevel(PERMISSION_LEVEL))
+        .executes(
+            command -> {
+              change.accept(command.getSource().getPlayerOrThrow());
+              return 1;
+            });
   }
 
   static ServerPlayerEntity join(final TestContext context) {
