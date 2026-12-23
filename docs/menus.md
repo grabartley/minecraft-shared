@@ -58,6 +58,41 @@ For a shift-click, the handler's `quickMove` takes these steps:
 2. Move the stack into the inventory, then call the slot's `onQuickTransfer` with what is left and the copy.
 3. Call the slot's `onTakeItem` with what is left, then drop that at the player's feet.
 
+## An Item That Holds Other Items
+
+`ItemStore` makes an item hold other items and lets a player fill and empty it with clicks, as with a bundle. The mod decides what fits and how much. The items are kept in vanilla's `minecraft:bundle_contents` component, so they are saved and sent like a bundle's.
+
+```java
+private static final ItemStore STORE = new ItemStore((held, incoming) -> MyRules.room(held, incoming));
+
+@Override
+public boolean onStackClicked(ItemStack stack, Slot slot, ClickType click, PlayerEntity player) {
+	return STORE.clickOnSlot(stack, slot, click, player);
+}
+
+@Override
+public boolean onClicked(ItemStack stack, ItemStack cursor, Slot slot, ClickType click, PlayerEntity player, StackReference reference) {
+	return STORE.clickWithCursor(stack, cursor, slot, click, player, reference);
+}
+
+@Override
+public Optional<TooltipData> getTooltipData(ItemStack stack) {
+	return ItemStore.tooltip(stack);
+}
+```
+
+| Call | What it does |
+| --- | --- |
+| `StoreRoom` | The mod's rule. It gets copies of what is held and the stack coming in, and returns how many of that stack may go in. A number above the stack's count means all of it |
+| `room` | How many of a stack would go in now. Items that cannot go in a container, such as shulker boxes, never fit |
+| `put` | Moves as many as fit out of the given stack, and returns how many moved. The same items share a stack up to their usual stack size |
+| `take` | Takes up to a number from the newest stack that matches, or nothing |
+| `contents` | Copies of what is held, newest first. Changing them does not change the item |
+| `tooltip` | The picture of the contents a bundle shows, or nothing while it is empty |
+| `clickOnSlot`, `clickWithCursor` | The two right-clicks of a bundle, with its sounds. They return false for any other click, so vanilla handles it |
+
+The mod's item needs a stack size of 1, or a click changes a whole stack of stores at once. To stop a player taking something out, check for it in `onStackClicked` and `onClicked` and return true before calling the store. Test the rule on both sides, since a click also runs on the client.
+
 ## Using It
 
 Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says.
