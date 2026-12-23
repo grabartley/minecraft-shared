@@ -70,6 +70,10 @@ public final class CrewPowers {
       PowerEffectType.register(
           CrewSkills.id("slam"), Codec.FLOAT.fieldOf("damage").xmap(Slam::new, Slam::damage));
 
+  private static final PowerEffectType<Pick> PICK =
+      PowerEffectType.register(
+          CrewSkills.id("pick"), Codec.INT.fieldOf("picks").xmap(Pick::new, Pick::picks));
+
   private static final double SLAM_REACH = 4.0;
 
   private CrewPowers() {}
@@ -216,6 +220,29 @@ public final class CrewPowers {
                       other ->
                           other.damage(
                               use.user().getDamageSources().mobAttack(use.user()), damage)));
+    }
+  }
+
+  record Pick(int picks) implements PowerEffect {
+
+    @Override
+    public PowerEffectType<?> type() {
+      return PICK;
+    }
+
+    @Override
+    public PowerAim aim(final PowerUse use) {
+      final int made = use.choice(Integer.class).orElse(0);
+      return made < picks
+          ? PowerAim.choose(made + 1, Text.translatable("gb_test_crew.pick.again"))
+          : PowerAim.ready(() -> CrewSkills.tell(use.user(), "picked " + made));
+    }
+
+    @Override
+    public Optional<PowerAim> again(final PowerUse use) {
+      return use.choice(Integer.class)
+          .filter(made -> use.user().isSneaking())
+          .map(made -> PowerAim.ready(() -> CrewSkills.tell(use.user(), "looked at pick " + made)));
     }
   }
 }

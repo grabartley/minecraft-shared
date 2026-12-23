@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.util.Identifier;
 
@@ -24,8 +24,12 @@ public final class RunningCues {
     final RunningCues client = new RunningCues(PowerCues::find);
     ClientPlayNetworking.registerGlobalReceiver(
         PowerCuePayload.ID, (payload, context) -> client.receive(payload));
-    ClientPlayConnectionEvents.DISCONNECT.register(
-        (handler, minecraft) -> minecraft.execute(client::endAll));
+    ClientTickEvents.END_CLIENT_TICK.register(
+        minecraft -> {
+          if (minecraft.player == null) {
+            client.endAll();
+          }
+        });
   }
 
   void receive(final PowerCuePayload payload) {

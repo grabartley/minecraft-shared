@@ -364,4 +364,29 @@ public final class PowersGameTest implements FabricGameTest {
           TestPlayers.finish(context, player);
         });
   }
+
+  @GameTest(templateName = SkillsKit.ARENA, batchId = "PowersGameTest.eachEffectKeepsItsOwnChoice")
+  public void eachEffectKeepsItsOwnChoice(final TestContext context) {
+    final ServerPlayerEntity player = crew(context, CrewSkills.LOCKPICK);
+    press(player, CrewSkills.LOCKPICK);
+    press(player, CrewSkills.LOCKPICK);
+    player.setSneaking(true);
+    press(player, CrewSkills.LOCKPICK);
+    expectToldLast(context, player, "looked at pick 1", "looked at pick 2");
+    expectUnused(context, player, CrewSkills.LOCKPICK, "while an effect still had to choose");
+    player.setSneaking(false);
+    press(player, CrewSkills.LOCKPICK);
+    expectToldLast(context, player, "picked 1", "picked 2", "used " + CrewSkills.LOCKPICK);
+    context.assertEquals(player.experienceLevel, LEVELS - 1, "the levels left");
+    TestPlayers.finish(context, player);
+  }
+
+  private static void expectToldLast(
+      final TestContext context, final ServerPlayerEntity player, final String... last) {
+    final List<String> told = CrewSkills.told(player);
+    context.assertEquals(
+        told.subList(Math.max(0, told.size() - last.length), told.size()),
+        List.of(last),
+        "the last things told");
+  }
 }

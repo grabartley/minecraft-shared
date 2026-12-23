@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.input.Input;
@@ -28,8 +27,6 @@ public final class PowerKeys {
     final List<KeyBinding> powers =
         IntStream.range(0, PowerBar.SLOTS).mapToObj(SkillKeys::power).toList();
     ClientTickEvents.END_CLIENT_TICK.register(client -> tick(client, page, powers));
-    ClientPlayConnectionEvents.DISCONNECT.register(
-        (handler, client) -> client.execute(PAGES::reset));
   }
 
   static Optional<SkillPool> page(final List<SkillPool> pages) {
@@ -38,6 +35,9 @@ public final class PowerKeys {
 
   private static void tick(
       final MinecraftClient client, final KeyBinding page, final List<KeyBinding> powers) {
+    if (client.player == null) {
+      PAGES.reset();
+    }
     while (page.wasPressed()) {
       if (client.player != null) {
         PAGES.next(PlayerPowers.pages(client.player));

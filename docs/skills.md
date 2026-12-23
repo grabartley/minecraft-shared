@@ -368,7 +368,7 @@ A player who learns `my_mod:stealth/dash` finds it on their bar, and its key use
 | `clip` | Optional. The [clip](animation.md#clip-files) the user plays |
 | `sound` | Optional. Played where the user stands, for everyone in range. Either an id, or an `id` with a `volume` (0 to 4, 1 by default), a `pitch` (0.5 to 2, 1 by default) and a `pitch_spread` (0 to 0.5, 0.1 by default), which is how far each play may move from the pitch |
 | `last_ticks` | Optional. Makes it a [lasting power](#lasting-powers) |
-| `end_sound` | Optional. Played when a lasting power ends, but not when the user leaves or uses it again |
+| `end_sound` | Optional. Played when a lasting power ends, but not when the user leaves or starts it over after its cooldown |
 | `cast_ticks` | Optional. Makes the effect come [at the end of the clip](#an-effect-at-the-end-of-the-clip) |
 | `choice_ticks` | Optional, 200 by default. How long a [first use](#powers-that-need-two-uses) is held |
 | `cue` | Optional. A [cue](#cues) to run on the user's client |
@@ -480,7 +480,7 @@ public PowerAim aim(PowerUse use) {
 }
 ```
 
-The choice is held for `choice_ticks`. The cost is taken and the cooldown starts on the second use only. If it does not come in time, nothing happens. Check that the choice still makes sense, since the person can die or leave in between. Only the effect that made a choice gets it: the pool's checks and costs, its cooldown cuts and `SkillEvents.POWER_USED` see the use without one.
+The choice is held for `choice_ticks`. When a power has several effects that choose, each new choice starts that time again for all of them. The cost is taken and the cooldown starts on the second use only. If it does not come in time, nothing happens. Check that the choice still makes sense, since the person can die or leave in between. Only the effect that made a choice gets it: the pool's checks and costs, its cooldown cuts and `SkillEvents.POWER_USED` see the use without one.
 
 ### An Effect At The End Of The Clip
 
