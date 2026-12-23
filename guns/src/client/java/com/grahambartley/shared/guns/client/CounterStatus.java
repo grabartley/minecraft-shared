@@ -8,9 +8,16 @@ enum CounterStatus {
   EMPTY;
 
   static CounterStatus of(
-      final boolean empty, final boolean low, final boolean keyReloads, final boolean useReloads) {
+      final boolean empty,
+      final boolean low,
+      final boolean mayReload,
+      final boolean keyReloads,
+      final boolean useReloads) {
     if (!empty) {
       return low ? LOW : READY;
+    }
+    if (!mayReload) {
+      return EMPTY;
     }
     if (keyReloads) {
       return PRESS_RELOAD;

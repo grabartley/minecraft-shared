@@ -5,6 +5,7 @@ import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.network.ReloadStepPayload;
 import com.grahambartley.shared.guns.reload.AmmoCount;
+import com.grahambartley.shared.guns.reload.Reloader;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
@@ -23,7 +24,8 @@ import org.jetbrains.annotations.Nullable;
 
 final class AmmoCounter {
 
-  private record Shown(AmmoCount count, Text ammo, boolean keyReloads, boolean heldReloads) {}
+  private record Shown(
+      AmmoCount count, Text ammo, boolean mayReload, boolean keyReloads, boolean heldReloads) {}
 
   private static final Map<Hand, Shown> SHOWN = new EnumMap<>(Hand.class);
   private static final Map<Hand, CounterTrack> TRACKS =
@@ -69,6 +71,7 @@ final class AmmoCounter {
                 new Shown(
                     count.get(),
                     ammo(count.get()),
+                    Reloader.mayReload(player, player.getStackInHand(hand)),
                     keyReloads(player, hand),
                     HeldGuns.useReaches(player, hand)));
             track.tick(held(player, hand), count.get().loaded(), count.get().carried());
@@ -137,6 +140,7 @@ final class AmmoCounter {
     return switch (CounterStatus.of(
         shown.count().empty(),
         shown.count().low(),
+        shown.mayReload(),
         shown.keyReloads() && ReloadKey.bound(),
         shown.heldReloads())) {
       case READY -> null;
