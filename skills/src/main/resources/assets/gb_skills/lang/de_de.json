@@ -1,0 +1,11 @@
+{
+  "skill_refusal.gb_skills.switched_off": "Fertigkeiten sind in dieser Welt ausgeschaltet",
+  "skill_refusal.gb_skills.unknown_skill": "Diese Fertigkeit kann nicht erlernt werden",
+  "skill_refusal.gb_skills.tree_closed": "Du kannst von diesem Baum nicht lernen",
+  "skill_refusal.gb_skills.already_learned": "Du beherrschst diese Fertigkeit bereits",
+  "skill_refusal.gb_skills.needs_rank_before": "Du brauchst zuerst den Rang davor",
+  "skill_refusal.gb_skills.needs_skill": "Du brauchst zuerst die Fertigkeiten davor",
+  "skill_refusal.gb_skills.too_few_points": "Du hast nicht genug Fertigkeitspunkte",
+  "gb_skills.command.points": "%1$s Fertigkeitspunkte an %2$s gegeben",
+  "gb_skills.command.reset": "%s hat alle Fertigkeiten vergessen und die Punkte zurückbekommen"
+}

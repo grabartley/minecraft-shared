@@ -1,0 +1,109 @@
+package com.grahambartley.shared.skills.migration;
+
+import com.grahambartley.shared.skills.SkillsModule;
+import com.grahambartley.shared.skills.api.PoolProgress;
+import com.grahambartley.shared.skills.api.SkillPool;
+import com.grahambartley.shared.skills.progress.Forgetting;
+import com.grahambartley.shared.skills.progress.SkillProgress;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Function;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Identifier;
+
+public final class OldSaves {
+
+  private record OldSave<T>(
+      AttachmentType<NbtElement> saved,
+      Codec<T> codec,
+      Function<T, Map<SkillPool, PoolProgress>> convert) {
+
+    void read(final ServerPlayerEntity player) {
+      final NbtElement old = player.getAttached(saved);
+      if (old == null) {
+        return;
+      }
+      OldSaves.read(codec, convert, player.getRegistryManager().getOps(NbtOps.INSTANCE), old)
+          .ifSuccess(
+              pools -> {
+                pools.forEach(
+                    (pool, progress) ->
+                        SkillProgress.save(
+                            player,
+                            pool,
+                            SkillProgress.all(player).containsKey(pool.id())
+                                ? OldProgress.merge(SkillProgress.get(player, pool), progress)
+                                : progress));
+                player.removeAttached(saved);
+              })
+          .ifError(
+              error ->
+                  SkillsModule.LOGGER.error(
+                      "Could not read the old skills in {} of {}, so they are kept as they are: {}",
+                      saved.identifier(),
+                      player.getGameProfile().getName(),
+                      error.message()));
+    }
+  }
+
+  private static final Codec<NbtElement> AS_SAVED =
+      Codec.PASSTHROUGH.xmap(
+          saved -> saved.convert(NbtOps.INSTANCE).getValue(),
+          nbt -> new Dynamic<>(NbtOps.INSTANCE, nbt));
+  private static final Identifier BEFORE_MODS = SkillsModule.id("before_mods");
+  private static final List<OldSave<?>> OLD_SAVES = new CopyOnWriteArrayList<>();
+
+  private OldSaves() {}
+
+  public static void register() {
+    ServerPlayConnectionEvents.JOIN.addPhaseOrdering(BEFORE_MODS, Event.DEFAULT_PHASE);
+    ServerPlayConnectionEvents.JOIN.register(
+        BEFORE_MODS,
+        (handler, sender, server) -> {
+          OLD_SAVES.forEach(old -> old.read(handler.getPlayer()));
+          refundOldRevisions(handler.getPlayer());
+        });
+  }
+
+  public static <T> void adopt(
+      final Identifier attachmentId,
+      final Codec<T> codec,
+      final Function<T, Map<SkillPool, PoolProgress>> convert) {
+    final AttachmentType<NbtElement> saved =
+        AttachmentRegistry.create(
+            attachmentId, builder -> builder.persistent(AS_SAVED).copyOnDeath());
+    OLD_SAVES.add(new OldSave<>(saved, codec, convert));
+  }
+
+  static <T> DataResult<Map<SkillPool, PoolProgress>> read(
+      final Codec<T> codec,
+      final Function<T, Map<SkillPool, PoolProgress>> convert,
+      final DynamicOps<NbtElement> ops,
+      final NbtElement old) {
+    try {
+      return codec.parse(ops, old).map(value -> Map.copyOf(convert.apply(value)));
+    } catch (final RuntimeException error) {
+      return DataResult.error(error::toString);
+    }
+  }
+
+  private static void refundOldRevisions(final ServerPlayerEntity player) {
+    for (final SkillPool pool : SkillPool.all()) {
+      final PoolProgress progress = SkillProgress.get(player, pool);
+      if (progress.revision() < pool.revision()) {
+        Forgetting.save(player, pool, Forgetting.upgrade(progress, pool.revision()));
+      }
+    }
+  }
+}

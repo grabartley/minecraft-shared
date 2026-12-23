@@ -1,0 +1,9 @@
+{
+  "branch": "gb_test_crew:charm",
+  "icon": "minecraft:textures/item/emerald.png",
+  "column": 0,
+  "row": 0,
+  "ranks": [
+    { "cost": 1, "values": { "gb_test_crew:haggle": 0.1 } }
+  ]
+}

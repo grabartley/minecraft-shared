@@ -1,0 +1,11 @@
+{
+  "skill_refusal.gb_skills.switched_off": "Las habilidades están desactivadas en este mundo",
+  "skill_refusal.gb_skills.unknown_skill": "Esa habilidad no se puede aprender",
+  "skill_refusal.gb_skills.tree_closed": "No puedes aprender de ese árbol",
+  "skill_refusal.gb_skills.already_learned": "Ya conoces esa habilidad",
+  "skill_refusal.gb_skills.needs_rank_before": "Antes necesitas el rango anterior",
+  "skill_refusal.gb_skills.needs_skill": "Antes necesitas las habilidades anteriores",
+  "skill_refusal.gb_skills.too_few_points": "No tienes suficientes puntos de habilidad",
+  "gb_skills.command.points": "Se han dado %1$s puntos de habilidad a %2$s",
+  "gb_skills.command.reset": "%s ha olvidado todas sus habilidades y ha recuperado los puntos"
+}

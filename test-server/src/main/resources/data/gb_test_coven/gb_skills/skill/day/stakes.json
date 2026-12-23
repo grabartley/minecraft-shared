@@ -1,0 +1,9 @@
+{
+  "branch": "gb_test_coven:day",
+  "icon": "minecraft:textures/item/stick.png",
+  "column": 0,
+  "row": 0,
+  "ranks": [
+    { "cost": 1, "values": { "gb_test_coven:stakes": 1 } }
+  ]
+}

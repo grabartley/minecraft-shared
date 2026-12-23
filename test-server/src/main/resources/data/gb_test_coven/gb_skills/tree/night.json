@@ -1,0 +1,4 @@
+{
+  "pool": "gb_test_coven:night",
+  "condition": "gb_test_coven:is_night"
+}

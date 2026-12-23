@@ -1,0 +1,10 @@
+{
+  "branch": "gb_test_crew:shadow",
+  "icon": "minecraft:textures/item/feather.png",
+  "column": 0,
+  "row": 0,
+  "ranks": [
+    { "cost": 1, "values": { "gb_test_crew:quiet_steps": 0.25 } },
+    { "cost": 1, "values": { "gb_test_crew:quiet_steps": 0.5 } }
+  ]
+}

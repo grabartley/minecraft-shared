@@ -10,7 +10,7 @@ There are four kinds of module.
 
 | Kind | Modules | Where it runs |
 | --- | --- | --- |
-| Runtime | `guns`, `animation`, `gore`, `config`, `awareness`, `controls`, `chunks`, `journal`, `menus` | In the game, nested inside each mod that uses it |
+| Runtime | `guns`, `animation`, `gore`, `config`, `awareness`, `controls`, `chunks`, `journal`, `menus`, `skills` | In the game, nested inside each mod that uses it |
 | Test | `gametest` | Only in a mod's gametests. Never ships in a jar |
 | Build | `gradle-plugin`, `structures-tool`, `test-support` | Only while a mod is built. Never ships in a jar |
 | Plain Java | `common` | Anywhere, since it uses no Minecraft classes |
@@ -45,7 +45,7 @@ The build sets up a test module exactly as it sets up a runtime module, with the
 
 ### Names And Mod Menu
 
-Every module that is a Fabric mod has the id `gb_` followed by its folder name, with dashes turned into underscores, and is named `GB ` followed by its folder name in title case, with dashes turned into spaces: `gb_animation` is `GB Animation`, `gb_awareness` is `GB Awareness`, `gb_chunks` is `GB Chunks`, `gb_controls` is `GB Controls`, `gb_config` is `GB Config`, `gb_gametest` is `GB Gametest`, `gb_gore` is `GB Gore`, `gb_guns` is `GB Guns`, `gb_journal` is `GB Journal`, `gb_menus` is `GB Menus` and `gb_test_server` is `GB Test Server`. Players see the name in Fabric's error screens and in Mod Menu. This is a hard rule for every future module too. The id is also the namespace of the module's assets, data, mixin configs and translation keys, so those use `gb_<name>` as well, and mixin methods and duck interface methods start with `gb<Name>$`, such as `gbGore$`.
+Every module that is a Fabric mod has the id `gb_` followed by its folder name, with dashes turned into underscores, and is named `GB ` followed by its folder name in title case, with dashes turned into spaces: `gb_animation` is `GB Animation`, `gb_awareness` is `GB Awareness`, `gb_chunks` is `GB Chunks`, `gb_controls` is `GB Controls`, `gb_config` is `GB Config`, `gb_gametest` is `GB Gametest`, `gb_gore` is `GB Gore`, `gb_guns` is `GB Guns`, `gb_journal` is `GB Journal`, `gb_menus` is `GB Menus`, `gb_skills` is `GB Skills` and `gb_test_server` is `GB Test Server`. Players see the name in Fabric's error screens and in Mod Menu. This is a hard rule for every future module too. The id is also the namespace of the module's assets, data, mixin configs and translation keys, so those use `gb_<name>` as well, and mixin methods and duck interface methods start with `gb<Name>$`, such as `gbGore$`.
 
 Every module also carries the Mod Menu `library` badge and names the same parent, `gb_library`, called "GB Library". Mod Menu hides library mods unless the player turns on its "Show libraries" setting, and then shows one "GB Library" entry that lists every module inside it. The parent is not a real mod: Mod Menu makes one from the details the modules give. A module cannot name a real mod such as HeistCraft as its parent, since several mods can nest the same module and Fabric loads only one copy.
 

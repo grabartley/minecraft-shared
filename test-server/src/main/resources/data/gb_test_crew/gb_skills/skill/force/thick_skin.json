@@ -1,0 +1,10 @@
+{
+  "branch": "gb_test_crew:force",
+  "icon": "minecraft:textures/item/iron_chestplate.png",
+  "column": 0,
+  "row": 0,
+  "ranks": [
+    { "cost": 1, "attributes": [{ "attribute": "minecraft:generic.max_health", "amount": 4.0 }] },
+    { "cost": 1, "attributes": [{ "attribute": "minecraft:generic.max_health", "amount": 8.0 }] }
+  ]
+}
