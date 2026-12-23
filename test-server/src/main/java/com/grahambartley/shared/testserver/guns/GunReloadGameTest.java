@@ -236,4 +236,19 @@ public final class GunReloadGameTest implements FabricGameTest {
           TestPlayers.finish(context, player);
         });
   }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunReloadGameTest.theReloadKeyHasRoomToFillOnlyInGunsItReloads")
+  public void theReloadKeyHasRoomToFillOnlyInGunsItReloads(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.assertFalse(KeyedReloads.hasRoom(player), "room with no gun");
+    player.setStackInHand(Hand.MAIN_HAND, pistol(FULL));
+    context.assertFalse(KeyedReloads.hasRoom(player), "room in a full gun");
+    player.setStackInHand(Hand.OFF_HAND, pistol(FULL - 1));
+    context.assertTrue(KeyedReloads.hasRoom(player), "room in the other hand's gun");
+    player.setStackInHand(Hand.OFF_HAND, GunKit.gun(GunFixtures.MUSKETOON, GunState.EMPTY));
+    context.assertFalse(KeyedReloads.hasRoom(player), "room in a gun the key does not reload");
+    TestPlayers.finish(context, player);
+  }
 }

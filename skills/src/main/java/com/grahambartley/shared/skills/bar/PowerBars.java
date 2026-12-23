@@ -26,9 +26,18 @@ public final class PowerBars {
 
   public static PowerBar owned(
       final SkillData data, final SkillPool pool, final PoolProgress progress) {
+    return saved(data, pool, progress).keeping(id -> isPower(data, pool, id));
+  }
+
+  public static PowerBar saved(
+      final SkillData data, final SkillPool pool, final PoolProgress progress) {
     return progress
         .bar()
-        .map(bar -> bar.keeping(id -> progress.owns(id) && isPower(data, pool, id)))
+        .map(
+            bar ->
+                bar.keeping(
+                    id ->
+                        progress.owns(id) && (data.skill(id).isEmpty() || isPower(data, pool, id))))
         .orElseGet(() -> fill(PowerBar.EMPTY, pool, powers(data, pool, progress)));
   }
 
@@ -39,7 +48,7 @@ public final class PowerBars {
       final PoolProgress after) {
     final List<Identifier> learned =
         powers(data, pool, after).stream().filter(id -> !before.owns(id)).toList();
-    return learned.isEmpty() ? after : after.withBar(fill(owned(data, pool, after), pool, learned));
+    return learned.isEmpty() ? after : after.withBar(fill(saved(data, pool, after), pool, learned));
   }
 
   public static boolean isPower(

@@ -50,6 +50,15 @@ public final class KeyedReloads {
         .orElse(false);
   }
 
+  public static boolean hasRoom(final LivingEntity holder) {
+    return Arrays.stream(Hand.values())
+        .anyMatch(
+            hand -> {
+              final ItemStack gun = holder.getStackInHand(hand);
+              return reloadsByKey(holder, hand, gun) && !Reloader.isFull(holder, hand, gun);
+            });
+  }
+
   public static boolean reloading(final LivingEntity holder) {
     return RELOADING.get(holder).isPresent();
   }

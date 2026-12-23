@@ -336,6 +336,9 @@ public record Dash(double strength) implements PowerEffect {
 The cost is a rule on the pool:
 
 ```java
+private static final PowerRefusal TOO_FEW_LEVELS =
+	new PowerRefusal(Identifier.of("my_mod", "too_few_levels"));
+
 SkillPool.builder(Identifier.of("my_mod", "scout"), new PointCurve(100, 5.0))
 	.powerCost(
 		new PowerCost() {
@@ -398,12 +401,20 @@ The client sends the page and the slot. The server refuses, for the first of the
 | `NOT_ON_BAR` | The player has no power that works on that slot |
 | `NO_POWER` | The player does not own the power, or it is switched off |
 | `SPECTATOR`, `DEAD` | The player is a spectator or dead |
-| `BUSY` | The player is still in the clip of another power |
+| `BUSY` | The player is still in the clip of a power, this one or another |
 | `COOLING_DOWN` | The power is cooling down |
 | The mod's own | A check or cost on the pool refused. They are asked in the order they were added |
 | The effect's own | `aim` refused |
 
 `powerCheck` on the pool adds a check, and `powerCost` adds a check with a `take`, which runs only when the power is used. Both get the player and the `PowerUse`. A refusal's text is the translation key `power_refusal.<namespace>.<path>`.
+
+`freeWhen` on the pool makes powers free for as long as its condition holds, for each power on its own, such as for a minute after a reward. A free power ignores the cooldown that is running, starts none and takes no cost. The other checks still apply:
+
+```java
+.freeWhen((player, skill) -> player.getAttachedOrElse(FREE_POWERS, Set.of()).contains(skill))
+```
+
+The client asks it too, to leave out the cooldown on the bar, so it follows the [rules for both sides](#rules-that-run-on-both-sides).
 
 `PlayerPowers.use(player, skill)` uses a power from server code by the same rules, whether or not it is on the bar, and returns the refusal if there is one. `SkillEvents.POWER_USED` fires after each use.
 
@@ -435,6 +446,8 @@ A power with `last_ticks` starts with its effects and ends by itself when the ti
 | `LOST` | The user forgot the skill, or it was switched off |
 
 `isLasting(player, skill)` and `lastingTicks(player, skill)` work on both sides. `setLastingTicks(player, skill, ticks)` changes how long is left, on the server.
+
+A player who comes back from the End is a new entity in the game. The power goes on, and the module calls `carriedOver(user)` on each effect, so an effect that set something on the entity itself, such as making it invisible, sets it again there.
 
 An effect can give a second press a meaning of its own while the power cools down, such as leaving a form early. `again(use)` is asked before the cooldown and the pool's checks. When it returns an aim, that press does only what the aim says, with no cost and no cooldown:
 
@@ -469,11 +482,11 @@ The choice is held for `choice_ticks`. The cost is taken and the cooldown starts
 
 ### An Effect At The End Of The Clip
 
-A power's effect comes at once and its clip plays alongside. With `cast_ticks`, the clip and the sound start on the press, the clip is timed to that many ticks, and the effect comes when it ends. The power is checked on the press and again at the end. The cost is taken and the cooldown starts at the end. Damage stops it, and so do dying and leaving, and then nothing is used up.
+A power's effect comes at once and its clip plays alongside. With `cast_ticks`, the clip and the sound start on the press, the clip is timed to that many ticks, and the effect comes when it ends. The power is checked on the press and again at the end. The cost is taken and the cooldown starts at the end. Damage stops it, and so do dying and leaving, and then nothing is used up. When damage stops a power that needs two uses, its first choice is still held until its own time runs out.
 
 ### The Power Bar
 
-Each pool has a bar of five slots, saved with its progress. A power the player learns goes to the first empty slot from the second on, then to the first slot, and stays off the bar when it is full. A pool can use another order: `barOrder(0, 1, 2, 3, 4)` fills from the first slot. A power that is forgotten leaves the bar.
+Each pool has a bar of five slots, saved with its progress. A power the player learns goes to the first empty slot from the second on, then to the first slot, and stays off the bar when it is full. A pool can use another order: `barOrder(0, 1, 2, 3, 4)` fills from the first slot. A power that is forgotten leaves the bar. A power whose file is missing is not shown, and its slot is kept until the file is back.
 
 | Method in `PlayerPowers` | What it does |
 | --- | --- |
@@ -501,7 +514,7 @@ The module registers these keys once, however many mods use it, and the player c
 They are registered through [`controls`](controls.md) with `inWorld()`, so a key with a narrower condition gets the press first. The `guns` reload key, for example, takes R while the player holds a gun. A mod can add a situation in which a power key should win after all, with [`Controls.alsoWhen`](controls.md#a-second-situation):
 
 ```java
-Controls.alsoWhen(SkillKeys.power(0), Conditions.inWorld(), HoldingFullGun.INSTANCE);
+Controls.alsoWhen(SkillKeys.power(0), Conditions.inWorld(), GunConditions.nothingToReload());
 ```
 
 ### Drawing The Bar
@@ -526,7 +539,7 @@ PowerBarLook.register(
 | `cooldown(sprite)` | The GUI sprite of the shade over a power that cools down, 16 by 16 |
 | `pageSign(sprite)` | The GUI sprite behind the page number, 22 by 9 |
 | `place(place)` | Where the bar stands: `PowerBarPlace.rightEdge()`, `besideHotbar()`, or a function from a `PowerBarSpace`, which has the size of the screen, to a `PowerBarSpot` |
-| `marks(marks)` | A tint for the icon and a short text on the slot, for each power, such as its price and whether the player can pay it |
+| `marks(marks)` | A `PowerMark` for each power: a tint for the icon, a tint for the slot behind it and a short text on it, such as its price and whether the player can pay it |
 | `keyColour(rgb)`, `secondsColour(rgb)` | The colours of the texts |
 
 A skill's `icon` is a texture when it ends in `.png`, and a GUI sprite otherwise.
@@ -563,7 +576,7 @@ While the condition in `enabledWhen` is false, or a tree's condition is, the ski
 
 ### Rules That Run On Both Sides
 
-The client asks `enabledWhen`, tree conditions and learning checks as well as the server, to know what works and what can be learned. A rule must give the same answer on both sides, so read only what the client knows about its own player: something the game sends, such as the experience level, or an attachment the mod syncs with `syncWith`. Command tags and scoreboard data on the server are not sent. The server always has the last word.
+The client asks `enabledWhen`, `freeWhen`, tree conditions and learning checks as well as the server, to know what works and what can be learned. A rule must give the same answer on both sides, so read only what the client knows about its own player: something the game sends, such as the experience level, or an attachment the mod syncs with `syncWith`. Command tags and scoreboard data on the server are not sent. The server always has the last word.
 
 ## Events
 
@@ -625,4 +638,4 @@ SkillMigration.adoptCooldowns(
 	readyAt -> readyAt);
 ```
 
-The test server's two sample mods are worked examples, in `CrewSkills` and `CovenSkills`, with their files under `test-server/src/main/resources/data/`. The first has three trees that share a pool. The second has two trees with a pool each, a check of its own and an old save. `CrewPowers` has a plain power, a lasting one, one that needs two uses and one that acts at the end of its clip. `CovenPowers` has the second mod's.
+The test server's two sample mods are worked examples, in `CrewSkills` and `CovenSkills`, with their files under `test-server/src/main/resources/data/`. The first has four trees that share a pool. The second has two trees with a pool each, a check of its own and an old save. `CrewPowers` has a plain power, a lasting one, one that needs two uses, one that acts at the end of its clip and one that does both. `CovenPowers` has the second mod's.

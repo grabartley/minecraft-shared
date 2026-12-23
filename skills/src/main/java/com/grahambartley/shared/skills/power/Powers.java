@@ -2,11 +2,12 @@ package com.grahambartley.shared.skills.power;
 
 import com.grahambartley.shared.skills.api.PowerEnd;
 import com.grahambartley.shared.skills.api.PowerRefusal;
+import com.grahambartley.shared.skills.effect.SkillModifiers;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
 
@@ -42,8 +43,9 @@ public final class Powers {
             stopAll(player, PowerEnd.DEATH);
           }
         });
-    ServerPlayConnectionEvents.DISCONNECT.register(
-        (handler, server) -> stopAll(handler.getPlayer(), PowerEnd.LEFT));
+    ServerPlayerEvents.LEAVE.register(player -> stopAll(player, PowerEnd.LEFT));
+    ServerPlayerEvents.AFTER_RESPAWN.register(
+        SkillModifiers.AFTER_COPY, (left, player, alive) -> LastingPowers.carryOver(player));
     ServerLifecycleEvents.SERVER_STOPPING.register(
         server ->
             server

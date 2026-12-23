@@ -43,7 +43,7 @@ public final class SkillsGameTest implements FabricGameTest {
     final SkillData data = SkillData.of(context.getWorld());
     context.assertEquals(data.problems(), List.of(), "the problems in the skill data");
     context.assertEquals(data.trees().size(), 6, "the trees of both mods");
-    context.assertEquals(data.skills().size(), 11, "the skills of both mods");
+    context.assertEquals(data.skills().size(), 12, "the skills of both mods");
     context.complete();
   }
 

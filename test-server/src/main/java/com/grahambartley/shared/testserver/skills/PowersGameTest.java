@@ -145,6 +145,7 @@ public final class PowersGameTest implements FabricGameTest {
           1L,
           "the sounds heard");
     }
+    CrewPowers.tieHands(player, true);
     press(player, CrewSkills.DASH);
     expectShown(context, player, PowerRefusal.COOLING_DOWN);
     context.assertEquals(player.experienceLevel, LEVELS - 2, "the levels after a second try");
@@ -303,5 +304,64 @@ public final class PowersGameTest implements FabricGameTest {
     context.assertEquals(
         PlayerSkills.progress(player, CrewSkills.POOL).learned().size(), 2, "the skills kept");
     TestPlayers.finish(context, player);
+  }
+
+  @GameTest(templateName = SkillsKit.ARENA, batchId = "PowersGameTest.aFreePowerCostsNothing")
+  public void aFreePowerCostsNothing(final TestContext context) {
+    final ServerPlayerEntity player = crew(context, CrewSkills.DASH);
+    CrewPowers.setFreeDashes(player, true);
+    context.assertEquals(use(player), Optional.empty(), "the first free use");
+    expectUnpaid(context, player, 0);
+    PlayerPowers.startCooldown(player, CrewSkills.DASH, 30);
+    player.setExperienceLevel(0);
+    context.assertEquals(use(player), Optional.empty(), "a free use with no levels, cooling down");
+    player.setExperienceLevel(LEVELS);
+    expectUnpaid(context, player, 30);
+    CrewPowers.tieHands(player, true);
+    context.assertEquals(
+        use(player), Optional.of(CrewPowers.HANDS_TIED), "a check that is not a cost");
+    CrewPowers.tieHands(player, false);
+    CrewPowers.setFreeDashes(player, false);
+    context.assertEquals(
+        use(player), Optional.of(PowerRefusal.COOLING_DOWN), "the cooldown once it is not free");
+    TestPlayers.finish(context, player);
+  }
+
+  private static Optional<PowerRefusal> use(final ServerPlayerEntity player) {
+    return PlayerPowers.use(player, CrewSkills.DASH);
+  }
+
+  private static void expectUnpaid(
+      final TestContext context, final ServerPlayerEntity player, final int cooldown) {
+    context.assertEquals(player.experienceLevel, LEVELS, "the levels after a free use");
+    context.assertEquals(
+        PlayerPowers.cooldownTicks(player, CrewSkills.DASH), cooldown, "the cooldown after it");
+  }
+
+  @GameTest(
+      templateName = SkillsKit.ARENA,
+      batchId = "PowersGameTest.aStoppedCastKeepsTheFirstChoice")
+  public void aStoppedCastKeepsTheFirstChoice(final TestContext context) {
+    final ServerPlayerEntity player = crew(context, CrewSkills.HURL);
+    final HuskEntity husk = SkillsKit.husk(context, CLOSE_BY);
+    player.setPitch(90.0F);
+    press(player, CrewSkills.HURL);
+    context.assertEquals(ReceivedPackets.actionBarKeys(player), PROMPT, "the prompt");
+    press(player, CrewSkills.HURL);
+    player.damage(player.getDamageSources().generic(), 1.0F);
+    expectUnused(context, player, CrewSkills.HURL, "after the cast was stopped");
+    ReceivedPackets.forget(player);
+    press(player, CrewSkills.HURL);
+    context.assertEquals(
+        ReceivedPackets.actionBarKeys(player),
+        List.of(),
+        "the choice does not have to be made again");
+    context.runAtTick(
+        SkillsKit.LOAD + CAST_TICKS + 2,
+        () -> {
+          context.assertTrue(husk.squaredDistanceTo(player) < 0.01, "the husk was sent there");
+          context.assertEquals(player.experienceLevel, LEVELS - 1, "the levels left");
+          TestPlayers.finish(context, player);
+        });
   }
 }

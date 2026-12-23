@@ -1,67 +1,52 @@
 package com.grahambartley.shared.skills.client.bar;
 
-import com.grahambartley.shared.skills.api.PlayerPowers;
-import com.grahambartley.shared.skills.api.PowerBar;
-import com.grahambartley.shared.skills.api.SkillPool;
 import com.grahambartley.shared.skills.client.api.PowerBarLook;
 import com.grahambartley.shared.skills.client.api.PowerBarSpace;
-import java.util.List;
-import java.util.stream.IntStream;
+import java.util.Optional;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.AttackIndicator;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.util.Arm;
 
 public final class PowerBarHud {
 
+  private static Optional<ShownBar> shown = Optional.empty();
+
   private PowerBarHud() {}
 
   public static void register() {
+    ClientTickEvents.END_CLIENT_TICK.register(
+        client -> shown = Optional.ofNullable(client.player).flatMap(ShownBar::of));
     HudRenderCallback.EVENT.register(PowerBarHud::render);
   }
 
   private static void render(final DrawContext context, final RenderTickCounter counter) {
     final MinecraftClient client = MinecraftClient.getInstance();
-    final ClientPlayerEntity player = client.player;
-    if (player == null || client.options.hudHidden || player.isSpectator()) {
-      return;
+    if (client.player != null && !client.options.hudHidden && !client.player.isSpectator()) {
+      shown.ifPresent(bar -> draw(context, client, bar));
     }
-    final List<SkillPool> pages = PlayerPowers.pages(player);
-    PowerKeys.page(pages).ifPresent(page -> draw(context, client, player, pages, page));
   }
 
   private static void draw(
-      final DrawContext context,
-      final MinecraftClient client,
-      final ClientPlayerEntity player,
-      final List<SkillPool> pages,
-      final SkillPool page) {
-    final PowerBar bar = PlayerPowers.bar(player, page);
-    final int slots = shownSlots(bar);
-    if (slots == 0) {
-      return;
-    }
-    final PowerBarLook look = PowerBarLook.of(page);
+      final DrawContext context, final MinecraftClient client, final ShownBar shown) {
+    final int slots = shown.slots();
+    final PowerBarLook look = PowerBarLook.of(shown.page());
     final PowerBarPainter painter =
         new PowerBarPainter(
-            context, client.textRenderer, look, look.place().in(space(context, client, slots)));
+            context,
+            client.textRenderer,
+            shown.page(),
+            look,
+            look.place().in(space(context, client, slots)));
     for (int slot = 0; slot < slots; slot++) {
-      painter.slot(player, slot, bar.get(slot));
+      painter.slot(client.player, slot, shown.bar().get(slot));
     }
-    if (pages.size() > 1) {
-      painter.pageSign(pages.indexOf(page) + 1, pages.size());
+    if (shown.pages() > 1) {
+      painter.pageSign(shown.number(), shown.pages());
     }
-  }
-
-  static int shownSlots(final PowerBar bar) {
-    return IntStream.range(0, PowerBar.SLOTS)
-        .filter(slot -> bar.get(slot).isPresent())
-        .map(slot -> slot + 1)
-        .max()
-        .orElse(0);
   }
 
   private static PowerBarSpace space(

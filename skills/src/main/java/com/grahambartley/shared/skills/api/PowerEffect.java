@@ -13,5 +13,7 @@ public interface PowerEffect {
     return Optional.empty();
   }
 
+  default void carriedOver(final LivingEntity user) {}
+
   default void ended(final LivingEntity user, final PowerEnd why) {}
 }

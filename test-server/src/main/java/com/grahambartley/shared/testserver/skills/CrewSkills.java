@@ -29,11 +29,12 @@ public final class CrewSkills implements ModInitializer {
   public static final Identifier SHROUD = id("gadgets/shroud");
   public static final Identifier SEND = id("gadgets/send");
   public static final Identifier SLAM = id("gadgets/slam");
+  public static final Identifier HURL = id("gadgets/hurl");
   public static final Identifier QUIET_STEPS = id("quiet_steps");
   public static final Identifier QUICK_HANDS = id("quick_hands");
   public static final Identifier SHROUD_CUE = id("shroud");
   public static final Identifier THUD_CUE = id("thud");
-  public static final int POINTS_TO_FILL = 11;
+  public static final int POINTS_TO_FILL = 12;
 
   public static final SkillPool POOL =
       SkillPool.builder(id("crew"), new PointCurve(200, 1.0))
@@ -42,6 +43,7 @@ public final class CrewSkills implements ModInitializer {
           .powerCheck(CrewPowers.HANDS_FREE)
           .powerCost(CrewPowers.LEVEL_COST)
           .cooldownCut(QUICK_HANDS)
+          .freeWhen(CrewPowers::isFree)
           .register();
 
   private static final AttachmentType<Boolean> SWITCHED_OFF = SkillsKit.syncedSwitch(id("off"));

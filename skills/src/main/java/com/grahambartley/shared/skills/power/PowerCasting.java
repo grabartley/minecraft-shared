@@ -33,6 +33,7 @@ public final class PowerCasting {
   private record Attempt(
       ServerPlayerEntity player,
       SkillPool pool,
+      boolean free,
       PowerUse use,
       List<PowerUse> perEffect,
       List<Optional<Object>> choices) {
@@ -124,7 +125,6 @@ public final class PowerCasting {
               attempt.use().heading(),
               attempt.choices(),
               attempt.player().getWorld().getTime() + attempt.power().castTicks()));
-      HeldChoices.drop(attempt.player(), attempt.skill());
     }
     return Optional.empty();
   }
@@ -132,12 +132,13 @@ public final class PowerCasting {
   private static Stream<Supplier<Optional<PowerRefusal>>> checks(final Attempt attempt) {
     final Supplier<Optional<PowerRefusal>> cooledDown =
         () ->
-            PlayerCooldowns.ticksLeft(attempt.player(), attempt.skill()) > 0
+            !attempt.free() && PlayerCooldowns.ticksLeft(attempt.player(), attempt.skill()) > 0
                 ? Optional.of(PowerRefusal.COOLING_DOWN)
                 : Optional.empty();
     return Stream.concat(
         Stream.of(cooledDown),
         attempt.pool().powerChecks().stream()
+            .filter(check -> !(attempt.free() && check instanceof PowerCost))
             .map(check -> () -> check.check(attempt.player(), attempt.use())));
   }
 
@@ -176,11 +177,8 @@ public final class PowerCasting {
     final Identifier skill = attempt.skill();
     HeldChoices.drop(player, skill);
     LastingPowers.end(player, skill, PowerEnd.USED_AGAIN);
-    PlayerCooldowns.start(player, skill, cooldown(attempt));
-    for (final PowerCheck check : attempt.pool().powerChecks()) {
-      if (check instanceof final PowerCost cost) {
-        cost.take(player, attempt.use());
-      }
+    if (!attempt.free()) {
+      charge(attempt);
     }
     if (power.lastTicks() > 0) {
       LastingPowers.start(player, skill, power);
@@ -195,6 +193,15 @@ public final class PowerCasting {
       PowerSigns.startCue(player, skill, power, LastingPowers.ticksLeft(player, skill));
     }
     SkillEvents.POWER_USED.invoker().used(player, attempt.use());
+  }
+
+  private static void charge(final Attempt attempt) {
+    PlayerCooldowns.start(attempt.player(), attempt.skill(), cooldown(attempt));
+    for (final PowerCheck check : attempt.pool().powerChecks()) {
+      if (check instanceof final PowerCost cost) {
+        cost.take(attempt.player(), attempt.use());
+      }
+    }
   }
 
   private static int cooldown(final Attempt attempt) {
@@ -227,7 +234,10 @@ public final class PowerCasting {
                   held.size() == count ? held : Collections.nCopies(count, Optional.empty());
               final List<PowerUse> perEffect =
                   choices.stream().map(choice -> choice.map(use::withChoice).orElse(use)).toList();
-              return pool.map(owner -> new Attempt(player, owner, use, perEffect, choices));
+              return pool.map(
+                  owner ->
+                      new Attempt(
+                          player, owner, owner.isFree(player, id), use, perEffect, choices));
             });
   }
 }

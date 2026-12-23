@@ -77,6 +77,18 @@ class PowerBarsTest {
   }
 
   @Test
+  @DisplayName("A power whose file is missing is off the bar, and its slot is kept for it")
+  void missingFile() {
+    final PoolProgress before =
+        TestData.learned(PoolProgress.EMPTY, "a", "gone")
+            .withBar(PowerBar.EMPTY.with(0, id("a")).with(1, id("gone")).with(3, id("forgotten")));
+    assertEquals(PowerBar.EMPTY.with(0, id("a")), owned(before));
+    assertEquals(
+        Optional.of(PowerBar.EMPTY.with(0, id("a")).with(1, id("gone")).with(2, id("b"))),
+        PowerBars.withNewPowers(DATA, TestData.POOL, before, TestData.learned(before, "b")).bar());
+  }
+
+  @Test
   @DisplayName("A power belongs to the pool of its tree")
   void isPower() {
     assertTrue(PowerBars.isPower(DATA, TestData.POOL, id("a")));

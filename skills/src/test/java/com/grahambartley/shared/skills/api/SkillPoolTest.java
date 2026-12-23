@@ -92,4 +92,16 @@ class SkillPoolTest {
     assertThrows(IllegalArgumentException.class, () -> builder.barOrder(1, 2, 3, 4, 5));
     assertEquals(List.of(1, 2, 3, 4, 0), builder.register().barOrder());
   }
+
+  @Test
+  @DisplayName("No power is free unless the mod says so, for each power on its own")
+  void free() {
+    assertFalse(SkillPool.builder(id("priced"), CURVE).register().isFree(null, id("a")));
+    final SkillPool pool =
+        SkillPool.builder(id("free"), CURVE)
+            .freeWhen((player, skill) -> skill.equals(id("a")))
+            .register();
+    assertTrue(pool.isFree(null, id("a")));
+    assertFalse(pool.isFree(null, id("b")));
+  }
 }

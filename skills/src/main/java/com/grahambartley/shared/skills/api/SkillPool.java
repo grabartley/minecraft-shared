@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.entity.player.PlayerEntity;
@@ -24,6 +25,7 @@ public final class SkillPool {
   private final List<LearnCheck> checks;
   private final List<PowerCheck> powerChecks;
   private final List<CooldownCut> cooldownCuts;
+  private final BiPredicate<PlayerEntity, Identifier> free;
   private final List<Integer> barOrder;
 
   private SkillPool(final Builder builder) {
@@ -35,6 +37,7 @@ public final class SkillPool {
     this.checks = List.copyOf(builder.checks);
     this.powerChecks = List.copyOf(builder.powerChecks);
     this.cooldownCuts = List.copyOf(builder.cooldownCuts);
+    this.free = builder.free;
     this.barOrder = List.copyOf(builder.barOrder);
   }
 
@@ -87,6 +90,10 @@ public final class SkillPool {
     return cooldownCuts;
   }
 
+  public boolean isFree(final PlayerEntity player, final Identifier skill) {
+    return free.test(player, skill);
+  }
+
   public List<Integer> barOrder() {
     return barOrder;
   }
@@ -105,6 +112,7 @@ public final class SkillPool {
     private final List<CooldownCut> cooldownCuts = new ArrayList<>();
     private List<Integer> barOrder = PowerBar.DEFAULT_ORDER;
     private Predicate<PlayerEntity> enabled = player -> true;
+    private BiPredicate<PlayerEntity, Identifier> free = (player, skill) -> false;
     private boolean capped;
     private int revision;
 
@@ -150,6 +158,11 @@ public final class SkillPool {
     public Builder cooldownCut(final Identifier value) {
       Objects.requireNonNull(value, "value");
       return cooldownCut((player, use) -> PlayerSkills.values(player, value));
+    }
+
+    public Builder freeWhen(final BiPredicate<PlayerEntity, Identifier> condition) {
+      this.free = Objects.requireNonNull(condition, "condition");
+      return this;
     }
 
     public Builder barOrder(final int... slots) {

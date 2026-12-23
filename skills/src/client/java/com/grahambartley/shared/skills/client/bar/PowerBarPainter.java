@@ -2,6 +2,7 @@ package com.grahambartley.shared.skills.client.bar;
 
 import com.grahambartley.shared.skills.api.Skill;
 import com.grahambartley.shared.skills.api.SkillData;
+import com.grahambartley.shared.skills.api.SkillPool;
 import com.grahambartley.shared.skills.client.api.PowerBarLook;
 import com.grahambartley.shared.skills.client.api.PowerBarSpot;
 import com.grahambartley.shared.skills.client.api.PowerMark;
@@ -15,7 +16,7 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.util.Identifier;
 
 record PowerBarPainter(
-    DrawContext context, TextRenderer text, PowerBarLook look, PowerBarSpot spot) {
+    DrawContext context, TextRenderer text, SkillPool page, PowerBarLook look, PowerBarSpot spot) {
 
   private static final int SLOT = PowerBarLook.SLOT_SIZE;
   private static final int ICON = PowerBarLook.ICON_SIZE;
@@ -27,10 +28,13 @@ record PowerBarPainter(
   void slot(final ClientPlayerEntity player, final int slot, final Optional<Identifier> power) {
     final int x = spot.slotX(slot);
     final int y = spot.slotY(slot);
+    final PowerMark mark = power.map(id -> look.marks().of(player, id)).orElse(PowerMark.NONE);
+    tint(mark.slotTint());
     context.drawGuiTexture(power.isPresent() ? look.slot() : look.emptySlot(), x, y, SLOT, SLOT);
+    tint(PowerMark.NO_TINT);
     power
         .flatMap(id -> SkillData.of(player.getWorld()).skill(id))
-        .ifPresent(skill -> power(player, skill, power.get(), x + INSET, y + INSET));
+        .ifPresent(skill -> power(player, skill, power.get(), mark, x + INSET, y + INSET));
     small(KeyLabel.of(SkillKeys.power(slot)), x + INSET - 1, y + INSET - 1, look.keyColour());
   }
 
@@ -51,14 +55,15 @@ record PowerBarPainter(
       final ClientPlayerEntity player,
       final Skill skill,
       final Identifier id,
+      final PowerMark mark,
       final int x,
       final int y) {
-    final PowerMark mark = look.marks().of(player, id);
     tint(mark.tint());
     SkillIcon.draw(context, skill.icon(), x, y);
     tint(PowerMark.NO_TINT);
     final SlotSweep sweep =
         PlayerCooldowns.of(player, id)
+            .filter(cooldown -> !page.isFree(player, id))
             .map(cooldown -> SlotSweep.of(cooldown, player.getWorld().getTime()))
             .orElse(SlotSweep.READY);
     if (sweep.ready()) {

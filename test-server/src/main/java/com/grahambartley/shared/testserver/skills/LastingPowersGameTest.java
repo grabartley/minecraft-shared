@@ -10,6 +10,7 @@ import com.grahambartley.shared.skills.power.PowerCuePayload;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -136,5 +137,23 @@ public final class LastingPowersGameTest implements FabricGameTest {
           expectEnded(context, player, PowerEnd.TIME);
           TestPlayers.finish(context, player);
         });
+  }
+
+  @GameTest(
+      templateName = SkillsKit.ARENA,
+      batchId = "LastingPowersGameTest.itGoesOnAfterComingBackFromTheEnd")
+  public void itGoesOnAfterComingBackFromTheEnd(final TestContext context) {
+    final ServerPlayerEntity player = shrouded(context);
+    player.notInAnyWorld = true;
+    player.networkHandler.onClientStatus(
+        new ClientStatusC2SPacket(ClientStatusC2SPacket.Mode.PERFORM_RESPAWN));
+    final ServerPlayerEntity returned = player.networkHandler.player;
+    context.assertTrue(returned != player, "the game made the player anew");
+    context.assertTrue(returned.isInvisible(), "the power works on the new one");
+    context.assertEquals(
+        PlayerPowers.lastingTicks(returned, CrewSkills.SHROUD), LAST_TICKS, "the ticks left");
+    PlayerPowers.end(returned, CrewSkills.SHROUD);
+    expectEnded(context, returned, PowerEnd.ASKED);
+    TestPlayers.finish(context, returned);
   }
 }

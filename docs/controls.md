@@ -23,7 +23,7 @@ Read the binding as before: `wasPressed()` and `isPressed()` in the world, and `
 
 Mods use only `Controls`, `Conditions`, `Condition` and `Situation`. `Controls.situation()` gives the current situation, for a mod that wants to check a condition itself. The classes in the `impl` packages are internal and can change in any release.
 
-The `guns` module registers its reload key, R by default, through this module with `inWorld()` and `holdingItem(GunItem.class)`, as [Guns](guns.md#reloading) describes. The `skills` module registers five power keys, a page key and a screen key with `inWorld()`, as [Skills](skills.md#pages-and-keys) describes. Its interact key, O by default, takes O only while a gun is in the main hand, or a gun with a [light](guns.md#effects) is in the off hand.
+The `guns` module registers its reload key, R by default, through this module with `inWorld()` and `holdingItem(GunItem.class)`, as [Guns](guns.md#reloading) describes. Its interact key, O by default, takes O only while a gun is in the main hand, or a gun with a [light](guns.md#effects) is in the off hand. The `skills` module registers five power keys, a page key and a screen key with `inWorld()`, as [Skills](skills.md#pages-and-keys) describes.
 
 ## Conditions
 
@@ -46,13 +46,13 @@ A mod can add its own condition by implementing `Condition`. Two conditions are 
 
 ### A Second Situation
 
-`Controls.alsoWhen(binding, conditions...)` adds another set of conditions to a binding that is already registered. The binding then applies when either set holds, and each set is compared with other bindings on its own. A mod uses it for a key it did not register, such as a power key of the [`skills`](skills.md#pages-and-keys) module that should win over reload while the gun is full:
+`Controls.alsoWhen(binding, conditions...)` adds another set of conditions to a binding that is already registered. The binding then applies when either set holds, and each set is compared with other bindings on its own. A mod uses it for a key it did not register, such as a power key of the [`skills`](skills.md#pages-and-keys) module that should win over reload while there is nothing to reload:
 
 ```java
-Controls.alsoWhen(SkillKeys.power(0), Conditions.inWorld(), HoldingFullGun.INSTANCE);
+Controls.alsoWhen(SkillKeys.power(0), Conditions.inWorld(), GunConditions.nothingToReload());
 ```
 
-For that to work, `HoldingFullGun` overrides `implies` to say it holds only while `holdingItem(GunItem.class)` does, which makes it the more specific of the two.
+[`GunConditions.nothingToReload()`](guns.md#reloading) implies `holdingItem(GunItem.class)`, which makes it the more specific of the two. A condition of a mod's own does the same by overriding `implies`.
 
 ## Which Binding Gets The Press
 

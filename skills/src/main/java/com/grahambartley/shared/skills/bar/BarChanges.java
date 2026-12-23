@@ -43,7 +43,7 @@ public final class BarChanges {
             && PowerBars.isPower(data, pool, skill.get()))) {
       return Optional.of(PowerRefusal.NO_POWER);
     }
-    final PowerBar bar = PowerBars.owned(data, pool, progress);
+    final PowerBar bar = PowerBars.saved(data, pool, progress);
     SkillProgress.save(
         player,
         pool,

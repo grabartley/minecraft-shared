@@ -17,7 +17,8 @@ final class InteractKey {
   static final Set<Condition> CONDITIONS =
       Set.of(
           Conditions.inWorld(),
-          Conditions.anyOf(GunKeys.GUN_IN_MAIN_HAND, new OffHandLight(InteractKey::offHandLight)));
+          Conditions.anyOf(
+              GunKeys.GUN_IN_MAIN_HAND, new HoldingGunWhen(InteractKey::offHandLight)));
 
   private static KeyBinding key;
 

@@ -91,6 +91,12 @@ public final class LastingPowers {
     List.copyOf(all(player).keySet()).forEach(skill -> end(player, skill, why));
   }
 
+  static void carryOver(final ServerPlayerEntity player) {
+    powers(player)
+        .values()
+        .forEach(power -> power.effects().forEach(effect -> effect.carriedOver(player)));
+  }
+
   static void tick(final ServerPlayerEntity player) {
     final Map<Identifier, Long> lasting = all(player);
     if (lasting.isEmpty()) {

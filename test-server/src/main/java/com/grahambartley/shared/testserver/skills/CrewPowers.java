@@ -21,6 +21,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
 
@@ -35,6 +36,8 @@ public final class CrewPowers {
 
   private static final AttachmentType<Boolean> TIED =
       SkillsKit.syncedSwitch(CrewSkills.id("hands_tied"));
+  private static final AttachmentType<Boolean> FREE_DASHES =
+      SkillsKit.syncedSwitch(CrewSkills.id("free_dashes"));
 
   static final PowerCheck HANDS_FREE =
       (player, use) ->
@@ -75,6 +78,14 @@ public final class CrewPowers {
 
   static void tieHands(final PlayerEntity player, final boolean tied) {
     player.setAttached(TIED, tied);
+  }
+
+  static void setFreeDashes(final PlayerEntity player, final boolean free) {
+    player.setAttached(FREE_DASHES, free);
+  }
+
+  static boolean isFree(final PlayerEntity player, final Identifier skill) {
+    return skill.equals(CrewSkills.DASH) && player.getAttachedOrElse(FREE_DASHES, false);
   }
 
   private static int levels(final PowerUse use) {
@@ -140,6 +151,11 @@ public final class CrewPowers {
               && PlayerPowers.isLasting(player, use.skillId())
           ? Optional.of(PowerAim.ready(() -> PlayerPowers.end(player, use.skillId())))
           : Optional.empty();
+    }
+
+    @Override
+    public void carriedOver(final LivingEntity user) {
+      user.setInvisible(true);
     }
 
     @Override
