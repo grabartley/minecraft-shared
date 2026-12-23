@@ -22,10 +22,11 @@ class LyingLookTest {
   }
 
   @ParameterizedTest(name = "{0} of the way down")
-  @CsvSource({"0.0, -45", "0.5, -5", "1.0, 35"})
-  @DisplayName("the look takes over from the head's pitch as the player lies down")
+  @CsvSource({"0.0, -45", "0.1, 35", "0.5, 35", "1.0, 35"})
+  @DisplayName(
+      "the look comes from the player as soon as they go down, since the head then drifts from it")
   void pitch(final float share, final double degrees) {
     final float head = (float) Math.toRadians(-45.0);
-    assertEquals(Math.toRadians(degrees), LyingLook.of(share, false, 35.0F).pitchFrom(head), 1e-5);
+    assertEquals(Math.toRadians(degrees), LyingLook.of(share, false, 35.0F).lookPitch(head), 1e-5);
   }
 }

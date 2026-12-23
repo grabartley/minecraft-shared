@@ -110,26 +110,47 @@ class BodyPoserTest {
     assertEquals(0.6F, model.body.yaw, 1e-5F);
   }
 
-  @ParameterizedTest(name = "in water {0}, pitch {1}, yaw {2}")
-  @CsvSource({"false, 0, 0", "false, 30, 40", "false, -50, -35", "true, 25, 20", "true, -60, 0"})
-  @DisplayName("arms that follow the look point along it when the player lies down")
-  void lyingFollowsLook(final boolean inWater, final float pitch, final float yaw) {
-    model.head.yaw = (float) Math.toRadians(yaw);
-    model.head.pitch = (float) Math.toRadians(pitch);
-    final MatrixStack standing = drawn(0.0F);
-    model.head.rotate(standing);
-    final Vector3f looking = direction(standing, new Vector3f(0.0F, 0.0F, -1.0F));
+  @ParameterizedTest(name = "in water {0}, pitch {1}, yaw {2}, chest turned {4}")
+  @CsvSource({
+    "false, 0, 0, -90, 0",
+    "false, 30, 40, -90, 0",
+    "false, -50, -35, -90, 0",
+    "true, 25, 20, -115, 0",
+    "true, -60, 0, -30, 0",
+    "false, 20, 30, -90, 15",
+    "true, 25, -20, -115, -30"
+  })
+  @DisplayName("arms that follow the look point the same way lying down as standing")
+  void lyingFollowsLook(
+      final boolean inWater,
+      final float pitch,
+      final float yaw,
+      final float laidDegrees,
+      final float chestDegrees) {
+    final ClipPose pose = aimingAcross(chestDegrees);
+    final Vector3f standing = pointing(pose, LyingLook.STANDING, pitch, yaw, 0.0F);
+    BodyPoser.restore();
+    final Vector3f lying =
+        pointing(pose, LyingLook.of(1.0F, inWater, pitch), -45.0F, yaw, laidDegrees);
+    assertTrue(lying.equals(standing, 1e-4F), () -> lying + " is not " + standing);
+  }
 
-    model.head.pitch = (float) Math.toRadians(-45.0);
-    BodyPoser.pose(
-        model,
-        TestPoses.body(Map.of("right_arm", TestPoses.raised(90.0).following(1.0F))),
-        LyingLook.of(1.0F, inWater, pitch));
-    final MatrixStack lying = drawn(inWater ? -90.0F - pitch : -90.0F);
-    model.rightArm.rotate(lying);
-    final Vector3f pointing = direction(lying, new Vector3f(0.0F, 1.0F, 0.0F));
+  @ParameterizedTest(name = "laid down {1} degrees")
+  @CsvSource({"0.25, -22.5", "0.5, -45", "0.75, -67.5"})
+  @DisplayName("arms that follow the look keep pointing along it while the player goes down")
+  void goingDownFollowsLook(final float share, final float laidDegrees) {
+    final ClipPose pose = aimingAcross(0.0F);
+    final Vector3f standing = pointing(pose, LyingLook.STANDING, 35.0F, 0.0F, 0.0F);
+    BodyPoser.restore();
+    final Vector3f lying =
+        pointing(pose, LyingLook.of(share, false, 35.0F), -45.0F, 0.0F, laidDegrees);
+    assertTrue(lying.equals(standing, 1e-4F), () -> lying + " is not " + standing);
+  }
 
-    assertTrue(pointing.equals(looking, 1e-4F), () -> pointing + " is not " + looking);
+  @Test
+  @DisplayName("the chest stays flat while the arms follow the look lying down")
+  void chestStaysFlat() {
+    pointing(aimingAcross(0.0F), LyingLook.of(1.0F, false, 10.0F), -45.0F, 40.0F, -90.0F);
     assertEquals(0.0F, model.body.yaw, 1e-5F);
   }
 
@@ -143,15 +164,32 @@ class BodyPoserTest {
     assertEquals(Math.toRadians(-30.0), model.rightArm.pitch, 1e-5);
   }
 
-  private static MatrixStack drawn(final float laidDegrees) {
-    final MatrixStack matrices = new MatrixStack();
-    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(laidDegrees));
-    matrices.scale(-1.0F, -1.0F, 1.0F);
-    return matrices;
+  private static ClipPose aimingAcross(final float chestDegrees) {
+    final float turn = (float) Math.toRadians(chestDegrees);
+    return TestPoses.body(
+        Map.of(
+            "body",
+            TestPoses.bone(new Vector3f(0.0F, turn, 0.0F), new Vector3f(), 1.0F),
+            "right_arm",
+            TestPoses.bone(
+                    new Vector3f((float) Math.toRadians(90.0), -turn, 0.0F), new Vector3f(), 1.0F)
+                .following(1.0F)));
   }
 
-  private static Vector3f direction(final MatrixStack matrices, final Vector3f along) {
-    return matrices.peek().getPositionMatrix().transformDirection(along);
+  private Vector3f pointing(
+      final ClipPose pose,
+      final LyingLook lying,
+      final float headPitch,
+      final float headYaw,
+      final float laidDegrees) {
+    model.head.pitch = (float) Math.toRadians(headPitch);
+    model.head.yaw = (float) Math.toRadians(headYaw);
+    BodyPoser.pose(model, pose, lying);
+    final MatrixStack arm = new MatrixStack();
+    arm.multiply(RotationAxis.POSITIVE_X.rotationDegrees(laidDegrees));
+    arm.scale(-1.0F, -1.0F, 1.0F);
+    model.rightArm.rotate(arm);
+    return arm.peek().getPositionMatrix().transformDirection(new Vector3f(0.0F, 1.0F, 0.0F));
   }
 
   @Test

@@ -4,6 +4,7 @@ import com.grahambartley.shared.animation.client.api.BonePose;
 import com.grahambartley.shared.animation.client.api.ClipPose;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
@@ -43,11 +44,13 @@ public final class BodyPoser {
     if (pose.body().isEmpty()) {
       return;
     }
-    final float lookPitch = lying.pitchFrom(model.head.pitch);
+    final float lookPitch = model.head.pitch;
     final float lookYaw = model.head.yaw;
     final Matrix4f lean = lean(pose, 1.0F);
     final Matrix4f torso = torso(pose, lookYaw * lying.standing(), 1.0F);
-    final Vector3f aim = new Vector3f(lookPitch, lookYaw * lying.share(), lying.lean());
+    final Quaternionf chest = torso.getNormalizedRotation(new Quaternionf());
+    final Function<BonePose, Quaternionf> aim =
+        arm -> lying.aim(chest, lookYaw, lookPitch, arm.look() * arm.turned());
     place(model.body, torso, new Vector3f(), rotation(model.body), pose.bodyBone(Bones.BODY));
     placeHead(model.head, lean, pose.bodyBone(Bones.HEAD));
     placeArm(model.rightArm, torso, aim, pose.bodyBone(Bones.arm(Arm.RIGHT)));
@@ -92,14 +95,14 @@ public final class BodyPoser {
   }
 
   private static void placeArm(
-      final ModelPart arm, final Matrix4f torso, final Vector3f aim, final BonePose bone) {
-    final float follows = bone.look() * bone.turned();
+      final ModelPart arm,
+      final Matrix4f torso,
+      final Function<BonePose, Quaternionf> aim,
+      final BonePose bone) {
     final Matrix4f shoulders =
-        new Matrix4f(torso)
-            .translate(0.0F, SHOULDERS, 0.0F)
-            .rotateX(aim.z * follows)
-            .rotateY(aim.y * follows)
-            .rotateX(aim.x * follows)
+        new Matrix4f()
+            .translation(torso.transformPosition(new Vector3f(0.0F, SHOULDERS, 0.0F)))
+            .rotate(aim.apply(bone))
             .translate(0.0F, -SHOULDERS, 0.0F);
     place(
         arm,

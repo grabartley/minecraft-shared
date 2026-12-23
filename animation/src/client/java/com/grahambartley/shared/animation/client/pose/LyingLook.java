@@ -2,6 +2,7 @@ package com.grahambartley.shared.animation.client.pose;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.MathHelper;
+import org.joml.Quaternionf;
 
 public record LyingLook(float share, float lean, float pitch) {
 
@@ -30,7 +31,16 @@ public record LyingLook(float share, float lean, float pitch) {
     return 1.0F - share;
   }
 
-  float pitchFrom(final float headPitch) {
-    return MathHelper.lerp(share, headPitch, pitch);
+  float lookPitch(final float headPitch) {
+    return share > 0.0F ? pitch : headPitch;
+  }
+
+  Quaternionf aim(
+      final Quaternionf torso, final float headYaw, final float headPitch, final float follows) {
+    return new Quaternionf()
+        .rotationX(lean * follows)
+        .mul(torso)
+        .rotateY(headYaw * share * follows)
+        .rotateX(lookPitch(headPitch) * follows);
   }
 }
