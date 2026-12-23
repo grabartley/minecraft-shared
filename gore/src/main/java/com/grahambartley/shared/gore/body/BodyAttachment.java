@@ -37,5 +37,6 @@ public final class BodyAttachment {
       LostHands.tick(entity);
       LimbModifiers.apply(entity);
     }
+    LimbModifiers.stopBarredSprint(entity);
   }
 }

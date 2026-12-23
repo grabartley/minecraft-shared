@@ -152,7 +152,8 @@ public final class GunEvents {
     CLEAN,
     INSPECT,
     BASH,
-    SWITCH_LIGHT
+    SWITCH_LIGHT,
+    FIT_MOD
   }
 
   @FunctionalInterface

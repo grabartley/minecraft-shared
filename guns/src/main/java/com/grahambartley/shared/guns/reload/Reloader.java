@@ -59,7 +59,7 @@ public final class Reloader {
             pass.getFirst(), resolved.get().spec(), resolved.get().stats(), state, supply.get());
   }
 
-  private static boolean mayReload(final LivingEntity holder, final ItemStack gun) {
+  static boolean mayReload(final LivingEntity holder, final ItemStack gun) {
     return GunEvents.MAY_HANDLE.invoker().mayHandle(holder, gun, GunEvents.Handling.RELOAD);
   }
 

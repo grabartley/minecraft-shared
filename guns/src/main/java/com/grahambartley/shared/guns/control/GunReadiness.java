@@ -10,7 +10,7 @@ import net.minecraft.util.Hand;
 
 public final class GunReadiness {
 
-  private static final PerHolder<PlayerEntity, Handling> SEEN = new PerHolder<>();
+  private static final PerHolder<PlayerEntity, HandTiming> SEEN = new PerHolder<>();
 
   private GunReadiness() {}
 
@@ -18,15 +18,15 @@ public final class GunReadiness {
     watched(player);
   }
 
-  private static synchronized Handling watched(final PlayerEntity player) {
+  private static synchronized HandTiming watched(final PlayerEntity player) {
     final int slot = player.getInventory().selectedSlot;
     final Item main = player.getMainHandStack().getItem();
     final Item off = player.getOffHandStack().getItem();
     final boolean sprinting = player.isSprinting();
     final long now = player.getWorld().getTime();
-    final Optional<Handling> seen = SEEN.get(player);
+    final Optional<HandTiming> seen = SEEN.get(player);
     if (seen.isEmpty()) {
-      final Handling fresh = new Handling(slot, main, off, sprinting, now);
+      final HandTiming fresh = new HandTiming(slot, main, off, sprinting, now);
       SEEN.put(player, fresh);
       return fresh;
     }

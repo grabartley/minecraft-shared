@@ -36,6 +36,10 @@ public final class Charging {
     if (!takes(spec, state, powder)) {
       return false;
     }
+    if (!Reloader.mayReload(player, gun)) {
+      GunNoise.byHand(player, spec.get().sounds().click());
+      return true;
+    }
     final int shots =
         ResolvedGun.of(player, gun, false)
             .map(resolved -> resolved.stats().integer(GunStat.CHARGE_SHOTS))

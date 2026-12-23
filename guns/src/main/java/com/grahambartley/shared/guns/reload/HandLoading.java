@@ -31,7 +31,7 @@ public final class HandLoading {
       return false;
     }
     final int used = taken(spec, resolved.get().stats(), state, rounds);
-    if (used == 0) {
+    if (used == 0 || !Reloader.mayReload(player, gun)) {
       GunNoise.byHand(player, spec.sounds().click());
       return true;
     }
