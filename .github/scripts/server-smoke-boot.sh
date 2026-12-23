@@ -12,8 +12,6 @@ RUN_DIR="$3"
 shift 3
 MOD_IDS=("$@")
 BOOT_TIMEOUT="${BOOT_TIMEOUT:-300}"
-export GRADLE_CONFIGURATION_LIMIT_SECONDS=$((BOOT_TIMEOUT - 30))
-export GRADLE_TASK_LIMIT_SECONDS=$((BOOT_TIMEOUT - 30))
 STOP_TIMEOUT="${STOP_TIMEOUT:-60}"
 SETTLE_SECONDS="${SETTLE_SECONDS:-10}"
 FAILURE_PATTERN='Crash Report|Exception in thread|Encountered an unexpected exception|^[[:space:]]+at [A-Za-z0-9_.$]+\('
@@ -28,6 +26,15 @@ kill_tree() {
     kill_tree "$child"
   done
   kill "$1" 2>/dev/null || true
+}
+
+show_threads() {
+  local child
+  echo "Threads of process $1, $(ps -o comm= -p "$1"):"
+  "${JAVA_HOME:+$JAVA_HOME/bin/}jstack" "$1" 2>&1 || true
+  for child in $(pgrep -P "$1" 2>/dev/null); do
+    show_threads "$child"
+  done
 }
 
 cleanup() {
@@ -78,7 +85,8 @@ until grep -q 'Done (' "$LOG"; do
     exit 1
   fi
   if (( SECONDS >= deadline )); then
-    echo "::error::Server did not reach Done within ${BOOT_TIMEOUT}s"
+    echo "::error::Server did not reach Done within ${BOOT_TIMEOUT}s. The thread dumps below show what it was waiting for."
+    show_threads "$SERVER_PID"
     exit 1
   fi
   sleep 1
@@ -97,7 +105,8 @@ exec 3>&-
 deadline=$((SECONDS + STOP_TIMEOUT))
 while kill -0 "$SERVER_PID" 2>/dev/null; do
   if (( SECONDS >= deadline )); then
-    echo "::error::Server did not exit within ${STOP_TIMEOUT}s after stop"
+    echo "::error::Server did not exit within ${STOP_TIMEOUT}s after stop. The thread dumps below show what it was waiting for."
+    show_threads "$SERVER_PID"
     exit 1
   fi
   sleep 1
