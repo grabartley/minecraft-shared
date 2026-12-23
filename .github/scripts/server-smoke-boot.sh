@@ -28,15 +28,6 @@ kill_tree() {
   kill "$1" 2>/dev/null || true
 }
 
-show_threads() {
-  local child
-  echo "Threads of process $1, $(ps -o comm= -p "$1"):"
-  "${JAVA_HOME:+$JAVA_HOME/bin/}jstack" "$1" 2>&1 || true
-  for child in $(pgrep -P "$1" 2>/dev/null); do
-    show_threads "$child"
-  done
-}
-
 cleanup() {
   if [[ -n "$SERVER_PID" ]] && kill -0 "$SERVER_PID" 2>/dev/null; then
     kill_tree "$SERVER_PID"
@@ -85,8 +76,7 @@ until grep -q 'Done (' "$LOG"; do
     exit 1
   fi
   if (( SECONDS >= deadline )); then
-    echo "::error::Server did not reach Done within ${BOOT_TIMEOUT}s. The thread dumps below show what it was waiting for."
-    show_threads "$SERVER_PID"
+    echo "::error::Server did not reach Done within ${BOOT_TIMEOUT}s"
     exit 1
   fi
   sleep 1
@@ -105,8 +95,7 @@ exec 3>&-
 deadline=$((SECONDS + STOP_TIMEOUT))
 while kill -0 "$SERVER_PID" 2>/dev/null; do
   if (( SECONDS >= deadline )); then
-    echo "::error::Server did not exit within ${STOP_TIMEOUT}s after stop. The thread dumps below show what it was waiting for."
-    show_threads "$SERVER_PID"
+    echo "::error::Server did not exit within ${STOP_TIMEOUT}s after stop"
     exit 1
   fi
   sleep 1

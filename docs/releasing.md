@@ -208,17 +208,17 @@ When `fabric.mod.json` has a `fabric-datagen` entrypoint, the plugin sets up dat
 
 ## Mod Workflows
 
-A mod's CI and release run the reusable workflows in this repo, so every mod checks and releases the same way. Pin them to the release tag of the plugin the mod uses. Both keep a mod's dependencies in one GitHub Actions cache entry, so a run rarely needs Maven Central, and stop a build that stalls, as [Building And Checks](design.md#building-and-checks) explains.
+A mod's CI and release run the reusable workflows in this repo, so every mod checks and releases the same way. Pin them to the release tag of the plugin the mod uses.
 
 [examples/mod-ci.yml](examples/mod-ci.yml) is a mod's `.github/workflows/ci.yml`. It runs on pushes and pull requests to `main`, and a new push to a pull request cancels the run before it.
 
-`mod-ci.yml` downloads the dependencies if they are not saved yet, then runs `check`, the gametests, the dedicated server smoke boot and a snapshot jar, and ends in a `ci` job that passes only when every job that ran passed. Make `ci` the required check on `main`. Its inputs:
+`mod-ci.yml` runs `check`, the gametests, the dedicated server smoke boot and a snapshot jar, and ends in a `ci` job that passes only when every job that ran passed. Make `ci` the required check on `main`. Its inputs:
 
 | Input | Default | What it does |
 | --- | --- | --- |
 | `mod-id` | | The mod id in `fabric.mod.json`. The smoke boot checks this mod loaded. |
 | `project-dir` | `.` | The folder that holds the mod's `settings.gradle`. |
-| `prepare` | | A shell command run before each Gradle build, for example to publish something the build needs. It also runs before the dependencies are downloaded. |
+| `prepare` | | A shell command run before each Gradle build, for example to publish something the build needs. |
 | `datagen` | `false` | Runs `runDatagen` and fails if `src/main/generated` changes. |
 | `gametests` | `true` | Runs `runGametest`. |
 | `server-smoke` | `true` | Boots a dedicated server with the mod. |
@@ -236,7 +236,7 @@ A mod's CI and release run the reusable workflows in this repo, so every mod che
 | `prepare` | | As in `mod-ci.yml`. |
 | `dry-run` | `false` | Builds and checks the Modrinth upload, but tags, releases and uploads nothing. CurseForge is skipped, because its dry run still needs a real token. |
 
-Both workflows still accept a `GRADLE_ENCRYPTION_KEY` secret, so callers that pass it keep working, but no longer use it.
+Both workflows also take an optional `GRADLE_ENCRYPTION_KEY` secret, which encrypts the Gradle cache that GitHub Actions saves between runs.
 
 The CI of this repo runs both workflows on `gradle-plugin/test-mod`, a small mod that applies only the plugin, whenever the plugin or a workflow changes. To build it by hand, publish the plugin first:
 

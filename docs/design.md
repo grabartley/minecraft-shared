@@ -92,27 +92,18 @@ The jobs that then run:
 
 | Job | Runs when |
 | --- | --- |
-| `dependencies` | Every run: downloads the dependencies for the other jobs, unless they are already saved |
 | `unit-tests (<module>)` | Once per affected module: `./gradlew :<module>:check`, which runs Spotless, Checkstyle and the tests |
 | `root-format` | A Gradle or Markdown file changed: `./gradlew :spotlessCheck --configure-on-demand`. It configures only the root project, so Loom never sets up Minecraft for this job |
 | `publish-check` | A published module is affected: publishes every module to a local Maven repository and resolves it |
-| `watchdog-check` | Any module is affected: tests the watchdog that stops a stalled build |
 | `gametests` and `server-smoke` | A runtime module or `test-server` is affected |
 | `plugin-comment-check`, `plugin-test-setup-check`, `plugin-mod-ci` and `plugin-mod-release` | `gradle-plugin` or `test-support` is affected: builds `gradle-plugin/test-mod`, a mod that applies only the plugin, through the reusable mod workflows, with the release as a dry run, checks that a comment in its source fails its build, and checks that its stack split test fails when the plugin's test setup is turned off |
 | `ci` | Every run that is not cancelled. It passes only when every job that ran passed |
 
 A push to `main` is compared with the commit before it. A release runs every job, because the CI workflow it calls has an `all` input that is on by default. `ci` is the only check required to merge into `main`, beside one approval from a code owner.
 
-Maven Central sometimes turns a CI runner away with `429 Too Many Requests`, because it limits downloads by IP address and other people's jobs share the runners' addresses. The limit lasts longer than a job can usefully wait: two runners that were turned away on 2026-12-23 still were 9 minutes later. About 3 in 100 runners were turned away that day. So CI is set up to need Central as rarely as it can:
+Maven Central sometimes turns a CI runner away with `429 Too Many Requests`, for longer than a job can wait: two runners were still turned away after 9 minutes. So Gradle keeps its normal 3 tries, and the job fails in seconds with the address that answered 429. Run it again to get another runner. Do not raise the number of tries. Gradle waits between them without printing anything, which once made jobs hang for over 10 minutes.
 
-- The `dependencies` job downloads every file any other job needs and saves it as one GitHub Actions cache entry. The other jobs wait for it and restore that entry. `mod-ci.yml` has the same job. `mod-release.yml` only restores the entry, so a mod runs `mod-ci.yml` first, as the example release workflow does.
-- `.github/scripts/dependency-cache-key.sh` names the entry after the tracked Gradle files, `gradle.properties` files, version catalogs, wrapper settings and the Java code of `gradle-plugin`, which adds dependencies to a mod. While none of those change, the job finds the entry and downloads nothing. A pull request that changes one downloads once and keeps its own entry.
-- The entry is shared by every job and commit. An entry per job and commit went over GitHub's 10 GB limit, so GitHub deleted entries that were still needed.
-- `.github/scripts/resolve-dependencies.gradle` finds what to download: it resolves every configuration and runs Spotless once, since Spotless fetches its formatter only when it runs. A task that fetches files in another way must be added there.
-
-If the `dependencies` job itself lands on a runner that is turned away, Gradle gives up after 3 tries, a few seconds in all, and prints the address that answered 429. Run the failed jobs again to get another runner. Do not raise Gradle's number of tries: the waits are silent, they repeat for every few files, and they once made jobs hang for over 10 minutes.
-
-`.github/actions/setup-gradle-build` does the setup every Gradle job shares: it checks the wrapper, installs Java, restores the dependencies and adds `.github/scripts/stall-watchdog.gradle` to Gradle. The watchdog stops a build that is still being configured after 5 minutes, or in which no task has finished for 10 minutes, and prints what every thread of Gradle and of the processes it started was waiting for. Configuring normally takes seconds, and the slowest task a few minutes. `GRADLE_CONFIGURATION_LIMIT_SECONDS` and `GRADLE_TASK_LIMIT_SECONDS` change the limits. The gametest steps raise the second to 15 minutes, because a mod's gametests are one long task. The server smoke boot has its own shorter limits and prints the same thread dumps when it passes one. `.github/scripts/stall-watchdog-test.sh` tests the watchdog.
+Jobs rarely need Central, because `setup-gradle` saves their dependencies in the GitHub Actions cache. That cache holds 10 GB, and GitHub deletes entries once it is full. So every workflow leaves out `caches/fabric-loom`, the Minecraft files Loom prepares: they took about 220 MB per job and commit, and Loom does not get them from Central.
 
 A 429 fails the build even for a file Central does not have, so the builds never ask Central for one. Every repository we declare for files Central does not host uses `exclusiveContent`, so its groups come only from it:
 

@@ -43,9 +43,7 @@ class GametestConventionsTest {
 
   @Test
   void gametestsSeeTheModAndUnitTestsSeeTheGametests() throws IOException {
-    Project project = withGametests("sample_mod_gametest");
-    project.getConfigurations().forEach(configuration -> configuration.getDependencies().clear());
-    SourceSetContainer sourceSets = sourceSets(project);
+    SourceSetContainer sourceSets = sourceSets(withGametests("sample_mod_gametest"));
     SourceSet main = sourceSets.getByName("main");
     SourceSet gametest = sourceSets.getByName("gametest");
     SourceSet test = sourceSets.getByName("test");
