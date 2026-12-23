@@ -95,9 +95,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           key: ${{ steps.gradle.outputs.cache-key }}
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
+          path: ${{ steps.gradle.outputs.cache-path }}
 
   unit-tests:
     needs: dependencies
@@ -179,7 +177,7 @@ jobs:
         id: gametests
         timeout-minutes: 18
         env:
-          GRADLE_TASK_LIMIT_SECONDS: 1080
+          GRADLE_TASK_LIMIT_SECONDS: 900
         run: ./gradlew -p "$PROJECT_DIR" runGametest --no-daemon --stacktrace
 
       - name: Show gametest failures

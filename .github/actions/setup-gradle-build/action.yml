@@ -7,6 +7,9 @@ inputs:
     default: "false"
 
 outputs:
+  cache-path:
+    description: The folders the dependency cache holds
+    value: ${{ steps.key.outputs.path }}
   cache-key:
     description: The key of the dependency cache for this commit
     value: ${{ steps.key.outputs.key }}
@@ -29,7 +32,15 @@ runs:
     - name: Work out the dependency cache key
       id: key
       shell: bash
-      run: echo "key=$("$GITHUB_ACTION_PATH/../../scripts/dependency-cache-key.sh")" >> "$GITHUB_OUTPUT"
+      run: |
+        KEY=$("$GITHUB_ACTION_PATH/../../scripts/dependency-cache-key.sh")
+        {
+          echo "key=$KEY"
+          echo "path<<PATHS"
+          echo "~/.gradle/caches"
+          echo "~/.gradle/wrapper"
+          echo "PATHS"
+        } >> "$GITHUB_OUTPUT"
 
     - name: Restore the dependency cache
       id: cache
@@ -37,9 +48,7 @@ runs:
       with:
         key: ${{ steps.key.outputs.key }}
         lookup-only: ${{ inputs.lookup-only }}
-        path: |
-          ~/.gradle/caches
-          ~/.gradle/wrapper
+        path: ${{ steps.key.outputs.path }}
 
     - name: Stop any Gradle build that stalls
       shell: bash

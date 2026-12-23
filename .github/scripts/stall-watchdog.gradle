@@ -7,7 +7,7 @@ import org.gradle.tooling.events.FinishEvent
 import org.gradle.tooling.events.OperationCompletionListener
 
 class StallWatch implements Runnable {
-	private String activity
+	private volatile String activity
 	private int limitSeconds
 	private long deadline
 	private boolean finished
@@ -17,6 +17,10 @@ class StallWatch implements Runnable {
 		this.limitSeconds = limitSeconds
 		deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(limitSeconds)
 		notifyAll()
+	}
+
+	String getActivity() {
+		activity
 	}
 
 	synchronized void finish() {
@@ -35,15 +39,25 @@ class StallWatch implements Runnable {
 	}
 
 	private void stopBuild() {
-		System.err.println("::error::Gradle was stopped because it stalled: ${activity} for ${limitSeconds} seconds. The thread dump below shows what it was waiting for.")
-		System.err.println(threadDump())
-		System.err.flush()
-		TimeUnit.SECONDS.sleep(5)
-		Runtime.runtime.halt(1)
+		def started = ProcessHandle.current().descendants().toList()
+		try {
+			System.err.println("::error::Gradle was stopped because it stalled: ${activity} for ${limitSeconds} seconds. The thread dumps below show what it was waiting for.")
+			System.err.println(gradleThreads())
+			started.each { System.err.println(threadsOf(it)) }
+			System.err.flush()
+			letGradlePassOnTheOutput()
+		} finally {
+			started.each { it.destroyForcibly() }
+			Runtime.runtime.halt(1)
+		}
 	}
 
-	private static String threadDump() {
-		def dump = new StringBuilder()
+	private static void letGradlePassOnTheOutput() {
+		TimeUnit.SECONDS.sleep(5)
+	}
+
+	private static String gradleThreads() {
+		def dump = new StringBuilder('Threads of Gradle:\n')
 		for (thread in ManagementFactory.threadMXBean.dumpAllThreads(false, false)) {
 			dump << "\n\"${thread.threadName}\" ${thread.threadState}\n"
 			for (frame in thread.stackTrace) {
@@ -51,6 +65,18 @@ class StallWatch implements Runnable {
 			}
 		}
 		dump.toString()
+	}
+
+	private static String threadsOf(ProcessHandle process) {
+		def output = File.createTempFile('threads', '.txt')
+		def jstack = new ProcessBuilder("${System.getProperty('java.home')}/bin/jstack", "${process.pid()}")
+			.redirectErrorStream(true)
+			.redirectOutput(output)
+			.start()
+		if (!jstack.waitFor(10, TimeUnit.SECONDS)) {
+			jstack.destroyForcibly()
+		}
+		"Threads of process ${process.pid()}, ${process.info().command().orElse('unknown')}:\n${output.text}"
 	}
 }
 
@@ -71,12 +97,16 @@ abstract class StallWatchdog implements BuildService<Params>, OperationCompletio
 		thread.start()
 	}
 
-	void expectTask() {
-		watch.expectProgress('no task finished', parameters.taskLimitSeconds.get())
+	void expectTask(String since) {
+		watch.expectProgress("no task finished since ${since}", parameters.taskLimitSeconds.get())
+	}
+
+	String getActivity() {
+		watch.activity
 	}
 
 	void onFinish(FinishEvent event) {
-		expectTask()
+		expectTask(event.descriptor.name)
 	}
 
 	void close() {
@@ -96,7 +126,7 @@ abstract class StallWatchdogPlugin implements Plugin<Gradle> {
 		}
 		buildEvents.onTaskCompletion(watchdog)
 		watchdog.get()
-		gradle.taskGraph.whenReady { watchdog.get().expectTask() }
+		gradle.taskGraph.whenReady { watchdog.get().expectTask('the build was configured') }
 	}
 }
 

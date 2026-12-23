@@ -52,6 +52,7 @@ final class QualityConventions {
           misc.targetExclude(
               ".claude/**",
               "**/.claude/**",
+              ".minecraft-shared/**",
               "build/**",
               "**/build/**",
               "**/.gradle/**",

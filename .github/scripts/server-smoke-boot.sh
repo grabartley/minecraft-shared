@@ -12,6 +12,8 @@ RUN_DIR="$3"
 shift 3
 MOD_IDS=("$@")
 BOOT_TIMEOUT="${BOOT_TIMEOUT:-300}"
+export GRADLE_CONFIGURATION_LIMIT_SECONDS=$((BOOT_TIMEOUT - 30))
+export GRADLE_TASK_LIMIT_SECONDS=$((BOOT_TIMEOUT - 30))
 STOP_TIMEOUT="${STOP_TIMEOUT:-60}"
 SETTLE_SECONDS="${SETTLE_SECONDS:-10}"
 FAILURE_PATTERN='Crash Report|Exception in thread|Encountered an unexpected exception|^[[:space:]]+at [A-Za-z0-9_.$]+\('

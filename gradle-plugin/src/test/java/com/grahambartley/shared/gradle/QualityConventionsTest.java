@@ -53,7 +53,8 @@ class QualityConventionsTest {
             "run/config/notes.md",
             ".gradle/cache.gradle",
             "sub/.gradle/cache.gradle",
-            ".claude/notes.md")) {
+            ".claude/notes.md",
+            ".minecraft-shared/.github/scripts/shared.gradle")) {
       Path path = folder.resolve(file);
       Files.createDirectories(path.getParent() == null ? folder : path.getParent());
       Files.writeString(path, "text\n");
