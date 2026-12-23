@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.client;
 
 import com.grahambartley.shared.guns.fire.GunNoise;
+import com.grahambartley.shared.guns.fire.MuzzlePoints;
 import com.grahambartley.shared.guns.network.CasingPayload;
 import com.grahambartley.shared.guns.rule.Muzzle;
 import java.util.ArrayDeque;
@@ -111,18 +112,11 @@ final class FlyingCasings {
     if (!(world.getEntityById(payload.holder()) instanceof LivingEntity holder)) {
       return;
     }
-    final boolean rightArm =
-        Muzzle.rightArm(holder.getMainArm(), payload.mainHand() ? Hand.MAIN_HAND : Hand.OFF_HAND);
+    final Hand hand = payload.mainHand() ? Hand.MAIN_HAND : Hand.OFF_HAND;
     final Vec3d from =
-        holder
-            .getEyePos()
-            .add(
-                Muzzle.offset(
-                        holder.getRotationVector(),
-                        holder.getYaw(),
-                        rightArm,
-                        holder.isInSwimmingPose())
-                    .subtract(holder.getRotationVector().multiply(Muzzle.REACH - ALONG_GUN)));
+        MuzzlePoints.of(holder, hand, 1.0F)
+            .seen(OwnView.of(holder))
+            .subtract(holder.getRotationVector().multiply(Muzzle.REACH - ALONG_GUN));
     final Random random = world.random;
     for (int casing = 0; casing < payload.count(); casing++) {
       final Vec3d scatter =

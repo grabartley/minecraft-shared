@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.effect;
 
+import com.grahambartley.shared.guns.fire.MuzzlePoints;
 import com.grahambartley.shared.guns.fire.Rays;
 import com.grahambartley.shared.guns.rule.Muzzle;
 import com.grahambartley.shared.guns.rule.Segment;
@@ -23,27 +24,35 @@ public record Beam(Vec3d from, Vec3d to, @Nullable BlockPos block, @Nullable Ent
   static final double ON_THE_SPOT = 0.1;
 
   public static Beam blocks(
-      final LivingEntity holder, final Hand hand, final double range, final float tickDelta) {
+      final LivingEntity holder,
+      final Hand hand,
+      final double range,
+      final float tickDelta,
+      final boolean ownView) {
     final Vec3d eye = holder.getCameraPosVec(tickDelta);
     final Vec3d end = end(holder, eye, range, tickDelta);
     final BlockHitResult hit = sightline(holder, eye, end);
     final Vec3d to = Rays.stop(hit, end);
     return new Beam(
-        muzzle(holder, hand, eye, to, tickDelta),
+        muzzle(holder, hand, eye, to, tickDelta, ownView),
         to,
         hit.getType() == HitResult.Type.MISS ? null : hit.getBlockPos().toImmutable(),
         null);
   }
 
   public static Beam first(
-      final LivingEntity holder, final Hand hand, final double range, final float tickDelta) {
-    final Beam blocks = blocks(holder, hand, range, tickDelta);
+      final LivingEntity holder,
+      final Hand hand,
+      final double range,
+      final float tickDelta,
+      final boolean ownView) {
+    final Beam blocks = blocks(holder, hand, range, tickDelta, ownView);
     final Vec3d eye = holder.getCameraPosVec(tickDelta);
     final EntityHitResult struck = Rays.firstEntity(holder, eye, blocks.to());
     return struck == null
         ? blocks
         : new Beam(
-            muzzle(holder, hand, eye, struck.getPos(), tickDelta),
+            muzzle(holder, hand, eye, struck.getPos(), tickDelta, ownView),
             struck.getPos(),
             null,
             struck.getEntity());
@@ -91,14 +100,8 @@ public record Beam(Vec3d from, Vec3d to, @Nullable BlockPos block, @Nullable Ent
       final Hand hand,
       final Vec3d eye,
       final Vec3d end,
-      final float tickDelta) {
-    final Vec3d muzzle =
-        eye.add(
-            Muzzle.offset(
-                holder.getRotationVec(tickDelta),
-                holder.getYaw(tickDelta),
-                Muzzle.rightArm(holder.getMainArm(), hand),
-                holder.isInSwimmingPose()));
-    return Muzzle.towards(eye, muzzle, end);
+      final float tickDelta,
+      final boolean ownView) {
+    return Muzzle.towards(eye, MuzzlePoints.of(holder, hand, tickDelta).seen(ownView), end);
   }
 }

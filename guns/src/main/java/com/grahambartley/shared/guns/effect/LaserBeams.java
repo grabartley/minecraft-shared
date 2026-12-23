@@ -25,7 +25,7 @@ public final class LaserBeams {
     if (!HeldEffects.reports(holder) || !shown(holder)) {
       return;
     }
-    final Beam beam = Beam.first(holder, hand, laser.range(), 1.0F);
+    final Beam beam = Beam.first(holder, hand, laser.range(), 1.0F, false);
     final List<LivingEntity> watchers =
         Creatures.near(
             holder,

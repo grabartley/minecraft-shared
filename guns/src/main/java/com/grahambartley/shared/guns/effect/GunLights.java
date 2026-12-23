@@ -27,7 +27,7 @@ public final class GunLights {
     if (!(holder.getWorld() instanceof ServerWorld world)) {
       return;
     }
-    final Beam beam = Beam.blocks(holder, hand, light.range(), 1.0F);
+    final Beam beam = Beam.blocks(holder, hand, light.range(), 1.0F, false);
     LightSpot.find(holder.getEyePos(), beam.to(), pos -> GunLightBlock.fits(world, pos))
         .ifPresent(pos -> want(world, pos, new Lit(holder, light.level())));
     if (HeldEffects.reports(holder)) {

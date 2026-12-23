@@ -71,7 +71,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   @Nullable private HitMark mark;
   private final NearMisses misses = new NearMisses();
   @Nullable private GunEvents.Hit landing;
-  @Nullable private Vec3d muzzle;
+  @Nullable private MuzzlePoints muzzle;
   @Nullable private Vec3d struck;
   @Nullable private BlockHitResult block;
   @Nullable private BlockHitResult landed;
@@ -148,8 +148,8 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
         && bullet.flight().effects().nonLethal();
   }
 
-  public void leaves(final Vec3d at) {
-    muzzle = at;
+  public void leaves(final MuzzlePoints from) {
+    muzzle = from;
   }
 
   public Optional<GunEvents.Hit> landing() {
@@ -231,9 +231,13 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
       return;
     }
     final Vec3d end = reached();
-    final Vec3d start = muzzle == null ? before : Muzzle.towards(before, muzzle, end);
+    final MuzzlePoints from = muzzle;
     muzzle = null;
-    GunNetworking.tracer(world, start, List.of(end), flight.effects().tracer().get());
+    GunNetworking.tracer(
+        world,
+        viewer -> from == null ? before : Muzzle.towards(before, from.seenBy(viewer), end),
+        List.of(end),
+        flight.effects().tracer().get());
   }
 
   void tookLastHealth() {
