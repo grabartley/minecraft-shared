@@ -9,8 +9,9 @@ public final class Crawling {
   private Crawling() {}
 
   public static boolean crawls(final LivingEntity entity) {
-    return entity.hasAttached(BodyAttachment.TYPE)
-        && CrawlRules.crawls(Bodies.state(entity), LimbPenalties.aloft(entity));
+    return GoreEvents.CRAWLS.invoker().test(entity)
+        || entity.hasAttached(BodyAttachment.TYPE)
+            && CrawlRules.crawls(Bodies.state(entity), LimbPenalties.aloft(entity));
   }
 
   public static boolean diesLow(final LivingEntity entity) {

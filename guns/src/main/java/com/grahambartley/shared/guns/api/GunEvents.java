@@ -146,6 +146,20 @@ public final class GunEvents {
     void lit(Light light);
   }
 
+  public enum Handling {
+    RELOAD,
+    CLEAR,
+    CLEAN,
+    INSPECT,
+    BASH,
+    SWITCH_LIGHT
+  }
+
+  @FunctionalInterface
+  public interface MayHandle {
+    boolean mayHandle(LivingEntity holder, ItemStack gun, Handling handling);
+  }
+
   public static final String SHOT = "shot";
   public static final String MISFIRE = "misfire";
   public static final String JAM = "jam";
@@ -270,6 +284,19 @@ public final class GunEvents {
                 for (final Lighting listener : listeners) {
                   listener.lit(light);
                 }
+              });
+
+  public static final Event<MayHandle> MAY_HANDLE =
+      EventFactory.createArrayBacked(
+          MayHandle.class,
+          listeners ->
+              (holder, gun, handling) -> {
+                for (final MayHandle listener : listeners) {
+                  if (!listener.mayHandle(holder, gun, handling)) {
+                    return false;
+                  }
+                }
+                return true;
               });
 
   private GunEvents() {}

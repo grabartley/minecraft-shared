@@ -197,4 +197,30 @@ public final class GoreCrawlGameTest implements FabricGameTest {
           GoreKit.finish(context, player);
         });
   }
+
+  @GameTest(
+      templateName = GoreKit.ARENA,
+      batchId = "GoreCrawlGameTest.aWholePlayerCrawlsWhileAModSaysSo",
+      tickLimit = START + 5)
+  public void aWholePlayerCrawlsWhileAModSaysSo(final TestContext context) {
+    GoreKit.settings(context, GoreKit.CERTAIN);
+    final ServerPlayerEntity player = TestPlayers.join(context, GoreKit.VICTIM);
+    final HorseEntity horse = GoreKit.mob(context, EntityType.HORSE, HORSE);
+    context.runAtTick(START - 4, () -> player.addCommandTag(GoreFixtures.CRAWLING));
+    context.runAtTick(
+        START - 2,
+        () -> {
+          context.assertEquals(player.getPose(), EntityPose.SWIMMING, "a whole player crawls");
+          player.setSprinting(true);
+          context.assertFalse(player.isSprinting(), "a crawling player cannot sprint");
+          context.assertFalse(player.startRiding(horse), "a crawling player cannot mount a horse");
+          player.removeCommandTag(GoreFixtures.CRAWLING);
+        });
+    context.runAtTick(
+        START,
+        () -> {
+          context.assertEquals(player.getPose(), EntityPose.STANDING, "the player stands again");
+          GoreKit.finish(context, player);
+        });
+  }
 }

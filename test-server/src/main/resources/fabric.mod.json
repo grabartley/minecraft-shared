@@ -42,6 +42,7 @@
       "com.grahambartley.shared.testserver.guns.GunApiGameTest",
       "com.grahambartley.shared.testserver.guns.GunControlsGameTest",
       "com.grahambartley.shared.testserver.guns.GunHandlingGameTest",
+      "com.grahambartley.shared.testserver.guns.GunMayHandleGameTest",
       "com.grahambartley.shared.testserver.guns.GunReloadGameTest",
       "com.grahambartley.shared.testserver.guns.GunInventoryGameTest",
       "com.grahambartley.shared.testserver.guns.GunHintGameTest",

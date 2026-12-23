@@ -47,10 +47,10 @@ public final class GunUse {
     }
     final GunSpec spec = resolved.get().spec();
     final GunState state = GunComponents.state(stack);
-    if (state.jammed()) {
+    if (state.jammed() && HeldGuns.mayClear(user, stack)) {
       return held(user, hand, stack, GunHolds.Hold.CLEAR);
     }
-    if (ReloadPlan.fireable(spec, state)) {
+    if (!state.jammed() && ReloadPlan.fireable(spec, state)) {
       return fired(world, user, hand, stack, resolved.get());
     }
     if (Reloader.canStart(user, hand, stack)) {
@@ -149,7 +149,9 @@ public final class GunUse {
   private static boolean clearing(
       final LivingEntity user, final Hand hand, final ItemStack stack, final int used) {
     final Optional<ResolvedGun> resolved = ResolvedGun.of(user, hand, stack);
-    if (resolved.isEmpty() || !GunComponents.state(stack).jammed()) {
+    if (resolved.isEmpty()
+        || !GunComponents.state(stack).jammed()
+        || !HeldGuns.mayClear(user, stack)) {
       return false;
     }
     final int clearTicks = resolved.get().stats().integer(GunStat.CLEAR_TICKS);

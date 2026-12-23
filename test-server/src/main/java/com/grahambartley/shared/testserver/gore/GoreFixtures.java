@@ -25,6 +25,7 @@ public final class GoreFixtures implements ModInitializer {
   public static final String MOD_ID = "gb_test_server";
   public static final String STAGGERED = MOD_ID + ".staggered";
   public static final String PROTECTED = MOD_ID + ".protected";
+  public static final String CRAWLING = MOD_ID + ".crawling";
   public static final String BEHEADED = MOD_ID + ".beheaded";
   public static final String LEGACY_SETTINGS = MOD_ID + "/server-config.json";
   public static final String LEGACY_SECTION = "dismemberment";
@@ -59,6 +60,7 @@ public final class GoreFixtures implements ModInitializer {
             "bleedPulseSeconds", "bleedPulseSeconds"));
     GoreEvents.STAGGERED.register(entity -> entity.getCommandTags().contains(STAGGERED));
     GoreEvents.MAY_LOSE_PART.register(entity -> !entity.getCommandTags().contains(PROTECTED));
+    GoreEvents.CRAWLS.register(entity -> entity.getCommandTags().contains(CRAWLING));
     ServerLivingEntityEvents.ALLOW_DEATH.register(
         (victim, source, taken) -> {
           if (victim.getCommandTags().contains(BEHEADED) && Blows.beheads(victim, source, taken)) {

@@ -59,6 +59,8 @@ public final class GoreEvents {
 
   public static final Event<Check> ALOFT = anyTrue();
 
+  public static final Event<Check> CRAWLS = anyTrue();
+
   public static final Event<Check> BLEED_PULSE = anyTrue();
 
   public static final Event<Reading> BLOW =

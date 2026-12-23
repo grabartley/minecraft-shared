@@ -12,7 +12,11 @@ public final class Inspections {
   private Inspections() {}
 
   public static boolean inspect(final ServerPlayerEntity player) {
-    if (!HeldGuns.inMainHand(player) || player.isSpectator()) {
+    if (!HeldGuns.inMainHand(player)
+        || player.isSpectator()
+        || !GunEvents.MAY_HANDLE
+            .invoker()
+            .mayHandle(player, player.getMainHandStack(), GunEvents.Handling.INSPECT)) {
       return false;
     }
     HeldGuns.main(player)

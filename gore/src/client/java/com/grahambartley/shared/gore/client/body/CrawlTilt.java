@@ -11,8 +11,8 @@ public final class CrawlTilt {
 
   private CrawlTilt() {}
 
-  public static boolean tilts(final boolean player, final boolean legless, final EntityPose pose) {
-    return !player && legless && pose == EntityPose.SWIMMING;
+  public static boolean tilts(final boolean player, final boolean crawls, final EntityPose pose) {
+    return !player && crawls && pose == EntityPose.SWIMMING;
   }
 
   public static float lowY(final float size) {
