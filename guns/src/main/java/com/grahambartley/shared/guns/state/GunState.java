@@ -22,12 +22,14 @@ public record GunState(
     boolean soaked,
     ItemStack type,
     List<ItemStack> feed,
-    Map<String, ItemStack> mods) {
+    Map<String, ItemStack> mods,
+    int spent) {
 
   public static final int SPARK_WRAP = 255;
 
   public static final GunState EMPTY =
-      new GunState(0, ItemStack.EMPTY, 0, 0, 0, false, false, ItemStack.EMPTY, List.of(), Map.of());
+      new GunState(
+          0, ItemStack.EMPTY, 0, 0, 0, false, false, ItemStack.EMPTY, List.of(), Map.of(), 0);
 
   private static final MapCodec<List<ItemStack>> OLD_MAGAZINE =
       within(
@@ -65,6 +67,9 @@ public record GunState(
                       Codec.unboundedMap(Codec.STRING, ItemStack.CODEC)
                           .optionalFieldOf("mods", Map.of())
                           .forGetter(GunState::mods),
+                      Codec.intRange(0, Integer.MAX_VALUE)
+                          .optionalFieldOf("spent", 0)
+                          .forGetter(GunState::spent),
                       OLD_MAGAZINE.forGetter(state -> List.of()))
                   .apply(instance, GunState::loaded));
 
@@ -76,6 +81,7 @@ public record GunState(
     chamber = chamber.copyWithCount(Math.min(1, chamber.getCount()));
     progress = Math.max(0, progress);
     wear = Math.max(0, wear);
+    spent = Math.max(0, spent);
     sparks = Math.floorMod(sparks, SPARK_WRAP + 1);
     feed = Stacks.copies(feed);
     type =
@@ -111,6 +117,7 @@ public record GunState(
       final ItemStack type,
       final List<ItemStack> feed,
       final Map<String, ItemStack> mods,
+      final int spent,
       final List<ItemStack> oldMagazine) {
     return new GunState(
         charge,
@@ -122,7 +129,8 @@ public record GunState(
         soaked,
         type,
         feed.isEmpty() ? oldMagazine : feed,
-        mods);
+        mods,
+        spent);
   }
 
   public boolean chambered() {
@@ -134,44 +142,58 @@ public record GunState(
   }
 
   public GunState withCharge(final int next) {
-    return new GunState(next, chamber, progress, wear, sparks, jammed, soaked, type, feed, mods);
+    return new GunState(
+        next, chamber, progress, wear, sparks, jammed, soaked, type, feed, mods, spent);
   }
 
   public GunState withChamber(final ItemStack next) {
-    return new GunState(charge, next, progress, wear, sparks, jammed, soaked, type, feed, mods);
+    return new GunState(
+        charge, next, progress, wear, sparks, jammed, soaked, type, feed, mods, spent);
   }
 
   public GunState withProgress(final int next) {
-    return new GunState(charge, chamber, next, wear, sparks, jammed, soaked, type, feed, mods);
+    return new GunState(
+        charge, chamber, next, wear, sparks, jammed, soaked, type, feed, mods, spent);
   }
 
   public GunState withWear(final int next) {
-    return new GunState(charge, chamber, progress, next, sparks, jammed, soaked, type, feed, mods);
+    return new GunState(
+        charge, chamber, progress, next, sparks, jammed, soaked, type, feed, mods, spent);
   }
 
   public GunState withSparks(final int next) {
-    return new GunState(charge, chamber, progress, wear, next, jammed, soaked, type, feed, mods);
+    return new GunState(
+        charge, chamber, progress, wear, next, jammed, soaked, type, feed, mods, spent);
   }
 
   public GunState sparked() {
     return new GunState(
-        charge, chamber, progress, wear, sparks + 1, jammed, soaked, type, feed, mods);
+        charge, chamber, progress, wear, sparks + 1, jammed, soaked, type, feed, mods, spent);
   }
 
   public GunState withJammed(final boolean next) {
-    return new GunState(charge, chamber, progress, wear, sparks, next, soaked, type, feed, mods);
+    return new GunState(
+        charge, chamber, progress, wear, sparks, next, soaked, type, feed, mods, spent);
   }
 
   public GunState withSoaked(final boolean next) {
-    return new GunState(charge, chamber, progress, wear, sparks, jammed, next, type, feed, mods);
+    return new GunState(
+        charge, chamber, progress, wear, sparks, jammed, next, type, feed, mods, spent);
   }
 
   public GunState withFeed(final List<ItemStack> next) {
-    return new GunState(charge, chamber, progress, wear, sparks, jammed, soaked, type, next, mods);
+    return new GunState(
+        charge, chamber, progress, wear, sparks, jammed, soaked, type, next, mods, spent);
   }
 
   public GunState withMods(final Map<String, ItemStack> next) {
-    return new GunState(charge, chamber, progress, wear, sparks, jammed, soaked, type, feed, next);
+    return new GunState(
+        charge, chamber, progress, wear, sparks, jammed, soaked, type, feed, next, spent);
+  }
+
+  public GunState withSpent(final int next) {
+    return new GunState(
+        charge, chamber, progress, wear, sparks, jammed, soaked, type, feed, mods, next);
   }
 
   @Override
@@ -183,6 +205,7 @@ public record GunState(
         && sparks == state.sparks
         && jammed == state.jammed
         && soaked == state.soaked
+        && spent == state.spent
         && ItemStack.areEqual(chamber, state.chamber)
         && ItemStack.areEqual(type, state.type)
         && Stacks.same(feed, state.feed)
@@ -195,6 +218,7 @@ public record GunState(
     hash = hash * 31 + progress;
     hash = hash * 31 + wear;
     hash = hash * 31 + sparks;
+    hash = hash * 31 + spent;
     hash = hash * 31 + Boolean.hashCode(jammed);
     hash = hash * 31 + Boolean.hashCode(soaked);
     hash = hash * 31 + ItemStack.hashCode(chamber);

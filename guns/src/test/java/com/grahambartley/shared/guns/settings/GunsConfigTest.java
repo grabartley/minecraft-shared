@@ -47,7 +47,8 @@ class GunsConfigTest {
 
     assertFalse(values.get(GunsConfig.AIM_TOGGLE));
     assertEquals(
-        JsonParser.parseString("{\"schemaVersion\": 1, \"aimToggle\": false}"),
+        JsonParser.parseString(
+            "{\"schemaVersion\": 1, \"aimToggle\": false, \"cameraShake\": 100}"),
         JsonParser.parseString(
             Files.readString(dir.resolve("gb_guns/client.json"), StandardCharsets.UTF_8)));
   }

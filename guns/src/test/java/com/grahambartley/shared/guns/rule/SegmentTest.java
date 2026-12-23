@@ -3,6 +3,7 @@ package com.grahambartley.shared.guns.rule;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,5 +36,24 @@ class SegmentTest {
     assertEquals(count, points.size());
     assertEquals(Vec3d.ZERO, points.getFirst());
     assertEquals(TEN, points.getLast());
+  }
+
+  @ParameterizedTest(name = "from x {0} to x {1} at height {2}: {3} blocks off")
+  @CsvSource({"-5, 5, 3, 1", "-5, 5, 1, 0", "-5, -2, 1, 2", "4, 9, 1, 3", "-5, 5, 0, 0"})
+  @DisplayName("the nearest part of the line to a body is as close as the line ever gets to it")
+  void nearestBody(final double from, final double to, final double height, final double off) {
+    final Box body = new Box(0.0, 0.0, 0.0, 1.0, 2.0, 1.0);
+    final Vec3d nearest =
+        Segment.nearest(body, new Vec3d(from, height, 0.5), new Vec3d(to, height, 0.5));
+    assertEquals(off, Math.sqrt(body.squaredMagnitude(nearest)), 1.0E-6);
+  }
+
+  @Test
+  @DisplayName("a line still closing on a body is nearest at its exact end")
+  void closing() {
+    final Vec3d end = new Vec3d(-2.0, 1.0, 0.5);
+    assertEquals(
+        end,
+        Segment.nearest(new Box(0.0, 0.0, 0.0, 1.0, 2.0, 1.0), new Vec3d(-9.0, 1.0, 0.5), end));
   }
 }

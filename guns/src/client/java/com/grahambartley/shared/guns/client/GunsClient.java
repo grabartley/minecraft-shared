@@ -5,13 +5,18 @@ import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.fire.Blooms;
 import com.grahambartley.shared.guns.fire.GunEntities;
+import com.grahambartley.shared.guns.network.CasingPayload;
+import com.grahambartley.shared.guns.network.FlashPayload;
 import com.grahambartley.shared.guns.network.GunDataPayload;
+import com.grahambartley.shared.guns.network.HitMarkPayload;
 import com.grahambartley.shared.guns.network.RecoilPayload;
 import com.grahambartley.shared.guns.network.ReloadStepPayload;
+import com.grahambartley.shared.guns.network.ShakePayload;
 import com.grahambartley.shared.guns.network.TracerPayload;
 import com.grahambartley.shared.guns.reload.Cleaning;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -27,7 +32,8 @@ public final class GunsClient implements ClientModInitializer {
     AmmoCounter.register();
     CountedName.register();
     RefusalLine.register();
-    GunLines.register();
+    GunScenery.register();
+    HitMarker.register();
     EntityRendererRegistry.register(GunEntities.BULLET, FlyingItemEntityRenderer::new);
     ClientPlayNetworking.registerGlobalReceiver(
         GunDataPayload.ID,
@@ -47,6 +53,15 @@ public final class GunsClient implements ClientModInitializer {
         ReloadStepPayload.ID, (payload, context) -> AmmoCounter.reload(context.player(), payload));
     ClientPlayNetworking.registerGlobalReceiver(
         TracerPayload.ID, (payload, context) -> TracerLines.add(payload));
+    ClientPlayNetworking.registerGlobalReceiver(
+        FlashPayload.ID, (payload, context) -> MuzzleFlashes.add(context.client(), payload));
+    ClientPlayNetworking.registerGlobalReceiver(
+        CasingPayload.ID, (payload, context) -> FlyingCasings.add(context.client(), payload));
+    ClientPlayNetworking.registerGlobalReceiver(
+        HitMarkPayload.ID, (payload, context) -> HitMarker.show(context.client(), payload));
+    ClientPlayNetworking.registerGlobalReceiver(
+        ShakePayload.ID, (payload, context) -> CameraShake.add(payload.shake()));
+    ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> resetFeel());
     ClientPlayConnectionEvents.DISCONNECT.register(
         (handler, client) -> {
           GunDefinitions.client(GunData.EMPTY);
@@ -56,6 +71,7 @@ public final class GunsClient implements ClientModInitializer {
           ScopeSway.reset();
           LoweredGun.reset();
           AmmoCounter.reset();
+          resetFeel();
         });
     ClientTickEvents.END_CLIENT_TICK.register(
         client -> {
@@ -76,6 +92,18 @@ public final class GunsClient implements ClientModInitializer {
           RefusalLine.tick(client);
           TracerLines.tick(client);
           OutlineOptic.tick(client);
+          MuzzleFlashes.tick(client);
+          FlyingCasings.tick(client);
+          HitMarker.tick(client);
+          CameraShake.tick(client);
         });
+  }
+
+  private static void resetFeel() {
+    TracerLines.reset();
+    MuzzleFlashes.reset();
+    FlyingCasings.reset();
+    HitMarker.reset();
+    CameraShake.reset();
   }
 }

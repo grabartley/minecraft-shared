@@ -27,11 +27,11 @@ import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
@@ -99,14 +99,17 @@ public final class Shooting {
     Blooms.shot(shooter, stats, Aims.share(shooter));
     final GunState fired =
         Feeds.chamberNext(
-            spec, state.withChamber(ItemStack.EMPTY).withWear(state.wear() + 1).sparked());
+            spec,
+            Casings.spent(
+                spec, state.withChamber(ItemStack.EMPTY).withWear(state.wear() + 1).sparked()));
     GunComponents.set(gun, fired);
     if (spec.cycles() && fired.chambered()) {
       GunNoise.play(shooter, spec.sounds().cycle());
     }
     GunMods.wear(gun, GunDefinitions.of(world));
     gun.damage(1, shooter, LivingEntity.getSlotForHand(hand));
-    report(world, shooter, muzzle, spec, stats);
+    report(world, shooter, hand, muzzle, spec, stats);
+    Casings.shot(shooter, hand, spec, stats);
     kick(shooter, aim, stats);
     GunActions.shot(shooter, hand, spec);
     GunEvents.CUE.invoker().cued(shooter, hand, GunEvents.SHOT);
@@ -196,52 +199,36 @@ public final class Shooting {
               player.getRandom().nextDouble()),
           stats.integer(GunStat.RECOIL_SETTLE_TICKS),
           Blooms.current(player, stats));
+      Shakes.shot(player, stats);
     }
   }
 
   private static void report(
       final ServerWorld world,
       final LivingEntity shooter,
+      final Hand hand,
       final Vec3d muzzle,
       final GunSpec spec,
       final GunStats stats) {
     GunNoise.shot(shooter, muzzle, spec.sounds(), stats);
     final double width = stats.get(GunStat.FLASH_WIDTH);
-    if (stats.flag(GunStat.FLASH)) {
-      world.spawnParticles(
-          ParticleTypes.FLASH, muzzle.x, muzzle.y, muzzle.z, 1, 0.0, 0.0, 0.0, 0.0);
-      MuzzleFlashBlock.flash(world, BlockPos.ofFloored(muzzle));
-    }
-    world.spawnParticles(
-        ParticleTypes.LAVA,
-        muzzle.x,
-        muzzle.y,
-        muzzle.z,
-        stats.integer(GunStat.SPARKS),
-        width,
-        width,
-        width,
-        0.0);
+    MuzzleFlashes.flash(world, shooter, hand, muzzle, spec.looks(), stats);
     final int puffs = stats.integer(GunStat.SMOKE);
-    world.spawnParticles(
-        ParticleTypes.LARGE_SMOKE,
-        muzzle.x,
-        muzzle.y,
-        muzzle.z,
-        puffs,
-        width * 3.0,
-        width * 2.0,
-        width * 3.0,
-        PUFF_SPEED);
-    world.spawnParticles(
-        ParticleTypes.POOF,
-        muzzle.x,
-        muzzle.y,
-        muzzle.z,
-        puffs,
-        width * 2.0,
-        width * 2.0,
-        width * 2.0,
-        PUFF_SPEED * 2.0);
+    burst(world, ParticleTypes.LAVA, muzzle, MuzzleFlashes.sparks(stats), width, width, 0.0);
+    burst(world, ParticleTypes.LARGE_SMOKE, muzzle, puffs, width * 3.0, width * 2.0, PUFF_SPEED);
+    burst(world, ParticleTypes.POOF, muzzle, puffs, width * 2.0, width * 2.0, PUFF_SPEED * 2.0);
+  }
+
+  private static void burst(
+      final ServerWorld world,
+      final ParticleEffect particle,
+      final Vec3d at,
+      final int count,
+      final double width,
+      final double height,
+      final double speed) {
+    if (count > 0) {
+      world.spawnParticles(particle, at.x, at.y, at.z, count, width, height, width, speed);
+    }
   }
 }

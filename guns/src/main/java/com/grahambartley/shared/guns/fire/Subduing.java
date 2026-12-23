@@ -23,6 +23,9 @@ public final class Subduing {
 
   static boolean allowDeath(
       final LivingEntity target, final DamageSource source, final float amount) {
+    if (source.getSource() instanceof BulletEntity bullet) {
+      bullet.tookLastHealth();
+    }
     if (!BulletEntity.nonLethal(source)) {
       return true;
     }

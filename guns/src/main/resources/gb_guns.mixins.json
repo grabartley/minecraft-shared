@@ -15,6 +15,7 @@
     "PersistentProjectileEntityMixin",
     "PlayerEntityMixin",
     "ServerPlayNetworkHandlerAccessor",
+    "ServerWorldMixin",
     "ShulkerEntityMixin",
     "WitherEntityMixin"
   ],

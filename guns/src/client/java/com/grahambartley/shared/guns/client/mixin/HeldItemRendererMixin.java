@@ -2,11 +2,16 @@ package com.grahambartley.shared.guns.client.mixin;
 
 import com.grahambartley.shared.guns.api.GunItem;
 import com.grahambartley.shared.guns.client.LoweredGun;
+import com.grahambartley.shared.guns.client.MuzzleFlashes;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.HeldItemRenderer;
+import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,6 +19,22 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(HeldItemRenderer.class)
 abstract class HeldItemRendererMixin {
+
+  @WrapMethod(
+      method =
+          "renderItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/json/ModelTransformationMode;ZLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V")
+  private void gbGuns$flashAtBarrel(
+      final LivingEntity holder,
+      final ItemStack stack,
+      final ModelTransformationMode mode,
+      final boolean leftHanded,
+      final MatrixStack matrices,
+      final VertexConsumerProvider consumers,
+      final int light,
+      final Operation<Void> original) {
+    original.call(holder, stack, mode, leftHanded, matrices, consumers, light);
+    MuzzleFlashes.inHand(holder, stack, mode, leftHanded, matrices, consumers);
+  }
 
   @WrapOperation(
       method = "renderFirstPersonItem",

@@ -21,6 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class GunSpecTest {
 
@@ -99,6 +100,7 @@ class GunSpecTest {
     assertEquals(StatChanges.NONE, spec.crowded());
     assertEquals(Map.of(), spec.modSlots());
     assertEquals(Optional.empty(), spec.repair());
+    assertEquals(GunLooks.DEFAULTS, spec.looks());
   }
 
   @ParameterizedTest(name = "{0}")
@@ -206,5 +208,28 @@ class GunSpecTest {
         """
             .formatted(hands, stats);
     assertEquals(damage, parse(json).getOrThrow().stats().get(GunStat.BASH_DAMAGE));
+  }
+
+  @Test
+  @DisplayName("only a gun loaded by hand with no slide, pump or bolt keeps its spent casings")
+  void keepsCasings() {
+    assertTrue(TestGuns.revolver().keepsCasings());
+    assertFalse(TestGuns.shotgun().keepsCasings());
+    assertFalse(TestGuns.servicePistol().keepsCasings());
+    assertFalse(TestGuns.wheellock().keepsCasings());
+    assertFalse(worked(TestGuns.revolver(), FireAction.BOLT).keepsCasings());
+  }
+
+  @ParameterizedTest
+  @EnumSource(FireAction.class)
+  @DisplayName("a pump or bolt gun is racked by hand and no other is")
+  void racksByHand(final FireAction action) {
+    assertEquals(
+        action == FireAction.PUMP || action == FireAction.BOLT,
+        worked(TestGuns.servicePistol(), action).racksByHand());
+  }
+
+  private static GunSpec worked(final GunSpec spec, final FireAction action) {
+    return TestGuns.reshaped(spec, action, spec.water(), spec.modSlots());
   }
 }

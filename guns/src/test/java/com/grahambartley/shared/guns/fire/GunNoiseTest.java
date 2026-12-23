@@ -1,12 +1,15 @@
 package com.grahambartley.shared.guns.fire;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
+import com.grahambartley.shared.guns.data.FeelSounds;
 import com.grahambartley.shared.guns.data.GunSounds;
 import java.util.Optional;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
 import org.junit.jupiter.api.DisplayName;
@@ -42,11 +45,37 @@ class GunNoiseTest {
     assertEquals(16.0F, GunNoise.event(SHOT, 0.0).getDistanceToTravel(1.0F));
   }
 
-  @ParameterizedTest(name = "{0} of {1} blocks: {2}")
-  @CsvSource({"0, 48, 0", "12, 48, 0.25", "24, 48, 0.5", "48, 48, 1", "60, 48, 1", "10, 0, 0"})
-  @DisplayName("the far shot takes over from the near shot as the listener gets further away")
-  void farShare(final double distance, final double heardAt, final double share) {
-    assertEquals(share, GunNoise.farShare(distance, heardAt), 1.0E-9);
+  @ParameterizedTest(name = "{0} blocks away: {1}")
+  @CsvSource({"0, 0", "8, 0.25", "16, 0.5", "32, 1", "100, 1"})
+  @DisplayName("the far shot takes over from the near shot by 32 blocks")
+  void farShare(final double distance, final double share) {
+    assertEquals(share, GunNoise.farShare(distance), 1.0E-9);
+  }
+
+  @ParameterizedTest(name = "heard at {0}: {1} blocks")
+  @CsvSource({"0, 16", "48, 48", "140, 140"})
+  @DisplayName("a gun that sets no distance is heard as far as any other sound")
+  void reach(final double heardAt, final double blocks) {
+    assertEquals(blocks, GunNoise.reach(heardAt));
+  }
+
+  @Test
+  @DisplayName("an open shot echoes by the space around it, a suppressed or silent one does not")
+  void echo() {
+    final GunSounds loud = sounds(Optional.of(SHOT), Optional.empty(), Optional.empty());
+    assertEquals(
+        Optional.of(Identifier.of("gb_guns", "echo.enclosed")), GunNoise.echo(loud, false, true));
+    assertEquals(
+        Optional.of(Identifier.of("gb_guns", "echo.open")), GunNoise.echo(loud, false, false));
+    assertEquals(Optional.empty(), GunNoise.echo(loud, true, true));
+    assertEquals(Optional.empty(), GunNoise.echo(GunSounds.NONE, false, true));
+  }
+
+  @Test
+  @DisplayName("only the game's own empty sound counts as silent")
+  void silent() {
+    assertTrue(GunNoise.silent(SoundEvents.INTENTIONALLY_EMPTY.getId()));
+    assertFalse(GunNoise.silent(SHOT));
   }
 
   private static GunSounds sounds(
@@ -64,7 +93,8 @@ class GunNoiseTest {
         Optional.empty(),
         Optional.empty(),
         Optional.empty(),
-        Optional.empty());
+        Optional.empty(),
+        FeelSounds.DEFAULTS);
   }
 
   @Test
