@@ -1,0 +1,12 @@
+{
+  "display": {
+    "icon": { "id": "minecraft:iron_door" },
+    "title": { "translate": "gb_test_server.journal.vault.name" },
+    "description": { "translate": "gb_test_server.journal.vault.text" },
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "found": { "trigger": "minecraft:impossible" }
+  }
+}

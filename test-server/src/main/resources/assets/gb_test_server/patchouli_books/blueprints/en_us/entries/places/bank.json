@@ -1,0 +1,16 @@
+{
+  "name": "gb_test_server.journal.bank.name",
+  "icon": "minecraft:gold_block",
+  "category": "gb_test_server:places",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "gb_journal:plate",
+      "image": "gb_test_server:textures/gui/journal/bank.png"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "gb_test_server.journal.bank.text"
+    }
+  ]
+}

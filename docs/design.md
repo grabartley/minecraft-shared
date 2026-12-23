@@ -10,7 +10,7 @@ There are four kinds of module.
 
 | Kind | Modules | Where it runs |
 | --- | --- | --- |
-| Runtime | `guns`, `animation`, `gore`, `config`, `awareness`, `controls`, `chunks` | In the game, nested inside each mod that uses it |
+| Runtime | `guns`, `animation`, `gore`, `config`, `awareness`, `controls`, `chunks`, `journal` | In the game, nested inside each mod that uses it |
 | Test | `gametest` | Only in a mod's gametests. Never ships in a jar |
 | Build | `gradle-plugin`, `structures-tool`, `test-support` | Only while a mod is built. Never ships in a jar |
 | Plain Java | `common` | Anywhere, since it uses no Minecraft classes |
@@ -23,7 +23,7 @@ Runtime modules are never uploaded to Modrinth or CurseForge as projects of thei
 
 Each runtime module's mod id is `gb_` followed by the module name, such as `gb_guns`, as [Names And Mod Menu](#names-and-mod-menu) sets out, and its code lives under `com.grahambartley.shared.<module>`. Mods by other authors could pick a `gb_` id too, so check Modrinth and CurseForge before naming a new module. The root build writes the id into `fabric.mod.json` from `modIdOf`, and `verifyLibraryMetadata` checks it against `LibraryModMetadata.idOf`, so a slip in either one fails the build.
 
-A runtime module that needs another mod, such as `gore` needing GeckoLib to draw and `animation` needing it to read clips, lists it under `depends` and does not nest it. The mod that uses the module depends on it too.
+A runtime module that needs another mod, such as `gore` needing GeckoLib to draw, `animation` needing it to read clips and `journal` needing Patchouli to show books, lists it under `depends` and does not nest it. The mod that uses the module depends on it too.
 
 A runtime module can build on another runtime module, as `awareness` builds on `config`. It depends on the other module's project in its `build.gradle` and lists its mod id under `depends` with `${libraryRange}`, which the build fills in with the range from this version up to the next major one. It does not nest the other module. A mod that uses it nests both, at the same version.
 
@@ -45,7 +45,7 @@ The build sets up a test module exactly as it sets up a runtime module, with the
 
 ### Names And Mod Menu
 
-Every module that is a Fabric mod has the id `gb_` followed by its folder name, with dashes turned into underscores, and is named `GB ` followed by its folder name in title case, with dashes turned into spaces: `gb_animation` is `GB Animation`, `gb_awareness` is `GB Awareness`, `gb_chunks` is `GB Chunks`, `gb_controls` is `GB Controls`, `gb_config` is `GB Config`, `gb_gametest` is `GB Gametest`, `gb_gore` is `GB Gore`, `gb_guns` is `GB Guns` and `gb_test_server` is `GB Test Server`. Players see the name in Fabric's error screens and in Mod Menu. This is a hard rule for every future module too. The id is also the namespace of the module's assets, data, mixin configs and translation keys, so those use `gb_<name>` as well, and mixin methods and duck interface methods start with `gb<Name>$`, such as `gbGore$`.
+Every module that is a Fabric mod has the id `gb_` followed by its folder name, with dashes turned into underscores, and is named `GB ` followed by its folder name in title case, with dashes turned into spaces: `gb_animation` is `GB Animation`, `gb_awareness` is `GB Awareness`, `gb_chunks` is `GB Chunks`, `gb_controls` is `GB Controls`, `gb_config` is `GB Config`, `gb_gametest` is `GB Gametest`, `gb_gore` is `GB Gore`, `gb_guns` is `GB Guns`, `gb_journal` is `GB Journal` and `gb_test_server` is `GB Test Server`. Players see the name in Fabric's error screens and in Mod Menu. This is a hard rule for every future module too. The id is also the namespace of the module's assets, data, mixin configs and translation keys, so those use `gb_<name>` as well, and mixin methods and duck interface methods start with `gb<Name>$`, such as `gbGore$`.
 
 Every module also carries the Mod Menu `library` badge and names the same parent, `gb_library`, called "GB Library". Mod Menu hides library mods unless the player turns on its "Show libraries" setting, and then shows one "GB Library" entry that lists every module inside it. The parent is not a real mod: Mod Menu makes one from the details the modules give. A module cannot name a real mod such as HeistCraft as its parent, since several mods can nest the same module and Fabric loads only one copy.
 
@@ -106,8 +106,9 @@ Maven Central sometimes turns CI away with `429 Too Many Requests`. Gradle tries
 A 429 fails the build even for a file Central does not have, so the builds never ask Central for one. Every repository we declare for files Central does not host uses `exclusiveContent`, so its groups come only from it:
 
 - GeckoLib in `gore` and `animation`.
+- Patchouli in `journal`.
 - Minotaur and CurseForgeGradle from the Gradle Plugin Portal, in `gradle-plugin` and in the release check.
-- The shared, Fabric and GeckoLib repositories in the release check.
+- The shared, Fabric, GeckoLib and Patchouli repositories in the release check.
 - The shared and GeckoLib repositories the plugin adds to every mod, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) shows.
 
 Plugins are looked up on the Portal before Central. Give any new dependency from another repository the same `exclusiveContent` setup.
@@ -152,7 +153,7 @@ Two limits keep Loom and GeckoLib where they are:
 - Loom 1.18 and later need Java 25 to run Gradle: Loom itself is compiled for Java 25 from 1.18 on, as its [build file](https://github.com/FabricMC/fabric-loom/blob/1.18/build.gradle) shows. Moving past 1.17 means running Gradle on Java 25 here, in CI and in every mod, even though the code itself still targets Java 21.
 - GeckoLib 4.9.4 and later were made with Loom 1.19, as the `Fabric-Loom-Version` line in each jar's manifest on [GeckoLib's Maven repository](https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/software/bernie/geckolib/geckolib-fabric-1.21.1/) shows, so GeckoLib stays at 4.9.3 until Loom moves.
 
-No module nests GeckoLib, so a player can still install any newer GeckoLib. Each runtime module's `fabric.mod.json` takes its lowest Fabric Loader, Fabric API and GeckoLib versions from `gradle.properties` when it is built. So raising one of these versions here also raises the lowest version a player needs for every mod that nests a module released after it.
+No module nests GeckoLib, so a player can still install any newer GeckoLib. Each runtime module's `fabric.mod.json` takes its lowest Fabric Loader, Fabric API, GeckoLib and Patchouli versions from `gradle.properties` when it is built. So raising one of these versions here also raises the lowest version a player needs for every mod that nests a module released after it.
 
 ## Compatibility
 

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "${modId}",
+  "version": "${version}",
+  "description": "Patchouli guidebooks: giving a book, hiding entries until they are earned, live pages and plates.",
+  "authors": [
+    "Vit\u00f3ria Vedana",
+    "Graham Bartley"
+  ],
+  "contact": {
+    "sources": "https://github.com/grabartley/minecraft-shared",
+    "issues": "https://github.com/grabartley/minecraft-shared/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.grahambartley.shared.journal.JournalMod"
+    ],
+    "client": [
+      "com.grahambartley.shared.journal.client.JournalClient"
+    ]
+  },
+  "mixins": [
+    "gb_journal.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": ">=${fabricVersion}",
+    "patchouli": ">=${patchouliVersion}"
+  }
+}

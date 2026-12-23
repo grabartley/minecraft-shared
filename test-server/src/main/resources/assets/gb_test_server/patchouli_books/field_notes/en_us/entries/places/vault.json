@@ -1,0 +1,14 @@
+{
+  "name": "gb_test_server.journal.vault.name",
+  "icon": "minecraft:iron_door",
+  "category": "gb_test_server:places",
+  "advancement": "gb_test_server:journal/found_the_vault",
+  "secret": true,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "gb_test_server.journal.vault.text"
+    }
+  ]
+}

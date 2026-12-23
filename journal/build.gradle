@@ -1,0 +1,26 @@
+description = 'Patchouli guidebooks: giving a book, hiding entries until they are earned, live pages and plates.'
+
+repositories {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'BlameJared'
+				url = 'https://maven.blamejared.com/'
+			}
+		}
+		filter {
+			includeGroup 'vazkii.patchouli'
+		}
+	}
+}
+
+dependencies {
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+	clientTestImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
+	testImplementation "org.mockito:mockito-core:${mockito_version}"
+	clientTestImplementation "org.mockito:mockito-core:${mockito_version}"
+	modApi("vazkii.patchouli:Patchouli:${patchouli_version}-FABRIC") {
+		exclude group: 'net.fabricmc'
+		exclude group: 'net.fabricmc.fabric-api'
+	}
+}

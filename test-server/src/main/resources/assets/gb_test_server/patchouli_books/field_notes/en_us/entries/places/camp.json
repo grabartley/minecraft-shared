@@ -1,0 +1,24 @@
+{
+  "name": "gb_test_server.journal.camp.name",
+  "icon": "minecraft:campfire",
+  "category": "gb_test_server:places",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:image",
+      "images": ["gb_test_server:textures/gui/journal/camp.png"],
+      "border": true
+    },
+    {
+      "type": "gb_journal:plate",
+      "image": "gb_test_server:textures/gui/journal/camp.png"
+    },
+    {
+      "type": "gb_test_server:tally"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "gb_test_server.journal.camp.text"
+    }
+  ]
+}
