@@ -55,6 +55,16 @@ record Book(
                 + ", which does not exist, so the whole book is empty");
       }
       entry
+          .brokenAdvancement()
+          .ifPresent(
+              name ->
+                  problems.add(
+                      "entry "
+                          + entry.id()
+                          + " waits for the advancement \""
+                          + name
+                          + "\", which is not a valid id, so it is open to everyone"));
+      entry
           .advancement()
           .ifPresent(
               advancement -> {
@@ -115,7 +125,7 @@ record Book(
 
   private List<String> coverProblems(final JsonObject json) {
     final List<String> problems = new ArrayList<>();
-    if (JsonHelper.getString(json, "name", "").isEmpty()) {
+    if (!json.has("name") || !json.get("name").isJsonPrimitive()) {
       problems.add("book.json has no \"name\", so Patchouli skips the book");
     }
     if (!JsonHelper.getBoolean(json, "use_resource_pack", false)) {

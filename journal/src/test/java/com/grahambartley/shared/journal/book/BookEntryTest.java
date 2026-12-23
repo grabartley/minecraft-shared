@@ -25,9 +25,22 @@ class BookEntryTest {
   @DisplayName("an entry with no advancement is always open")
   void open() {
     assertEquals(
-        new BookEntry(ID, PEOPLE, Optional.empty(), false),
+        new BookEntry(ID, PEOPLE, Optional.empty(), Optional.empty(), false),
         read(
             "{\"name\": \"a\", \"icon\": \"minecraft:map\", \"pages\": [], \"category\": \"journal_test:people\"}"));
+  }
+
+  @Test
+  @DisplayName("an advancement that is not an id leaves the entry open, as Patchouli does")
+  void brokenAdvancement() {
+    final BookEntry entry =
+        read(
+            """
+            {"name": "a", "icon": "minecraft:map", "pages": [],
+             "category": "journal_test:people", "advancement": "journal_test:Met The Fence"}
+            """);
+    assertEquals(Optional.empty(), entry.advancement());
+    assertEquals(Optional.of("journal_test:Met The Fence"), entry.brokenAdvancement());
   }
 
   @ParameterizedTest
@@ -50,7 +63,11 @@ class BookEntryTest {
   void hidden() {
     assertEquals(
         new BookEntry(
-            ID, PEOPLE, Optional.of(Identifier.of("journal_test", "met_the_fence")), true),
+            ID,
+            PEOPLE,
+            Optional.of(Identifier.of("journal_test", "met_the_fence")),
+            Optional.empty(),
+            true),
         read(
             """
             {"name": "a", "icon": "minecraft:map", "pages": [],

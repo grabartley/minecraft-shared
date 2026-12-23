@@ -50,7 +50,11 @@ class BookFilesTest {
     assertEquals(
         List.of(
             new BookEntry(
-                Identifier.of("journal_test", "people/fence"), PEOPLE, Optional.empty(), false)),
+                Identifier.of("journal_test", "people/fence"),
+                PEOPLE,
+                Optional.empty(),
+                Optional.empty(),
+                false)),
         book.entries());
   }
 
@@ -73,6 +77,39 @@ class BookFilesTest {
             "entries/people/cut_off.json",
             "entries/people/no_category.json",
             "entries/people/not an id.json"),
+        book.unreadable().stream()
+            .map(problem -> problem.substring(0, problem.indexOf(" cannot be read: ")))
+            .toList());
+  }
+
+  @Test
+  @DisplayName("comments are fine in book.json and nowhere else, as in Patchouli")
+  void comments() throws IOException {
+    write(
+        "data/journal_test/patchouli_books/notebook/book.json",
+        "{\n// the cover\n\"name\": \"a\"}");
+    write(CONTENTS + "categories/people.json", "// people\n" + CATEGORY);
+    final Book book = read();
+    assertEquals("a", book.cover().orElseThrow().get("name").getAsString());
+    assertEquals(1, book.unreadable().size());
+    assertTrue(book.unreadable().getFirst().startsWith("categories/people.json "));
+  }
+
+  @Test
+  @DisplayName("a folder named like a file is walked and not read as one")
+  void folderNamedLikeAFile() throws IOException {
+    write(CONTENTS + "categories/odd.json/people.json", CATEGORY);
+    final Book book = read();
+    assertEquals(1, book.categories().size());
+    assertEquals(List.of(), book.unreadable());
+  }
+
+  @Test
+  @DisplayName("files and folders that cannot be opened are reported")
+  void unopenable() {
+    final Book book = BookFiles.read(BOOK, path -> Optional.of(jar.resolve(path)));
+    assertEquals(
+        List.of("book.json", "categories", "entries"),
         book.unreadable().stream()
             .map(problem -> problem.substring(0, problem.indexOf(" cannot be read: ")))
             .toList());

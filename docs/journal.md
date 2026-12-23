@@ -75,7 +75,7 @@ An entry with no advancement is always open. To hide one until the player earns 
 
 Without `secret`, Patchouli shows the entry as locked. A category whose entries can all be hidden needs `secret` too, or it shows as locked while it is empty.
 
-When the server starts, the module checks every registered book and logs a warning for each entry or category that would show as locked, each advancement that does not exist, a `book.json` that would make a second item or that Patchouli would skip, and each file it cannot read or whose category does not exist. One such file makes Patchouli show the whole book empty. `Journals.problems(server, journal)` returns the same list, so a mod's [gametest](gametest.md) can assert that it is empty.
+When the server starts, the module checks every registered book and logs a warning for each entry or category that would show as locked, each advancement that does not exist or is not a valid id, a `book.json` that would make a second item or that Patchouli would skip, and each file it cannot read or whose category does not exist. Patchouli leaves out a file that is not valid JSON, but a missing value or a category that does not exist makes it show the whole book empty. `Journals.problems(server, journal)` returns the same list, so a mod's [gametest](gametest.md) can assert that it is empty.
 
 | Method or event | What it does |
 | --- | --- |

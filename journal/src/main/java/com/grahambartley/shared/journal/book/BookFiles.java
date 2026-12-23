@@ -47,7 +47,7 @@ final class BookFiles {
         id,
         files
             .apply("data/" + book + "/book.json")
-            .flatMap(file -> parsed(file, "book.json", BookFiles::json, unreadable)),
+            .flatMap(file -> parsed(file, "book.json", found -> json(found, true), unreadable)),
         files
             .apply(contents + "categories")
             .map(root -> folder(id, root, BookCategory::read, unreadable))
@@ -66,19 +66,20 @@ final class BookFiles {
       final List<String> unreadable) {
     try (Stream<Path> files = Files.walk(root)) {
       return files
-          .filter(file -> file.toString().endsWith(JSON))
+          .filter(file -> file.toString().endsWith(JSON) && Files.isRegularFile(file))
           .sorted()
           .flatMap(
               file ->
                   parsed(
                       file,
                       root.getFileName() + "/" + root.relativize(file),
-                      found -> read.apply(id(book, root, found), json(found)),
+                      found -> read.apply(id(book, root, found), json(found, false)),
                       unreadable)
                       .stream())
           .toList();
-    } catch (final IOException unlistable) {
-      throw new UncheckedIOException(unlistable);
+    } catch (final IOException | UncheckedIOException unlistable) {
+      unreadable.add(root.getFileName() + " cannot be read: " + unlistable);
+      return List.of();
     }
   }
 
@@ -89,7 +90,7 @@ final class BookFiles {
       final List<String> unreadable) {
     try {
       return Optional.of(read.apply(file));
-    } catch (final JsonParseException | InvalidIdentifierException broken) {
+    } catch (final JsonParseException | InvalidIdentifierException | UncheckedIOException broken) {
       unreadable.add(name + " cannot be read: " + broken.getMessage());
       return Optional.empty();
     }
@@ -101,9 +102,9 @@ final class BookFiles {
     return Identifier.of(book.getNamespace(), path.substring(0, path.length() - JSON.length()));
   }
 
-  private static JsonObject json(final Path file) {
+  private static JsonObject json(final Path file, final boolean lenient) {
     try (Reader reader = Files.newBufferedReader(file)) {
-      return JsonHelper.deserialize(reader);
+      return JsonHelper.deserialize(reader, lenient);
     } catch (final IOException unreadable) {
       throw new UncheckedIOException(unreadable);
     }

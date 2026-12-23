@@ -33,12 +33,12 @@ class BookTest {
   }
 
   private static BookEntry open(final String name, final Identifier category) {
-    return new BookEntry(id(name), category, Optional.empty(), false);
+    return new BookEntry(id(name), category, Optional.empty(), Optional.empty(), false);
   }
 
   private static BookEntry gated(
       final String name, final Identifier category, final Identifier advancement) {
-    return new BookEntry(id(name), category, Optional.of(advancement), true);
+    return new BookEntry(id(name), category, Optional.of(advancement), Optional.empty(), true);
   }
 
   private static Book book(final List<BookCategory> categories, final BookEntry... entries) {
@@ -100,7 +100,7 @@ class BookTest {
         book(
             List.of(top(GEAR, false)),
             open("rope", GEAR),
-            new BookEntry(id("vault"), GEAR, Optional.of(FOUND), false));
+            new BookEntry(id("vault"), GEAR, Optional.of(FOUND), Optional.empty(), false));
     final List<String> problems = book.problems(id -> true);
     assertEquals(1, problems.size());
     assertTrue(problems.getFirst().startsWith("entry journal_test:vault "));
@@ -173,11 +173,23 @@ class BookTest {
   @DisplayName("a cover with the wrong kind of value is a problem")
   void mistypedCover() {
     final JsonObject cover = COVER.deepCopy();
-    cover.add("name", new JsonObject());
+    cover.add("use_resource_pack", new JsonObject());
     final List<String> problems =
         new Book(ID, Optional.of(cover), List.of(), List.of(), List.of()).problems(id -> true);
     assertEquals(1, problems.size());
     assertTrue(problems.getFirst().startsWith("book.json cannot be read: "));
+  }
+
+  @Test
+  @DisplayName("an entry whose advancement is not an id is a problem, since everyone can read it")
+  void brokenAdvancement() {
+    final Book book =
+        book(
+            List.of(top(GEAR, false)),
+            new BookEntry(id("vault"), GEAR, Optional.empty(), Optional.of("Found It"), true));
+    final List<String> problems = book.problems(id -> true);
+    assertEquals(1, problems.size());
+    assertTrue(problems.getFirst().contains("\"Found It\", which is not a valid id"));
   }
 
   @Test
