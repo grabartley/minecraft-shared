@@ -36,7 +36,6 @@ on:
         required: false
 
 env:
-  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8
   PROJECT_DIR: ${{ inputs.project-dir }}
   PREPARE: ${{ inputs.prepare }}
 
@@ -109,6 +108,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          gradle-home-cache-excludes: caches/fabric-loom
 
       - name: Prepare the build
         if: inputs.prepare != ''

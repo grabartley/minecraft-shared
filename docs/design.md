@@ -101,7 +101,9 @@ The jobs that then run:
 
 A push to `main` is compared with the commit before it. A release runs every job, because the CI workflow it calls has an `all` input that is on by default. `ci` is the only check required to merge into `main`, beside one approval from a code owner.
 
-Maven Central sometimes turns CI away with `429 Too Many Requests`. Gradle tries a download up to 3 times, waiting 1 and then 2 seconds, which is not long enough. Every workflow, the reusable mod workflows included, sets `GRADLE_OPTS` to `-Dorg.gradle.internal.repository.max.tentatives=8`, so a download is tried 8 times and the waits double from 1 second to 64, about 2 minutes in all. This reaches builds run with `-p` too, so a mod gets it without a change of its own. The property is internal to Gradle and not documented, so on each upgrade of the Gradle version this library and the mods share, check that Gradle still reads it.
+Maven Central sometimes turns a CI runner away with `429 Too Many Requests`, for longer than a job can wait: two runners were still turned away after 9 minutes. So Gradle keeps its normal 3 tries, and the job fails in seconds with the address that answered 429. Run it again to get another runner. Do not raise the number of tries. Gradle waits between them without printing anything, which once made jobs hang for over 10 minutes.
+
+Jobs rarely need Central, because `setup-gradle` saves their dependencies in the GitHub Actions cache. That cache holds 10 GB, and GitHub deletes entries once it is full. So every workflow leaves out `caches/fabric-loom`, the Minecraft files Loom prepares: they took about 220 MB per job and commit, and Loom does not get them from Central.
 
 A 429 fails the build even for a file Central does not have, so the builds never ask Central for one. Every repository we declare for files Central does not host uses `exclusiveContent`, so its groups come only from it:
 

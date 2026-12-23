@@ -21,9 +21,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8
-
 jobs:
   affected:
     runs-on: ubuntu-latest
@@ -90,6 +87,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          gradle-home-cache-excludes: caches/fabric-loom
 
       - name: Check formatting of Gradle files and Markdown (Spotless)
         run: ./gradlew :spotlessCheck --configure-on-demand --configuration-cache --build-cache
@@ -118,6 +116,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          gradle-home-cache-excludes: caches/fabric-loom
 
       - name: Check formatting, style and tests with coverage
         run: ./gradlew :${{ matrix.module }}:check --configuration-cache --build-cache
@@ -150,6 +149,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          gradle-home-cache-excludes: caches/fabric-loom
 
       - name: Publish every module to a local Maven repository and resolve it
         run: |
@@ -195,6 +195,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          gradle-home-cache-excludes: caches/fabric-loom
 
       - name: Run gametests with every runtime and test module loaded
         id: gametests
@@ -235,6 +236,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          gradle-home-cache-excludes: caches/fabric-loom
 
       - name: Dedicated server smoke boot
         run: .github/scripts/server-smoke-boot.sh . :test-server:runServerSmoke test-server/build/server-smoke $(./gradlew -q :test-server:runtimeModIds)
@@ -270,6 +272,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          gradle-home-cache-excludes: caches/fabric-loom
 
       - name: Check that the plugin fails a mod whose source carries a comment
         run: |
@@ -310,6 +313,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          gradle-home-cache-excludes: caches/fabric-loom
 
       - name: Check that the test mod's stack split fails without the plugin's test setup
         run: |

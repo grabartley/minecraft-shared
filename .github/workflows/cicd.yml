@@ -30,7 +30,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8
   MAVEN_BRANCH: gh-pages
   MAVEN_URL: https://grabartley.github.io/minecraft-shared
 
@@ -70,6 +69,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          gradle-home-cache-excludes: caches/fabric-loom
 
       - name: Check out the Maven repository
         run: |
@@ -374,6 +374,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          gradle-home-cache-excludes: caches/fabric-loom
 
       - name: Wait for GitHub Pages to serve the new version
         timeout-minutes: 15
