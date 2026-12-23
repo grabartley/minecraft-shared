@@ -5,12 +5,37 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
 
 public record MuzzlePoints(LivingEntity holder, Vec3d onBody, Vec3d inOwnView) {
 
+  static final double SHORT_OF_A_BLOCK = 0.9;
+
   public static MuzzlePoints ofShot(final LivingEntity shooter, final Hand hand) {
-    return of(shooter, hand, shooter.getEyePos(), shooter.getPitch(), shooter.getYaw());
+    final Vec3d eye = shooter.getEyePos();
+    final MuzzlePoints points = of(shooter, hand, eye, shooter.getPitch(), shooter.getYaw());
+    return new MuzzlePoints(
+        shooter,
+        outOfBlocks(shooter, eye, points.onBody()),
+        outOfBlocks(shooter, eye, points.inOwnView()));
+  }
+
+  private static Vec3d outOfBlocks(
+      final LivingEntity shooter, final Vec3d eye, final Vec3d muzzle) {
+    final BlockHitResult hit =
+        shooter
+            .getWorld()
+            .raycast(
+                new RaycastContext(
+                    eye,
+                    muzzle,
+                    RaycastContext.ShapeType.COLLIDER,
+                    RaycastContext.FluidHandling.NONE,
+                    shooter));
+    return hit.getType() == HitResult.Type.MISS ? muzzle : eye.lerp(hit.getPos(), SHORT_OF_A_BLOCK);
   }
 
   public static MuzzlePoints drawn(
@@ -37,10 +62,14 @@ public record MuzzlePoints(LivingEntity holder, Vec3d onBody, Vec3d inOwnView) {
   }
 
   private static Muzzle.Stance stance(final LivingEntity holder) {
-    if (!(holder instanceof PlayerEntity) || !holder.isInSwimmingPose()) {
+    if (!isDrawnLyingDown(holder)) {
       return Muzzle.Stance.UPRIGHT;
     }
     return holder.isTouchingWater() ? Muzzle.Stance.SWIMMING : Muzzle.Stance.CRAWLING;
+  }
+
+  private static boolean isDrawnLyingDown(final LivingEntity holder) {
+    return holder instanceof PlayerEntity && holder.isInSwimmingPose();
   }
 
   public Vec3d seenBy(final ServerPlayerEntity viewer) {

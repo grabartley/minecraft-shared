@@ -3,12 +3,14 @@ package com.grahambartley.shared.testserver.guns;
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.grahambartley.shared.guns.fire.GunBlocks;
 import com.grahambartley.shared.guns.fire.MuzzlePoints;
 import com.grahambartley.shared.guns.network.TracerPayload;
 import com.grahambartley.shared.guns.rule.Muzzle;
 import com.grahambartley.shared.guns.state.GunState;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.HuskEntity;
@@ -24,6 +26,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
 
 public final class GunMuzzleGameTest implements FabricGameTest {
 
@@ -32,6 +35,7 @@ public final class GunMuzzleGameTest implements FabricGameTest {
   static final BlockPos TARGET = new BlockPos(2, 2, 6);
   static final double BELOW_THE_EYES = 0.35;
   static final double LYING_ABOVE_THE_EYES = 0.2;
+  static final double SWIMMING_EYES = 0.4;
 
   @GameTest(
       templateName = GunKit.ARENA,
@@ -104,6 +108,97 @@ public final class GunMuzzleGameTest implements FabricGameTest {
         ahead.isInRange(new Vec3d(-0.35, -BELOW_THE_EYES, Muzzle.REACH), 1.0E-3),
         "the shot starts " + ahead + " from the eyes");
     context.complete();
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunMuzzleGameTest.aSwimmersShotTiltsWithTheirBody",
+      tickLimit = TestPlayers.READY + 5)
+  public void aSwimmersShotTiltsWithTheirBody(final TestContext context) {
+    GunKit.well(context, SHOOTER);
+    final ServerPlayerEntity swimmer = TestPlayers.join(context, SHOOTER);
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          context.assertTrue(swimmer.isTouchingWater(), "the player is in the water");
+          swimmer.setPose(EntityPose.SWIMMING);
+          swimmer.setPitch(90.0F);
+          final Vec3d down =
+              MuzzlePoints.drawn(swimmer, Hand.MAIN_HAND, 1.0F)
+                  .onBody()
+                  .subtract(swimmer.getEyePos());
+          context.assertTrue(
+              Math.abs(down.y + Muzzle.REACH + SWIMMING_EYES) < 1.0E-3,
+              "the shot starts " + down + " from the eyes");
+          TestPlayers.finish(context, swimmer);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunMuzzleGameTest.aMobInTheSwimmingPoseKeepsItsStandingMuzzle",
+      tickLimit = 5)
+  public void aMobInTheSwimmingPoseKeepsItsStandingMuzzle(final TestContext context) {
+    final HuskEntity husk = context.spawnEntity(EntityType.HUSK, SHOOTER);
+    husk.setAiDisabled(true);
+    husk.setPose(EntityPose.SWIMMING);
+    final double rise = MuzzlePoints.ofShot(husk, Hand.MAIN_HAND).onBody().y - husk.getEyePos().y;
+    context.assertTrue(
+        Math.abs(rise + BELOW_THE_EYES) < 1.0E-3, "the shot starts " + rise + " above the eyes");
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunMuzzleGameTest.aSpectatorSeesTheShotWhereTheShooterDoes",
+      tickLimit = TestPlayers.READY + 5)
+  public void aSpectatorSeesTheShotWhereTheShooterDoes(final TestContext context) {
+    final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
+    final ServerPlayerEntity watcher = TestPlayers.join(context, WATCHER);
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          shooter.setPose(EntityPose.SWIMMING);
+          final MuzzlePoints muzzle = MuzzlePoints.ofShot(shooter, Hand.MAIN_HAND);
+          final double beside = muzzle.seenBy(watcher).y;
+          watcher.changeGameMode(GameMode.SPECTATOR);
+          watcher.setCameraEntity(shooter);
+          final double through = muzzle.seenBy(watcher).y;
+          context.assertTrue(
+              Math.abs(beside - through - BELOW_THE_EYES - LYING_ABOVE_THE_EYES) < 1.0E-3,
+              "the shot starts at " + beside + " from beside and " + through + " through the eyes");
+          TestPlayers.finish(context, shooter, watcher);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunMuzzleGameTest.aShotUnderALowCeilingStillLightsTheGap",
+      tickLimit = TestPlayers.READY + 5)
+  public void aShotUnderALowCeilingStillLightsTheGap(final TestContext context) {
+    GunKit.isolate();
+    for (final BlockPos ceiling : BlockPos.iterate(SHOOTER.add(-1, 1, 0), SHOOTER.add(1, 1, 2))) {
+      context.setBlockState(ceiling, Blocks.STONE);
+    }
+    final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
+    final IronGolemEntity golem = GunKit.golem(context, TARGET);
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          shooter.setPosition(context.getAbsolute(Vec3d.ofBottomCenter(SHOOTER)));
+          shooter.setPose(EntityPose.SWIMMING);
+          shooter.setPitch(-60.0F);
+          GunKit.fire(
+              context,
+              shooter,
+              GunKit.muzzleLoaded(GunFixtures.MUSKETOON, 9, GunFixtures.TRACER_ROUND),
+              golem);
+          context.assertTrue(
+              BlockPos.stream(SHOOTER.add(-1, 0, 0), SHOOTER.add(1, 0, 2))
+                  .anyMatch(gap -> context.getBlockState(gap).isOf(GunBlocks.MUZZLE_FLASH)),
+              "the muzzle flash lights the gap");
+          TestPlayers.finish(context, shooter);
+        });
   }
 
   private static void shotStartsHigherForOthersBy(
