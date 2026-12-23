@@ -4,7 +4,7 @@ The `guns` module (mod id `gb_guns`) runs every gun in our mods. A mod registers
 
 The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol, submachine gun and revolver, with HeistCraft's extended and drum magazines, suppressor and armour piercing rounds, and add a rubber round, a tracer round, a flash hider, a flashlight, a laser sight, an outline scope, a bayonet and a pump shotgun, in `test-server/src/main/resources/data/gb_test_server/`.
 
-Everything a mod may use from its code is in `com.grahambartley.shared.guns.api`. The other packages are the module's own and can change in any release.
+Everything a mod may use from its code is in `com.grahambartley.shared.guns.api` and `com.grahambartley.shared.guns.client.api`. The other packages are the module's own and can change in any release.
 
 ## Adding Guns To A Mod
 
@@ -48,6 +48,8 @@ The first time a player holds a gun in the main hand in a world, the action bar 
 ## Reloading
 
 The reload key, R by default, reloads any held gun that is not full. It is registered through [`controls`](controls.md) with the conditions `inWorld()` and `holdingItem(GunItem.class)`. With a gun held, reload gets the key over a binding on the same key that only needs the world, such as Nightborn's first power, and without a gun that binding gets it. Holding use with an empty gun reloads it too.
+
+A mod whose own key should win over reload when there is nothing to reload adds `GunConditions.nothingToReload()` to that key, as in [A Second Situation](controls.md#a-second-situation). It holds while the player holds a gun and every gun in their hands is full or only reloads by holding use.
 
 - A reload takes rounds of the type the gun last held first, then any other type that fits. The last round loaded is the first one fired.
 - A gun reloaded with a round still chambered keeps it, so a pistol with a `capacity` of 12 can hold 13. A gun with no `chamber` step, such as a revolver, counts its chamber in its capacity.

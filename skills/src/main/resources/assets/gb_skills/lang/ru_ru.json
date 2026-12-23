@@ -7,5 +7,21 @@
   "skill_refusal.gb_skills.needs_skill": "Сначала нужны предыдущие навыки",
   "skill_refusal.gb_skills.too_few_points": "Не хватает очков навыков",
   "gb_skills.command.points": "Выдано очков навыков: %1$s, игрок: %2$s",
-  "gb_skills.command.reset": "%s забывает все навыки и получает очки обратно"
+  "gb_skills.command.reset": "%s забывает все навыки и получает очки обратно",
+  "power_refusal.gb_skills.no_power": "У вас нет этой силы",
+  "power_refusal.gb_skills.not_on_bar": "Этой силы нет на вашей панели сил",
+  "power_refusal.gb_skills.unknown_slot": "На панели сил нет такой ячейки",
+  "power_refusal.gb_skills.dead": "Нельзя использовать силу, пока вы мертвы",
+  "power_refusal.gb_skills.spectator": "Наблюдатель не может использовать силы",
+  "power_refusal.gb_skills.cooling_down": "Эта сила ещё не готова",
+  "power_refusal.gb_skills.busy": "Вы уже используете силу",
+  "power_refusal.gb_skills.interrupted": "Ваша сила была прервана",
+  "key.categories.gb_skills": "Навыки",
+  "key.gb_skills.power_1": "Сила 1",
+  "key.gb_skills.power_2": "Сила 2",
+  "key.gb_skills.power_3": "Сила 3",
+  "key.gb_skills.power_4": "Сила 4",
+  "key.gb_skills.power_5": "Сила 5",
+  "key.gb_skills.page": "Следующая страница панели сил",
+  "key.gb_skills.screen": "Экран навыков"
 }

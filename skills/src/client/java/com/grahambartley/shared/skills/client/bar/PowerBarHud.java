@@ -1,0 +1,62 @@
+package com.grahambartley.shared.skills.client.bar;
+
+import com.grahambartley.shared.skills.client.api.PowerBarLook;
+import com.grahambartley.shared.skills.client.api.PowerBarSpace;
+import java.util.Optional;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.option.AttackIndicator;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.util.Arm;
+
+public final class PowerBarHud {
+
+  private static Optional<ShownBar> shown = Optional.empty();
+
+  private PowerBarHud() {}
+
+  public static void register() {
+    ClientTickEvents.END_CLIENT_TICK.register(
+        client -> shown = Optional.ofNullable(client.player).flatMap(ShownBar::of));
+    HudRenderCallback.EVENT.register(PowerBarHud::render);
+  }
+
+  private static void render(final DrawContext context, final RenderTickCounter counter) {
+    final MinecraftClient client = MinecraftClient.getInstance();
+    if (client.player != null && !client.options.hudHidden && !client.player.isSpectator()) {
+      shown.ifPresent(bar -> draw(context, client, bar));
+    }
+  }
+
+  private static void draw(
+      final DrawContext context, final MinecraftClient client, final ShownBar shown) {
+    final int slots = shown.slots();
+    final PowerBarLook look = PowerBarLook.of(shown.page());
+    final PowerBarPainter painter =
+        new PowerBarPainter(
+            context,
+            client.textRenderer,
+            shown.page(),
+            look,
+            look.place().in(space(context, client, slots)));
+    for (int slot = 0; slot < slots; slot++) {
+      painter.slot(client.player, slot, shown.bar().get(slot));
+    }
+    if (shown.pages() > 1) {
+      painter.pageSign(shown.number(), shown.pages());
+    }
+  }
+
+  private static PowerBarSpace space(
+      final DrawContext context, final MinecraftClient client, final int slots) {
+    final boolean rightHanded = client.player.getMainArm() == Arm.RIGHT;
+    return new PowerBarSpace(
+        context.getScaledWindowWidth(),
+        context.getScaledWindowHeight(),
+        slots,
+        !rightHanded && !client.player.getOffHandStack().isEmpty(),
+        rightHanded && client.options.getAttackIndicator().getValue() == AttackIndicator.HOTBAR);
+  }
+}

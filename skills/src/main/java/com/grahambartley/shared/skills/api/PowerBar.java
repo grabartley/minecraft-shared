@@ -5,11 +5,16 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import net.minecraft.util.Identifier;
 
 public final class PowerBar {
 
   public static final int SLOTS = 5;
+  public static final List<Integer> IN_ORDER = List.of(0, 1, 2, 3, 4);
+  public static final List<Integer> DEFAULT_ORDER = List.of(1, 2, 3, 4, 0);
   public static final PowerBar EMPTY =
       new PowerBar(Collections.nCopies(SLOTS, Optional.<Identifier>empty()));
 
@@ -34,12 +39,44 @@ public final class PowerBar {
     return replace(slot, Optional.of(skill));
   }
 
+  public OptionalInt slotOf(final Identifier skill) {
+    return IntStream.range(0, SLOTS)
+        .filter(slot -> slots.get(slot).filter(skill::equals).isPresent())
+        .findFirst();
+  }
+
+  public boolean isEmpty() {
+    return equals(EMPTY);
+  }
+
+  public PowerBar placed(final int slot, final Identifier skill) {
+    final Optional<Identifier> displaced = get(slot);
+    final OptionalInt from = slotOf(skill);
+    final PowerBar moved = from.isPresent() ? replace(from.getAsInt(), displaced) : this;
+    return moved.with(slot, skill);
+  }
+
+  public PowerBar filled(final List<Integer> order, final Identifier skill) {
+    if (slotOf(skill).isPresent()) {
+      return this;
+    }
+    return order.stream()
+        .filter(slot -> get(slot).isEmpty())
+        .findFirst()
+        .map(slot -> with(slot, skill))
+        .orElse(this);
+  }
+
+  public PowerBar keeping(final Predicate<Identifier> kept) {
+    return new PowerBar(slots.stream().map(held -> held.filter(kept)).toList());
+  }
+
   public PowerBar cleared(final int slot) {
     return replace(slot, Optional.empty());
   }
 
   public PowerBar without(final Identifier skill) {
-    return new PowerBar(slots.stream().map(held -> held.filter(id -> !id.equals(skill))).toList());
+    return keeping(id -> !id.equals(skill));
   }
 
   private PowerBar replace(final int slot, final Optional<Identifier> skill) {

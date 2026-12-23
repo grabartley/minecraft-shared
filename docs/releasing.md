@@ -73,7 +73,7 @@ dependencies {
 
 `gametest` is a test module. A mod adds it to its gametests only and never nests it, as [Gametest](gametest.md#adding-it-to-a-mod) shows.
 
-`gore` draws with GeckoLib and `animation` reads clips with it. Their published POMs name GeckoLib, but their jars do not nest it. A mod that uses `gore`, `animation` or `guns`, which builds on `animation`, adds GeckoLib's Maven repository, `https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/`, and depends on GeckoLib itself, as Nightborn and HeistCraft already do. With the plugin, `mod { geckolib() }` does both.
+`gore` draws with GeckoLib and `animation` reads clips with it. Their published POMs name GeckoLib, but their jars do not nest it. A mod that uses `gore`, `animation`, or `guns` or `skills`, which build on `animation`, adds GeckoLib's Maven repository, `https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/`, and depends on GeckoLib itself, as Nightborn and HeistCraft already do. With the plugin, `mod { geckolib() }` does both.
 
 `journal` shows books with Patchouli in the same way. A mod that uses it adds Patchouli's Maven repository, takes Patchouli's `fiber` library from Fabric's Maven, and depends on Patchouli at the version in this repo's `gradle.properties` or a newer one. With the plugin, it also lists Patchouli as a required mod for its store pages:
 

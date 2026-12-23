@@ -30,7 +30,7 @@ public final class SkillModifiers {
 
   private static final AttachmentType<Applied> APPLIED =
       AttachmentRegistry.create(SkillsModule.id("applied"));
-  private static final Identifier AFTER_COPY = SkillsModule.id("after_copy");
+  public static final Identifier AFTER_COPY = SkillsModule.id("after_copy");
 
   private SkillModifiers() {}
 

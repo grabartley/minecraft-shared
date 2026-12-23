@@ -1,0 +1,16 @@
+{
+  "branch": "gb_test_crew:gadgets",
+  "icon": "minecraft:textures/item/ender_eye.png",
+  "column": 0,
+  "row": 1,
+  "ranks": [{ "cost": 1 }],
+  "power": {
+    "cooldown_ticks": 200,
+    "last_ticks": 60,
+    "clip": "gb_test_crew:powers#throw",
+    "sound": { "id": "minecraft:entity.illusioner.prepare_mirror", "volume": 0.8, "pitch": 1.2, "pitch_spread": 0.05 },
+    "end_sound": "minecraft:entity.illusioner.mirror_move",
+    "cue": "gb_test_crew:shroud",
+    "effects": [{ "type": "gb_test_crew:shroud" }]
+  }
+}

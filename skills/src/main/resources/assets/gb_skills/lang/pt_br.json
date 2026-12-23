@@ -7,5 +7,21 @@
   "skill_refusal.gb_skills.needs_skill": "Você precisa primeiro das habilidades anteriores",
   "skill_refusal.gb_skills.too_few_points": "Você não tem pontos de habilidade suficientes",
   "gb_skills.command.points": "%1$s pontos de habilidade dados a %2$s",
-  "gb_skills.command.reset": "%s esqueceu todas as habilidades e recebeu os pontos de volta"
+  "gb_skills.command.reset": "%s esqueceu todas as habilidades e recebeu os pontos de volta",
+  "power_refusal.gb_skills.no_power": "Você não tem esse poder",
+  "power_refusal.gb_skills.not_on_bar": "Esse poder não está na sua barra de poderes",
+  "power_refusal.gb_skills.unknown_slot": "A barra de poderes não tem esse espaço",
+  "power_refusal.gb_skills.dead": "Você não pode usar um poder morto",
+  "power_refusal.gb_skills.spectator": "Um espectador não pode usar poderes",
+  "power_refusal.gb_skills.cooling_down": "Esse poder ainda não está pronto",
+  "power_refusal.gb_skills.busy": "Você já está usando um poder",
+  "power_refusal.gb_skills.interrupted": "Seu poder foi interrompido",
+  "key.categories.gb_skills": "Habilidades",
+  "key.gb_skills.power_1": "Poder 1",
+  "key.gb_skills.power_2": "Poder 2",
+  "key.gb_skills.power_3": "Poder 3",
+  "key.gb_skills.power_4": "Poder 4",
+  "key.gb_skills.power_5": "Poder 5",
+  "key.gb_skills.page": "Próxima página da barra de poderes",
+  "key.gb_skills.screen": "Tela de habilidades"
 }

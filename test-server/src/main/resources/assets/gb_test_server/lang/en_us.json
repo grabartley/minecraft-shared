@@ -69,5 +69,12 @@
   "item.gb_test_server.laser_sight": "Laser sight",
   "item.gb_test_server.outline_scope": "Outline scope",
   "item.gb_test_server.bayonet": "Bayonet",
-  "skill_refusal.gb_test_coven.needs_stage": "You need a higher level first"
+  "skill_refusal.gb_test_coven.needs_stage": "You need a higher level first",
+  "power_refusal.gb_test_crew.nobody": "Nobody is close enough",
+  "power_refusal.gb_test_crew.no_place": "Look at a place within reach",
+  "power_refusal.gb_test_crew.hands_tied": "Your hands are tied",
+  "power_refusal.gb_test_crew.too_few_levels": "You need more levels",
+  "power_refusal.gb_test_coven.not_hurt": "You are not hurt",
+  "gb_test_crew.pick.again": "Use it again to pick the next one",
+  "gb_test_crew.send.where": "Look where %s should go and use it again"
 }

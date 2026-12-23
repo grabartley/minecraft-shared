@@ -1,0 +1,15 @@
+{
+  "branch": "gb_test_crew:gadgets",
+  "icon": "minecraft:textures/item/wind_charge.png",
+  "column": 0,
+  "row": 4,
+  "ranks": [{ "cost": 1 }],
+  "power": {
+    "cooldown_ticks": 60,
+    "cast_ticks": 10,
+    "clip": "gb_test_crew:powers#wind_up",
+    "sound": "minecraft:entity.wind_charge.throw",
+    "effects": [{ "type": "gb_test_crew:send", "reach": 8.0 }],
+    "extra": { "gb_test_crew:levels": 1 }
+  }
+}

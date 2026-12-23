@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.server.network.ServerPlayerEntity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -53,5 +54,54 @@ class SkillPoolTest {
     SkillPool.builder(id("twice"), CURVE).register();
     final SkillPool.Builder again = SkillPool.builder(id("twice"), CURVE);
     assertThrows(IllegalStateException.class, again::register);
+  }
+
+  @Test
+  @DisplayName("Power checks and costs are kept in one order, the order they were added")
+  void powerOptions() {
+    final PowerCheck check = (player, use) -> Optional.empty();
+    final PowerCost cost =
+        new PowerCost() {
+          @Override
+          public Optional<PowerRefusal> check(final ServerPlayerEntity player, final PowerUse use) {
+            return Optional.empty();
+          }
+
+          @Override
+          public void take(final ServerPlayerEntity player, final PowerUse use) {}
+        };
+    final CooldownCut cut = (player, use) -> List.of(0.5);
+    final SkillPool pool =
+        SkillPool.builder(id("powers"), CURVE)
+            .powerCost(cost)
+            .powerCheck(check)
+            .cooldownCut(cut)
+            .barOrder(0, 1, 2, 3, 4)
+            .register();
+    assertEquals(List.of(cost, check), pool.powerChecks());
+    assertEquals(List.of(cut), pool.cooldownCuts());
+    assertEquals(PowerBar.IN_ORDER, pool.barOrder());
+  }
+
+  @Test
+  @DisplayName("The bar fills from the second slot unless the mod names every slot once")
+  void barOrder() {
+    final SkillPool.Builder builder = SkillPool.builder(id("order"), CURVE);
+    assertThrows(IllegalArgumentException.class, () -> builder.barOrder(0, 1, 2, 3));
+    assertThrows(IllegalArgumentException.class, () -> builder.barOrder(0, 1, 2, 3, 3));
+    assertThrows(IllegalArgumentException.class, () -> builder.barOrder(1, 2, 3, 4, 5));
+    assertEquals(List.of(1, 2, 3, 4, 0), builder.register().barOrder());
+  }
+
+  @Test
+  @DisplayName("No power is free unless the mod says so, for each power on its own")
+  void free() {
+    assertFalse(SkillPool.builder(id("priced"), CURVE).register().isFree(null, id("a")));
+    final SkillPool pool =
+        SkillPool.builder(id("free"), CURVE)
+            .freeWhen((player, skill) -> skill.equals(id("a")))
+            .register();
+    assertTrue(pool.isFree(null, id("a")));
+    assertFalse(pool.isFree(null, id("b")));
   }
 }

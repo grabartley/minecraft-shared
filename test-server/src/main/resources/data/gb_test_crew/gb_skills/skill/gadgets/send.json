@@ -1,0 +1,14 @@
+{
+  "branch": "gb_test_crew:gadgets",
+  "icon": "minecraft:textures/item/ender_pearl.png",
+  "column": 0,
+  "row": 2,
+  "ranks": [{ "cost": 1 }],
+  "power": {
+    "cooldown_ticks": 40,
+    "choice_ticks": 20,
+    "sound": "minecraft:entity.enderman.teleport",
+    "effects": [{ "type": "gb_test_crew:send", "reach": 8.0 }],
+    "extra": { "gb_test_crew:levels": 1 }
+  }
+}

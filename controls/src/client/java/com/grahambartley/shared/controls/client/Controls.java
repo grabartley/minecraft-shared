@@ -14,13 +14,21 @@ public final class Controls {
   private Controls() {}
 
   public static KeyBinding register(final KeyBinding binding, final Condition... conditions) {
-    final Set<Condition> declared = Set.copyOf(Arrays.asList(conditions));
+    final Set<Condition> declared = setOf(conditions);
     final KeyBinding registered = KeyBindingHelper.registerKeyBinding(binding);
     BindingConditions.declare(registered, declared);
     return registered;
   }
 
+  public static void alsoWhen(final KeyBinding binding, final Condition... conditions) {
+    BindingConditions.declareAlso(binding, setOf(conditions));
+  }
+
   public static Situation situation() {
     return ClientSituation.now();
+  }
+
+  private static Set<Condition> setOf(final Condition... conditions) {
+    return Set.copyOf(Arrays.asList(conditions));
   }
 }

@@ -5,6 +5,7 @@ import com.grahambartley.shared.skills.api.OldSkills;
 import com.grahambartley.shared.skills.api.PoolProgress;
 import com.grahambartley.shared.skills.api.SkillPool;
 import com.grahambartley.shared.skills.effect.SkillModifiers;
+import com.grahambartley.shared.skills.power.PlayerCooldowns;
 import com.grahambartley.shared.skills.progress.Forgetting;
 import com.grahambartley.shared.skills.progress.SkillProgress;
 import com.mojang.serialization.Codec;
@@ -32,7 +33,7 @@ public final class OldSaves {
   private record OldSave<T>(
       AttachmentType<NbtElement> saved,
       Codec<T> codec,
-      Function<T, Map<SkillPool, PoolProgress>> convert)
+      Function<ServerPlayerEntity, Function<T, Runnable>> mover)
       implements OldSkills<T> {
 
     @Override
@@ -41,11 +42,7 @@ public final class OldSaves {
     }
 
     void move(final ServerPlayerEntity player) {
-      take(
-          player,
-          old -> OldProgress.merge(player, convert.apply(old)),
-          pools -> SkillProgress.put(player, pools));
-      SkillModifiers.refresh(player);
+      take(player, mover.apply(player), Runnable::run);
     }
 
     private <R> Optional<R> take(
@@ -87,6 +84,7 @@ public final class OldSaves {
         BEFORE_MODS,
         (handler, sender, server) -> {
           OLD_SAVES.forEach(old -> old.move(handler.getPlayer()));
+          SkillModifiers.refresh(handler.getPlayer());
           refundOldRevisions(handler.getPlayer());
         });
   }
@@ -95,10 +93,39 @@ public final class OldSaves {
       final Identifier attachmentId,
       final Codec<T> codec,
       final Function<T, Map<SkillPool, PoolProgress>> convert) {
+    return moveOnJoin(
+        attachmentId,
+        codec,
+        player ->
+            old -> {
+              final Map<SkillPool, PoolProgress> merged =
+                  OldProgress.merge(player, convert.apply(old));
+              return () -> SkillProgress.put(player, merged);
+            });
+  }
+
+  public static <T> OldSkills<T> adoptCooldowns(
+      final Identifier attachmentId,
+      final Codec<T> codec,
+      final Function<T, Map<Identifier, Long>> readyAt) {
+    return moveOnJoin(
+        attachmentId,
+        codec,
+        player ->
+            old -> {
+              final Map<Identifier, Long> converted = Map.copyOf(readyAt.apply(old));
+              return () -> PlayerCooldowns.adopt(player, converted);
+            });
+  }
+
+  private static <T> OldSkills<T> moveOnJoin(
+      final Identifier attachmentId,
+      final Codec<T> codec,
+      final Function<ServerPlayerEntity, Function<T, Runnable>> mover) {
     final AttachmentType<NbtElement> saved =
         AttachmentRegistry.create(
             attachmentId, builder -> builder.persistent(AS_SAVED).copyOnDeath());
-    final OldSave<T> old = new OldSave<>(saved, codec, convert);
+    final OldSave<T> old = new OldSave<>(saved, codec, mover);
     OLD_SAVES.add(old);
     return old;
   }

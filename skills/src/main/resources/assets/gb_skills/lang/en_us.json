@@ -7,5 +7,21 @@
   "skill_refusal.gb_skills.needs_skill": "You need the skills before this one first",
   "skill_refusal.gb_skills.too_few_points": "You do not have enough skill points",
   "gb_skills.command.points": "Gave %1$s skill points to %2$s",
-  "gb_skills.command.reset": "%s forgot every skill and got the points back"
+  "gb_skills.command.reset": "%s forgot every skill and got the points back",
+  "power_refusal.gb_skills.no_power": "You do not have that power",
+  "power_refusal.gb_skills.not_on_bar": "That power is not on your power bar",
+  "power_refusal.gb_skills.unknown_slot": "The power bar has no such slot",
+  "power_refusal.gb_skills.dead": "You cannot use a power while dead",
+  "power_refusal.gb_skills.spectator": "A spectator cannot use powers",
+  "power_refusal.gb_skills.cooling_down": "That power is not ready yet",
+  "power_refusal.gb_skills.busy": "You are already using a power",
+  "power_refusal.gb_skills.interrupted": "Your power was interrupted",
+  "key.categories.gb_skills": "Skills",
+  "key.gb_skills.power_1": "Power 1",
+  "key.gb_skills.power_2": "Power 2",
+  "key.gb_skills.power_3": "Power 3",
+  "key.gb_skills.power_4": "Power 4",
+  "key.gb_skills.power_5": "Power 5",
+  "key.gb_skills.page": "Next Power Bar Page",
+  "key.gb_skills.screen": "Skill Screen"
 }

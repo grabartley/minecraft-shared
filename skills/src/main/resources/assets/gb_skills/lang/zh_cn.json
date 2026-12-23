@@ -7,5 +7,21 @@
   "skill_refusal.gb_skills.needs_skill": "你需要先学会前置技能",
   "skill_refusal.gb_skills.too_few_points": "你的技能点不足",
   "gb_skills.command.points": "已给予 %2$s %1$s 点技能点",
-  "gb_skills.command.reset": "%s 遗忘了所有技能并取回了技能点"
+  "gb_skills.command.reset": "%s 遗忘了所有技能并取回了技能点",
+  "power_refusal.gb_skills.no_power": "你没有该能力",
+  "power_refusal.gb_skills.not_on_bar": "该能力不在你的能力栏上",
+  "power_refusal.gb_skills.unknown_slot": "能力栏没有这个栏位",
+  "power_refusal.gb_skills.dead": "死亡时无法使用能力",
+  "power_refusal.gb_skills.spectator": "旁观者无法使用能力",
+  "power_refusal.gb_skills.cooling_down": "该能力尚未就绪",
+  "power_refusal.gb_skills.busy": "你正在使用能力",
+  "power_refusal.gb_skills.interrupted": "你的能力被打断了",
+  "key.categories.gb_skills": "技能",
+  "key.gb_skills.power_1": "能力 1",
+  "key.gb_skills.power_2": "能力 2",
+  "key.gb_skills.power_3": "能力 3",
+  "key.gb_skills.power_4": "能力 4",
+  "key.gb_skills.power_5": "能力 5",
+  "key.gb_skills.page": "能力栏下一页",
+  "key.gb_skills.screen": "技能界面"
 }

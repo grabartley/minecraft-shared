@@ -23,7 +23,7 @@ Read the binding as before: `wasPressed()` and `isPressed()` in the world, and `
 
 Mods use only `Controls`, `Conditions`, `Condition` and `Situation`. `Controls.situation()` gives the current situation, for a mod that wants to check a condition itself. The classes in the `impl` packages are internal and can change in any release.
 
-The `guns` module registers its reload key, R by default, through this module with `inWorld()` and `holdingItem(GunItem.class)`, as [Guns](guns.md#reloading) describes. Its interact key, O by default, takes O only while a gun is in the main hand, or a gun with a [light](guns.md#effects) is in the off hand.
+The `guns` module registers its reload key, R by default, through this module with `inWorld()` and `holdingItem(GunItem.class)`, as [Guns](guns.md#reloading) describes. Its interact key, O by default, takes O only while a gun is in the main hand, or a gun with a [light](guns.md#effects) is in the off hand. The `skills` module registers five power keys, a page key and a screen key with `inWorld()`, as [Skills](skills.md#pages-and-keys) describes.
 
 ## Conditions
 
@@ -43,6 +43,16 @@ A binding that applies in several screens that share no class, such as Hardwired
 A binding holds when all of its conditions hold. A binding with no conditions, such as every vanilla binding and any binding a mod registered without this module, holds whenever vanilla would let it. So a binding with `inWorld()` is more specific than a vanilla binding on the same key, and takes that key in the world.
 
 A mod can add its own condition by implementing `Condition`. Two conditions are the same condition when they are `equals`, so make it a record or a single instance. Override `implies` when one condition always holds while another does, as a screen or item class implies the class it extends, and `excludes` when two conditions can never hold together, as `inWorld()` excludes every screen.
+
+### A Second Situation
+
+`Controls.alsoWhen(binding, conditions...)` adds another set of conditions to a binding that is already registered. The binding then applies when either set holds, and each set is compared with other bindings on its own. A mod uses it for a key it did not register, such as a power key of the [`skills`](skills.md#pages-and-keys) module that should win over reload while there is nothing to reload:
+
+```java
+Controls.alsoWhen(SkillKeys.power(0), Conditions.inWorld(), GunConditions.nothingToReload());
+```
+
+[`GunConditions.nothingToReload()`](guns.md#reloading) implies `holdingItem(GunItem.class)`, which makes it the more specific of the two. A condition of a mod's own does the same by overriding `implies`.
 
 ## Which Binding Gets The Press
 

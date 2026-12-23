@@ -4,11 +4,11 @@ import com.grahambartley.shared.controls.Condition;
 import com.grahambartley.shared.controls.Situation;
 import java.util.function.BooleanSupplier;
 
-record OffHandLight(BooleanSupplier fitted) implements Condition {
+public record HoldingGunWhen(BooleanSupplier also) implements Condition {
 
   @Override
   public boolean holds(final Situation situation) {
-    return GunKeys.HOLDING_GUN.holds(situation) && fitted.getAsBoolean();
+    return GunKeys.HOLDING_GUN.holds(situation) && also.getAsBoolean();
   }
 
   @Override

@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -35,12 +36,12 @@ class KeyDispatchTest {
 
   private final AtomicReference<Situation> situation = new AtomicReference<>(FakeSituation.world());
   private final List<KeyBinding> bindings = new ArrayList<>();
-  private final Map<KeyBinding, Set<Condition>> conditions = new HashMap<>();
+  private final Map<KeyBinding, List<Set<Condition>>> conditions = new HashMap<>();
   private final Map<InputUtil.Key, KeyBinding> vanillaPicks = new HashMap<>();
   private final KeyDispatch dispatch =
       new KeyDispatch(
           situation::get,
-          binding -> conditions.getOrDefault(binding, Set.of()),
+          binding -> conditions.getOrDefault(binding, List.of(Set.of())),
           () -> bindings,
           vanillaPicks::get);
 
@@ -108,7 +109,7 @@ class KeyDispatchTest {
             "key.categories.gb_controls.test",
             () -> true);
     bindings.add(sneak);
-    conditions.put(sneak, Set.of());
+    conditions.put(sneak, List.of(Set.of()));
     situation.set(FakeSituation.worldHolding(FakeSituation.GUNS));
     refresh(true);
     assertTrue(reload.isPressed());
@@ -235,6 +236,43 @@ class KeyDispatchTest {
         dispatch.ties(firstPower, bind(GLFW.GLFW_KEY_R, Conditions.screen(HandledScreen.class))));
   }
 
+  @Test
+  @DisplayName("a binding that also applies in a narrower situation gets the press only there")
+  void alsoApplies() {
+    conditions.put(
+        firstPower,
+        List.of(
+            Set.of(inWorld()),
+            Set.of(
+                inWorld(),
+                Conditions.holdingTag(FakeSituation.GUNS),
+                Conditions.holdingTag(FakeSituation.SWORDS))));
+    assertSame(firstPower, press(R));
+    release(R);
+    situation.set(FakeSituation.worldHolding(FakeSituation.GUNS));
+    assertSame(reload, press(R));
+    release(R);
+    situation.set(
+        new FakeSituation(
+            true,
+            Optional.empty(),
+            Set.of(FakeSituation.GUNS, FakeSituation.SWORDS),
+            Set.of(),
+            Set.of()));
+    assertSame(firstPower, press(R));
+    assertFalse(dispatch.ties(reload, firstPower));
+  }
+
+  @Test
+  @DisplayName("two bindings tie when any situation of one ties with any of the other")
+  void anySituationTies() {
+    final KeyBinding other = bind(GLFW.GLFW_KEY_R, Conditions.screen(HandledScreen.class));
+    assertFalse(dispatch.ties(firstPower, other));
+    conditions.put(
+        other, List.of(Set.of(Conditions.screen(HandledScreen.class)), Set.of(inWorld())));
+    assertTrue(dispatch.ties(firstPower, other));
+  }
+
   private KeyBinding bind(final int code, final Condition... declared) {
     return bind("key.gb_controls.test_" + IDS.incrementAndGet(), code, declared);
   }
@@ -243,7 +281,7 @@ class KeyDispatchTest {
     final KeyBinding binding =
         new KeyBinding(id, InputUtil.Type.KEYSYM, code, "key.categories.gb_controls.test");
     bindings.add(binding);
-    conditions.put(binding, Set.of(declared));
+    conditions.put(binding, List.of(Set.of(declared)));
     vanillaPicks.put(InputUtil.Type.KEYSYM.createFromCode(code), binding);
     return binding;
   }

@@ -27,6 +27,11 @@ public final class SkillEvents {
     void forgotten(ServerPlayerEntity player, SkillPool pool, List<LearnedSkill> ranks);
   }
 
+  @FunctionalInterface
+  public interface PowerUsed {
+    void used(ServerPlayerEntity player, PowerUse use);
+  }
+
   public static final Event<ExperienceGained> EXPERIENCE_GAINED =
       EventFactory.createArrayBacked(
           ExperienceGained.class,
@@ -64,6 +69,16 @@ public final class SkillEvents {
               (player, pool, ranks) -> {
                 for (final SkillsForgotten listener : listeners) {
                   listener.forgotten(player, pool, ranks);
+                }
+              });
+
+  public static final Event<PowerUsed> POWER_USED =
+      EventFactory.createArrayBacked(
+          PowerUsed.class,
+          listeners ->
+              (player, use) -> {
+                for (final PowerUsed listener : listeners) {
+                  listener.used(player, use);
                 }
               });
 

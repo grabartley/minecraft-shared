@@ -159,4 +159,13 @@ class SkillDataCheckTest {
             .skill("d", 1, 2, "a")
             .skill("e", 2, 1, "b", "c", "d"));
   }
+
+  @Test
+  @DisplayName("A power with a time or sound that nothing uses")
+  void unusedPowerParts() {
+    expect(
+        TestData.oneBranch().power("a", 0, ",cast_ticks:10").power("b", 1, ",end_sound:'test:x'"),
+        "test:a has cast_ticks and no clip",
+        "test:b has an end_sound and no last_ticks");
+  }
 }

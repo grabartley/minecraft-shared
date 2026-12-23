@@ -4,6 +4,6 @@
   "column": 0,
   "row": 0,
   "ranks": [
-    { "cost": 1, "values": { "gb_test_crew:haggle": 0.1 } }
+    { "cost": 1, "values": { "gb_test_crew:haggle": 0.1, "gb_test_crew:quick_hands": 0.5 } }
   ]
 }

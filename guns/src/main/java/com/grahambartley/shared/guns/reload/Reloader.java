@@ -59,6 +59,12 @@ public final class Reloader {
             pass.getFirst(), resolved.get().spec(), resolved.get().stats(), state, supply.get());
   }
 
+  static boolean isFull(final LivingEntity holder, final Hand hand, final ItemStack gun) {
+    return ResolvedGun.of(holder, hand, gun)
+        .filter(resolved -> Feeds.full(resolved.spec(), resolved.stats(), GunComponents.state(gun)))
+        .isPresent();
+  }
+
   public static boolean mayReload(final LivingEntity holder, final ItemStack gun) {
     return GunEvents.MAY_HANDLE.invoker().mayHandle(holder, gun, GunEvents.Handling.RELOAD);
   }

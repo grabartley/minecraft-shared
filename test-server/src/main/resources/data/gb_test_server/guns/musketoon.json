@@ -26,6 +26,7 @@
     "sparks": 14,
     "flash_width": 0.12,
     "reload_ticks": 240,
+    "key_reloads": 0,
     "charge_shots": 10,
     "clean_shots": 6,
     "fouled_shots": 4,

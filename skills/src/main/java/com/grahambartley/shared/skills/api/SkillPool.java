@@ -1,11 +1,13 @@
 package com.grahambartley.shared.skills.api;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.entity.player.PlayerEntity;
@@ -21,6 +23,10 @@ public final class SkillPool {
   private final boolean capped;
   private final int revision;
   private final List<LearnCheck> checks;
+  private final List<PowerCheck> powerChecks;
+  private final List<CooldownCut> cooldownCuts;
+  private final BiPredicate<PlayerEntity, Identifier> free;
+  private final List<Integer> barOrder;
 
   private SkillPool(final Builder builder) {
     this.id = builder.id;
@@ -29,6 +35,10 @@ public final class SkillPool {
     this.capped = builder.capped;
     this.revision = builder.revision;
     this.checks = List.copyOf(builder.checks);
+    this.powerChecks = List.copyOf(builder.powerChecks);
+    this.cooldownCuts = List.copyOf(builder.cooldownCuts);
+    this.free = builder.free;
+    this.barOrder = List.copyOf(builder.barOrder);
   }
 
   public static Builder builder(final Identifier id, final PointCurve curve) {
@@ -72,6 +82,22 @@ public final class SkillPool {
     return checks;
   }
 
+  public List<PowerCheck> powerChecks() {
+    return powerChecks;
+  }
+
+  public List<CooldownCut> cooldownCuts() {
+    return cooldownCuts;
+  }
+
+  public boolean isFree(final PlayerEntity player, final Identifier skill) {
+    return free.test(player, skill);
+  }
+
+  public List<Integer> barOrder() {
+    return barOrder;
+  }
+
   @Override
   public String toString() {
     return id.toString();
@@ -82,7 +108,11 @@ public final class SkillPool {
     private final Identifier id;
     private final Function<PlayerEntity, PointCurve> curve;
     private final List<LearnCheck> checks = new ArrayList<>();
+    private final List<PowerCheck> powerChecks = new ArrayList<>();
+    private final List<CooldownCut> cooldownCuts = new ArrayList<>();
+    private List<Integer> barOrder = PowerBar.DEFAULT_ORDER;
     private Predicate<PlayerEntity> enabled = player -> true;
+    private BiPredicate<PlayerEntity, Identifier> free = (player, skill) -> false;
     private boolean capped;
     private int revision;
 
@@ -109,6 +139,41 @@ public final class SkillPool {
     public Builder check(final LearnCheck check) {
       checks.add(Objects.requireNonNull(check, "check"));
       return this;
+    }
+
+    public Builder powerCheck(final PowerCheck check) {
+      powerChecks.add(Objects.requireNonNull(check, "check"));
+      return this;
+    }
+
+    public Builder powerCost(final PowerCost cost) {
+      return powerCheck(cost);
+    }
+
+    public Builder cooldownCut(final CooldownCut cut) {
+      cooldownCuts.add(Objects.requireNonNull(cut, "cut"));
+      return this;
+    }
+
+    public Builder cooldownCut(final Identifier value) {
+      Objects.requireNonNull(value, "value");
+      return cooldownCut((player, use) -> PlayerSkills.values(player, value));
+    }
+
+    public Builder freeWhen(final BiPredicate<PlayerEntity, Identifier> condition) {
+      this.free = Objects.requireNonNull(condition, "condition");
+      return this;
+    }
+
+    public Builder barOrder(final int... slots) {
+      final List<Integer> order = Arrays.stream(slots).boxed().toList();
+      if (order.stream().sorted().distinct().toList().equals(PowerBar.IN_ORDER)
+          && order.size() == PowerBar.SLOTS) {
+        this.barOrder = order;
+        return this;
+      }
+      throw new IllegalArgumentException(
+          "A bar order names each of the " + PowerBar.SLOTS + " slots once: " + order);
     }
 
     public SkillPool register() {
