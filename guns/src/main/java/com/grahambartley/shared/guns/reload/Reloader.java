@@ -45,7 +45,7 @@ public final class Reloader {
   public static boolean canStart(final LivingEntity holder, final Hand hand, final ItemStack gun) {
     final Optional<ResolvedGun> resolved = ResolvedGun.of(holder, hand, gun);
     final Optional<GunSupply> supply = supply(holder);
-    if (resolved.isEmpty() || supply.isEmpty()) {
+    if (resolved.isEmpty() || supply.isEmpty() || !mayReload(holder, gun)) {
       return false;
     }
     final GunState state = GunComponents.state(gun);
@@ -57,6 +57,10 @@ public final class Reloader {
         && worthwhile(resolved.get().spec(), resolved.get().stats(), state, supply.get())
         && available(
             pass.getFirst(), resolved.get().spec(), resolved.get().stats(), state, supply.get());
+  }
+
+  static boolean mayReload(final LivingEntity holder, final ItemStack gun) {
+    return GunEvents.MAY_HANDLE.invoker().mayHandle(holder, gun, GunEvents.Handling.RELOAD);
   }
 
   public static int stepTicks(
@@ -90,7 +94,7 @@ public final class Reloader {
       final LivingEntity holder, final Hand hand, final ItemStack gun, final int usedTicks) {
     final Optional<ResolvedGun> resolved = ResolvedGun.of(holder, hand, gun);
     final Optional<GunSupply> supply = supply(holder);
-    if (resolved.isEmpty() || supply.isEmpty()) {
+    if (resolved.isEmpty() || supply.isEmpty() || !mayReload(holder, gun)) {
       return false;
     }
     final GunSpec spec = resolved.get().spec();

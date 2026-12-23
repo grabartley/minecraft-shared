@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.item;
 
+import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunItem;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
@@ -45,9 +46,13 @@ public final class HeldGuns {
     return GunControls.mainUse(
         dual(holder),
         main.get().blocked(),
-        state.jammed(),
+        state.jammed() && mayClear(holder, stack),
         ReloadPlan.fireable(main.get().spec(), state),
         Reloader.canStart(holder, Hand.MAIN_HAND, stack));
+  }
+
+  static boolean mayClear(final LivingEntity holder, final ItemStack gun) {
+    return GunEvents.MAY_HANDLE.invoker().mayHandle(holder, gun, GunEvents.Handling.CLEAR);
   }
 
   public static boolean useReaches(final LivingEntity holder, final Hand hand) {

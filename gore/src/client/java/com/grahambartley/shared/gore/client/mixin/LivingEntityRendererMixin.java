@@ -7,6 +7,7 @@ import com.grahambartley.shared.gore.client.body.LostLimbs;
 import com.grahambartley.shared.gore.client.body.ModelSkins;
 import com.grahambartley.shared.gore.client.body.PartChanges;
 import com.grahambartley.shared.gore.client.wound.VanillaBody;
+import com.grahambartley.shared.gore.limb.CrawlRequests;
 import com.grahambartley.shared.gore.limb.CrawlRules;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -65,7 +66,7 @@ abstract class LivingEntityRendererMixin<T extends LivingEntity, M extends Entit
       final CallbackInfo ci) {
     if (CrawlTilt.tilts(
         entity instanceof PlayerEntity,
-        CrawlRules.legless(Bodies.state(entity)),
+        CrawlRequests.asked(entity) || CrawlRules.legless(Bodies.state(entity)),
         entity.getPose())) {
       final float size = entity.getScaleFactor();
       matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(CrawlTilt.FLAT));

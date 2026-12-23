@@ -7,7 +7,7 @@ import com.grahambartley.shared.guns.rule.Readiness;
 import net.minecraft.item.Item;
 import net.minecraft.util.Hand;
 
-final class Handling {
+final class HandTiming {
 
   private final HeldSlot held = new HeldSlot();
   private Item off;
@@ -17,7 +17,7 @@ final class Handling {
   private long sprintEndedAt = Ticks.NEVER;
   private long sprintStartedAt = Ticks.NEVER;
 
-  Handling(
+  HandTiming(
       final int slot, final Item main, final Item off, final boolean sprinting, final long now) {
     held.changed(slot, main);
     this.off = off;

@@ -64,7 +64,9 @@ A lost arm drops what its hand held. A mob drops it only when it could drop that
 
 A body with no legs crawls: it lies as low as a swimming player of its size, at most 0.6 blocks tall or 0.3 for a baby, and cannot sprint. It stands again when it is whole and has room. A crawling body cannot ride a living mount. A body that is aloft does not crawl.
 
-A crawling player lies flat the way vanilla draws a crawling player. A legless mob lying low and drawn by a vanilla renderer is laid flat on its belly the same way. The module only lays the body flat and does not follow where the mob looks. A legless drowned that swims is laid flat too, and its own renderer still leans it with its dive, much as vanilla leans a swimming player. A mob with legs that swims, such as a drowned, keeps only its own swimming tilt. A mod that draws its mobs with GeckoLib lays them down with its own animation, as Nightborn's `CrawlAnimator` does.
+A mod can make a whole body crawl with the `CRAWLS` [hook](#hooks), for example a downed player. It lies low, cannot sprint and cannot get on a living mount, as a legless body does, even when it is aloft. A body already riding stays on until the mod takes it off, and crawls after that. It pays no leg costs, and a player does not get the slower pace vanilla gives a crawling player, so the mod sets the pace and the jump with attribute modifiers of its own.
+
+A crawling player lies flat the way vanilla draws a crawling player. A mob that is legless, or that `CRAWLS` names, lying low and drawn by a vanilla renderer is laid flat on its belly the same way. The module only lays the body flat and does not follow where the mob looks. A legless drowned that swims is laid flat too, and its own renderer still leans it with its dive, much as vanilla leans a swimming player. A mob with legs that swims, such as a drowned, keeps only its own swimming tilt. A mod that draws its mobs with GeckoLib lays them down with its own animation, as Nightborn's `CrawlAnimator` does.
 
 A body with one leg hobbles. `Hobbling.of(entity, limbSwing)` says which leg it stands on and whether it stands still, walks or flinches from a hit, or nothing when it does not hobble. It does not hobble when it is aloft, riding, or not standing upright. `Gait.of(limbSwing)` says whether a body is still, walking or running. The module only says how the body moves. Each mod plays its own GeckoLib animation for it, as Nightborn's `HobbleClip` does, since the clips belong to the mod's models.
 
@@ -153,6 +155,7 @@ The module adds its bleeding and searing damage types to the vanilla tags that l
 | `BLEED_TICKS` | Change how long a new wound bleeds. A vampire's wound bleeds for 20 seconds |
 | `BLEED_PULSE` | Handle a bleed pulse instead of the health loss. A vampire loses blood instead |
 | `ALOFT` | Say a body is off the ground, so it pays no leg costs and does not crawl. Nightborn's bat and mist forms, and levitation |
+| `CRAWLS` | Say a body crawls although it has its legs. HeistCraft's downed players. It runs on the client too, for the pose, the pace and the drawing, so answer from something the client knows, such as a synced attachment or attribute modifier |
 | `CUT` | Hear each part that comes off, with the body before and after and whether the part was replaced. Nightborn's flee choice, silver limb shedding and regrowth |
 | `SPRAY` | Choose the blood a hit sprays. By default a projectile in `gb_gore:shots` sprays `Spray.SHOT` and nothing else sprays on a plain hit. Nightborn's bite, stake and silver sprays, and HeistCraft's pellet scatter |
 

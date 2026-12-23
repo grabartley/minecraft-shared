@@ -28,7 +28,11 @@ public final class Bashes {
 
   public static boolean bash(final ServerPlayerEntity player) {
     final Optional<ResolvedGun> gun = HeldGuns.main(player);
-    if (gun.isEmpty() || player.isSpectator()) {
+    if (gun.isEmpty()
+        || player.isSpectator()
+        || !GunEvents.MAY_HANDLE
+            .invoker()
+            .mayHandle(player, player.getMainHandStack(), GunEvents.Handling.BASH)) {
       return false;
     }
     final long now = player.getServerWorld().getTime();

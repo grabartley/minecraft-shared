@@ -390,6 +390,7 @@ An explosion shakes the view of every player near it, up to 6 blocks for each po
 | `HIT` | Change the damage of a hit, for headshots, silver against vampires or a server wide damage scale |
 | `CUE` | Add an effect of the mod's own, such as a moving part on the gun's model, to a shot, a misfire, a jam, a clear, a cleaning, a reload step, an inspect or a bash |
 | `STATS` | Change a gun's stats for one holder. A listener gets the holder, the gun and its stats, and returns the stats to use. To look the gun up inside a listener, use `GunInfo.of`: `GunInfo.held` runs `STATS` again and never ends |
+| `MAY_HANDLE` | Say whether a holder may do something with a gun other than aim and fire it: `RELOAD`, `CLEAR`, `CLEAN`, `INSPECT`, `BASH`, `SWITCH_LIGHT` or `FIT_MOD`. Every listener has to agree. `RELOAD` covers loading by hand in an inventory too. A reload, a clear or a cleaning already under way stops once it is refused. For example, HeistCraft's downed players may only fire. `SWITCH_LIGHT` covers the interact key, not `GunLight.turn`, and `FIT_MOD` covers the inventory, not `FittedMods.fit` or `FittedMods.takeOff`. It runs on the client too, so answer from something the client knows |
 | `WORN_SUPPLIES` | Add worn items, such as a bandolier, to the ammo carriers searched first |
 | `MOD_REFUSED` | Hear a gun mod being refused, with the line shown to the player. It runs on the client and the server |
 | `IDLE_INTERACT` | Use the interact key when it finds nothing to use and the player holds no gun light, for example to switch a part of the mod's own gun |

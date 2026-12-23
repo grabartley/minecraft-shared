@@ -91,13 +91,18 @@ public final class LimbModifiers {
           penalty.value().applyAsDouble(cost),
           penalty.operation());
     }
-    if (!cost.sprint() && entity.isSprinting()) {
+    stopBarredSprint(entity);
+  }
+
+  public static void stopBarredSprint(final LivingEntity entity) {
+    if (entity.isSprinting() && sprintBarred(entity)) {
       entity.setSprinting(false);
     }
   }
 
   public static boolean sprintBarred(final LivingEntity entity) {
-    return entity.hasAttached(BodyAttachment.TYPE) && !cost(entity).sprint();
+    return CrawlRequests.asked(entity)
+        || entity.hasAttached(BodyAttachment.TYPE) && !cost(entity).sprint();
   }
 
   private static void set(

@@ -25,6 +25,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class GunEventsTest {
@@ -68,6 +70,10 @@ class GunEventsTest {
     GunEvents.BEAM.register(beam -> heard("second beam " + beam.to()));
     GunEvents.LIGHT.register(light -> heard("first light " + light.block()));
     GunEvents.LIGHT.register(light -> heard("second light " + light.block()));
+    GunEvents.MAY_HANDLE.register(
+        (holder, gun, handling) -> !listening || handling != GunEvents.Handling.BASH);
+    GunEvents.MAY_HANDLE.register(
+        (holder, gun, handling) -> !listening || handling != GunEvents.Handling.RELOAD);
     GunEvents.WORN_SUPPLIES.register(
         player -> listening ? List.of(new ItemStack(Items.BUNDLE)) : List.of());
     GunEvents.WORN_SUPPLIES.register(
@@ -232,6 +238,21 @@ class GunEventsTest {
   void idleInteract() {
     GunEvents.IDLE_INTERACT.invoker().interacted(null, new ItemStack(Items.STICK));
     assertEquals(List.of("first idle minecraft:stick", "second idle minecraft:stick"), HEARD);
+  }
+
+  @ParameterizedTest(name = "{0} is allowed: {1}")
+  @CsvSource({
+    "RELOAD, false",
+    "CLEAR, true",
+    "CLEAN, true",
+    "INSPECT, true",
+    "BASH, false",
+    "SWITCH_LIGHT, true",
+  })
+  @DisplayName("a gun may be handled only when every listener agrees")
+  void mayHandle(final GunEvents.Handling handling, final boolean allowed) {
+    assertEquals(
+        allowed, GunEvents.MAY_HANDLE.invoker().mayHandle(null, ItemStack.EMPTY, handling));
   }
 
   @Test

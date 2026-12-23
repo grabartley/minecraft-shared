@@ -35,6 +35,10 @@ final class ModDrops {
         || data.modFor(cursor).isEmpty()) {
       return false;
     }
+    if (!GunEvents.MAY_HANDLE.invoker().mayHandle(player, gun, GunEvents.Handling.FIT_MOD)) {
+      player.playSound(REFUSED, VOLUME, REFUSED_PITCH);
+      return true;
+    }
     final Optional<ItemStack> replaced = GunMods.fit(player, gun, cursor);
     if (replaced.isEmpty()) {
       player.playSound(REFUSED, VOLUME, REFUSED_PITCH);

@@ -23,6 +23,7 @@ class GoreEventsTest {
   private static boolean listening;
   private static boolean staggered;
   private static boolean mayLosePart;
+  private static boolean crawls;
 
   @BeforeAll
   static void listen() {
@@ -30,6 +31,8 @@ class GoreEventsTest {
     GoreEvents.STAGGERED.register(entity -> listening && staggered);
     GoreEvents.MAY_LOSE_PART.register(entity -> !listening || mayLosePart);
     GoreEvents.MAY_LOSE_PART.register(entity -> true);
+    GoreEvents.CRAWLS.register(entity -> listening && crawls);
+    GoreEvents.CRAWLS.register(entity -> false);
     GoreEvents.BLOW.register(
         (victim, source, blow) -> listening ? new Blow(true, blow.barred(), blow.shot()) : blow);
     GoreEvents.BLOW.register(
@@ -60,6 +63,7 @@ class GoreEventsTest {
     listening = true;
     staggered = false;
     mayLosePart = true;
+    crawls = false;
   }
 
   @AfterEach
@@ -73,6 +77,14 @@ class GoreEventsTest {
     assertFalse(GoreEvents.STAGGERED.invoker().test(null));
     staggered = true;
     assertTrue(GoreEvents.STAGGERED.invoker().test(null));
+  }
+
+  @Test
+  @DisplayName("a body crawls when any listener says so")
+  void crawls() {
+    assertFalse(GoreEvents.CRAWLS.invoker().test(null));
+    crawls = true;
+    assertTrue(GoreEvents.CRAWLS.invoker().test(null));
   }
 
   @Test

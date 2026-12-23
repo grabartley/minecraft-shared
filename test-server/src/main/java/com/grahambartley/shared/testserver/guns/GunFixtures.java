@@ -1,5 +1,6 @@
 package com.grahambartley.shared.testserver.guns;
 
+import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunItem;
 import com.grahambartley.shared.guns.api.GunMigration;
 import net.fabricmc.api.ModInitializer;
@@ -14,6 +15,7 @@ import net.minecraft.util.Identifier;
 public final class GunFixtures implements ModInitializer {
 
   public static final String MOD_ID = "gb_test_server";
+  public static final String FIRES_ONLY = MOD_ID + ".fires_only";
 
   public static final ComponentType<?> LEGACY_GUN = adopted("legacy_gun");
 
@@ -58,7 +60,10 @@ public final class GunFixtures implements ModInitializer {
   public static final Item SHOT_CASING = item("shot_casing", new Item.Settings());
 
   @Override
-  public void onInitialize() {}
+  public void onInitialize() {
+    GunEvents.MAY_HANDLE.register(
+        (holder, gun, handling) -> !holder.getCommandTags().contains(FIRES_ONLY));
+  }
 
   public static Identifier id(final String path) {
     return Identifier.of(MOD_ID, path);

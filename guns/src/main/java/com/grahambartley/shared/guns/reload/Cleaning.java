@@ -26,7 +26,9 @@ public final class Cleaning {
   public static Optional<Hand> gunHand(final LivingEntity holder, final Hand toolHand) {
     final Hand other = ResolvedGun.other(toolHand);
     final ItemStack gun = holder.getStackInHand(other);
-    return gun.getItem() instanceof GunItem && GunComponents.state(gun).wear() > 0
+    return gun.getItem() instanceof GunItem
+            && GunComponents.state(gun).wear() > 0
+            && GunEvents.MAY_HANDLE.invoker().mayHandle(holder, gun, GunEvents.Handling.CLEAN)
         ? Optional.of(other)
         : Optional.empty();
   }

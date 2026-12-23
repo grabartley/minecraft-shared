@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.effect;
 
 import com.grahambartley.shared.guns.Guns;
+import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.state.GunComponents;
 import java.util.Arrays;
@@ -44,8 +45,18 @@ public final class LightSwitch {
     if (lights.isEmpty()) {
       return false;
     }
-    flip(lights);
-    click(holder);
+    final List<ItemStack> allowed =
+        lights.stream()
+            .filter(
+                gun ->
+                    GunEvents.MAY_HANDLE
+                        .invoker()
+                        .mayHandle(holder, gun, GunEvents.Handling.SWITCH_LIGHT))
+            .toList();
+    if (!allowed.isEmpty()) {
+      flip(allowed);
+      click(holder);
+    }
     return true;
   }
 
