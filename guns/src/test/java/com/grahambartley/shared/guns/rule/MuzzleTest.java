@@ -11,21 +11,34 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class MuzzleTest {
 
-  @ParameterizedTest(name = "yaw {0}, right arm {1}: {2}, {3}, {4}")
+  @ParameterizedTest(name = "{3}, pitch {0}, yaw {1}, right arm {2}: {4}, {5}, {6}")
   @CsvSource({
-    "0, true, -0.35, -0.35, 1.1",
-    "0, false, 0.35, -0.35, 1.1",
-    "90, true, -1.1, -0.35, -0.35",
-    "180, true, 0.35, -0.35, -1.1",
-    "-90, false, 1.1, -0.35, -0.35"
+    "0, 0, true, UPRIGHT, -0.35, -0.35, 1.1",
+    "0, 0, false, UPRIGHT, 0.35, -0.35, 1.1",
+    "0, 90, true, UPRIGHT, -1.1, -0.35, -0.35",
+    "0, 180, true, UPRIGHT, 0.35, -0.35, -1.1",
+    "0, -90, false, UPRIGHT, 1.1, -0.35, -0.35",
+    "90, 0, true, UPRIGHT, -0.35, -1.45, 0",
+    "0, 0, true, CRAWLING, -0.35, 0.2, 1.1",
+    "0, -90, false, CRAWLING, 1.1, 0.2, -0.35",
+    "90, 0, true, CRAWLING, -0.35, -0.9, 0",
+    "0, 0, true, SWIMMING, -0.35, 0.2, 1.1",
+    "90, 0, true, SWIMMING, -0.35, -1.5, 0.6",
+    "-90, 0, true, SWIMMING, -0.35, 0.7, -0.6",
+    "90, 90, true, SWIMMING, -0.6, -1.5, -0.35"
   })
   @DisplayName(
-      "the muzzle sits ahead of the shooter, below the eyes and out to the side of the gun hand")
+      "the muzzle sits ahead of the shooter and out to the side of the gun hand, below the eyes"
+          + " of one who stands, above the eyes of one who crawls, and tilts with a swimmer")
   void offset(
-      final float yaw, final boolean rightArm, final double x, final double y, final double z) {
-    final double radians = Math.toRadians(yaw);
-    final Vec3d facing = new Vec3d(-Math.sin(radians), 0.0, Math.cos(radians));
-    final Vec3d muzzle = Muzzle.offset(facing, yaw, rightArm);
+      final float pitch,
+      final float yaw,
+      final boolean rightArm,
+      final Muzzle.Stance stance,
+      final double x,
+      final double y,
+      final double z) {
+    final Vec3d muzzle = Muzzle.offset(pitch, yaw, rightArm, stance);
     assertEquals(x, muzzle.x, 1.0E-4);
     assertEquals(y, muzzle.y, 1.0E-4);
     assertEquals(z, muzzle.z, 1.0E-4);

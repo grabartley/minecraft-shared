@@ -38,7 +38,7 @@ public final class Volley {
   public static BulletEntity fire(
       final ServerWorld world,
       final LivingEntity shooter,
-      final Vec3d muzzle,
+      final MuzzlePoints muzzle,
       final ItemStack gun,
       final ItemStack round,
       final ResolvedGun resolved,
@@ -66,7 +66,10 @@ public final class Volley {
         .ifPresent(
             tracer ->
                 GunNetworking.tracer(
-                    world, Muzzle.towards(eye, muzzle, nearest(eye, ends)), ends, tracer));
+                    world,
+                    viewer -> Muzzle.towards(eye, muzzle.seenBy(viewer), nearest(eye, ends)),
+                    ends,
+                    tracer));
     final NearMisses misses = new NearMisses();
     misses.leaveOut(shooter);
     hits.struck().forEach(struck -> misses.leaveOut(struck.target()));

@@ -16,7 +16,6 @@ import com.grahambartley.shared.guns.item.GunMods;
 import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.reload.Feeds;
 import com.grahambartley.shared.guns.reload.Reloading;
-import com.grahambartley.shared.guns.rule.Muzzle;
 import com.grahambartley.shared.guns.rule.RecoilKick;
 import com.grahambartley.shared.guns.rule.ReloadPlan;
 import com.grahambartley.shared.guns.rule.Shove;
@@ -70,7 +69,7 @@ public final class Shooting {
       return GunShooting.Outcome.NOT_READY;
     }
     Reloading.stopReloading(shooter);
-    final Vec3d muzzle = muzzle(shooter, hand);
+    final MuzzlePoints muzzle = MuzzlePoints.ofShot(shooter, hand);
     if (state.soaked() && spec.water() == WaterRule.JAM) {
       return jam(shooter, hand, gun, spec, state.withSoaked(false));
     }
@@ -79,16 +78,8 @@ public final class Shooting {
         return jam(shooter, hand, gun, spec, state);
       }
       GunComponents.set(gun, state.sparked());
-      world.spawnParticles(
-          ParticleTypes.SMOKE,
-          muzzle.x,
-          muzzle.y,
-          muzzle.z,
-          MISFIRE_PUFFS,
-          PUFF_SPREAD,
-          PUFF_SPREAD,
-          PUFF_SPREAD,
-          PUFF_SPEED);
+      burst(
+          world, ParticleTypes.SMOKE, muzzle, MISFIRE_PUFFS, PUFF_SPREAD, PUFF_SPREAD, PUFF_SPEED);
       GunNoise.play(shooter, spec.sounds().misfire());
       GunActions.play(shooter, hand, spec, GunClip.DRY_CLICK);
       GunEvents.CUE.invoker().cued(shooter, hand, GunEvents.MISFIRE);
@@ -130,16 +121,6 @@ public final class Shooting {
     return GunShooting.Outcome.FIRED;
   }
 
-  public static Vec3d muzzle(final LivingEntity shooter, final Hand hand) {
-    return shooter
-        .getEyePos()
-        .add(
-            Muzzle.offset(
-                shooter.getRotationVector(),
-                shooter.getYaw(),
-                Muzzle.rightArm(shooter.getMainArm(), hand)));
-  }
-
   private static GunShooting.Outcome jam(
       final LivingEntity shooter,
       final Hand hand,
@@ -165,7 +146,7 @@ public final class Shooting {
       final ServerWorld world,
       final LivingEntity shooter,
       final Hand hand,
-      final Vec3d muzzle,
+      final MuzzlePoints muzzle,
       final ItemStack gun,
       final ItemStack round,
       final ResolvedGun resolved,
@@ -222,12 +203,12 @@ public final class Shooting {
       final ServerWorld world,
       final LivingEntity shooter,
       final Hand hand,
-      final Vec3d muzzle,
+      final MuzzlePoints muzzle,
       final GunSpec spec,
       final GunStats stats) {
-    GunNoise.shot(shooter, muzzle, spec.sounds(), stats);
+    GunNoise.shot(shooter, muzzle.onBody(), spec.sounds(), stats);
     final double width = stats.get(GunStat.FLASH_WIDTH);
-    MuzzleFlashes.flash(world, shooter, hand, muzzle, spec.looks(), stats);
+    MuzzleFlashes.flash(world, shooter, hand, muzzle.onBody(), spec.looks(), stats);
     final int puffs = stats.integer(GunStat.SMOKE);
     burst(world, ParticleTypes.LAVA, muzzle, MuzzleFlashes.sparks(stats), width, width, 0.0);
     burst(world, ParticleTypes.LARGE_SMOKE, muzzle, puffs, width * 3.0, width * 2.0, PUFF_SPEED);
@@ -237,13 +218,17 @@ public final class Shooting {
   private static void burst(
       final ServerWorld world,
       final ParticleEffect particle,
-      final Vec3d at,
+      final MuzzlePoints muzzle,
       final int count,
       final double width,
       final double height,
       final double speed) {
     if (count > 0) {
-      world.spawnParticles(particle, at.x, at.y, at.z, count, width, height, width, speed);
+      for (final ServerPlayerEntity viewer : world.getPlayers()) {
+        final Vec3d at = muzzle.seenBy(viewer);
+        world.spawnParticles(
+            viewer, particle, false, at.x, at.y, at.z, count, width, height, width, speed);
+      }
     }
   }
 }

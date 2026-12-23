@@ -318,6 +318,8 @@ A gun has the effects of its chambered round and of every fitted mod. When two o
 
 A gun light and a laser work in either hand, for players and for mobs.
 
+A player who crawls or swims holds the gun up in front of their face, so their shots, lasers and gun lights start there. Smoke, sparks, tracers and thrown cases do too, and so do the points that `BEAM` and `LIGHT` give. The game draws a gun low and to the side in the first person view, so the shooter, and anyone spectating through their eyes, sees them start at that lower point instead. The server can't tell when a shooter has switched to the third person view, so they still see smoke, sparks and tracers from the lower point there. Mobs always use the standing start point.
+
 ## Gun Feel
 
 Every gun gets these with no extra data, apart from casings, which need an item to draw. The server decides each shot and hit and tells the clients what to draw. The module's own sounds are stand ins made from the game's sounds. A resource pack or a mod replaces any of them by defining the same event in `assets/gb_guns/sounds.json`, or a gun names its own.

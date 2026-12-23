@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.effect;
 
+import com.grahambartley.shared.guns.fire.MuzzlePoints;
 import com.grahambartley.shared.guns.fire.Rays;
 import com.grahambartley.shared.guns.rule.Muzzle;
 import com.grahambartley.shared.guns.rule.Segment;
@@ -17,7 +18,8 @@ import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-public record Beam(Vec3d from, Vec3d to, @Nullable BlockPos block, @Nullable Entity target) {
+public record Beam(
+    Vec3d eye, MuzzlePoints muzzle, Vec3d to, @Nullable BlockPos block, @Nullable Entity target) {
 
   static final double CHUNK_STEP = 8.0;
   static final double ON_THE_SPOT = 0.1;
@@ -29,7 +31,8 @@ public record Beam(Vec3d from, Vec3d to, @Nullable BlockPos block, @Nullable Ent
     final BlockHitResult hit = sightline(holder, eye, end);
     final Vec3d to = Rays.stop(hit, end);
     return new Beam(
-        muzzle(holder, hand, eye, to, tickDelta),
+        eye,
+        MuzzlePoints.drawn(holder, hand, tickDelta),
         to,
         hit.getType() == HitResult.Type.MISS ? null : hit.getBlockPos().toImmutable(),
         null);
@@ -38,15 +41,18 @@ public record Beam(Vec3d from, Vec3d to, @Nullable BlockPos block, @Nullable Ent
   public static Beam first(
       final LivingEntity holder, final Hand hand, final double range, final float tickDelta) {
     final Beam blocks = blocks(holder, hand, range, tickDelta);
-    final Vec3d eye = holder.getCameraPosVec(tickDelta);
-    final EntityHitResult struck = Rays.firstEntity(holder, eye, blocks.to());
+    final EntityHitResult struck = Rays.firstEntity(holder, blocks.eye(), blocks.to());
     return struck == null
         ? blocks
-        : new Beam(
-            muzzle(holder, hand, eye, struck.getPos(), tickDelta),
-            struck.getPos(),
-            null,
-            struck.getEntity());
+        : new Beam(blocks.eye(), blocks.muzzle(), struck.getPos(), null, struck.getEntity());
+  }
+
+  public Vec3d from() {
+    return seenFrom(false);
+  }
+
+  public Vec3d seenFrom(final boolean ownView) {
+    return Muzzle.towards(eye, muzzle.seen(ownView), to);
   }
 
   static boolean clear(final LivingEntity viewer, final Vec3d eye, final Vec3d point) {
@@ -84,20 +90,5 @@ public record Beam(Vec3d from, Vec3d to, @Nullable BlockPos block, @Nullable Ent
   private static boolean loaded(final World world, final Vec3d at) {
     return world.isChunkLoaded(
         ChunkSectionPos.getSectionCoord(at.x), ChunkSectionPos.getSectionCoord(at.z));
-  }
-
-  private static Vec3d muzzle(
-      final LivingEntity holder,
-      final Hand hand,
-      final Vec3d eye,
-      final Vec3d end,
-      final float tickDelta) {
-    final Vec3d muzzle =
-        eye.add(
-            Muzzle.offset(
-                holder.getRotationVec(tickDelta),
-                holder.getYaw(tickDelta),
-                Muzzle.rightArm(holder.getMainArm(), hand)));
-    return Muzzle.towards(eye, muzzle, end);
   }
 }

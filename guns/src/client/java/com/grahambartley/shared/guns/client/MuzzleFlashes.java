@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.client;
 
+import com.grahambartley.shared.guns.fire.MuzzlePoints;
 import com.grahambartley.shared.guns.network.FlashPayload;
 import com.grahambartley.shared.guns.rule.Muzzle;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -113,22 +114,13 @@ public final class MuzzleFlashes {
       flash.see(tickDelta());
       final FlashPayload payload = flash.payload();
       final Entity entity = context.world().getEntityById(payload.holder());
-      if (!(entity instanceof LivingEntity holder)
-          || !flash.floats(
-              holder == context.camera().getFocusedEntity() && !context.camera().isThirdPerson())) {
+      if (!(entity instanceof LivingEntity holder) || !flash.floats(OwnView.of(holder))) {
         continue;
       }
-      final float tickDelta = tickDelta();
+      final Hand hand = payload.mainHand() ? Hand.MAIN_HAND : Hand.OFF_HAND;
       final Vec3d at =
-          holder
-              .getCameraPosVec(tickDelta)
-              .add(
-                  Muzzle.offset(
-                      holder.getRotationVec(tickDelta),
-                      holder.getYaw(tickDelta),
-                      Muzzle.rightArm(
-                          holder.getMainArm(),
-                          payload.mainHand() ? Hand.MAIN_HAND : Hand.OFF_HAND)))
+          MuzzlePoints.drawn(holder, hand, tickDelta())
+              .seen(OwnView.of(holder))
               .subtract(context.camera().getPos());
       draw(context.matrixStack().peek(), context.consumers(), flash, at.toVector3f());
     }

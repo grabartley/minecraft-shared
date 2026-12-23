@@ -15,6 +15,7 @@ import com.grahambartley.shared.guns.rule.RecoilKick;
 import com.grahambartley.shared.guns.rule.Segment;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
@@ -92,17 +93,17 @@ public final class GunNetworking {
 
   public static void tracer(
       final ServerWorld world,
-      final Vec3d from,
+      final Function<ServerPlayerEntity, Vec3d> seenFrom,
       final List<Vec3d> ends,
       final GunEffects.Tracer tracer) {
-    final TracerPayload payload = new TracerPayload(from, ends, tracer.ticks(), tracer.color());
     for (final ServerPlayerEntity player : world.getPlayers()) {
+      final Vec3d from = seenFrom.apply(player);
       if (ends.stream()
           .anyMatch(
               end ->
                   Segment.nearest(player.getEyePos(), from, end)
                       .isInRange(player.getEyePos(), TRACER_SEEN_FROM))) {
-        send(player, payload);
+        send(player, new TracerPayload(from, ends, tracer.ticks(), tracer.color()));
       }
     }
   }

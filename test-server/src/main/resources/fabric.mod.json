@@ -35,6 +35,7 @@
       "com.grahambartley.shared.testserver.guns.SubmachineGunGameTest",
       "com.grahambartley.shared.testserver.guns.BurstRifleGameTest",
       "com.grahambartley.shared.testserver.guns.GunModsGameTest",
+      "com.grahambartley.shared.testserver.guns.GunMuzzleGameTest",
       "com.grahambartley.shared.testserver.guns.RevolverGameTest",
       "com.grahambartley.shared.testserver.guns.GunSettingsGameTest",
       "com.grahambartley.shared.testserver.guns.GunMigrationGameTest",
