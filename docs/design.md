@@ -106,7 +106,7 @@ Maven Central sometimes turns CI away with `429 Too Many Requests`. Gradle tries
 A 429 fails the build even for a file Central does not have, so the builds never ask Central for one. Every repository we declare for files Central does not host uses `exclusiveContent`, so its groups come only from it:
 
 - GeckoLib in `gore` and `animation`.
-- Patchouli in `journal`.
+- Patchouli in `journal`, and `fiber`, a library Patchouli needs that only Fabric's Maven hosts, in the root `build.gradle` for every module.
 - Minotaur and CurseForgeGradle from the Gradle Plugin Portal, in `gradle-plugin` and in the release check.
 - The shared, Fabric, GeckoLib and Patchouli repositories in the release check.
 - The shared and GeckoLib repositories the plugin adds to every mod, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) shows.

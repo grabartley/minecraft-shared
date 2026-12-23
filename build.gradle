@@ -24,6 +24,17 @@ subprojects {
 	apply plugin: 'com.diffplug.spotless'
 
 	repositories {
+		exclusiveContent {
+			forRepository {
+				maven {
+					name = 'FabricLibraries'
+					url = 'https://maven.fabricmc.net/'
+				}
+			}
+			filter {
+				includeGroup 'me.zeroeightsix'
+			}
+		}
 		mavenCentral {
 			content {
 				excludeGroupByRegex 'net\\.fabricmc(\\..*)?'
