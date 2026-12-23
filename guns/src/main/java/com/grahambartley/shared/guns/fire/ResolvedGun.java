@@ -4,6 +4,7 @@ import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunItem;
 import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.AmmoSpec;
+import com.grahambartley.shared.guns.data.FeelSounds;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunEffects;
@@ -19,6 +20,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
 
 public record ResolvedGun(
     Identifier id, GunSpec spec, GunStats stats, GunEffects effects, boolean crowded) {
@@ -49,6 +51,15 @@ public record ResolvedGun(
               return new ResolvedGun(
                   item.gun(), spec, stats, effects(data, GunComponents.state(gun)), crowded);
             });
+  }
+
+  public static FeelSounds feel(final World world, final ItemStack gun) {
+    return gun.getItem() instanceof GunItem item
+        ? GunDefinitions.of(world)
+            .gun(item.gun())
+            .map(spec -> spec.sounds().feel())
+            .orElse(FeelSounds.DEFAULTS)
+        : FeelSounds.DEFAULTS;
   }
 
   public static Hand other(final Hand hand) {

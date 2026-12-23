@@ -41,11 +41,24 @@ class GunSoundsTest {
             sound("cycle"),
             sound("charge"),
             sound("clean"),
-            sound("interrupt")),
+            sound("interrupt"),
+            FeelSounds.DEFAULTS),
         sounds);
   }
 
   private static Optional<Identifier> sound(final String path) {
     return Optional.of(Identifier.of("a", path));
+  }
+
+  @Test
+  @DisplayName("the feel sounds sit beside the others in the same block")
+  void feel() {
+    assertEquals(
+        Identifier.of("a", "thud"),
+        GunSounds.CODEC
+            .parse(JsonOps.INSTANCE, JsonParser.parseString("{\"hit\": \"a:thud\"}"))
+            .getOrThrow()
+            .feel()
+            .hit());
   }
 }

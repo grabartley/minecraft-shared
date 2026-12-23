@@ -3,6 +3,10 @@
   "action": "semi",
   "feed": "by_hand",
   "ammo": "#gb_test_server:pistol_rounds",
+  "casing": "gb_test_server:pistol_casing",
+  "sounds": {
+    "shot": "minecraft:entity.firework_rocket.blast"
+  },
   "speedloader": "gb_test_server:speedloader",
   "water": "jam",
   "failure": "jam",

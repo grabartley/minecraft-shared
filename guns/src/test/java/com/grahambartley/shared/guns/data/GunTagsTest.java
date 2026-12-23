@@ -10,6 +10,7 @@ import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class GunTagsTest {
@@ -29,5 +30,13 @@ class GunTagsTest {
   void common(final TagKey<Item> tag, final String path) {
     assertEquals(RegistryKeys.ITEM, tag.registry());
     assertEquals(Identifier.of("c", path), tag.id());
+  }
+
+  @ParameterizedTest
+  @EnumSource(ImpactKind.class)
+  @DisplayName("each kind of impact has its own block tag under the module's name")
+  void impact(final ImpactKind kind) {
+    assertEquals(RegistryKeys.BLOCK, GunTags.impact(kind).registry());
+    assertEquals(Identifier.of("gb_guns", "impact/" + kind.asString()), GunTags.impact(kind).id());
   }
 }

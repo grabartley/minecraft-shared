@@ -3,6 +3,12 @@
   "action": "semi",
   "feed": "magazine",
   "ammo": "#gb_test_server:pistol_rounds",
+  "barrel": [8, 8.5, -1],
+  "casing": "gb_test_server:pistol_casing",
+  "sounds": {
+    "shot": "minecraft:entity.firework_rocket.blast",
+    "far_shot": "minecraft:entity.firework_rocket.blast_far"
+  },
   "water": "jam",
   "failure": "jam",
   "reload_steps": [
@@ -61,7 +67,7 @@
     "cleaning_ticks": 60
   },
   "mod_slots": {
-    "muzzle": ["gb_test_server:suppressor", "gb_test_server:bayonet"],
+    "muzzle": ["gb_test_server:suppressor", "gb_test_server:bayonet", "gb_test_server:flash_hider"],
     "magazine": ["gb_test_server:extended_magazine"],
     "sight": ["gb_test_server:outline_scope"],
     "underbarrel": ["gb_test_server:flashlight", "gb_test_server:laser_sight"]

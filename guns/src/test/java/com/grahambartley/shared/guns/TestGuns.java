@@ -7,6 +7,7 @@ import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.api.Hands;
 import com.grahambartley.shared.guns.data.FailureKind;
 import com.grahambartley.shared.guns.data.GunClips;
+import com.grahambartley.shared.guns.data.GunLooks;
 import com.grahambartley.shared.guns.data.GunSounds;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.ItemMatch;
@@ -102,7 +103,8 @@ public final class TestGuns {
         base.crowded(),
         base.modSlots(),
         base.repair(),
-        base.clips());
+        base.clips(),
+        base.looks());
   }
 
   public static GunSpec reshaped(
@@ -125,7 +127,28 @@ public final class TestGuns {
         base.crowded(),
         modSlots,
         base.repair(),
-        base.clips());
+        base.clips(),
+        base.looks());
+  }
+
+  public static GunSpec looking(final GunSpec base, final GunLooks looks) {
+    return new GunSpec(
+        base.hands(),
+        base.action(),
+        base.feed(),
+        base.ammo(),
+        base.charge(),
+        base.speedloader(),
+        base.water(),
+        base.failure(),
+        base.steps(),
+        base.sounds(),
+        base.stats(),
+        base.crowded(),
+        base.modSlots(),
+        base.repair(),
+        base.clips(),
+        looks);
   }
 
   public static GunSpec mendedWith(final GunSpec base, final ItemMatch repair) {
@@ -144,7 +167,8 @@ public final class TestGuns {
         base.crowded(),
         base.modSlots(),
         Optional.of(repair),
-        base.clips());
+        base.clips(),
+        base.looks());
   }
 
   public static GunSpec spec(
@@ -167,6 +191,7 @@ public final class TestGuns {
         StatChanges.NONE,
         Map.of(),
         Optional.empty(),
-        GunClips.NONE);
+        GunClips.NONE,
+        GunLooks.DEFAULTS);
   }
 }

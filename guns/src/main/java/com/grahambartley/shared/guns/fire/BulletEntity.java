@@ -2,11 +2,14 @@ package com.grahambartley.shared.guns.fire;
 
 import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.data.FeelSounds;
 import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.rule.ArmourRule;
 import com.grahambartley.shared.guns.rule.Falloff;
+import com.grahambartley.shared.guns.rule.HitMark;
 import com.grahambartley.shared.guns.rule.HitZone;
 import com.grahambartley.shared.guns.rule.Muzzle;
+import com.grahambartley.shared.guns.rule.VolleyHits;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -42,15 +45,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import net.minecraft.world.event.GameEvent;
 import org.jetbrains.annotations.Nullable;
 
 public class BulletEntity extends PersistentProjectileEntity implements FlyingItemEntity {
 
   static final String ORIGIN_KEY = "Origin";
   static final String FLIGHT_KEY = "Flight";
-  static final int CHIPS = 6;
-  static final double CHIP_SPREAD = 0.05;
-  static final double CHIP_SPEED = 0.1;
+  static final Impacts.Chips CHIPS = new Impacts.Chips(6, 0.05, 0.1);
 
   static final Identifier ARMOUR_SHARE = Guns.id("armour_share");
 
@@ -64,10 +66,14 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   private double blow = -1.0;
   private int pellets = 1;
   private boolean knocked;
+  private boolean onHead;
+  @Nullable private HitMark mark;
+  private final NearMisses misses = new NearMisses();
   @Nullable private GunEvents.Hit landing;
   @Nullable private Vec3d muzzle;
   @Nullable private Vec3d struck;
   @Nullable private BlockHitResult block;
+  @Nullable private BlockHitResult landed;
   private final Set<BlockPos> passed = new HashSet<>();
   private final List<Penetrating.Pass> passes = new ArrayList<>();
   private final List<Penetrating.Pass> unchipped = new ArrayList<>();
@@ -115,6 +121,11 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   }
 
   @Override
+  protected void onSwimmingStart() {
+    emitGameEvent(GameEvent.SPLASH);
+  }
+
+  @Override
   protected SoundEvent getHitSound() {
     return SoundEvents.ENTITY_ARROW_HIT;
   }
@@ -144,6 +155,10 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     return Optional.ofNullable(landing);
   }
 
+  Optional<HitMark> mark() {
+    return Optional.ofNullable(mark);
+  }
+
   public int pellets() {
     return pellets;
   }
@@ -165,7 +180,9 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     block = null;
     super.tick();
     landOnBlock();
-    chipPassed();
+    if (getWorld() instanceof ServerWorld world) {
+      feel(world, before);
+    }
     trace(before);
     if (!getWorld().isClient() && flight.spent(getPos().distanceTo(origin))) {
       discard();
@@ -182,26 +199,43 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     }
   }
 
+  private Vec3d reached() {
+    return isRemoved() && struck != null ? struck : getPos();
+  }
+
+  private void feel(final ServerWorld world, final Vec3d before) {
+    final FeelSounds sounds = ResolvedGun.feel(world, weaponOrEmpty());
+    final Impacts impacts = new Impacts(world, sounds, CHIPS);
+    for (final Penetrating.Pass pass : Penetrating.before(unchipped, origin, stoppedAt)) {
+      impacts.block(pass.pos(), pass.at(), before);
+    }
+    unchipped.clear();
+    stoppedAt = Double.POSITIVE_INFINITY;
+    if (landed != null) {
+      impacts.block(landed.getBlockPos(), landed.getPos(), before);
+      landed = null;
+    }
+    impacts.water(before, reached());
+    misses.leaveOut(getOwner());
+    misses.passed(world, sounds.nearMiss(), before, List.of(reached()), !isRemoved());
+  }
+
   private void trace(final Vec3d before) {
     if (flight.effects().tracer().isEmpty() || !(getWorld() instanceof ServerWorld world)) {
       return;
     }
-    final Vec3d end = isRemoved() && struck != null ? struck : getPos();
+    final Vec3d end = reached();
     final Vec3d start = muzzle == null ? before : Muzzle.towards(before, muzzle, end);
     muzzle = null;
     GunNetworking.tracer(world, start, List.of(end), flight.effects().tracer().get());
   }
 
-  public void strike(
-      final Entity target,
-      final Vec3d at,
-      final double damage,
-      final int struckPellets,
-      final boolean knocks) {
-    blow = damage;
-    pellets = struckPellets;
+  void strike(final VolleyHits.Struck<Entity> hit, final boolean knocks) {
+    blow = hit.damage();
+    pellets = hit.pellets();
     knocked = knocks;
-    onEntityHit(new EntityHitResult(target, at));
+    onHead = hit.head();
+    onEntityHit(new EntityHitResult(hit.target(), hit.first()));
   }
 
   @Override
@@ -219,10 +253,8 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
         volley() ? blow : flight.throughBlocks(flight.blow(travelled), passedBefore(travelled));
     if (target instanceof LivingEntity living) {
       if (!volley()) {
-        damage =
-            flight.onPart(
-                damage,
-                HitZone.head(living.getBoundingBox(), getPos(), getPos().add(getVelocity())));
+        onHead = HitZone.head(living.getBoundingBox(), getPos(), getPos().add(getVelocity()));
+        damage = flight.onPart(damage, onHead);
       }
       damage =
           ArmourRule.typed(damage, living.getArmor() > 0, flight.unarmoured(), flight.armoured());
@@ -261,6 +293,8 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
       living.timeUntilRegen = 0;
     }
     setDamage(Falloff.perSpeed(damage, getVelocity().length()));
+    final boolean silent = isSilent();
+    final Optional<HitMarks.Before> before = HitMarks.before(getOwner(), target);
     final int stuck = target instanceof LivingEntity living ? living.getStuckArrowCount() : 0;
     final List<EntityAttributeInstance> shared =
         target instanceof LivingEntity living ? sharedArmour(living) : List.of();
@@ -268,10 +302,28 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
       super.onEntityHit(hit);
     } finally {
       shared.forEach(instance -> instance.removeModifier(ARMOUR_SHARE));
+      setSilent(silent);
     }
     if (target instanceof LivingEntity living) {
       living.setStuckArrowCount(stuck);
     }
+    misses.leaveOut(target);
+    before
+        .flatMap(health -> health.after(onHead))
+        .ifPresent(
+            made -> {
+              mark = made;
+              if (!volley()) {
+                HitMarks.show(getOwner(), made, ResolvedGun.feel(getWorld(), weaponOrEmpty()));
+              }
+            });
+  }
+
+  @Override
+  protected void onHit(final LivingEntity target) {
+    super.onHit(target);
+    playSound(getHitSound(), 1.0F, 1.2F / (random.nextFloat() * 0.2F + 0.9F));
+    setSilent(true);
   }
 
   private List<EntityAttributeInstance> sharedArmour(final LivingEntity target) {
@@ -307,16 +359,6 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     return block;
   }
 
-  private void chipPassed() {
-    if (getWorld() instanceof ServerWorld world) {
-      for (final Penetrating.Pass pass : Penetrating.before(unchipped, origin, stoppedAt)) {
-        BlockChips.chip(world, pass.pos(), pass.at(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
-      }
-    }
-    unchipped.clear();
-    stoppedAt = Double.POSITIVE_INFINITY;
-  }
-
   public boolean passedThrough(final BlockPos pos) {
     return passed.contains(pos);
   }
@@ -349,10 +391,13 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
 
   @Override
   protected void onBlockHit(final BlockHitResult hit) {
+    final boolean silent = isSilent();
+    setSilent(true);
     super.onBlockHit(hit);
+    setSilent(silent);
     struck = hit.getPos();
-    if (getWorld() instanceof ServerWorld world) {
-      BlockChips.chip(world, hit.getBlockPos(), hit.getPos(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
+    landed = hit;
+    if (!getWorld().isClient()) {
       discard();
     }
   }

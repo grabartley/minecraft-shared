@@ -10,12 +10,17 @@
     "ClientWorldAccessor",
     "DrawContextMixin",
     "GameRendererAccessor",
+    "GameRendererMixin",
     "HeldItemRendererMixin",
     "InGameHudMixin",
+    "ItemRendererMixin",
     "MinecraftClientAccessor",
     "MinecraftClientMixin",
     "SubtitlesHudMixin"
   ],
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  },
   "injectors": {
     "defaultRequire": 1
   }

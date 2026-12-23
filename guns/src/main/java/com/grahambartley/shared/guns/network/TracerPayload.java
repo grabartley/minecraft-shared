@@ -14,7 +14,7 @@ public record TracerPayload(Vec3d from, List<Vec3d> ends, int ticks, int color)
 
   public static final Id<TracerPayload> ID = new Id<>(Guns.id("tracer"));
 
-  private static final PacketCodec<ByteBuf, Vec3d> POINT =
+  static final PacketCodec<ByteBuf, Vec3d> POINT =
       PacketCodec.tuple(
           PacketCodecs.DOUBLE,
           Vec3d::getX,

@@ -52,4 +52,11 @@ class MuzzleTest {
   void rightArm(final Arm mainArm, final Hand hand, final boolean right) {
     assertEquals(right, Muzzle.rightArm(mainArm, hand));
   }
+
+  @ParameterizedTest(name = "yaw {0}: {1}, {2}")
+  @CsvSource({"0, -1, 0", "90, 0, -1", "180, 1, 0", "-90, 0, 1"})
+  @DisplayName("right is a quarter turn clockwise from where the holder faces")
+  void right(final float yaw, final double x, final double z) {
+    assertEquals(0.0, Muzzle.right(yaw).distanceTo(new Vec3d(x, 0.0, z)), 1.0E-4);
+  }
 }

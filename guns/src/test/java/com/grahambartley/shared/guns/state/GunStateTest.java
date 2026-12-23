@@ -30,6 +30,7 @@ class GunStateTest {
         .withSparks(4)
         .withJammed(true)
         .withSoaked(true)
+        .withSpent(2)
         .withFeed(List.of(new ItemStack(Items.IRON_NUGGET, 3)))
         .withMods(Map.of("sight", new ItemStack(Items.SPYGLASS)));
   }
@@ -54,6 +55,7 @@ class GunStateTest {
     assertTrue(state.soaked());
     assertEquals(3, Stacks.count(state.feed()));
     assertEquals(Items.SPYGLASS, state.mods().get("sight").getItem());
+    assertEquals(2, state.spent());
     assertEquals(5, state.sparked().sparks());
   }
 
@@ -107,6 +109,7 @@ class GunStateTest {
     assertEquals(full(), full());
     assertEquals(full().hashCode(), full().hashCode());
     assertNotEquals(full(), full().withWear(31));
+    assertNotEquals(full(), full().withSpent(3));
     assertNotEquals(full(), full().withFeed(List.of()));
     assertNotEquals(full(), full().withMods(Map.of()));
   }

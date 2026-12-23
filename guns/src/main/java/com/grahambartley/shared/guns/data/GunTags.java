@@ -21,6 +21,10 @@ public final class GunTags {
 
   private GunTags() {}
 
+  public static TagKey<Block> impact(final ImpactKind kind) {
+    return TagKey.of(RegistryKeys.BLOCK, Guns.id("impact/" + kind.asString()));
+  }
+
   private static TagKey<Item> common(final String path) {
     return TagKey.of(RegistryKeys.ITEM, Identifier.of(COMMON, path));
   }

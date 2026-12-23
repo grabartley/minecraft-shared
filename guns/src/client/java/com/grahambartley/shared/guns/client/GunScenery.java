@@ -5,12 +5,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 
-final class GunLines {
+final class GunScenery {
 
-  private GunLines() {}
+  private GunScenery() {}
 
   static void register() {
-    WorldRenderEvents.AFTER_ENTITIES.register(GunLines::draw);
+    WorldRenderEvents.AFTER_ENTITIES.register(GunScenery::draw);
   }
 
   private static void draw(final WorldRenderContext context) {
@@ -20,5 +20,7 @@ final class GunLines {
     final VertexConsumer buffer = context.consumers().getBuffer(RenderLayer.getDebugQuads());
     TracerLines.draw(context, buffer, context.tickCounter().getTickDelta(false));
     LaserLines.draw(context, buffer);
+    FlyingCasings.draw(context);
+    MuzzleFlashes.draw(context);
   }
 }

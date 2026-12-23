@@ -31,7 +31,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
@@ -99,14 +98,17 @@ public final class Shooting {
     Blooms.shot(shooter, stats, Aims.share(shooter));
     final GunState fired =
         Feeds.chamberNext(
-            spec, state.withChamber(ItemStack.EMPTY).withWear(state.wear() + 1).sparked());
+            spec,
+            Casings.spent(
+                spec, state.withChamber(ItemStack.EMPTY).withWear(state.wear() + 1).sparked()));
     GunComponents.set(gun, fired);
     if (spec.cycles() && fired.chambered()) {
       GunNoise.play(shooter, spec.sounds().cycle());
     }
     GunMods.wear(gun, GunDefinitions.of(world));
     gun.damage(1, shooter, LivingEntity.getSlotForHand(hand));
-    report(world, shooter, muzzle, spec, stats);
+    report(world, shooter, hand, muzzle, spec, stats);
+    Casings.shot(shooter, hand, spec, stats);
     kick(shooter, aim, stats);
     GunActions.shot(shooter, hand, spec);
     GunEvents.CUE.invoker().cued(shooter, hand, GunEvents.SHOT);
@@ -196,22 +198,20 @@ public final class Shooting {
               player.getRandom().nextDouble()),
           stats.integer(GunStat.RECOIL_SETTLE_TICKS),
           Blooms.current(player, stats));
+      Shakes.shot(player, stats);
     }
   }
 
   private static void report(
       final ServerWorld world,
       final LivingEntity shooter,
+      final Hand hand,
       final Vec3d muzzle,
       final GunSpec spec,
       final GunStats stats) {
     GunNoise.shot(shooter, muzzle, spec.sounds(), stats);
     final double width = stats.get(GunStat.FLASH_WIDTH);
-    if (stats.flag(GunStat.FLASH)) {
-      world.spawnParticles(
-          ParticleTypes.FLASH, muzzle.x, muzzle.y, muzzle.z, 1, 0.0, 0.0, 0.0, 0.0);
-      MuzzleFlashBlock.flash(world, BlockPos.ofFloored(muzzle));
-    }
+    MuzzleFlashes.flash(world, shooter, hand, muzzle, spec.looks(), stats);
     world.spawnParticles(
         ParticleTypes.LAVA,
         muzzle.x,

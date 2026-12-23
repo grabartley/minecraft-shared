@@ -16,7 +16,8 @@ public record GunSounds(
     Optional<Identifier> cycle,
     Optional<Identifier> charge,
     Optional<Identifier> clean,
-    Optional<Identifier> interrupt) {
+    Optional<Identifier> interrupt,
+    FeelSounds feel) {
 
   public static final GunSounds NONE =
       new GunSounds(
@@ -30,7 +31,8 @@ public record GunSounds(
           Optional.empty(),
           Optional.empty(),
           Optional.empty(),
-          Optional.empty());
+          Optional.empty(),
+          FeelSounds.DEFAULTS);
 
   public static final Codec<GunSounds> CODEC =
       RecordCodecBuilder.create(
@@ -49,6 +51,7 @@ public record GunSounds(
                       Identifier.CODEC.optionalFieldOf("cycle").forGetter(GunSounds::cycle),
                       Identifier.CODEC.optionalFieldOf("charge").forGetter(GunSounds::charge),
                       Identifier.CODEC.optionalFieldOf("clean").forGetter(GunSounds::clean),
-                      Identifier.CODEC.optionalFieldOf("interrupt").forGetter(GunSounds::interrupt))
+                      Identifier.CODEC.optionalFieldOf("interrupt").forGetter(GunSounds::interrupt),
+                      FeelSounds.CODEC.forGetter(GunSounds::feel))
                   .apply(instance, GunSounds::new));
 }

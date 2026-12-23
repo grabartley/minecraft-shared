@@ -23,6 +23,7 @@ public final class GunFixtures implements ModInitializer {
   public static final Item SUBMACHINE_GUN = gun("submachine_gun", 900);
   public static final Item BURST_RIFLE = gun("burst_rifle", 900);
   public static final Item REVOLVER = gun("revolver", 800);
+  public static final Item PUMP_SHOTGUN = gun("pump_shotgun", 800);
 
   public static final Item IRON_BALL = item("iron_ball", new Item.Settings());
   public static final Item SILVER_BALL = item("silver_ball", new Item.Settings());
@@ -51,6 +52,10 @@ public final class GunFixtures implements ModInitializer {
   public static final Item LASER_SIGHT = item("laser_sight", new Item.Settings());
   public static final Item OUTLINE_SCOPE = item("outline_scope", new Item.Settings());
   public static final Item BAYONET = item("bayonet", new Item.Settings());
+  public static final Item FLASH_HIDER = item("flash_hider", new Item.Settings());
+
+  public static final Item PISTOL_CASING = item("pistol_casing", new Item.Settings());
+  public static final Item SHOT_CASING = item("shot_casing", new Item.Settings());
 
   @Override
   public void onInitialize() {}

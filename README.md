@@ -6,7 +6,7 @@ Shared code and build tooling for the Fabric mods Dogs Unleashed, Hardwired, Hei
 
 | Module | Kind | Scope |
 | --- | --- | --- |
-| `guns` | Runtime | Gun shots, falloff, spread, bloom, recoil, aiming, scope sway, draw and sprint timing, penetration, inspect and bash keys, ammo and wear on the item, a reload key, an ammo counter, jams, cleaning, gun mods fitted in the inventory, non-lethal rounds, tracers, gun lights, lasers and outline optics, clips for everything a player does with a gun and the gun data format. Needs `controls`, `config` and `animation`. See [docs/guns.md](docs/guns.md) |
+| `guns` | Runtime | Gun shots, falloff, spread, bloom, recoil, aiming, scope sway, draw and sprint timing, penetration, inspect and bash keys, ammo and wear on the item, a reload key, an ammo counter, jams, cleaning, gun mods fitted in the inventory, non-lethal rounds, tracers, gun lights, lasers and outline optics, muzzle flashes, casings, impacts, hit marks, camera shake, near misses and echoes, clips for everything a player does with a gun and the gun data format. Needs `controls`, `config` and `animation`. See [docs/guns.md](docs/guns.md) |
 | `animation` | Runtime | Clips that move players in first and third person, blended in and out, seen by everyone nearby and replaceable by resource packs. See [docs/animation.md](docs/animation.md) |
 | `gore` | Runtime | Body state, hit zones, lost limbs, bleeding, wounds, crawling, blood, the gore level option and the body data formats. See [docs/gore.md](docs/gore.md) |
 | `config` | Runtime | Settings in sections, their JSON files, operator commands, sync to players and one config screen. See [docs/config.md](docs/config.md) |

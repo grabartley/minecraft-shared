@@ -18,6 +18,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -35,6 +36,10 @@ public final class GunNetworking {
     PayloadTypeRegistry.playS2C().register(RecoilPayload.ID, RecoilPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(ReloadStepPayload.ID, ReloadStepPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(TracerPayload.ID, TracerPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(FlashPayload.ID, FlashPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(CasingPayload.ID, CasingPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(HitMarkPayload.ID, HitMarkPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(ShakePayload.ID, ShakePayload.CODEC);
     PayloadTypeRegistry.playC2S().register(ReloadPayload.ID, ReloadPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(AimPayload.ID, AimPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(SteadyPayload.ID, SteadyPayload.CODEC);
@@ -54,10 +59,23 @@ public final class GunNetworking {
         GunActionPayload.ID, (payload, context) -> act(context.player(), payload.action()));
   }
 
-  public static void sync(final ServerPlayerEntity player) {
-    if (ServerPlayNetworking.canSend(player, GunDataPayload.ID)) {
-      ServerPlayNetworking.send(player, new GunDataPayload(GunDefinitions.server()));
+  public static void send(final ServerPlayerEntity player, final CustomPayload payload) {
+    if (ServerPlayNetworking.canSend(player, payload.getId())) {
+      ServerPlayNetworking.send(player, payload);
     }
+  }
+
+  public static void sendNear(
+      final ServerWorld world, final Vec3d at, final double range, final CustomPayload payload) {
+    for (final ServerPlayerEntity player : world.getPlayers()) {
+      if (player.getEyePos().isInRange(at, range)) {
+        send(player, payload);
+      }
+    }
+  }
+
+  public static void sync(final ServerPlayerEntity player) {
+    send(player, new GunDataPayload(GunDefinitions.server()));
   }
 
   public static void syncAll(final MinecraftServer server) {
@@ -69,9 +87,7 @@ public final class GunNetworking {
       final RecoilKick kick,
       final int settleTicks,
       final double bloom) {
-    if (ServerPlayNetworking.canSend(player, RecoilPayload.ID)) {
-      ServerPlayNetworking.send(player, new RecoilPayload(kick, settleTicks, bloom));
-    }
+    send(player, new RecoilPayload(kick, settleTicks, bloom));
   }
 
   public static void tracer(
@@ -82,20 +98,18 @@ public final class GunNetworking {
     final TracerPayload payload = new TracerPayload(from, ends, tracer.ticks(), tracer.color());
     for (final ServerPlayerEntity player : world.getPlayers()) {
       if (ends.stream()
-              .anyMatch(
-                  end ->
-                      Segment.nearest(player.getEyePos(), from, end)
-                          .isInRange(player.getEyePos(), TRACER_SEEN_FROM))
-          && ServerPlayNetworking.canSend(player, TracerPayload.ID)) {
-        ServerPlayNetworking.send(player, payload);
+          .anyMatch(
+              end ->
+                  Segment.nearest(player.getEyePos(), from, end)
+                      .isInRange(player.getEyePos(), TRACER_SEEN_FROM))) {
+        send(player, payload);
       }
     }
   }
 
   public static void reloadStep(final LivingEntity holder, final ReloadStepPayload payload) {
-    if (holder instanceof ServerPlayerEntity player
-        && ServerPlayNetworking.canSend(player, ReloadStepPayload.ID)) {
-      ServerPlayNetworking.send(player, payload);
+    if (holder instanceof ServerPlayerEntity player) {
+      send(player, payload);
     }
   }
 

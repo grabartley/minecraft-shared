@@ -3,6 +3,7 @@ package com.grahambartley.shared.guns.reload;
 import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.StepAction;
+import com.grahambartley.shared.guns.fire.Casings;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.rule.ReloadPlan;
@@ -12,6 +13,7 @@ import com.grahambartley.shared.guns.state.Stacks;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.Hand;
 
 public final class HandLoading {
 
@@ -33,7 +35,9 @@ public final class HandLoading {
       GunNoise.byHand(player, spec.sounds().click());
       return true;
     }
-    GunComponents.set(gun, loaded(state, rounds.copyWithCount(used)));
+    GunComponents.set(
+        gun,
+        loaded(Casings.emptied(player, Hand.MAIN_HAND, spec, state), rounds.copyWithCount(used)));
     rounds.decrementUnlessCreative(used, player);
     spec.steps().stream()
         .filter(step -> isLoading(step.action()))

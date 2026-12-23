@@ -2,7 +2,9 @@ package com.grahambartley.shared.guns.fire;
 
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.guns.data.FeelSounds;
 import com.grahambartley.shared.guns.network.GunNetworking;
+import com.grahambartley.shared.guns.rule.HitMark;
 import com.grahambartley.shared.guns.rule.HitZone;
 import com.grahambartley.shared.guns.rule.Muzzle;
 import com.grahambartley.shared.guns.rule.PelletCone;
@@ -11,6 +13,7 @@ import com.grahambartley.shared.guns.rule.VolleyHits;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -27,9 +30,7 @@ import org.jetbrains.annotations.Nullable;
 public final class Volley {
 
   static final double ENTRY_BACKSET = 0.05;
-  static final int CHIPS = 2;
-  static final double CHIP_SPREAD = 0.02;
-  static final double CHIP_SPEED = 0.05;
+  static final Impacts.Chips CHIPS = new Impacts.Chips(2, 0.02, 0.05);
 
   private Volley() {}
 
@@ -48,6 +49,8 @@ public final class Volley {
     final Flight flight = Flight.of(stats, resolved.effects());
     final List<Vec3d> ends = new ArrayList<>();
     final VolleyHits<Entity> hits = new VolleyHits<>();
+    final FeelSounds sounds = resolved.spec().sounds().feel();
+    final Impacts impacts = new Impacts(world, sounds, CHIPS);
     for (int pellet = 0; pellet < stats.integer(GunStat.PELLETS); pellet++) {
       final Vec3d heading =
           PelletCone.pellet(
@@ -55,7 +58,7 @@ public final class Volley {
               PelletCone.halfAngle(stats.get(GunStat.CONE), spread),
               shooter.getRandom().nextDouble(),
               shooter.getRandom().nextDouble());
-      ends.add(fly(world, shooter, eye, heading, flight, hits));
+      ends.add(fly(world, shooter, eye, heading, flight, hits, impacts));
     }
     resolved
         .effects()
@@ -64,7 +67,12 @@ public final class Volley {
             tracer ->
                 GunNetworking.tracer(
                     world, Muzzle.towards(eye, muzzle, nearest(eye, ends)), ends, tracer));
+    final NearMisses misses = new NearMisses();
+    misses.leaveOut(shooter);
+    hits.struck().forEach(struck -> misses.leaveOut(struck.target()));
+    misses.passed(world, sounds.nearMiss(), eye, ends, false);
     final double speed = stats.get(GunStat.SPEED);
+    Optional<HitMark> mark = Optional.empty();
     BulletEntity first = null;
     for (final VolleyHits.Struck<Entity> struck : hits.struck()) {
       final Vec3d heading = struck.first().subtract(eye).normalize();
@@ -74,7 +82,8 @@ public final class Volley {
         first = shot;
       }
       final boolean knocks = struck.knocks(stats.integer(GunStat.KNOCKBACK_PELLETS));
-      shot.strike(struck.target(), struck.first(), struck.damage(), struck.pellets(), knocks);
+      shot.strike(struck, knocks);
+      mark = HitMark.strongest(mark, shot.mark());
       if (knocks
           && stats.get(GunStat.KNOCKBACK) > 0.0
           && struck.target() instanceof LivingEntity living
@@ -82,6 +91,7 @@ public final class Volley {
         knock(living, struck.first().subtract(eye), stats.get(GunStat.KNOCKBACK));
       }
     }
+    mark.ifPresent(strongest -> HitMarks.show(shooter, strongest, sounds));
     return first;
   }
 
@@ -95,7 +105,8 @@ public final class Volley {
       final Vec3d eye,
       final Vec3d heading,
       final Flight flight,
-      final VolleyHits<Entity> hits) {
+      final VolleyHits<Entity> hits,
+      final Impacts impacts) {
     final Vec3d end = eye.add(heading.multiply(flight.spentRange()));
     final Penetrating.Cast cast =
         Penetrating.cast(
@@ -113,7 +124,7 @@ public final class Volley {
     final double reach = entity == null ? Double.MAX_VALUE : eye.distanceTo(entity.getPos());
     final List<Penetrating.Pass> passed = Penetrating.before(cast.passes(), eye, reach);
     for (final Penetrating.Pass pass : passed) {
-      BlockChips.chip(world, pass.pos(), pass.at(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
+      impacts.block(pass.pos(), pass.at(), eye);
     }
     if (entity != null) {
       final Entity struck = entity.getEntity();
@@ -122,12 +133,15 @@ public final class Volley {
       hits.land(
           struck,
           flight.throughBlocks(flight.onPart(flight.blow(reach), head), passed.size()),
-          entity.getPos());
+          entity.getPos(),
+          head);
+      impacts.water(eye, entity.getPos());
       return entity.getPos();
     }
     if (block.getType() != HitResult.Type.MISS) {
-      BlockChips.chip(world, block.getBlockPos(), block.getPos(), CHIPS, CHIP_SPREAD, CHIP_SPEED);
+      impacts.block(block.getBlockPos(), block.getPos(), eye);
     }
+    impacts.water(eye, Rays.stop(block, end));
     return Rays.stop(block, end);
   }
 

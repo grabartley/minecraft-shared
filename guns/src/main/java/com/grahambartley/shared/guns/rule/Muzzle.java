@@ -7,16 +7,22 @@ import net.minecraft.util.math.Vec3d;
 
 public final class Muzzle {
 
-  static final double REACH = 1.1;
+  public static final double REACH = 1.1;
   static final double DROP = 0.35;
   static final double SIDE = 0.35;
 
   private Muzzle() {}
 
   public static Vec3d offset(final Vec3d facing, final float yaw, final boolean rightArm) {
+    return facing
+        .multiply(REACH)
+        .add(0.0, -DROP, 0.0)
+        .add(right(yaw).multiply(rightArm ? SIDE : -SIDE));
+  }
+
+  public static Vec3d right(final float yaw) {
     final float radians = yaw * MathHelper.RADIANS_PER_DEGREE;
-    final Vec3d right = new Vec3d(-MathHelper.cos(radians), 0.0, -MathHelper.sin(radians));
-    return facing.multiply(REACH).add(0.0, -DROP, 0.0).add(right.multiply(rightArm ? SIDE : -SIDE));
+    return new Vec3d(-MathHelper.cos(radians), 0.0, -MathHelper.sin(radians));
   }
 
   public static Vec3d towards(final Vec3d eye, final Vec3d muzzle, final Vec3d end) {

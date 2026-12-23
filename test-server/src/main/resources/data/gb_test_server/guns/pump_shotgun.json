@@ -1,0 +1,33 @@
+{
+  "hands": "two",
+  "action": "pump",
+  "feed": "by_hand",
+  "ammo": "#gb_test_server:shot",
+  "barrel": [8, 8.5, -8],
+  "casing": "gb_test_server:shot_casing",
+  "reload_steps": [
+    {"name": "insert", "action": "insert_round"},
+    {"name": "rack", "action": "chamber", "only_when_chamber_empty": true}
+  ],
+  "sounds": {
+    "shot": "minecraft:entity.generic.explode",
+    "far_shot": "minecraft:entity.firework_rocket.large_blast_far",
+    "cycle": "minecraft:block.piston.contract"
+  },
+  "stats": {
+    "pellets": 8,
+    "damage": 2,
+    "true_range": 8,
+    "quarter_range": 14,
+    "spent_range": 24,
+    "cone": 5,
+    "fire_interval": 16,
+    "knockback": 1,
+    "knockback_pellets": 4,
+    "recoil": 12,
+    "flash_size": 0.6,
+    "capacity": 5,
+    "reload_ticks": 12,
+    "heard_at": 64
+  }
+}

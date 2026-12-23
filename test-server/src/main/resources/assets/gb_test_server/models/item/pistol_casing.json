@@ -1,0 +1,24 @@
+{
+  "textures": {
+    "case": "minecraft:block/gold_block",
+    "particle": "#case"
+  },
+  "elements": [
+    {
+      "from": [7, 7, 5],
+      "to": [9, 9, 11],
+      "faces": {
+        "north": {"texture": "#case"},
+        "south": {"texture": "#case"},
+        "east": {"texture": "#case"},
+        "west": {"texture": "#case"},
+        "up": {"texture": "#case"},
+        "down": {"texture": "#case"}
+      }
+    }
+  ],
+  "display": {
+    "gui": {"rotation": [30, 45, 0], "scale": [1.6, 1.6, 1.6]},
+    "ground": {"scale": [0.5, 0.5, 0.5]}
+  }
+}

@@ -10,6 +10,7 @@ import com.grahambartley.shared.guns.data.GunClip;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.ReloadStep;
 import com.grahambartley.shared.guns.data.StepAction;
+import com.grahambartley.shared.guns.fire.Casings;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.network.GunNetworking;
@@ -94,10 +95,14 @@ public final class Reloader {
     }
     final GunSpec spec = resolved.get().spec();
     final GunStats stats = resolved.get().stats();
-    final GunState state = GunComponents.state(gun);
-    final List<ReloadStep> pass = ReloadPlan.pass(spec, state);
-    if (pass.isEmpty() || state.jammed() || Feeds.full(spec, stats, state)) {
+    final GunState held = GunComponents.state(gun);
+    final List<ReloadStep> pass = ReloadPlan.pass(spec, held);
+    if (pass.isEmpty() || held.jammed() || Feeds.full(spec, stats, held)) {
       return false;
+    }
+    final GunState state = usedTicks == 0 ? Casings.emptied(holder, hand, spec, held) : held;
+    if (state != held) {
+      GunComponents.set(gun, state);
     }
     if (usedTicks == 0) {
       showStep(holder, hand, gun, resolved.get(), usedTicks);

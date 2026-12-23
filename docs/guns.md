@@ -1,8 +1,8 @@
 # Guns
 
-The `guns` module (mod id `gb_guns`) runs every gun in our mods. A mod registers its own gun, round and gun mod items under its own namespace, and describes each gun in a data file. The module does the rest: firing, falloff, spread, recoil, reloading, the ammo counter, wear, jams, cleaning and gun mods.
+The `guns` module (mod id `gb_guns`) runs every gun in our mods. A mod registers its own gun, round and gun mod items under its own namespace, and describes each gun in a data file. The module does the rest: firing, falloff, spread, recoil, reloading, the ammo counter, wear, jams, cleaning, gun mods, and the flash, casings, sounds and shake of each shot.
 
-The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol, submachine gun and revolver, with HeistCraft's extended and drum magazines, suppressor and armour piercing rounds, and add a rubber round, a tracer round, a flashlight, a laser sight, an outline scope and a bayonet, in `test-server/src/main/resources/data/gb_test_server/`.
+The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol, submachine gun and revolver, with HeistCraft's extended and drum magazines, suppressor and armour piercing rounds, and add a rubber round, a tracer round, a flash hider, a flashlight, a laser sight, an outline scope, a bayonet and a pump shotgun, in `test-server/src/main/resources/data/gb_test_server/`.
 
 Everything a mod may use from its code is in `com.grahambartley.shared.guns.api`. The other packages are the module's own and can change in any release.
 
@@ -11,7 +11,7 @@ Everything a mod may use from its code is in `com.grahambartley.shared.guns.api`
 1. Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says, including the version range in `depends`.
 2. Register the mod's gun, round and gun mod items under its own namespace, as [Items](#items) says.
 3. Add a data file for each gun in `data/<namespace>/guns/`, and add each gun item to `c:tools/guns`, so other mods can tell it is a gun.
-4. Nest the [`controls`](controls.md), [`config`](config.md) and [`animation`](animation.md) modules too, at the same version, and depend on GeckoLib, which `animation` needs. Guns registers its keys through `controls`, keeps the player's aim setting in `config` and plays its clips through `animation`.
+4. Nest the [`controls`](controls.md), [`config`](config.md) and [`animation`](animation.md) modules too, at the same version, and depend on GeckoLib, which `animation` needs. Guns registers its keys through `controls`, keeps the player's aim and camera shake settings in `config` and plays its clips through `animation`.
 5. Set `key_reloads` to 0 on any gun that should only reload by holding use, such as Nightborn's black-powder guns. The module registers the [reload key](#reloading) itself, so a mod registers no key of its own.
 6. Add any [hooks](#hooks) the mod needs, such as `GunHolder` on mobs that carry guns.
 7. A mod that already had guns adds the steps in [Moving A Mod Onto The Module](#moving-a-mod-onto-the-module).
@@ -24,14 +24,14 @@ Everything a mod may use from its code is in `com.grahambartley.shared.guns.api`
 - Any item in `c:ammo_carriers` that holds items as a bundle or a container is searched for rounds and charges before the inventory.
 - Any item in `c:tools/gun_cleaning` cleans the gun in the other hand while use is held. Once it is clean, use does nothing more until the player lets go of the key, so the gun does not fire by itself. A damageable tool loses one point a cleaning.
 
-The module also defines the tags `c:ammunition`, `c:ammunition/silver` and `c:tools/guns`, for mods to fill and read. It also defines `gb_guns:penetrable`, the blocks a shot can pass through.
+The module also defines the tags `c:ammunition`, `c:ammunition/silver` and `c:tools/guns`, for mods to fill and read. It also defines the block tags `gb_guns:penetrable`, the blocks a shot can pass through, and `gb_guns:impact/<kind>`, which [Impacts](#impacts) covers.
 
 ## Controls
 
 With a gun in the main hand, attack fires it and use aims down the sights. Neither breaks blocks, hits creatures or uses blocks such as doors, so a missed shot never mines the wall. Players open doors, press buttons and talk to villagers with the interact key, O by default, which uses the block or creature as an empty main hand would and leaves the gun where it is. The server checks the use as vanilla does, so the key cannot reach further or get past spawn protection. Like vanilla, the client shows the use at once and the server confirms it, so a refused door never stays open on screen. When the key finds nothing, or what it finds has no use, it switches the [gun light](#effects) in the player's hands on or off. With no gun light fitted, the module calls the `IDLE_INTERACT` hook. A use the server refuses calls nothing, though on a block the player may not touch, such as one under spawn protection, the key still switches the light. With a gun only in the off hand, vanilla use works as normal and the key only switches that gun's light, if it has one.
 
 - Aiming brings the sights up over `aim_ticks`, zooming the view to `zoom` and moving the spread from `hip_spread` to `aimed_spread` as it goes. Lowering takes as long. A player cannot sprint while aiming, and moves at `aimed_speed`. The crosshair shows the current spread and hides while aiming.
-- Each player picks hold or toggle aiming with the `aimToggle` setting, in the config screen or with `/gunsclient`. Hold aims while use is held. Toggle aims on one press and lowers on the next. The setting is kept per player in `config/gb_guns/client.json`.
+- Each player picks hold or toggle aiming with the `aimToggle` setting, in the config screen or with `/gunsclient`. Hold aims while use is held. Toggle aims on one press and lowers on the next. The setting is kept with the player's other [settings](#settings).
 - A semi automatic gun fires once a press. A held trigger fires an automatic gun every fire interval, and a burst gun fires its whole burst from one press.
 - Pulling the trigger on an empty gun clicks. Pulling it again starts a reload, as the [reload key](#reloading) would. A gun with `key_reloads` at 0 only clicks, and reloads by holding use.
 - While the gun is jammed, blocked by a full other hand, or empty with something to reload, use clears the jam, reloads or clicks as before, in place of aiming.
@@ -111,7 +111,10 @@ An item field takes an item id, or a tag id starting with `#`.
 | `failure` | `misfire` | What a worn gun does when it fails: `misfire` (the round stays, the shot does not go) or `jam` |
 | `speedloader` | none | An item that, when carried, loads every empty chamber of a `by_hand` gun in one step taking `speedloader_reload_ticks`. The speedloader is kept |
 | `reload_steps` | none | The steps of a reload, in order |
-| `sounds` | none | Sound ids for `shot`, `far_shot`, `suppressed_shot`, `click`, `misfire`, `jam`, `unjam`, `cycle`, `charge`, `clean` and `interrupt`. Players far from a shot hear `far_shot` blended in by distance. A suppressed gun plays `suppressed_shot` and no far sound |
+| `sounds` | none | Sound ids for `shot`, `far_shot`, `suppressed_shot`, `click`, `misfire`, `jam`, `unjam`, `cycle`, `charge`, `clean` and `interrupt`. Players far from a shot hear `far_shot` blended in by distance. A suppressed gun plays `suppressed_shot` and no far sound. The same block holds the [feel sounds](#feel-sounds), which have defaults |
+| `flash_texture` | the module's own | The picture of the muzzle flash, as a full path such as `my_mod:textures/effect/flash.png` |
+| `barrel` | none | Where the barrel ends on the gun's model, as `[x, y, z]` in model pixels, 16 to a block. The flash sits there in first and third person. Without it the flash sits where the muzzle usually is, ahead of the hand |
+| `casing` | none | The item drawn as this gun's spent [casing](#casings). A gun with none throws nothing out |
 | `clips` | none | The clip for each thing a player does with the gun, as [Clips](#clips) says |
 | `stats` | defaults | The gun's numbers, by the stat names below |
 | `crowded` | none | Stat changes while the other hand holds anything |
@@ -196,6 +199,7 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `aim_ticks` | 4 | Ticks to bring the sights up, or 0 to aim at once. A zoom of 4 or more adds 1 tick and a zoom of 8 or more adds 2 |
 | `aimed_speed` | 1 | Multiplier on the holder's movement speed while fully aimed, on top of `holder_speed` |
 | `recoil` | 0 | Degrees each shot kicks the view up |
+| `shake` | 1 | Multiplier on the camera shake of each shot, 0 to 10. 0 turns it off for this gun |
 | `recoil_settle_ticks` | 6 | Ticks the view takes to settle back |
 | `push_back` | 0 | How far each shot pushes the shooter back |
 | `knockback` | 0 | Knockback dealt to a target |
@@ -211,11 +215,12 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `holder_speed` | 1 | Multiplier on the movement speed of whoever holds the gun |
 | `charge_shots` | 1 | Shots one charge item gives |
 | `heard_at` | 16 | Blocks the shot is heard |
-| `suppressed` | 0 | 1 plays the suppressed shot sound |
-| `flash` | 1 | 1 lights a muzzle flash, 0 does not |
+| `suppressed` | 0 | 1 plays the suppressed shot sound, with no far sound or echo, and hides the muzzle flash |
+| `flash` | 1 | 1 shows a muzzle flash and lights the blocks around it, 0 does not. A flash hider sets it to 0 |
+| `flash_size` | 0.4 | Blocks across the muzzle flash, 0.05 to 1 |
 | `smoke` | 4 | Smoke particles at the muzzle |
 | `sparks` | 4 | Spark particles at the muzzle |
-| `flash_width` | 0.05 | Width of the muzzle flash |
+| `flash_width` | 0.05 | How far the smoke and sparks spread at the muzzle |
 | `clean_shots` | 0 | Shots before the gun fouls |
 | `fouled_shots` | 0 | Shots while fouled before the gun chokes |
 | `fouled_reload_percent` | 0 | How much longer a fully fouled gun takes to reload |
@@ -311,6 +316,69 @@ A gun has the effects of its chambered round and of every fitted mod. When two o
 
 A gun light and a laser work in either hand, for players and for mobs.
 
+# Gun Feel
+
+Every gun gets these with no extra data, apart from casings, which need an item to draw. The server decides each shot and hit and tells the clients what to draw. The module's own sounds are stand ins made from the game's sounds. A resource pack or a mod replaces any of them by defining the same event in `assets/gb_guns/sounds.json`, or a gun names its own.
+
+| Effect | What it does | How a gun changes or drops it |
+| --- | --- | --- |
+| Muzzle flash | A flash at the end of the barrel for 2 ticks, seen within 128 blocks, that also lights the blocks around it. It never covers the screen | `flash_texture`, `barrel` and `flash_size`. `flash` at 0 or `suppressed` at 1 drops it |
+| Casings | A casing leaves the gun, bounces, clinks and lies for 3 seconds, then fades | `casing`. Leave it out for none |
+| Impacts | A sound and particles that suit the block | `impacts` |
+| Hit mark | A mark on the crosshair for 6 ticks and a sound, for the shooter only | `hit`, `headshot` and `kill` |
+| Camera shake | The shooter's view shakes by a tenth of the gun's `recoil`, for 6 ticks, up to 3 degrees | `shake`. 0 drops it |
+| Near miss | A crack for each player a shot passes within 2 blocks of. The shooter and anyone it hits do not hear it | `near_miss` |
+| Echo | A short echo with a roof overhead, a long tail in the open | `enclosed_echo` and `open_echo` |
+
+### Feel Sounds
+
+These go in the gun's `sounds`, beside `shot` and the rest:
+
+```json
+"sounds": {
+	"shot": "my_mod:pistol_shot",
+	"far_shot": "my_mod:pistol_far",
+	"casing": "my_mod:brass",
+	"impacts": {"metal": "my_mod:clang"},
+	"near_miss": "minecraft:intentionally_empty"
+}
+```
+
+| Key | Default |
+| --- | --- |
+| `enclosed_echo`, `open_echo` | `gb_guns:echo.enclosed`, `gb_guns:echo.open` |
+| `casing` | `gb_guns:casing` |
+| `impacts` | `gb_guns:impact.<kind>` for each kind it leaves out |
+| `hit`, `headshot`, `kill` | `gb_guns:hit`, `gb_guns:headshot`, `gb_guns:kill` |
+| `near_miss` | `gb_guns:near_miss` |
+
+Set any of them to `minecraft:intentionally_empty` to play nothing. A gun with no `shot` sound, or a suppressed one, has no echo.
+
+`shot` fades out and `far_shot` fades in with distance, so from 32 blocks on only `far_shot` plays. A shot is sent to players within `heard_at`, but a sound file still fades out over its own `attenuation_distance`, 16 blocks unless `sounds.json` says otherwise. Set that on every shot sound that should carry further, above all on `far_shot`.
+
+### Casings
+
+A semi automatic, automatic or burst gun throws its casing out as it fires. A pump or bolt gun throws it out halfway to its next shot, as it is worked. A `by_hand` gun with no `chamber` step and no pump or bolt, such as a revolver, keeps its casings and drops them all when it is reloaded. A casing is drawn at half the size its item has on the ground, by players within 48 blocks. It is only a picture: nobody can pick it up.
+
+### Impacts
+
+| Kind | Blocks |
+| --- | --- |
+| `metal` | Blocks that sound like metal, copper, chains, lanterns or anvils. A `ricochet` sound and sparks come with it |
+| `glass` | Blocks that sound like glass |
+| `wood` | Blocks an axe mines |
+| `dirt` | Blocks a shovel mines, such as sand and gravel |
+| `stone` | Blocks a pickaxe mines |
+| `water` | The surface of water a shot goes into |
+
+Any other block plays its own hit sound. To choose the kind of a block yourself, add it to the block tag `gb_guns:impact/<kind>`, for every kind but `water`. A tag wins over everything else. A shot plays each sound once a tick, however many pellets land.
+
+### Hit Marks And Shake
+
+A headshot has a stronger mark than a hit, and a kill a stronger one again. A volley shows one mark, the strongest. A shot that does no damage shows none. The mark sits at the centre of the screen, aiming or not.
+
+An explosion shakes the view of every player near it, up to 6 blocks for each point of its power and most at its centre. This covers every explosion in the world, not only those from guns, but not wind bursts, which do no harm. Each player turns the shake down or off with the `cameraShake` [setting](#settings).
+
 ## Hooks
 
 `GunEvents` lets a mod change what the module does:
@@ -400,7 +468,14 @@ GunMigration.adoptSettings(
 			"pistolReloadSeconds", List.of(new Target(WHEELLOCK, GunStat.RELOAD_TICKS, 20)))));
 ```
 
-## Settings
+# Settings
+
+Each player has two settings of their own, in the config screen or with `/gunsclient`. They are kept in `config/gb_guns/client.json` and never sent to the server:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `aimToggle` | off | Aims with one press and lowers with the next, in place of holding use |
+| `cameraShake` | 100% | How much shots and explosions shake the view. 0% keeps it still |
 
 Each world keeps its gun settings in `<world>/gb_guns/gun-settings.json`, as stat overrides by gun id:
 
