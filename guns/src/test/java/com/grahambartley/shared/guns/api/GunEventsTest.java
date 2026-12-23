@@ -115,6 +115,15 @@ class GunEventsTest {
   }
 
   @Test
+  @DisplayName("a shot made without stats has the default ones, heard as far as it says")
+  void shotWithoutStats() {
+    final GunStats stats =
+        new GunEvents.Shot(null, Hand.MAIN_HAND, ItemStack.EMPTY, ItemStack.EMPTY, null, 48, true)
+            .stats();
+    assertEquals(GunStats.DEFAULTS.with(GunStat.HEARD_AT, 48), stats);
+  }
+
+  @Test
   @DisplayName("every subdued listener hears it in the order they registered")
   void subdued() {
     GunEvents.SUBDUED.invoker().subdued(null, null);

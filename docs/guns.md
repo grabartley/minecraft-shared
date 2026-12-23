@@ -317,7 +317,7 @@ A gun light and a laser work in either hand, for players and for mobs.
 
 | Event | Use |
 | --- | --- |
-| `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile. `tracer` says whether the round was a tracer |
+| `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile. `tracer` says whether the round was a tracer. `stats` holds the final stats the gun fired with, after its round, its mods and every `STATS` listener, and `heardAt` is the `heard_at` among them. Read those rather than the gun in the hand, which is worn by then and gone if the shot broke it |
 | `HIT` | Change the damage of a hit, for headshots, silver against vampires or a server wide damage scale |
 | `CUE` | Add an effect of the mod's own, such as a moving part on the gun's model, to a shot, a misfire, a jam, a clear, a cleaning, a reload step, an inspect or a bash |
 | `STATS` | Change a gun's stats for one holder. A listener gets the holder, the gun and its stats, and returns the stats to use. To look the gun up inside a listener, use `GunInfo.of`: `GunInfo.held` runs `STATS` again and never ends |

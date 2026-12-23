@@ -120,7 +120,8 @@ public final class Shooting {
                 state.chamber(),
                 shot,
                 stats.get(GunStat.HEARD_AT),
-                resolved.get().effects().tracer().isPresent()));
+                resolved.get().effects().tracer().isPresent(),
+                stats));
     return GunShooting.Outcome.FIRED;
   }
 

@@ -24,7 +24,8 @@ public final class GunEvents {
       ItemStack round,
       @Nullable Entity projectile,
       double heardAt,
-      boolean tracer) {
+      boolean tracer,
+      GunStats stats) {
 
     public Shot(
         final LivingEntity shooter,
@@ -34,6 +35,25 @@ public final class GunEvents {
         @Nullable final Entity projectile,
         final double heardAt) {
       this(shooter, hand, gun, round, projectile, heardAt, false);
+    }
+
+    public Shot(
+        final LivingEntity shooter,
+        final Hand hand,
+        final ItemStack gun,
+        final ItemStack round,
+        @Nullable final Entity projectile,
+        final double heardAt,
+        final boolean tracer) {
+      this(
+          shooter,
+          hand,
+          gun,
+          round,
+          projectile,
+          heardAt,
+          tracer,
+          GunStats.DEFAULTS.with(GunStat.HEARD_AT, heardAt));
     }
   }
 
