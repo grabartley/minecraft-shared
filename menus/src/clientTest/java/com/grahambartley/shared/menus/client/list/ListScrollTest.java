@@ -57,6 +57,41 @@ class ListScrollTest {
   }
 
   @Test
+  void pressingTheScrollerDoesNotMoveIt() {
+    scroll.wheel(TWO_ROWS_HIDDEN, -1);
+    assertTrue(scroll.grab(TWO_ROWS_HIDDEN, 32));
+    assertEquals(0.5, scroll.amount(), 1.0e-9);
+    assertTrue(scroll.drag(TWO_ROWS_HIDDEN, 32 + 19.5));
+    assertEquals(1, scroll.amount(), 1.0e-9);
+  }
+
+  @Test
+  void pressingTheTrackBringsTheScrollerThere() {
+    assertTrue(scroll.grab(TWO_ROWS_HIDDEN, 27));
+    assertEquals(0.5, scroll.amount(), 1.0e-9);
+  }
+
+  @Test
+  void aLongerListOfTheSameItemStartsAtTheTopAgain() {
+    scroll.follow(nine(Items.ARROW, 1));
+    scroll.wheel(TWO_ROWS_HIDDEN, -1);
+    scroll.follow(Collections.nCopies(TWO_ROWS_HIDDEN + 1, new ItemStack(Items.ARROW)));
+
+    assertEquals(0, scroll.amount());
+  }
+
+  @Test
+  void theSameItemWithOtherComponentsStartsAtTheTopAgain() {
+    final ItemStack worn = new ItemStack(Items.IRON_SWORD);
+    worn.setDamage(5);
+    scroll.follow(nine(Items.IRON_SWORD, 1));
+    scroll.wheel(TWO_ROWS_HIDDEN, -1);
+    scroll.follow(Collections.nCopies(TWO_ROWS_HIDDEN, worn));
+
+    assertEquals(0, scroll.amount());
+  }
+
+  @Test
   void otherChoicesStartAtTheTopAgain() {
     scroll.follow(nine(Items.ARROW, 1));
     scroll.grab(TWO_ROWS_HIDDEN, BOTTOM);

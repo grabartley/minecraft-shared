@@ -30,20 +30,15 @@ public record ListGeometry(ChoiceListLayout layout) {
         && within(y - layout.scrollerY(), layout.listHeight());
   }
 
-  public boolean overPanel(final double x, final double y) {
-    final int left = Math.min(layout.listX(), layout.scrollerX());
-    final int right =
-        Math.max(
-            layout.listX() + layout.listWidth(),
-            layout.scrollerX() + ChoiceListLayout.SCROLLER_WIDTH);
-    final int top = Math.min(layout.listY(), layout.scrollerY());
-    final int bottom = Math.max(layout.listY(), layout.scrollerY()) + layout.listHeight();
-    return within(x - left, right - left) && within(y - top, bottom - top);
+  public double gripAt(final double amount, final double y) {
+    final double down = y - layout.scrollerY();
+    return within(down - scrollerOffset(amount), ChoiceListLayout.SCROLLER_HEIGHT)
+        ? down - amount * travel()
+        : ChoiceListLayout.SCROLLER_HEIGHT / 2.0;
   }
 
-  public double amountForDrag(final double y) {
-    final double along = y - layout.scrollerY() - ChoiceListLayout.SCROLLER_HEIGHT / 2.0;
-    return MathHelper.clamp(along / travel(), 0.0, 1.0);
+  public double amountForDrag(final double y, final double grip) {
+    return MathHelper.clamp((y - layout.scrollerY() - grip) / travel(), 0.0, 1.0);
   }
 
   public int scrollerOffset(final double amount) {

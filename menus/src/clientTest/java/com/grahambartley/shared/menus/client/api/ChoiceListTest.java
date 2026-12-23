@@ -74,6 +74,8 @@ class ChoiceListTest {
     verify(context, times(6)).drawItem(any(ItemStack.class), anyInt(), anyInt());
     verify(context).drawItem(choices.get(0), LIST_X, LIST_Y + 1);
     verify(context).drawItem(choices.get(5), LIST_X + 16, LIST_Y + 37);
+    verify(context, times(6)).drawItemInSlot(eq(text), any(ItemStack.class), anyInt(), anyInt());
+    verify(context).drawItemInSlot(text, choices.get(5), LIST_X + 16, LIST_Y + 37);
     verify(context).drawGuiTexture(SPRITES.scroller(), SCROLLER_X, LIST_Y, 12, 15);
   }
 
@@ -89,18 +91,13 @@ class ChoiceListTest {
 
   @Test
   void theWheelScrollsWhatIsDrawnAndWhatAClickPicks() {
-    assertTrue(list.wheel(LIST_X, LIST_Y, -1));
+    assertTrue(list.wheel(-1));
     list.draw(context, text, 0, 0);
 
     verify(context, never()).drawItem(eq(choices.get(1)), anyInt(), anyInt());
     verify(context).drawItem(choices.get(2), LIST_X, LIST_Y + 1);
     assertTrue(list.click(LIST_X, LIST_Y));
     assertEquals(List.of(2), chosen);
-  }
-
-  @Test
-  void theWheelIsLeftAloneOutsideTheList() {
-    assertFalse(list.wheel(LEFT, TOP, -1));
   }
 
   @Test
@@ -131,7 +128,7 @@ class ChoiceListTest {
 
     verify(context).drawGuiTexture(SPRITES.scrollerDisabled(), SCROLLER_X, LIST_Y, 12, 15);
     assertFalse(list.click(SCROLLER_X, LIST_Y));
-    assertFalse(list.wheel(LIST_X, LIST_Y, -1));
+    assertFalse(list.wheel(-1));
   }
 
   @Test

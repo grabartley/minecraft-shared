@@ -10,6 +10,7 @@ public final class ListScroll {
   private List<ItemStack> followed = List.of();
   private double amount;
   private boolean held;
+  private double grip;
 
   public ListScroll(final ListGeometry geometry) {
     this.geometry = geometry;
@@ -39,6 +40,7 @@ public final class ListScroll {
 
   public boolean grab(final int count, final double y) {
     held = geometry.hiddenRows(count) > 0;
+    grip = geometry.gripAt(amount, y);
     return drag(count, y);
   }
 
@@ -46,7 +48,7 @@ public final class ListScroll {
     if (!held || geometry.hiddenRows(count) == 0) {
       return false;
     }
-    amount = geometry.amountForDrag(y);
+    amount = geometry.amountForDrag(y, grip);
     return true;
   }
 

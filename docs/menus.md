@@ -31,10 +31,12 @@ The screen passes these on:
 | `init`, after `super.init()` | `placeOn(x, y)` |
 | `drawBackground`, after the background | `draw` |
 | `drawMouseoverTooltip`, when the cursor holds no item | `drawTooltip` |
-| `mouseClicked`, `mouseDragged` and `mouseScrolled` | `click`, `drag` and `wheel`. Each returns true when the list used the input. Otherwise, call `super` |
+| `mouseClicked`, `mouseDragged` and `mouseScrolled` | `click`, `drag` and `wheel`. Each returns true when the list used the input. Otherwise, call `super`. As in vanilla, the wheel scrolls the list from anywhere on the screen |
 | `mouseReleased` | `release`, then `super` |
 
 The background texture draws the box behind the list and the track behind the scroller.
+
+A press on the scroller holds it where it is until the mouse moves. A press elsewhere on the track brings the scroller there.
 
 The list goes back to the top when the items in it change. It stays where it is when only the picked choice or the number of each item changes.
 

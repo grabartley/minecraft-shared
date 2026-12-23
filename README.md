@@ -14,7 +14,7 @@ Shared code and build tooling for the Fabric mods Dogs Unleashed, Hardwired, Hei
 | `controls` | Runtime | Key bindings from different mods on the same key, where the binding with the most specific conditions, such as holding a gun or a screen being open, gets the press, and the controls screen marks only real ties. See [docs/controls.md](docs/controls.md) |
 | `chunks` | Runtime | Whether a chunk's entities are held and shown, so entity lookups can see them, a way for gametests to hide them for a moment, and open ground where a mob can appear at a distance from a player. See [docs/chunks.md](docs/chunks.md) |
 | `journal` | Runtime | In-game books made with Patchouli: giving a player their book once and again on request, entries hidden until their advancement is earned, pages a mod draws live, and a plate style for illustrations set per book. See [docs/journal.md](docs/journal.md) |
-| `menus` | Runtime | Parts for container screens: a scrolling list of items beside a slot, as the stonecutter has, that a player picks from. See [docs/menus.md](docs/menus.md) |
+| `menus` | Runtime | Parts for container screens: a scrolling list of items a player picks from, like the stonecutter's. See [docs/menus.md](docs/menus.md) |
 | `gametest` | Test | Players for gametests: connected to the test server, placed, given items, read back and removed when the test ends. See [docs/gametest.md](docs/gametest.md) |
 | `common` | Plain Java | Code with no Minecraft classes: rules, maths and data formats, built the same for every Minecraft line |
 | `gradle-plugin` | Build | The Gradle plugin every mod builds with, including the no-comments check, and the reusable mod CI and release workflows. See [docs/releasing.md](docs/releasing.md#building-a-mod-with-the-plugin) |

@@ -97,9 +97,8 @@ public final class ChoiceList {
     scroll.release();
   }
 
-  public boolean wheel(final double mouseX, final double mouseY, final double notches) {
-    return geometry.overPanel(mouseX - left, mouseY - top)
-        && scroll.wheel(current().size(), notches);
+  public boolean wheel(final double notches) {
+    return scroll.wheel(current().size(), notches);
   }
 
   private void drawScroller(final DrawContext context, final int count) {

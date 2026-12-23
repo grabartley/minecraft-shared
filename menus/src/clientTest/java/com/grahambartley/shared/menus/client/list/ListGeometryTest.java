@@ -58,28 +58,48 @@ class ListGeometryTest {
     assertEquals(expected(index), NARROW.indexAt(5, 0, x, y));
   }
 
-  @ParameterizedTest(name = "{0}, {1}: scroller {2}, panel {3}")
+  @ParameterizedTest(name = "{0}, {1} is on the scroller track: {2}")
   @CsvSource({
-    "140, 10, true, true",
-    "151.9, 63.9, true, true",
-    "152, 10, false, false",
-    "139.9, 10, false, true",
-    "100, 10, false, true",
-    "99.9, 10, false, false",
-    "140, 9.9, false, false",
-    "140, 64, false, false"
+    "140, 10, true",
+    "151.9, 63.9, true",
+    "152, 10, false",
+    "139.9, 10, false",
+    "140, 9.9, false",
+    "140, 64, false"
   })
-  void theScrollerIsPartOfThePanel(
-      final double x, final double y, final boolean scroller, final boolean panel) {
-    assertEquals(scroller, WIDE.overScroller(x, y));
-    assertEquals(panel, WIDE.overPanel(x, y));
+  void theScrollerTrackIsAsTallAsTheList(final double x, final double y, final boolean over) {
+    assertEquals(over, WIDE.overScroller(x, y));
+  }
+
+  @ParameterizedTest(name = "{0}, {1}: scroller {2}, choice {3}")
+  @CsvSource({"50, 30, true, ", "50, 10, false, ", "100, 10, false, 0", "100, 64, false, "})
+  void theScrollerCanSitAnywhereBesideTheList(
+      final double x, final double y, final boolean over, final Integer index) {
+    final ListGeometry apart = new ListGeometry(new ChoiceListLayout(100, 10, 2, 3, 50, 30));
+
+    assertEquals(over, apart.overScroller(x, y));
+    assertEquals(expected(index), apart.indexAt(6, 0, x, y));
+    assertEquals(0.5, apart.amountForDrag(57, 7.5), 1.0e-9);
+  }
+
+  @ParameterizedTest(name = "scrolled {0}, pressed at {1} holds {2} down the scroller")
+  @CsvSource({
+    "0, 10, 0",
+    "0, 24.9, 14.9",
+    "0, 25, 7.5",
+    "1, 49, 0",
+    "1, 48.9, 7.5",
+    "0.5, 29, -0.5",
+    "0.5, 35.5, 6"
+  })
+  void theScrollerIsHeldWhereItWasPressed(final double amount, final double y, final double grip) {
+    assertEquals(grip, WIDE.gripAt(amount, y), 1.0e-9);
   }
 
   @ParameterizedTest(name = "dragged to {0} is {1}, drawn {2} down")
   @CsvSource({"0, 0, 0", "17.5, 0, 0", "37, 0.5, 19", "56.5, 1, 39", "900, 1, 39"})
-  void theScrollerFollowsTheMouseByItsMiddle(
-      final double y, final double amount, final int offset) {
-    assertEquals(amount, WIDE.amountForDrag(y), 1.0e-9);
-    assertEquals(offset, WIDE.scrollerOffset(WIDE.amountForDrag(y)));
+  void theScrollerFollowsTheMouse(final double y, final double amount, final int offset) {
+    assertEquals(amount, WIDE.amountForDrag(y, 7.5), 1.0e-9);
+    assertEquals(offset, WIDE.scrollerOffset(amount));
   }
 }
