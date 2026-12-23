@@ -67,7 +67,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   private int pellets = 1;
   private boolean knocked;
   private boolean onHead;
-  private boolean accepted;
+  private boolean tookLastHealth;
   @Nullable private HitMark mark;
   private final NearMisses misses = new NearMisses();
   @Nullable private GunEvents.Hit landing;
@@ -236,6 +236,10 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     GunNetworking.tracer(world, start, List.of(end), flight.effects().tracer().get());
   }
 
+  void tookLastHealth() {
+    tookLastHealth = true;
+  }
+
   void strike(final VolleyHits.Struck<Entity> hit, final boolean knocks) {
     blow = hit.damage();
     pellets = hit.pellets();
@@ -304,7 +308,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     final int stuck = target instanceof LivingEntity living ? living.getStuckArrowCount() : 0;
     final List<EntityAttributeInstance> shared =
         target instanceof LivingEntity living ? sharedArmour(living) : List.of();
-    accepted = false;
+    tookLastHealth = false;
     try {
       super.onEntityHit(hit);
     } finally {
@@ -316,7 +320,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     }
     misses.leaveOut(target);
     before
-        .flatMap(health -> health.after(accepted, onHead))
+        .flatMap(health -> health.after(tookLastHealth, onHead))
         .ifPresent(
             made -> {
               mark = made;
@@ -329,7 +333,6 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   @Override
   protected void onHit(final LivingEntity target) {
     super.onHit(target);
-    accepted = true;
     playSound(getHitSound(), 1.0F, 1.2F / (random.nextFloat() * 0.2F + 0.9F));
     setSilent(true);
   }

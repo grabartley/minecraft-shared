@@ -2,6 +2,7 @@ package com.grahambartley.shared.guns.client;
 
 import com.grahambartley.shared.guns.network.FlashPayload;
 import com.grahambartley.shared.guns.rule.Muzzle;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
@@ -150,7 +151,12 @@ public final class MuzzleFlashes {
     final Quaternionf facing =
         new Quaternionf(MinecraftClient.getInstance().gameRenderer.getCamera().getRotation())
             .rotateZ(flash.roll());
-    final float half = flash.halfWidth(tickDelta);
+    final float zoom = Math.abs(RenderSystem.getProjectionMatrix().m11());
+    final float half =
+        flash.halfWidth(
+            tickDelta,
+            matrix.getPositionMatrix().transformPosition(at, new Vector3f()).length(),
+            zoom);
     final VertexConsumer buffer =
         consumers.getBuffer(
             RenderLayer.getEntityTranslucentEmissiveNoOutline(flash.payload().texture()));

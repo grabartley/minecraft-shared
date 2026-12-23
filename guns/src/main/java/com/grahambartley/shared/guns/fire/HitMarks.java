@@ -18,9 +18,9 @@ final class HitMarks {
 
   record Before(LivingEntity target, float health, boolean alive) {
 
-    Optional<HitMark> after(final boolean accepted, final boolean head) {
+    Optional<HitMark> after(final boolean tookLastHealth, final boolean head) {
       return HitMark.of(
-          alive, HitMarks.alive(target), accepted || HitMarks.health(target) < health, head);
+          alive, HitMarks.alive(target), tookLastHealth || HitMarks.health(target) < health, head);
     }
   }
 

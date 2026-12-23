@@ -6,6 +6,7 @@ final class Flash {
 
   static final int TICKS = 2;
   static final float SHRINK = 0.5F;
+  static final float WIDEST = 0.5F;
 
   private final FlashPayload payload;
   private final float roll;
@@ -37,8 +38,9 @@ final class Flash {
     return time.over(tickDelta);
   }
 
-  float halfWidth(final float tickDelta) {
-    return payload.size() / 2.0F * (1.0F - SHRINK * time.share(tickDelta));
+  float halfWidth(final float tickDelta, final float distance, final float zoom) {
+    return Math.min(
+        payload.size() / 2.0F * (1.0F - SHRINK * time.share(tickDelta)), WIDEST * distance / zoom);
   }
 
   void drawnInHand() {

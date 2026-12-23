@@ -27,6 +27,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -293,6 +295,29 @@ public final class GunFeelGameTest implements FabricGameTest {
               golem.isAlive() && golem.getHealth() + golem.getAbsorptionAmount() > 1.0F,
               "the totem leaves it with more than it had");
           assertMark(context, shooter, HitMark.HIT);
+          TestPlayers.finish(context, shooter);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.LANE,
+      batchId = "GunFeelGameTest.aHitThatTakesNoHealthMarksNothing",
+      tickLimit = START + 5)
+  public void aHitThatTakesNoHealthMarksNothing(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity shooter = join(context, SHOOTER);
+    final IronGolemEntity golem = GunKit.golem(context, SHOOTER.south(3));
+    context.runAtTick(
+        START,
+        () -> {
+          golem.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 200, 4));
+          final float health = golem.getHealth();
+          strike(context, shooter, golem);
+          context.assertTrue(golem.hurtTime > 0, "the shot reaches the golem");
+          context.assertEquals(golem.getHealth(), health, "health of a golem nothing can harm");
+          context.assertTrue(
+              ReceivedPackets.payloads(shooter, HitMarkPayload.class).isEmpty(),
+              "it marks nothing");
           TestPlayers.finish(context, shooter);
         });
   }
