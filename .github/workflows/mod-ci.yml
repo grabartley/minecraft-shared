@@ -29,18 +29,65 @@ on:
         default: true
     secrets:
       GRADLE_ENCRYPTION_KEY:
+        description: "No longer used. Still accepted so callers that pass it keep working"
         required: false
 
 permissions:
   contents: read
 
 env:
-  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8
   PROJECT_DIR: ${{ inputs.project-dir }}
   PREPARE: ${{ inputs.prepare }}
 
 jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check out the shared scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .minecraft-shared
+          sparse-checkout: |
+            .github/actions/
+            .github/scripts/
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Gradle
+        id: gradle
+        uses: ./.minecraft-shared/.github/actions/setup-gradle-build
+        with:
+          lookup-only: true
+
+      - name: Prepare the build
+        if: steps.gradle.outputs.cache-hit != 'true' && inputs.prepare != ''
+        run: bash -c "$PREPARE"
+
+      - name: Download every dependency
+        if: steps.gradle.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+
+          .minecraft-shared/.github/scripts/download-dependencies.sh "$PROJECT_DIR"
+          ./gradlew --stop
+
+      - name: Save the dependencies for every other job
+        if: steps.gradle.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          key: ${{ steps.gradle.outputs.cache-key }}
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+
   unit-tests:
+    needs: dependencies
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -48,19 +95,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate Gradle wrapper
-        uses: gradle/actions/wrapper-validation@v4
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - name: Check out the shared scripts
+        uses: actions/checkout@v4
         with:
-          java-version: "21"
-          distribution: temurin
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .minecraft-shared
+          sparse-checkout: |
+            .github/actions/
+            .github/scripts/
+          sparse-checkout-cone-mode: false
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Set up Gradle
+        uses: ./.minecraft-shared/.github/actions/setup-gradle-build
 
       - name: Prepare the build
         if: inputs.prepare != ''
@@ -88,6 +135,7 @@ jobs:
           if-no-files-found: ignore
 
   gametests:
+    needs: dependencies
     if: inputs.gametests
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -96,16 +144,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - name: Check out the shared scripts
+        uses: actions/checkout@v4
         with:
-          java-version: "21"
-          distribution: temurin
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .minecraft-shared
+          sparse-checkout: |
+            .github/actions/
+            .github/scripts/
+          sparse-checkout-cone-mode: false
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Set up Gradle
+        uses: ./.minecraft-shared/.github/actions/setup-gradle-build
 
       - name: Prepare the build
         if: inputs.prepare != ''
@@ -131,6 +182,7 @@ jobs:
             ${{ inputs.project-dir }}/build/gametest-results.xml
 
   server-smoke:
+    needs: dependencies
     if: inputs.server-smoke
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -139,37 +191,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Find the shared scripts at the commit of this workflow
-        env:
-          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
-          WORKFLOW_SHA: ${{ job.workflow_sha }}
-        run: |
-          set -euo pipefail
-
-          if [ -z "$WORKFLOW_REPOSITORY" ] || [ -z "$WORKFLOW_SHA" ]; then
-            echo "::error::GitHub did not say which repository and commit this workflow came from."
-            exit 1
-          fi
-          echo "Shared scripts: ${WORKFLOW_REPOSITORY}@${WORKFLOW_SHA}"
-
       - name: Check out the shared scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
           path: .minecraft-shared
-          sparse-checkout: .github/scripts
+          sparse-checkout: |
+            .github/actions/
+            .github/scripts/
+          sparse-checkout-cone-mode: false
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: "21"
-          distribution: temurin
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Set up Gradle
+        uses: ./.minecraft-shared/.github/actions/setup-gradle-build
 
       - name: Prepare the build
         if: inputs.prepare != ''
@@ -192,6 +226,7 @@ jobs:
             ${{ inputs.project-dir }}/build/server-smoke/crash-reports/
 
   snapshot-jar:
+    needs: dependencies
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -199,16 +234,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - name: Check out the shared scripts
+        uses: actions/checkout@v4
         with:
-          java-version: "21"
-          distribution: temurin
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .minecraft-shared
+          sparse-checkout: |
+            .github/actions/
+            .github/scripts/
+          sparse-checkout-cone-mode: false
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Set up Gradle
+        uses: ./.minecraft-shared/.github/actions/setup-gradle-build
 
       - name: Prepare the build
         if: inputs.prepare != ''
@@ -224,7 +262,7 @@ jobs:
           path: ${{ inputs.project-dir }}/build/libs/*.jar
 
   ci:
-    needs: [unit-tests, gametests, server-smoke, snapshot-jar]
+    needs: [dependencies, unit-tests, gametests, server-smoke, snapshot-jar]
     if: "!cancelled()"
     runs-on: ubuntu-latest
     timeout-minutes: 5

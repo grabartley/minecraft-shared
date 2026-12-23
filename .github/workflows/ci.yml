@@ -21,9 +21,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8
-
 jobs:
   affected:
     runs-on: ubuntu-latest
@@ -40,9 +37,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Validate Gradle wrapper
-        uses: gradle/actions/wrapper-validation@v4
 
       - name: Test the change detection script
         run: .github/scripts/affected-modules-test.sh
@@ -70,8 +64,41 @@ jobs:
 
           cat "$GITHUB_OUTPUT"
 
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Gradle
+        id: gradle
+        uses: ./.github/actions/setup-gradle-build
+        with:
+          lookup-only: true
+
+      - name: Download every dependency
+        if: steps.gradle.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+
+          .github/scripts/publish-for-check.sh
+          .github/scripts/release-check.sh
+          .github/scripts/download-dependencies.sh . gradle-plugin/test-mod
+          ./gradlew --stop
+
+      - name: Save the dependencies for every other job
+        if: steps.gradle.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          key: ${{ steps.gradle.outputs.cache-key }}
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+
   root-format:
-    needs: affected
+    needs: [affected, dependencies]
     if: needs.affected.outputs.root-format == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -80,22 +107,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: "21"
-          distribution: temurin
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle-build
 
       - name: Check formatting of Gradle files and Markdown (Spotless)
         run: ./gradlew :spotlessCheck --configure-on-demand --configuration-cache --build-cache
 
   unit-tests:
-    needs: affected
+    needs: [affected, dependencies]
     if: needs.affected.outputs.modules != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -108,16 +127,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: "21"
-          distribution: temurin
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle-build
 
       - name: Check formatting, style and tests with coverage
         run: ./gradlew :${{ matrix.module }}:check --configuration-cache --build-cache
@@ -131,7 +142,7 @@ jobs:
           if-no-files-found: ignore
 
   publish-check:
-    needs: affected
+    needs: [affected, dependencies]
     if: needs.affected.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -140,16 +151,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: "21"
-          distribution: temurin
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle-build
 
       - name: Publish every module to a local Maven repository and resolve it
         run: |
@@ -169,14 +172,10 @@ jobs:
             exit 1
           fi
 
-          MODULES=$(./gradlew -q publishedModules)
-          ./gradlew -p .github/release-check resolveLibrary \
-            -PmavenUrl="file://$PWD/build/release-repository" \
-            -PlibraryVersion="$VERSION" \
-            -Pmodules="$MODULES"
+          .github/scripts/release-check.sh
 
   gametests:
-    needs: affected
+    needs: [affected, dependencies]
     if: needs.affected.outputs.runtime == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -185,16 +184,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: "21"
-          distribution: temurin
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle-build
 
       - name: Run gametests with every runtime and test module loaded
         id: gametests
@@ -216,7 +207,7 @@ jobs:
             test-server/build/gametest-results.xml
 
   server-smoke:
-    needs: affected
+    needs: [affected, dependencies]
     if: needs.affected.outputs.runtime == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -225,16 +216,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: "21"
-          distribution: temurin
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle-build
 
       - name: Dedicated server smoke boot
         run: .github/scripts/server-smoke-boot.sh . :test-server:runServerSmoke test-server/build/server-smoke $(./gradlew -q :test-server:runtimeModIds)
@@ -250,8 +233,24 @@ jobs:
             test-server/build/server-smoke/logs/
             test-server/build/server-smoke/crash-reports/
 
+  watchdog-check:
+    needs: [affected, dependencies]
+    if: needs.affected.outputs.modules != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle-build
+
+      - name: Test the watchdog that stops a stalled build
+        run: .github/scripts/configuration-watchdog-test.sh
+
   plugin-comment-check:
-    needs: affected
+    needs: [affected, dependencies]
     if: needs.affected.outputs.plugin == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -260,16 +259,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: "21"
-          distribution: temurin
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle-build
 
       - name: Check that the plugin fails a mod whose source carries a comment
         run: |
@@ -291,7 +282,7 @@ jobs:
           grep "\[NoComments\]" checkstyle.log
 
   plugin-test-setup-check:
-    needs: affected
+    needs: [affected, dependencies]
     if: needs.affected.outputs.plugin == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -300,16 +291,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: "21"
-          distribution: temurin
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle-build
 
       - name: Check that the test mod's stack split fails without the plugin's test setup
         run: |
@@ -329,7 +312,7 @@ jobs:
           grep "GeckoLibFabric not a subtype" test.log
 
   plugin-mod-ci:
-    needs: affected
+    needs: [affected, dependencies]
     if: needs.affected.outputs.plugin == 'true'
     uses: ./.github/workflows/mod-ci.yml
     secrets: inherit
@@ -340,7 +323,7 @@ jobs:
       prepare: .github/scripts/publish-for-check.sh gradle-plugin
 
   plugin-mod-release:
-    needs: affected
+    needs: [affected, dependencies]
     if: needs.affected.outputs.plugin == 'true'
     uses: ./.github/workflows/mod-release.yml
     secrets: inherit
@@ -353,7 +336,7 @@ jobs:
       dry-run: true
 
   ci:
-    needs: [affected, root-format, unit-tests, publish-check, gametests, server-smoke, plugin-comment-check, plugin-test-setup-check, plugin-mod-ci, plugin-mod-release]
+    needs: [affected, dependencies, root-format, unit-tests, publish-check, gametests, server-smoke, watchdog-check, plugin-comment-check, plugin-test-setup-check, plugin-mod-ci, plugin-mod-release]
     if: '!cancelled()'
     runs-on: ubuntu-latest
     timeout-minutes: 5

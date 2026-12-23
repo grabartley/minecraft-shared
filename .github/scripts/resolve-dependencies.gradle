@@ -1,0 +1,14 @@
+allprojects { project ->
+	project.tasks.register('resolveDependencies') {
+		group = 'build setup'
+		description = 'Downloads every file the build can ask for.'
+		dependsOn project.tasks.matching { it.name in ['spotlessJava', 'spotlessMisc'] }
+		doLast {
+			project.configurations.findAll { it.canBeResolved }.each { configuration ->
+				configuration.incoming.artifactView {
+					componentFilter { it instanceof ModuleComponentIdentifier }
+				}.files.files
+			}
+		}
+	}
+}
