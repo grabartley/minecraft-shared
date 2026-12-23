@@ -7,6 +7,7 @@ import com.grahambartley.shared.skills.client.api.PowerBarSpot;
 import com.grahambartley.shared.skills.client.api.PowerMark;
 import com.grahambartley.shared.skills.client.api.SkillKeys;
 import com.grahambartley.shared.skills.power.PlayerCooldowns;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Optional;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -37,7 +38,7 @@ record PowerBarPainter(
     final int x = spot.x();
     final int y = spot.y() - SIGN_HEIGHT - SIGN_GAP;
     context.drawGuiTexture(look.pageSign(), x, y, SLOT, SIGN_HEIGHT);
-    small(KeyLabel.of(SkillKeys.page()), x + INSET, y + INSET, look.keyColour());
+    small("[" + KeyLabel.of(SkillKeys.page()) + "]", x + INSET, y + INSET, look.keyColour());
     final String shown = page + "/" + pages;
     small(
         shown,
@@ -69,8 +70,11 @@ record PowerBarPainter(
           mark.textColour());
       return;
     }
+    RenderSystem.enableBlend();
+    RenderSystem.defaultBlendFunc();
     context.drawGuiTexture(
         look.cooldown(), ICON, ICON, 0, sweep.top(), x, y + sweep.top(), ICON, sweep.rows());
+    RenderSystem.disableBlend();
     context.drawCenteredTextWithShadow(
         text, Integer.toString(sweep.seconds()), x + ICON / 2, y + 4, look.secondsColour());
   }

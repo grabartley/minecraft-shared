@@ -488,7 +488,7 @@ In a `PowerBar`, `slots()`, `get(slot)` and `slotOf(skill)` read it. `with`, `pl
 
 ### Pages And Keys
 
-Every pool with at least one power in a tree that is open to the player has a page of its own. The same keys work every page, and the page key turns to the next one. With one page the page key does nothing and no page sign is drawn. The page a player last used is kept until they leave.
+Every pool with at least one power in a tree that is open to the player has a page of its own. The same keys work every page, and the page key turns to the next one. With one page the page key does nothing and no page sign is drawn. The page a player last turned to or used a power from is kept until they leave.
 
 The module registers these keys once, however many mods use it, and the player can change them:
 

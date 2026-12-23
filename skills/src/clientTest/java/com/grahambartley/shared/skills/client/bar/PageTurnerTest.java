@@ -47,6 +47,14 @@ class PageTurnerTest {
     assertEquals(Optional.of(ONE), pages.current(BOTH));
   }
 
+  @Test
+  @DisplayName("a page the player used stays when another opens before it")
+  void keepsTheUsedPage() {
+    pages.used(TWO);
+    assertEquals(Optional.of(TWO), pages.current(List.of(TWO)));
+    assertEquals(Optional.of(TWO), pages.current(BOTH));
+  }
+
   private static SkillPool pool(final String name) {
     return SkillPool.builder(Identifier.of("page_turner_test", name), new PointCurve(10, 0.0))
         .register();

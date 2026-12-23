@@ -56,9 +56,11 @@ public final class PowerKeys {
         .current(PlayerPowers.pages(player))
         .filter(pool -> PlayerPowers.bar(player, pool).get(slot).isPresent())
         .ifPresent(
-            pool ->
-                ClientPlayNetworking.send(
-                    new UsePowerPayload(pool.id(), slot, heading(player.input))));
+            pool -> {
+              PAGES.used(pool);
+              ClientPlayNetworking.send(
+                  new UsePowerPayload(pool.id(), slot, heading(player.input)));
+            });
   }
 
   private static PowerHeading heading(final Input input) {

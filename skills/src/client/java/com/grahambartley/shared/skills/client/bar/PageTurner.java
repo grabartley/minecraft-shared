@@ -17,9 +17,12 @@ final class PageTurner {
         .or(() -> pages.stream().findFirst());
   }
 
+  void used(final SkillPool page) {
+    last = page.id();
+  }
+
   void next(final List<SkillPool> pages) {
-    current(pages)
-        .ifPresent(page -> last = pages.get((pages.indexOf(page) + 1) % pages.size()).id());
+    current(pages).ifPresent(page -> used(pages.get((pages.indexOf(page) + 1) % pages.size())));
   }
 
   void reset() {
