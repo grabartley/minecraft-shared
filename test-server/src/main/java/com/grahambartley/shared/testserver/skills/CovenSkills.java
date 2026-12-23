@@ -4,6 +4,7 @@ import com.grahambartley.shared.skills.api.DataKey;
 import com.grahambartley.shared.skills.api.LearnRefusal;
 import com.grahambartley.shared.skills.api.OldSkills;
 import com.grahambartley.shared.skills.api.PointCurve;
+import com.grahambartley.shared.skills.api.SkillCommands;
 import com.grahambartley.shared.skills.api.SkillConditions;
 import com.grahambartley.shared.skills.api.SkillMigration;
 import com.grahambartley.shared.skills.api.SkillPool;
@@ -13,7 +14,9 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.command.CommandManager;
 import net.minecraft.util.Identifier;
 
 public final class CovenSkills implements ModInitializer {
@@ -54,6 +57,13 @@ public final class CovenSkills implements ModInitializer {
         OLD_COOLDOWNS, Codec.unboundedMap(Identifier.CODEC, Codec.LONG), Function.identity());
     SkillConditions.register(id("is_night"), CovenSkills::isNight);
     SkillConditions.register(id("is_day"), player -> !isNight(player));
+    CommandRegistrationCallback.EVENT.register(
+        (dispatcher, access, environment) ->
+            dispatcher.register(
+                CommandManager.literal(NAMESPACE)
+                    .then(SkillsKit.toggle("night", player -> setNight(player, true)))
+                    .then(SkillsKit.toggle("day", player -> setNight(player, false)))
+                    .then(SkillCommands.add(CommandManager.literal("skills"), NIGHT))));
   }
 
   static void setNight(final PlayerEntity player, final boolean night) {

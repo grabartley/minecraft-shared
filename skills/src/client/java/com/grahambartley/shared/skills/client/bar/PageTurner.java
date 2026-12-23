@@ -6,18 +6,18 @@ import java.util.Optional;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-final class PageTurner {
+public final class PageTurner {
 
   @Nullable private Identifier last;
 
-  Optional<SkillPool> current(final List<SkillPool> pages) {
+  public Optional<SkillPool> current(final List<SkillPool> pages) {
     return pages.stream()
         .filter(page -> page.id().equals(last))
         .findFirst()
         .or(() -> pages.stream().findFirst());
   }
 
-  void used(final SkillPool page) {
+  public void used(final SkillPool page) {
     last = page.id();
   }
 
@@ -27,7 +27,7 @@ final class PageTurner {
     }
   }
 
-  void reset() {
+  public void reset() {
     last = null;
   }
 }

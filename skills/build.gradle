@@ -1,4 +1,4 @@
-description = 'Skill trees: skills as data, experience and points, learning and forgetting, attribute modifiers and number values, powers with a power bar and cooldowns, and reading a mod\'s old save.'
+description = 'Skill trees: skills as data, experience and points, learning and forgetting, attribute modifiers and number values, powers with a power bar and cooldowns, a skill screen, and reading a mod\'s old save.'
 
 dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"

@@ -1,6 +1,6 @@
 {
   "branch": "gb_test_crew:gadgets",
-  "icon": "minecraft:textures/item/tripwire_hook.png",
+  "icon": "minecraft:textures/block/tripwire_hook.png",
   "column": 0,
   "row": 5,
   "ranks": [{ "cost": 1 }],

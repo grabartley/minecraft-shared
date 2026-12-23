@@ -1,0 +1,11 @@
+{
+  "branch": "gb_test_coven:night",
+  "icon": "minecraft:textures/item/beetroot_soup.png",
+  "column": 2,
+  "row": 2,
+  "requires": ["gb_test_coven:night/keen_nose"],
+  "ranks": [
+    { "cost": 1, "attributes": [{ "attribute": "minecraft:generic.max_health", "amount": 2.0 }] },
+    { "cost": 1, "attributes": [{ "attribute": "minecraft:generic.max_health", "amount": 4.0 }] }
+  ]
+}

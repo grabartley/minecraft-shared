@@ -1,0 +1,10 @@
+{
+  "branch": "gb_test_coven:night",
+  "icon": "minecraft:textures/item/ghast_tear.png",
+  "column": 2,
+  "row": 0,
+  "requires": ["gb_test_coven:night/long_claws"],
+  "ranks": [
+    { "cost": 2, "attributes": [{ "attribute": "minecraft:generic.movement_speed", "amount": 0.1, "operation": "add_multiplied_base" }] }
+  ]
+}

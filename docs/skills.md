@@ -1,6 +1,6 @@
 # Skills
 
-The `skills` module (mod id `gb_skills`) runs skill trees and powers on the server. It reads trees, branches and skills from data files, gives players experience and points, decides who may learn what, applies what a learned skill does, and saves it all. A skill can also be a [power](#powers), used with a key from a bar. What a mod's skills are, how players earn experience and any rules of its own stay in the mod.
+The `skills` module (mod id `gb_skills`) runs skill trees and powers on the server and shows them on [a screen](#the-skill-screen). It reads trees, branches and skills from data files, gives players experience and points, decides who may learn what, applies what a learned skill does, and saves it all. A skill can also be a [power](#powers), used with a key from a bar. What a mod's skills are, how players earn experience and any rules of its own stay in the mod.
 
 Mods import only from `com.grahambartley.shared.skills.api` and, in client code, `com.grahambartley.shared.skills.client.api`. Every other package is internal and can change in any release.
 
@@ -12,6 +12,7 @@ Mods import only from `com.grahambartley.shared.skills.api` and, in client code,
 4. [Write the data files](#data-files) for the trees, branches and skills.
 5. [Pay experience](#experience-and-points), [let players learn](#learning) and [read what they own](#what-a-player-owns).
 6. [Add powers](#powers), if the mod has any.
+7. [Give the pool a tab](#the-skill-screen) on the skill screen.
 
 ## A Worked Example
 
@@ -136,7 +137,7 @@ A branch, in `data/<namespace>/gb_skills/branch/`:
 | --- | --- |
 | `tree` | The tree it belongs to |
 | `order` | Optional, 0 by default. Lower branches come first |
-| `emblem` | Optional. A texture for the branch |
+| `emblem` | Optional. An icon for the branch on [the skill screen](#the-skill-screen) |
 | `learnable` | Optional, true by default. When false, players cannot learn its skills, but ones they already own keep working |
 | `extra` | Optional. The mod's own data |
 
@@ -145,12 +146,14 @@ A skill, in `data/<namespace>/gb_skills/skill/`:
 | Field | What it is |
 | --- | --- |
 | `branch` | The branch it belongs to |
-| `icon` | Its texture |
+| `icon` | Its icon |
 | `column`, `row` | Its place in the branch, each from 0 to 31. A skill's column is one more than the deepest skill it needs in its own branch, or 0 if it needs none there |
 | `requires` | Optional. The skills it needs, from any branch of the same tree |
 | `ranks` | 1 to 3 ranks |
 | `power` | Optional. Makes the skill a [power](#fields-of-a-power) |
 | `extra` | Optional. The mod's own data |
+
+An icon or emblem is a texture when it ends in `.png`, such as `my_mod:textures/gui/skill/dash.png`, and a GUI sprite otherwise. Both are drawn 16 by 16.
 
 A rank:
 
@@ -212,7 +215,7 @@ The skills are still loaded. `SkillData.of(world).problems()` returns the same l
 
 ## Learning
 
-The client asks with `SkillRequests.learn(skill, rank)` and the server decides. It refuses, for the first of these reasons that fits, and shows the reason above the player's hotbar:
+[The skill screen](#the-skill-screen) asks for the skill the player clicks, and any other client code can with `SkillRequests.learn(skill, rank)`. The server decides. It refuses, for the first of these reasons that fits, and shows the reason above the player's hotbar:
 
 | `LearnRefusal` | When |
 | --- | --- |
@@ -511,7 +514,7 @@ The module registers these keys once, however many mods use it, and the player c
 | --- | --- |
 | `SkillKeys.power(slot)`, for slots 0 to 4 | R, G, V, B and N |
 | `SkillKeys.page()` | Full stop |
-| `SkillKeys.screen()` | K, for a skill screen. The module only registers it |
+| `SkillKeys.screen()` | K, for [the skill screen](#the-skill-screen) |
 
 They are registered through [`controls`](controls.md) with `inWorld()`, so a key with a narrower condition gets the press first. The `guns` reload key, for example, takes R while the player holds a gun. A mod can add a situation in which a power key should win after all, with [`Controls.alsoWhen`](controls.md#a-second-situation):
 
@@ -544,8 +547,6 @@ PowerBarLook.register(
 | `marks(marks)` | A `PowerMark` for each power: a tint for the icon, a tint for the slot behind it and a short text on it, such as its price and whether the player can pay it |
 | `keyColour(rgb)`, `secondsColour(rgb)` | The colours of the texts |
 
-A skill's `icon` is a texture when it ends in `.png`, and a GUI sprite otherwise.
-
 ### Clips And Sounds
 
 The clip plays through the [`animation`](animation.md) module: on the arms for the user in first person, and on the whole body for everyone else. It uses `ClipChannel.ACTION`. The module depends on GeckoLib for this, so a mod that uses `skills` [adds GeckoLib](releasing.md#using-a-module-in-a-mod).
@@ -571,6 +572,136 @@ PowerCues.register(
 ```
 
 `start` is called when the power takes effect, with how long it lasts, and again if that time changes. `end` is called once when it ends, and when the player disconnects. For a power that does not last, `ticks` is 0 and `end` follows at once.
+
+## The Skill Screen
+
+The skill key opens one screen with a tab for each pool the mods gave one. A tab shows the pool's trees, the player's points and the pool's power bar. It opens on the tab the player last used, which is kept until they leave.
+
+![The skill screen in the default look, with the box of a power open](https://github.com/grabartley/minecraft-shared/blob/images/pr-103/docs-default.png?raw=true)
+
+A mod registers a tab from its client entrypoint, with the name and the icon that stand on it:
+
+```java
+SkillTab.builder(
+		MySkills.POOL,
+		Text.translatable("my_mod.skills.name"),
+		Identifier.of("my_mod", "textures/gui/skill/scout.png"))
+	.title(Text.translatable("my_mod.skills.title"))
+	.theme(MyTheme.THEME)
+	.refuseWhen(
+		player ->
+			MySettings.skillsOn()
+				? Optional.empty()
+				: Optional.of(Text.translatable("my_mod.skills.off")))
+	.register();
+```
+
+| Builder method | What it sets |
+| --- | --- |
+| `title(text)` | The title at the top. Without it, the name of the tab |
+| `theme(theme)` | [The look](#a-theme). Without it, `SkillTheme.DEFAULT` |
+| `refuseWhen(reason)` | A function that returns a message when the player may not use the tab, or empty when they may |
+| `branchLook(look)` | A function from the player and a branch to a `SkillBranchLook`: `PLAIN`, `CHOSEN`, whose name is underlined, or `CLOSED`, whose name is struck through |
+| `rankText(text)` | The lines that say what a rank does, for a mod that wants [its own](#the-box-of-a-skill) |
+| `notes(notes)` | More [lines about a skill](#the-box-of-a-skill), such as a cost or a need of the mod's own |
+| `footer(mostLines, lines)` | Lines of text under the power bar. The screen keeps room for `mostLines` |
+
+### Tabs
+
+Tabs stand in the order of their pool ids. With one tab, no tab row is drawn. A pool has no tab when its `refuseWhen` refuses, when it is switched off, or when no tree that is open to the player has a skill. When that leaves no tab at all, no screen opens and the reason of the first pool, in the same order, shows on the action bar. A tab that closes while the screen is open goes away, and the screen closes with the last one.
+
+`SkillScreens.open()` does what the key does, for a button or an item of the mod's own. `SkillScreens.open(pool)` opens the tab of that pool, or shows why it can't. Both return whether a screen opened.
+
+### The Tree
+
+Each branch is a band, in the order of its `order` field, with its emblem and name. A skill stands at its `column`, from left to right, and its `row`, from top to bottom. A line joins it to each skill it needs in its branch, and lights up once the player has that skill. No line is drawn to a skill it needs in another branch, but the skill's box names it.
+
+The frame of a skill says whether its next rank can be learned now, whether it is learned, or whether it can't be learned yet. The three frames differ in shape, and a locked skill's icon is dimmed. Pips under the frame show the rank of a skill with more than one.
+
+### The Box Of A Skill
+
+Pointing at a skill shows its name, description, rank, what it does now, what its next rank does, how long a power lasts and cools down, its cost, what it needs, and why it can't be learned yet. The cooldown is the one in the file, before any cuts.
+
+The numbers come from the skill's file. Attribute modifiers read as they do on items. A named number in `values` needs a translation, and one without a translation is left out:
+
+| Translation key | What it is |
+| --- | --- |
+| `skill.<namespace>.<path>` | The name of a skill |
+| `skill.<namespace>.<path>.description` | Optional. A line about it |
+| `skill_branch.<namespace>.<path>` | The name of a branch |
+| `skill_value.<namespace>.<path>` | A line for a named number. `%1$s` is the number, and `%2$s` is the number as a percentage, so 0.25 is 25. Write `%%` for a percent sign |
+
+For the value `my_mod:quiet_steps` above, `"skill_value.my_mod.quiet_steps": "Steps are %2$s%% quieter"` reads "Steps are 25% quieter" at rank 1. A slash in a path becomes a dot in its key. `SkillNames` builds these names and keys, for a mod that shows a skill somewhere else.
+
+A mod that needs other lines gives `rankText` a function from the player, the skill's id, the skill and a rank to a list of texts. It can add to `SkillRankText.FROM_DATA`, which is the default. Read the numbers from the skill there too, so the box never says something else than the skill does.
+
+`notes` adds lines that don't depend on the rank, below the cost and the needs. It is a function from the player, the skill's id and the skill to a list of texts, for something like a price in health or a stage the player must reach.
+
+`SkillTooltip.draw` draws a box in the look of a theme on any other screen of the mod, and keeps it inside the window.
+
+### Mouse And Keyboard
+
+Everything works with either:
+
+| To | With the mouse | With the keyboard |
+| --- | --- | --- |
+| Go to a skill, slot or tab | Point at it | Tab and the arrow keys |
+| Learn the next rank | Click the skill | Space, or Enter on a skill that is not a power the player owns |
+| Put a power on the bar | Drag it onto a slot | Enter on the power, then Enter on a slot |
+| Move a power, or swap two | Drag one slot onto another | Enter on a slot, then Enter on another |
+| Clear a slot | Drag the power off the bar | Delete or Backspace on the slot |
+| Scroll | The wheel or the scroller | Page Up, Page Down, Home and End, and the up and down arrows until something is selected |
+| Change tab | Click the tab | Ctrl+Tab and Ctrl+Shift+Tab, or Enter on the tab |
+| Close | | Escape or the skill key. Escape first puts down a power that is being moved |
+
+Moving the mouse clears what the keyboard had selected, and puts back a power it was moving. Holding a key down does its action once. If the selected skill was scrolled out of view, the first press only brings it back.
+
+The screen changes when the server answers, not on the click. The narrator reads the name, rank and state of a skill, and the slot, key and power of a slot.
+
+The points at the top and the power bar at the bottom stay in place while the trees scroll. When the window is too small for that, the whole screen is drawn smaller.
+
+### A Theme
+
+A `SkillTheme` holds the look of a tab. What a mod leaves out stays as in `SkillTheme.DEFAULT`.
+
+```java
+public static final SkillTheme THEME =
+	SkillTheme.builder()
+		.backdrop(SkillBackdrop.tiled(Identifier.ofVanilla("textures/block/stone.png"), 16, 16))
+		.panel(Identifier.of("my_mod", "skills/panel"))
+		.lines(
+			SkillLineStyle.of(
+				SkillStroke.solid(1, 0xFF808080).dashed(3, 3), SkillStroke.solid(1, 0xFFFFFFFF)))
+		.textColours(0xFFE9A8, 0xFFFFFF, 0xA0A0A0)
+		.build();
+```
+
+| Builder method | What it sets |
+| --- | --- |
+| `backdrop(backdrop)` | What is drawn behind the panel: `SkillBackdrop.tiled(texture, width, height)`, or a function that draws it. Without it, the game's own blur |
+| `panel(sprite)` | The panel |
+| `header(sprite)` | Behind the name of a branch, 13 high |
+| `tooltip(sprite)` | The box of a skill. Without it, the game's own tooltip |
+| `point(icon)` | The icon beside the free points, 16 by 16 |
+| `experience(bar, fill)` | The experience bar, 13 high, and what fills it |
+| `scroller(track, normal, hovered)` | The scroller, 6 wide |
+| `tabs(normal, hovered, selected)` | A tab, 20 high |
+| `frames(size, learned, available, locked)` | The frame of a skill in each state, 16 to 32 pixels square. Give each state a shape of its own, not only a colour |
+| `pips(filled, empty)` | A rank the player has and one they don't, 4 by 4 |
+| `slots(filled, empty, lifted, target)` | A slot of the power bar, 22 by 22: with a power, without one, while its power is being moved, and under a power that is being moved |
+| `lines(style)` | The lines between skills |
+| `textColours(title, text, muted)` | The colours of the texts |
+| `stateColours(learned, available, refused)` | The colours of the line in a skill's box that says its state |
+| `rules(line, edge)` | The two colours of the rules above and below the trees |
+| `shade(colour)` | The shade where the trees go on past the edge |
+| `focus(colour)` | The outline of what the keyboard has selected |
+| `sounds(learn, place)` | The sounds when the player asks to learn a skill and when they change the bar |
+
+The images are GUI sprites, and one that is drawn at more than one size needs nine-slice scaling in its `.mcmeta` file. The point icon follows [the rule for icons](#data-files). Text colours are `0xRRGGBB`. The colours in `rules`, `shade`, `focus` and lines start with their opacity, `0xAARRGGBB`.
+
+`SkillLineStyle.of(unlit, lit)` takes a `SkillStroke` for each state. `SkillStroke.solid(width, colour)` is a plain line, `SkillStroke.textured(width, across, down)` draws one with a sprite for each direction, and `dashed(length, gap)` breaks either up. `withEdge(stroke)` on the style draws a wider line behind, and `reaching(pixels)` makes lines go that far under the frames, for frames that don't fill their square.
+
+![The same screen with a theme of its own](https://github.com/grabartley/minecraft-shared/blob/images/pr-103/docs-themed.png?raw=true)
 
 ## Switching Off
 
@@ -640,4 +771,4 @@ SkillMigration.adoptCooldowns(
 	readyAt -> readyAt);
 ```
 
-The test server's two sample mods are worked examples, in `CrewSkills` and `CovenSkills`, with their files under `test-server/src/main/resources/data/`. The first has four trees that share a pool. The second has two trees with a pool each, a check of its own and an old save. `CrewPowers` has a plain power, a lasting one, one that needs two uses, one that acts at the end of its clip and one that does both. `CovenPowers` has the second mod's.
+The test server's two sample mods are worked examples, in `CrewSkills` and `CovenSkills`, with their tabs and a theme in `SkillTabFixtures` and their files under `test-server/src/main/resources/data/`. The first has four trees that share a pool. The second has two trees with a pool each, a check of its own and an old save. `CrewPowers` has a plain power, a lasting one, one that needs two uses, one that acts at the end of its clip and one that does both. `CovenPowers` has the second mod's.

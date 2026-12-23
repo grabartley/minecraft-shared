@@ -1,0 +1,12 @@
+{
+  "branch": "gb_test_coven:night",
+  "icon": "minecraft:textures/item/spider_eye.png",
+  "column": 1,
+  "row": 1,
+  "requires": ["gb_test_coven:night/claws"],
+  "ranks": [
+    { "cost": 1, "values": { "gb_test_coven:scent": 8 } },
+    { "cost": 1, "values": { "gb_test_coven:scent": 16 } },
+    { "cost": 2, "values": { "gb_test_coven:scent": 24 } }
+  ]
+}
