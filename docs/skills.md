@@ -172,11 +172,13 @@ int stage = skill.extra().get(STAGE).orElse(0);
 "extra": { "my_mod:stage": 2 }
 ```
 
-A value its codec cannot read is logged and returned as empty.
+A value its codec cannot read in full is logged and returned as empty.
+
+Its type in code is `ExtraData`: `ids()` and `has(key)` say what is there, and `with(key, value)`, `without(key)` and `withMissingFrom(other)` return a changed copy.
 
 ### Reading And Checking The Data
 
-`SkillData.of(world)` returns everything that is loaded: `trees()`, `branches()` and `skills()` in the order to show them, `tree(id)`, `branch(id)` and `skill(id)` for one, and `branchOf(skill)` and `treeOf(skill)`.
+`SkillData.of(world)` returns everything that is loaded: `trees()`, `branches()` and `skills()` in the order to show them, `tree(id)`, `branch(id)` and `skill(id)` for one, and `branchOf(skill)` and `treeOf(skill)`. `SkillData.of(trees, branches, skills)` builds the same from three maps, for a unit test. `tree.isOpenTo(player)` says whether the player meets the tree's condition, and `SkillConditions.test(id, player)` asks any condition. A condition nobody registered is never met, and `SkillConditions.isRegistered(id)` says if it was.
 
 When the server starts and on `/reload`, the module logs an error for each of these:
 
@@ -248,7 +250,7 @@ These work on both sides. A client knows only its own player's progress.
 | `active(player)` | Every skill that works now, with its rank |
 | `progress(player, pool)` | Everything saved: `earned()`, `given()`, `free()` and `spent()` points, `experience()` towards the next one, `learned()` with what each rank cost, `rank(skill)`, `ranks()` and `owns(skill)` |
 
-Attribute modifiers are put on and taken off by the module. A player who comes back from the End keeps the health they had, and one who died comes back with full health, with extra health from skills counted.
+Attribute modifiers are put on and taken off by the module. A player who comes back from the End keeps the health they had, and one who died comes back with full health, with extra health from skills counted. They are saved with the player, so a server that removes the module should first switch the pools off and have its players join once.
 
 Progress is kept through death, leaving, changing dimension and restarting. A learned skill whose data file is gone does nothing and is still saved, so it works again when the file is back.
 
@@ -258,7 +260,11 @@ A mod can save notes of its own beside a pool's progress, with the same `DataKey
 PlayerSkills.update(player, POOL, progress -> progress.withNote(CHOSEN_PATH, path));
 ```
 
-Notes are kept when skills are forgotten. Progress also has a place for a `PowerBar` of five skills, which is empty until a mod sets it with `withBar`. A skill that is forgotten leaves the bar.
+Notes are kept when skills are forgotten. `notes()` returns them as `ExtraData`.
+
+Progress also has a place for a `PowerBar` of five skills, which is empty until a mod sets it with `withBar`. `slots()` and `get(slot)` read it, counting from 0, and `with(slot, skill)`, `cleared(slot)` and `without(skill)` return a changed copy. A skill that is forgotten leaves the bar.
+
+Each `with` method on progress returns a changed copy too. Earned and given points are each kept from 0 to `PoolProgress.MAX_POINTS`, which is 100,000.
 
 ## Switching Off
 
@@ -300,6 +306,8 @@ SkillMigration.adopt(
 `withLearned` takes a `LearnedSkill(skill, paid)` for each rank, oldest first, so a skill at rank 2 is in the list twice. Call `adopt` when the mod starts, and stop registering the old attachment in the mod. Set the old revision too, or a pool with a revision above 0 gives every point back.
 
 The old data is read once, when the player joins, and then removed. If it cannot be read, the module logs why and keeps the old data as it was, and tries again the next time they join. If the player already has progress in a pool, the two are added together, and a skill known in both keeps its higher rank and is paid for once.
+
+The module knows nothing about attribute modifiers the mod put on itself. They are saved with the player, so remove them by their old ids when the player joins, or the player has the old bonus and the new one.
 
 The module keeps skills for players only. If the mod also saved skills on mobs under the same id, `adopt` returns an `OldSkills` that reads them. Keep the mobs' skills in a new attachment of the mod's own, and move them when a mob loads:
 

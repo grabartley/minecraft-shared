@@ -72,8 +72,9 @@ public final class ExtraData {
     return entries
         .get(key.id())
         .read(key.codec())
-        .resultOrPartial(
-            error -> SkillsModule.LOGGER.error("Could not read {}: {}", key.id(), error));
+        .ifError(
+            error -> SkillsModule.LOGGER.error("Could not read {}: {}", key.id(), error.message()))
+        .result();
   }
 
   private ExtraData asNbt() {

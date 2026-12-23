@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 class ExtraDataTest {
 
   private static final DataKey<Integer> STAGE = DataKey.of(id("stage"), Codec.INT);
+  private static final DataKey<List<Integer>> LINES = DataKey.of(id("lines"), Codec.INT.listOf());
   private static final DataKey<List<String>> NAMES = DataKey.of(id("names"), Codec.STRING.listOf());
 
   @Test
@@ -33,9 +34,10 @@ class ExtraDataTest {
   @Test
   @DisplayName("An entry that is missing or does not fit the codec reads as nothing")
   void unreadable() {
-    final ExtraData extra = parse(ExtraData.CODEC, "{'test:stage':'three'}");
+    final ExtraData extra = parse(ExtraData.CODEC, "{'test:stage':'three','test:lines':[1,'x',3]}");
     assertTrue(extra.has(STAGE));
     assertEquals(Optional.empty(), extra.get(STAGE));
+    assertEquals(Optional.empty(), extra.get(LINES));
     assertFalse(extra.has(NAMES));
     assertEquals(Optional.empty(), extra.get(NAMES));
   }
