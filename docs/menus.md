@@ -50,9 +50,13 @@ addSlot(new ResultSlot(result, 0, 124, 35, player, this::takeResult));
 
 The arguments are the inventory the result sits in, the slot's index in it, where the slot is drawn, the player using the station, and what to run after each take.
 
-It counts what really leaves the slot, by hand or by shift-click. On each take it tells the item that the player crafted that many, which adds to their statistics. It then calls the mod with the player and the stack, so the mod can use up the ingredients and show the next result.
+It counts what really leaves the slot, by hand, by shift-click or by a number key. On each take it tells the item that the player crafted that many, which adds to their statistics. It then calls the mod with the player and the stack, so the mod can use up the ingredients and show the next result. After a shift-click that stack is only what did not fit, and is usually empty, so work out the cost from the recipe and not from the stack.
 
-For a shift-click, `quickMove` calls `onQuickTransfer` with the stack left and the stack before the move, then `onTakeItem`, as vanilla's crafting table does.
+For a shift-click, the handler's `quickMove` takes these steps:
+
+1. Call the item's `onCraftByPlayer` on the stack in the slot, and only then copy it. The slot only ever sees the copy, so anything the item sets as it is crafted would otherwise be missing from what the player gets.
+2. Move the stack into the inventory, then call the slot's `onQuickTransfer` with what is left and the copy.
+3. Call the slot's `onTakeItem` with what is left, then drop that at the player's feet.
 
 ## Using It
 

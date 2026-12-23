@@ -10,15 +10,19 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.grahambartley.shared.menus.MinecraftBootstrapExtension;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.CraftingResultInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.screen.ScreenHandler;
+import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.stat.Stats;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -72,6 +76,19 @@ class ResultSlotTest {
   }
 
   @Test
+  @DisplayName("a number key counts the whole stack it swaps out and moves it to that hotbar slot")
+  void numberKeyCountsTheWholeStack() {
+    final PlayerInventory inventory = new PlayerInventory(player);
+    when(player.getInventory()).thenReturn(inventory);
+    result.setStack(0, new ItemStack(Items.ARROW, 12));
+    new Station(slot).onSlotClick(0, 3, SlotActionType.SWAP, player);
+    verify(player).increaseStat(Stats.CRAFTED.getOrCreateStat(Items.ARROW), 12);
+    assertEquals(12, inventory.getStack(3).getCount());
+    assertTrue(result.isEmpty());
+    assertEquals(1, taken.size());
+  }
+
+  @Test
   @DisplayName("a take with nothing counted records no craft but still reports the take")
   void nothingCountedRecordsNoCraft() {
     final ItemStack stack = new ItemStack(Items.ARROW, 3);
@@ -95,5 +112,23 @@ class ResultSlotTest {
   @DisplayName("the result keeps its own look rather than the slot's dynamic display")
   void disablesDynamicDisplay() {
     assertTrue(slot.disablesDynamicDisplay());
+  }
+
+  private static final class Station extends ScreenHandler {
+
+    private Station(final ResultSlot slot) {
+      super(null, 0);
+      addSlot(slot);
+    }
+
+    @Override
+    public ItemStack quickMove(final PlayerEntity player, final int index) {
+      return ItemStack.EMPTY;
+    }
+
+    @Override
+    public boolean canUse(final PlayerEntity player) {
+      return true;
+    }
   }
 }
