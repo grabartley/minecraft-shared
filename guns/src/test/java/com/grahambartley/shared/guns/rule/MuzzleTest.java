@@ -18,12 +18,12 @@ class MuzzleTest {
     "90, true, false, -1.1, -0.35, -0.35",
     "180, true, false, 0.35, -0.35, -1.1",
     "-90, false, false, 1.1, -0.35, -0.35",
-    "0, true, true, -0.35, 0, 1.1",
-    "-90, false, true, 1.1, 0, -0.35"
+    "0, true, true, -0.35, 0.2, 1.1",
+    "-90, false, true, 1.1, 0.2, -0.35"
   })
   @DisplayName(
       "the muzzle sits ahead of the shooter and out to the side of the gun hand, below the eyes"
-          + " of one who stands and level with the eyes of one who lies down")
+          + " of one who stands and above the eyes of one who lies down")
   void offset(
       final float yaw,
       final boolean rightArm,

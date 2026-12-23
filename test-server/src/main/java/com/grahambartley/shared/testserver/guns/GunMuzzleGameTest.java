@@ -23,6 +23,7 @@ public final class GunMuzzleGameTest implements FabricGameTest {
   static final BlockPos WATCHER = new BlockPos(6, 2, 1);
   static final BlockPos TARGET = new BlockPos(2, 2, 6);
   static final double BELOW_THE_EYES = 0.35;
+  static final double LYING_ABOVE_THE_EYES = 0.2;
 
   @GameTest(
       templateName = GunKit.ARENA,
@@ -37,7 +38,8 @@ public final class GunMuzzleGameTest implements FabricGameTest {
       batchId = "GunMuzzleGameTest.aLyingPlayersShotStartsAtTheirRaisedGunForOthers",
       tickLimit = TestPlayers.READY + 5)
   public void aLyingPlayersShotStartsAtTheirRaisedGunForOthers(final TestContext context) {
-    shotStartsHigherForOthersBy(context, EntityPose.SWIMMING, BELOW_THE_EYES);
+    shotStartsHigherForOthersBy(
+        context, EntityPose.SWIMMING, BELOW_THE_EYES + LYING_ABOVE_THE_EYES);
   }
 
   private static void shotStartsHigherForOthersBy(

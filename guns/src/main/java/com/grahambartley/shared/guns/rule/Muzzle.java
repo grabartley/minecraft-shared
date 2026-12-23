@@ -9,6 +9,7 @@ public final class Muzzle {
 
   public static final double REACH = 1.1;
   static final double DROP = 0.35;
+  static final double LYING_RISE = 0.2;
   static final double SIDE = 0.35;
 
   private Muzzle() {}
@@ -17,7 +18,7 @@ public final class Muzzle {
       final Vec3d facing, final float yaw, final boolean rightArm, final boolean lying) {
     return facing
         .multiply(REACH)
-        .add(0.0, lying ? 0.0 : -DROP, 0.0)
+        .add(0.0, lying ? LYING_RISE : -DROP, 0.0)
         .add(right(yaw).multiply(rightArm ? SIDE : -SIDE));
   }
 
