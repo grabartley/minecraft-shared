@@ -48,14 +48,16 @@ class PowerTest {
     assertEquals(Optional.of(new TestEffect(1)), power.effect(TestEffect.class));
   }
 
-  @DisplayName("Times below 0 or above an hour, and a power with no effect, are refused")
+  @DisplayName(
+      "Times below 0 or above an hour, no time to make a second use, and a power with no effect, are refused")
   @ParameterizedTest
   @ValueSource(
       strings = {
         "{effects:[]}",
         "{}",
         "{effects:[" + TestEffect.JSON + "],cooldown_ticks:-1}",
-        "{effects:[" + TestEffect.JSON + "],last_ticks:72001}"
+        "{effects:[" + TestEffect.JSON + "],last_ticks:72001}",
+        "{effects:[" + TestEffect.JSON + "],choice_ticks:0}"
       })
   void refused(final String json) {
     TestEffect.TYPE.id();

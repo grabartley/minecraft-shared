@@ -55,6 +55,7 @@ public final class Powers {
   }
 
   private static void tick(final ServerPlayerEntity player) {
+    HeldChoices.tick(player);
     PowerCasting.tick(player);
     LastingPowers.tick(player);
   }

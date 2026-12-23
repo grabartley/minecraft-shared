@@ -1,10 +1,12 @@
 package com.grahambartley.shared.skills.power;
 
 import com.grahambartley.shared.skills.SkillsModule;
+import com.grahambartley.shared.skills.api.PowerAim;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -34,6 +36,25 @@ final class HeldChoices {
       final ServerPlayerEntity player, final Identifier skill) {
     return Optional.ofNullable(player.getAttachedOrElse(TYPE, Map.of()).get(skill))
         .flatMap(held -> held.at(player.getWorld().getTime()));
+  }
+
+  static List<Optional<Object>> next(
+      final List<PowerAim> aims, final List<Optional<Object>> before) {
+    return IntStream.range(0, aims.size())
+        .mapToObj(i -> aims.get(i).choice().or(() -> before.get(i)))
+        .toList();
+  }
+
+  static void tick(final ServerPlayerEntity player) {
+    final long now = player.getWorld().getTime();
+    player
+        .getAttachedOrElse(TYPE, Map.of())
+        .forEach(
+            (skill, held) -> {
+              if (held.at(now).isEmpty()) {
+                drop(player, skill);
+              }
+            });
   }
 
   static void hold(

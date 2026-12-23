@@ -26,7 +26,9 @@ public final class Power {
                       ticks("cooldown_ticks", 0).forGetter(Power::cooldownTicks),
                       ticks("cast_ticks", 0).forGetter(Power::castTicks),
                       ticks("last_ticks", 0).forGetter(Power::lastTicks),
-                      ticks("choice_ticks", DEFAULT_CHOICE_TICKS).forGetter(Power::choiceTicks),
+                      Codec.intRange(1, MAX_TICKS)
+                          .optionalFieldOf("choice_ticks", DEFAULT_CHOICE_TICKS)
+                          .forGetter(Power::choiceTicks),
                       Clip.CODEC.optionalFieldOf("clip").forGetter(Power::clip),
                       PowerSound.CODEC.optionalFieldOf("sound").forGetter(Power::sound),
                       PowerSound.CODEC.optionalFieldOf("end_sound").forGetter(Power::endSound),

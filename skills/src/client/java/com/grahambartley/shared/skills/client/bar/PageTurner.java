@@ -22,7 +22,9 @@ final class PageTurner {
   }
 
   void next(final List<SkillPool> pages) {
-    current(pages).ifPresent(page -> used(pages.get((pages.indexOf(page) + 1) % pages.size())));
+    if (pages.size() > 1) {
+      current(pages).ifPresent(page -> used(pages.get((pages.indexOf(page) + 1) % pages.size())));
+    }
   }
 
   void reset() {

@@ -278,7 +278,7 @@ A power is a skill the player uses with a key, from a bar of five slots. A skill
 
 ### A Power From Start To End
 
-This power pushes the player forward and costs one experience level. The mod registers a kind of effect, with an id and a codec for its numbers, before the data files are read. Registering it from the mod's entrypoint, on both sides, is early enough.
+This power pushes the player forward and costs one experience level. The mod registers a kind of effect, with an id and a codec for its numbers, before the data files are read. Registering it from the mod's entrypoint, on both sides, is early enough. Java only runs the line that registers `TYPE` once something uses the class, so the entrypoint calls `Dash.register()`.
 
 ```java
 public record Dash(double strength) implements PowerEffect {
@@ -291,6 +291,8 @@ public record Dash(double strength) implements PowerEffect {
 					instance
 						.group(Codec.DOUBLE.fieldOf("strength").forGetter(Dash::strength))
 						.apply(instance, Dash::new)));
+
+	public static void register() {}
 
 	private static final PowerRefusal IN_WATER =
 		new PowerRefusal(Identifier.of("my_mod", "in_water"));
@@ -366,13 +368,13 @@ A player who learns `my_mod:stealth/dash` finds it on their bar, and its key use
 | `clip` | Optional. The [clip](animation.md#clip-files) the user plays |
 | `sound` | Optional. Played where the user stands, for everyone in range. Either an id, or an `id` with a `volume` (0 to 4, 1 by default), a `pitch` (0.5 to 2, 1 by default) and a `pitch_spread` (0 to 0.5, 0.1 by default), which is how far each play may move from the pitch |
 | `last_ticks` | Optional. Makes it a [lasting power](#lasting-powers) |
-| `end_sound` | Optional. Played when a lasting power ends |
+| `end_sound` | Optional. Played when a lasting power ends, but not when the user leaves or uses it again |
 | `cast_ticks` | Optional. Makes the effect come [at the end of the clip](#an-effect-at-the-end-of-the-clip) |
 | `choice_ticks` | Optional, 200 by default. How long a [first use](#powers-that-need-two-uses) is held |
 | `cue` | Optional. A [cue](#cues) to run on the user's client |
 | `extra` | Optional. The [mod's own data](#data-of-the-mods-own), such as a price in blood |
 
-Every number of ticks is from 0 to 72,000. An effect with an unknown `type` or a field its codec refuses stops the world from loading, as any data file the game cannot read does. The module also logs an error for a power with `cast_ticks` and no `clip`, or an `end_sound` and no `last_ticks`.
+Every number of ticks is from 0 to 72,000, and `choice_ticks` is at least 1. An effect with an unknown `type` or a field its codec refuses stops the world from loading, as any data file the game cannot read does. The module also logs an error for a power with `cast_ticks` and no `clip`, or an `end_sound` and no `last_ticks`.
 
 ### Effects
 
@@ -478,7 +480,7 @@ public PowerAim aim(PowerUse use) {
 }
 ```
 
-The choice is held for `choice_ticks`. The cost is taken and the cooldown starts on the second use only. If it does not come in time, nothing happens. Check that the choice still makes sense, since the person can die or leave in between.
+The choice is held for `choice_ticks`. The cost is taken and the cooldown starts on the second use only. If it does not come in time, nothing happens. Check that the choice still makes sense, since the person can die or leave in between. Only the effect that made a choice gets it: the pool's checks and costs, its cooldown cuts and `SkillEvents.POWER_USED` see the use without one.
 
 ### An Effect At The End Of The Clip
 
@@ -509,7 +511,7 @@ The module registers these keys once, however many mods use it, and the player c
 | --- | --- |
 | `SkillKeys.power(slot)`, for slots 0 to 4 | R, G, V, B and N |
 | `SkillKeys.page()` | Full stop |
-| `SkillKeys.screen()` | K. The module only registers it. The mod reads it with `wasPressed()` and opens its own screen |
+| `SkillKeys.screen()` | K, for a skill screen. The module only registers it |
 
 They are registered through [`controls`](controls.md) with `inWorld()`, so a key with a narrower condition gets the press first. The `guns` reload key, for example, takes R while the player holds a gun. A mod can add a situation in which a power key should win after all, with [`Controls.alsoWhen`](controls.md#a-second-situation):
 

@@ -23,6 +23,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -152,8 +153,9 @@ public final class PowerCasting {
   }
 
   private static List<PowerAim> again(final Attempt attempt) {
-    return attempt.power().effects().stream()
-        .map(effect -> effect.again(attempt.use()))
+    final List<PowerEffect> effects = attempt.power().effects();
+    return IntStream.range(0, effects.size())
+        .mapToObj(i -> effects.get(i).again(attempt.perEffect().get(i)))
         .flatMap(Optional::stream)
         .toList();
   }
@@ -162,7 +164,7 @@ public final class PowerCasting {
     HeldChoices.hold(
         attempt.player(),
         attempt.skill(),
-        aims.stream().map(PowerAim::choice).toList(),
+        HeldChoices.next(aims, attempt.choices()),
         attempt.power().choiceTicks());
     aims.stream()
         .map(PowerAim::prompt)

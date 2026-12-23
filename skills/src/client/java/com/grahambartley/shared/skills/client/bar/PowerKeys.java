@@ -28,7 +28,8 @@ public final class PowerKeys {
     final List<KeyBinding> powers =
         IntStream.range(0, PowerBar.SLOTS).mapToObj(SkillKeys::power).toList();
     ClientTickEvents.END_CLIENT_TICK.register(client -> tick(client, page, powers));
-    ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> PAGES.reset());
+    ClientPlayConnectionEvents.DISCONNECT.register(
+        (handler, client) -> client.execute(PAGES::reset));
   }
 
   static Optional<SkillPool> page(final List<SkillPool> pages) {

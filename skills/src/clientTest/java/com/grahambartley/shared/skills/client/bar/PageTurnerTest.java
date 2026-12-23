@@ -42,6 +42,7 @@ class PageTurnerTest {
   void keepsThePage() {
     pages.next(BOTH);
     assertEquals(Optional.of(ONE), pages.current(List.of(ONE)));
+    pages.next(List.of(ONE));
     assertEquals(Optional.of(TWO), pages.current(BOTH));
     pages.reset();
     assertEquals(Optional.of(ONE), pages.current(BOTH));
