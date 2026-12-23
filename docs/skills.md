@@ -654,7 +654,7 @@ Everything works with either:
 | Change tab | Click the tab | Ctrl+Tab and Ctrl+Shift+Tab, or Enter on the tab |
 | Close | | Escape or the skill key. Escape first puts down a power that is being moved |
 
-Moving the mouse puts down what the keyboard had selected. Holding a key down does its action once.
+Moving the mouse clears what the keyboard had selected, and puts back a power it was moving. Holding a key down does its action once. If the selected skill was scrolled out of view, the first press only brings it back.
 
 The screen changes when the server answers, not on the click. The narrator reads the name, rank and state of a skill, and the slot, key and power of a slot.
 

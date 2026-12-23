@@ -20,6 +20,7 @@ import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.sound.SoundInstance;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -32,6 +33,7 @@ final class SkillScreen extends Screen {
   private static final int LIFT = 6;
 
   private final SkillScroll scroll = new SkillScroll();
+  private final Selection selection = new Selection();
   private List<SkillTab> tabs = List.of();
   private SkillTab tab;
   private TabView view;
@@ -39,12 +41,9 @@ final class SkillScreen extends Screen {
   private TabRow tabRow;
   private Optional<PressedPower> pressed = Optional.empty();
   private Optional<CarriedPower> carried = Optional.empty();
-  private Optional<Target> kept = Optional.empty();
   private OptionalDouble grabbed = OptionalDouble.empty();
   private double mouseX;
   private double mouseY;
-  private boolean byMouse = true;
-  private OptionalInt heldKey = OptionalInt.empty();
 
   SkillScreen(final SkillTab tab) {
     super(tab.title());
@@ -72,7 +71,11 @@ final class SkillScreen extends Screen {
 
   @Override
   public void onDisplayed() {
-    byMouse = !MinecraftClient.getInstance().getNavigationType().isKeyboard();
+    final MinecraftClient game = MinecraftClient.getInstance();
+    final long window = game.getWindow().getHandle();
+    selection.open(
+        !game.getNavigationType().isKeyboard(),
+        KeyAction.KEYS.stream().filter(key -> InputUtil.isKeyPressed(window, key)).toList());
   }
 
   @Override
@@ -101,19 +104,13 @@ final class SkillScreen extends Screen {
 
   @Override
   protected void clearAndInit() {
-    kept = focused();
+    selection.keep(focused());
     super.clearAndInit();
-    kept = Optional.empty();
   }
 
   @Override
   protected void setInitialFocus() {
-    if (byMouse) {
-      return;
-    }
-    kept.flatMap(this::part)
-        .or(() -> part(new Target.OfTab(tab)))
-        .ifPresentOrElse(this::setInitialFocus, super::setInitialFocus);
+    selection.start(spots(0).inOrder(), tab).flatMap(this::part).ifPresent(this::setInitialFocus);
   }
 
   @Override
@@ -121,16 +118,20 @@ final class SkillScreen extends Screen {
     super.setFocused(element);
     if (element instanceof final ScreenPart part
         && part.target() instanceof final Target.OfSkill skill) {
-      spots(0)
-          .box(skill)
-          .ifPresent(
-              box ->
-                  scroll.reveal(
-                      box.y() - layout.viewTop() - SkillLayout.REVEAL,
-                      box.y() + box.height() - layout.viewTop() + SkillLayout.REVEAL,
-                      layout.viewHeight(),
-                      layout.maxScroll()));
+      reveal(skill);
     }
+  }
+
+  private void reveal(final Target.OfSkill skill) {
+    spots(0)
+        .box(skill)
+        .ifPresent(
+            box ->
+                scroll.reveal(
+                    box.y() - layout.viewTop() - SkillLayout.REVEAL,
+                    box.y() + box.height() - layout.viewTop() + SkillLayout.REVEAL,
+                    layout.viewHeight(),
+                    layout.maxScroll()));
   }
 
   @Override
@@ -212,7 +213,7 @@ final class SkillScreen extends Screen {
     final Identifier icon = view.data().skills().get(power.skill()).icon();
     context.getMatrices().push();
     context.getMatrices().translate(0.0F, 0.0F, CARRIED_Z);
-    if (byMouse) {
+    if (selection.byMouse()) {
       SkillIcon.draw(
           context, icon, (int) mouseX - PowerBarRow.ICON / 2, (int) mouseY - PowerBarRow.ICON / 2);
     } else {
@@ -236,7 +237,7 @@ final class SkillScreen extends Screen {
       final int mouseAtX,
       final int mouseAtY) {
     final SkillTheme theme = tab.theme();
-    if (!byMouse) {
+    if (!selection.byMouse()) {
       focused()
           .filter(spots::isShown)
           .ifPresent(
@@ -276,7 +277,7 @@ final class SkillScreen extends Screen {
       case Target.OfTab(final SkillTab shown) -> List.of(shown.name());
       case Target.OfSkill(final Identifier id) -> skillCard(id).lines(tab.theme());
       case Target.OfSlot(final int slot) ->
-          ScreenTexts.slotCard(view.powerOn(slot), tab.theme(), byMouse);
+          ScreenTexts.slotCard(view.powerOn(slot), tab.theme(), selection.byMouse());
     };
   }
 
@@ -287,7 +288,7 @@ final class SkillScreen extends Screen {
         rank -> tab.rankText().lines(client.player, id, skill.skill(), rank),
         tab.notes().lines(client.player, id, skill.skill()),
         isPlaceable(id),
-        byMouse);
+        selection.byMouse());
   }
 
   private void narrate(final Target target, final NarrationMessageBuilder builder) {
@@ -304,14 +305,16 @@ final class SkillScreen extends Screen {
             NarrationPart.HINT,
             carried
                 .map(power -> ScreenTexts.carrying(power.skill()))
-                .orElseGet(() -> ScreenTexts.slotHint(view.powerOn(slot).isPresent(), byMouse)));
+                .orElseGet(
+                    () ->
+                        ScreenTexts.slotHint(view.powerOn(slot).isPresent(), selection.byMouse())));
       }
     }
   }
 
   @Override
   public void mouseMoved(final double mouseAtX, final double mouseAtY) {
-    if (!byMouse) {
+    if (!selection.byMouse()) {
       useMouse();
     }
   }
@@ -342,7 +345,7 @@ final class SkillScreen extends Screen {
   }
 
   private void useMouse() {
-    byMouse = true;
+    selection.useMouse();
     carried = Optional.empty();
     blur();
   }
@@ -427,14 +430,13 @@ final class SkillScreen extends Screen {
       return true;
     }
     if (key == GLFW.GLFW_KEY_TAB || ScrollKeys.isArrow(key)) {
-      byMouse = false;
+      selection.useKeys();
     }
     final Optional<KeyAction> action = focused().flatMap(target -> actionOf(target, key));
     if (action.isEmpty()) {
       return super.keyPressed(key, scanCode, modifiers);
     }
-    if (!heldKey.equals(OptionalInt.of(key))) {
-      heldKey = OptionalInt.of(key);
+    if (selection.press(key)) {
       act(focused().orElseThrow(), action.get());
     }
     return true;
@@ -442,9 +444,7 @@ final class SkillScreen extends Screen {
 
   @Override
   public boolean keyReleased(final int key, final int scanCode, final int modifiers) {
-    if (heldKey.equals(OptionalInt.of(key))) {
-      heldKey = OptionalInt.empty();
-    }
+    selection.release(key);
     return super.keyReleased(key, scanCode, modifiers);
   }
 
@@ -453,17 +453,18 @@ final class SkillScreen extends Screen {
         target,
         key,
         target instanceof Target.OfSkill(final Identifier id) && isPlaceable(id),
-        carried.isPresent());
+        carried.isPresent(),
+        spots(scroll.heading()).isShown(target));
   }
 
   private void act(final Target target, final KeyAction action) {
     switch (target) {
       case Target.OfTab(final SkillTab chosen) -> choose(chosen);
-      case Target.OfSkill(final Identifier id) -> {
-        if (action == KeyAction.PICK_UP) {
-          pickUp(CarriedPower.ofSkill(id));
-        } else {
-          learn(id);
+      case final Target.OfSkill skill -> {
+        switch (action) {
+          case REVEAL -> reveal(skill);
+          case PICK_UP -> pickUp(CarriedPower.ofSkill(skill.id()));
+          default -> learn(skill.id());
         }
       }
       case Target.OfSlot(final int slot) -> {
@@ -525,7 +526,7 @@ final class SkillScreen extends Screen {
     if (tabs.size() < 2) {
       return;
     }
-    byMouse = false;
+    selection.useKeys();
     choose(tabs.get(Math.floorMod(tabs.indexOf(tab) + by, tabs.size())));
   }
 
@@ -539,7 +540,8 @@ final class SkillScreen extends Screen {
   private void show(final SkillTab chosen) {
     tab = chosen;
     scroll.jump(0.0, 0);
-    clearAndInit();
+    selection.keepAcrossTabs(focused());
+    super.clearAndInit();
   }
 
   private void play(final SoundInstance sound) {
@@ -552,7 +554,7 @@ final class SkillScreen extends Screen {
   }
 
   private Optional<Target> pointed() {
-    return byMouse ? spots(scroll.shown()).at(mouseX, mouseY) : Optional.empty();
+    return selection.byMouse() ? spots(scroll.shown()).at(mouseX, mouseY) : Optional.empty();
   }
 
   private boolean isPointedAt(final Target target) {
@@ -574,7 +576,7 @@ final class SkillScreen extends Screen {
   }
 
   private OptionalInt aimedSlot() {
-    if (byMouse) {
+    if (selection.byMouse()) {
       return spots(scroll.shown()).slotAt(mouseX, mouseY);
     }
     return focused().orElse(null) instanceof Target.OfSlot(final int slot)

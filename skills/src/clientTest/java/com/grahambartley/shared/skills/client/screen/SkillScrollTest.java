@@ -16,6 +16,7 @@ class SkillScrollTest {
   void glides() {
     scroll.by(80, 200);
     assertEquals(0, scroll.shown());
+    assertEquals(80, scroll.heading());
     scroll.step(0.6F);
     assertEquals(40, scroll.shown());
     scroll.step(LONG);

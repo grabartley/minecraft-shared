@@ -41,6 +41,10 @@ final class SkillScroll {
             : target + (shown - target) * Math.pow(0.5, ticks / HALF_LIFE_TICKS);
   }
 
+  int heading() {
+    return (int) Math.round(target);
+  }
+
   int shown() {
     return (int) Math.round(shown);
   }

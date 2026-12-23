@@ -49,7 +49,7 @@ class OpenTabsTest {
   }
 
   @Test
-  @DisplayName("The tab last used is forgotten when the player leaves")
+  @DisplayName("Forgetting the tab last used goes back to the first one")
   void forgotten() {
     OpenTabs.use(TWO);
     OpenTabs.forget();
