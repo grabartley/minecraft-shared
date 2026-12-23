@@ -1,8 +1,10 @@
 package com.grahambartley.shared.skills.migration;
 
 import com.grahambartley.shared.skills.SkillsModule;
+import com.grahambartley.shared.skills.api.OldSkills;
 import com.grahambartley.shared.skills.api.PoolProgress;
 import com.grahambartley.shared.skills.api.SkillPool;
+import com.grahambartley.shared.skills.effect.SkillModifiers;
 import com.grahambartley.shared.skills.progress.Forgetting;
 import com.grahambartley.shared.skills.progress.SkillProgress;
 import com.mojang.serialization.Codec;
@@ -11,12 +13,15 @@ import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -27,33 +32,43 @@ public final class OldSaves {
   private record OldSave<T>(
       AttachmentType<NbtElement> saved,
       Codec<T> codec,
-      Function<T, Map<SkillPool, PoolProgress>> convert) {
+      Function<T, Map<SkillPool, PoolProgress>> convert)
+      implements OldSkills<T> {
 
-    void read(final ServerPlayerEntity player) {
-      final NbtElement old = player.getAttached(saved);
+    @Override
+    public Optional<T> take(final Entity entity) {
+      return take(entity, value -> value, value -> {});
+    }
+
+    void move(final ServerPlayerEntity player) {
+      take(
+          player,
+          old -> OldProgress.merge(player, convert.apply(old)),
+          pools -> SkillProgress.put(player, pools));
+      SkillModifiers.refresh(player);
+    }
+
+    private <R> Optional<R> take(
+        final Entity entity, final Function<T, R> convert, final Consumer<R> keep) {
+      final NbtElement old = entity.getAttached(saved);
       if (old == null) {
-        return;
+        return Optional.empty();
       }
-      OldSaves.read(codec, convert, player.getRegistryManager().getOps(NbtOps.INSTANCE), old)
-          .ifSuccess(
-              pools -> {
-                pools.forEach(
-                    (pool, progress) ->
-                        SkillProgress.save(
-                            player,
-                            pool,
-                            SkillProgress.all(player).containsKey(pool.id())
-                                ? OldProgress.merge(SkillProgress.get(player, pool), progress)
-                                : progress));
-                player.removeAttached(saved);
+      final DataResult<R> read =
+          OldSaves.read(codec, convert, entity.getRegistryManager().getOps(NbtOps.INSTANCE), old);
+      read.ifSuccess(
+              value -> {
+                keep.accept(value);
+                entity.removeAttached(saved);
               })
           .ifError(
               error ->
                   SkillsModule.LOGGER.error(
                       "Could not read the old skills in {} of {}, so they are kept as they are: {}",
                       saved.identifier(),
-                      player.getGameProfile().getName(),
+                      entity.getNameForScoreboard(),
                       error.message()));
+      return read.result();
     }
   }
 
@@ -71,28 +86,30 @@ public final class OldSaves {
     ServerPlayConnectionEvents.JOIN.register(
         BEFORE_MODS,
         (handler, sender, server) -> {
-          OLD_SAVES.forEach(old -> old.read(handler.getPlayer()));
+          OLD_SAVES.forEach(old -> old.move(handler.getPlayer()));
           refundOldRevisions(handler.getPlayer());
         });
   }
 
-  public static <T> void adopt(
+  public static <T> OldSkills<T> adopt(
       final Identifier attachmentId,
       final Codec<T> codec,
       final Function<T, Map<SkillPool, PoolProgress>> convert) {
     final AttachmentType<NbtElement> saved =
         AttachmentRegistry.create(
             attachmentId, builder -> builder.persistent(AS_SAVED).copyOnDeath());
-    OLD_SAVES.add(new OldSave<>(saved, codec, convert));
+    final OldSave<T> old = new OldSave<>(saved, codec, convert);
+    OLD_SAVES.add(old);
+    return old;
   }
 
-  static <T> DataResult<Map<SkillPool, PoolProgress>> read(
+  static <T, R> DataResult<R> read(
       final Codec<T> codec,
-      final Function<T, Map<SkillPool, PoolProgress>> convert,
+      final Function<T, R> convert,
       final DynamicOps<NbtElement> ops,
       final NbtElement old) {
     try {
-      return codec.parse(ops, old).map(value -> Map.copyOf(convert.apply(value)));
+      return codec.parse(ops, old).map(convert);
     } catch (final RuntimeException error) {
       return DataResult.error(error::toString);
     }

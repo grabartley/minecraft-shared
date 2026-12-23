@@ -10,10 +10,10 @@ public final class SkillMigration {
 
   private SkillMigration() {}
 
-  public static <T> void adopt(
+  public static <T> OldSkills<T> adopt(
       final Identifier attachmentId,
       final Codec<T> codec,
       final Function<T, Map<SkillPool, PoolProgress>> convert) {
-    OldSaves.adopt(attachmentId, codec, convert);
+    return OldSaves.adopt(attachmentId, codec, convert);
   }
 }

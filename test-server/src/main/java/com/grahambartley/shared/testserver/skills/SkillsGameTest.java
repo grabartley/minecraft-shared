@@ -295,4 +295,26 @@ public final class SkillsGameTest implements FabricGameTest {
         "the points after a reset");
     TestPlayers.finish(context, operator, player);
   }
+
+  @GameTest(
+      templateName = SkillsKit.ARENA,
+      batchId = "SkillsGameTest.aClearedPlayerStartsOverAndKeepsWhatTheyLearnNext")
+  public void aClearedPlayerStartsOverAndKeepsWhatTheyLearnNext(final TestContext context) {
+    final ServerPlayerEntity player = SkillsKit.join(context);
+    final PoolProgress fresh = PlayerSkills.progress(player, CovenSkills.DAY);
+    PlayerSkills.givePoints(player, CovenSkills.DAY, 5);
+    learn(context, player, CovenSkills.STAKES);
+    PlayerSkills.clear(player, CovenSkills.DAY);
+    context.assertEquals(
+        PlayerSkills.progress(player, CovenSkills.DAY), fresh, "the progress once cleared");
+    PlayerSkills.update(player, CovenSkills.DAY, progress -> PoolProgress.EMPTY.withGiven(5));
+    learn(context, player, CovenSkills.STAKES);
+    TestPlayers.leave(player);
+    final ServerPlayerEntity returned =
+        TestPlayers.join(context, TestPlayerSpec.at(SkillsKit.STAND).withId(player.getUuid()));
+    context.assertTrue(
+        PlayerSkills.progress(returned, CovenSkills.DAY).owns(CovenSkills.STAKES),
+        "the skill learned after starting over");
+    TestPlayers.finish(context, returned);
+  }
 }

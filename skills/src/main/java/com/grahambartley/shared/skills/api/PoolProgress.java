@@ -27,8 +27,7 @@ public final class PoolProgress {
                       Codec.DOUBLE
                           .lenientOptionalFieldOf("experience", 0.0)
                           .forGetter(PoolProgress::experience),
-                      LearnedSkill.CODEC
-                          .listOf()
+                      LearnedSkill.READABLE_CODEC
                           .lenientOptionalFieldOf("learned", List.of())
                           .forGetter(PoolProgress::learned),
                       PowerBar.CODEC.lenientOptionalFieldOf("bar").forGetter(PoolProgress::bar),

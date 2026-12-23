@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.command.CommandManager;
@@ -32,7 +33,7 @@ public final class CrewSkills implements ModInitializer {
           .enabledWhen(CrewSkills::isOn)
           .register();
 
-  private static final String SWITCHED_OFF = "gb_test_crew_off";
+  private static final AttachmentType<Boolean> SWITCHED_OFF = SkillsKit.syncedSwitch(id("off"));
   private static final Map<UUID, List<String>> TOLD = new ConcurrentHashMap<>();
 
   @Override
@@ -62,11 +63,7 @@ public final class CrewSkills implements ModInitializer {
   }
 
   static void setOn(final PlayerEntity player, final boolean on) {
-    if (on) {
-      player.removeCommandTag(SWITCHED_OFF);
-    } else {
-      player.addCommandTag(SWITCHED_OFF);
-    }
+    player.setAttached(SWITCHED_OFF, !on);
   }
 
   static List<String> told(final PlayerEntity player) {
@@ -74,7 +71,7 @@ public final class CrewSkills implements ModInitializer {
   }
 
   private static boolean isOn(final PlayerEntity player) {
-    return !player.getCommandTags().contains(SWITCHED_OFF);
+    return !player.getAttachedOrElse(SWITCHED_OFF, false);
   }
 
   private static void tell(final PlayerEntity player, final String what) {

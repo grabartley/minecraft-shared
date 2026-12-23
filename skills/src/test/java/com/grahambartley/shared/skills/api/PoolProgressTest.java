@@ -60,7 +60,7 @@ class PoolProgressTest {
     final PoolProgress read =
         parse(
             PoolProgress.CODEC,
-            "{earned:7,given:-3,experience:'lots',learned:[{skill:'test:a',paid:2}],bar:4}");
+            "{earned:7,given:-3,experience:'lots',learned:[{skill:'Not An Id'},{skill:'test:a',paid:2}],bar:4}");
     assertEquals(
         PoolProgress.EMPTY.withEarned(7).withLearned(List.of(new LearnedSkill(id("a"), 2))), read);
   }

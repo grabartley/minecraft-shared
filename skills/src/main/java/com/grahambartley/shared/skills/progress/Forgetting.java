@@ -1,6 +1,7 @@
 package com.grahambartley.shared.skills.progress;
 
 import com.grahambartley.shared.skills.api.LearnedSkill;
+import com.grahambartley.shared.skills.api.PointCurve;
 import com.grahambartley.shared.skills.api.PoolProgress;
 import com.grahambartley.shared.skills.api.PowerBar;
 import com.grahambartley.shared.skills.api.SkillEvents;
@@ -18,11 +19,21 @@ public final class Forgetting {
     return keepFirst(progress, 0);
   }
 
-  public static Result take(final PoolProgress progress, final int points) {
+  public static Result clear(final PoolProgress progress, final int revision) {
+    return new Result(PoolProgress.EMPTY.withRevision(revision), all(progress).forgotten());
+  }
+
+  public static Result take(final PoolProgress progress, final int points, final PointCurve curve) {
     final int fromEarned = Math.min(points, progress.earned());
     final int fromGiven = Math.min(points - fromEarned, progress.given());
     final PoolProgress poorer =
-        progress.withEarned(progress.earned() - fromEarned).withGiven(progress.given() - fromGiven);
+        progress
+            .withEarned(progress.earned() - fromEarned)
+            .withGiven(progress.given() - fromGiven)
+            .withExperience(
+                progress.experience()
+                    * curve.cost(progress.earned() - fromEarned)
+                    / curve.cost(progress.earned()));
     final int left = poorer.earned() + poorer.given();
     int kept = poorer.learned().size();
     int spent = poorer.spent();

@@ -13,6 +13,8 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -114,5 +116,38 @@ public final class SkillsMigrationGameTest implements FabricGameTest {
     context.assertEquals(
         SkillsKit.savedAttachment(player, NightbornSave.ID), broken, "the old copy");
     TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = SkillsKit.ARENA,
+      batchId = "SkillsMigrationGameTest.aModCanTakeAMobsOldSkillsOnce")
+  public void aModCanTakeAMobsOldSkillsOnce(final TestContext context) {
+    final HuskEntity mob = huskWithSave(context, nightbornPlayer());
+    final NightbornSave old = CovenSkills.OLD_SKILLS.take(mob).orElseThrow();
+    context.assertEquals(old.vampire().earned(), 12, "the vampire points earned");
+    context.assertEquals(old.vampire().bought().size(), 3, "the vampire skills");
+    context.assertTrue(
+        SkillsKit.savedAttachment(mob, NightbornSave.ID) == null, "the old copy is gone");
+    context.assertTrue(CovenSkills.OLD_SKILLS.take(mob).isEmpty(), "nothing is left to take");
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = SkillsKit.ARENA,
+      batchId = "SkillsMigrationGameTest.aMobsOldSkillsThatCannotBeReadAreKept")
+  public void aMobsOldSkillsThatCannotBeReadAreKept(final TestContext context) {
+    final NbtCompound broken = nightbornPlayer();
+    broken.putString("vampire", "gone wrong");
+    final HuskEntity mob = huskWithSave(context, broken);
+    context.assertTrue(CovenSkills.OLD_SKILLS.take(mob).isEmpty(), "nothing can be read");
+    context.assertEquals(SkillsKit.savedAttachment(mob, NightbornSave.ID), broken, "the old copy");
+    context.complete();
+  }
+
+  private static HuskEntity huskWithSave(final TestContext context, final NbtCompound saved) {
+    final HuskEntity mob = context.spawnEntity(EntityType.HUSK, SkillsKit.STAND);
+    mob.setAiDisabled(true);
+    mob.readNbt(SkillsKit.withAttachment(mob.writeNbt(new NbtCompound()), NightbornSave.ID, saved));
+    return mob;
   }
 }

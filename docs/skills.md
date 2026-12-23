@@ -29,7 +29,7 @@ public final class MySkills implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		SkillConditions.register(
-			Identifier.of("my_mod", "is_scout"), player -> player.getCommandTags().contains("scout"));
+			Identifier.of("my_mod", "is_experienced"), player -> player.experienceLevel >= 5);
 		CommandRegistrationCallback.EVENT.register(
 			(dispatcher, access, environment) ->
 				dispatcher.register(SkillCommands.add(CommandManager.literal("scout"), POOL)));
@@ -56,7 +56,7 @@ public final class MySkills implements ModInitializer {
 ```json
 {
 	"pool": "my_mod:scout",
-	"condition": "my_mod:is_scout"
+	"condition": "my_mod:is_experienced"
 }
 ```
 
@@ -93,6 +93,8 @@ public final class MySkills implements ModInitializer {
 }
 ```
 
+The condition reads the player's experience level because the game sends that to the client too. See [Rules That Run On Both Sides](#rules-that-run-on-both-sides).
+
 The mod's client asks for the first rank with `SkillRequests.learn(Identifier.of("my_mod", "stealth/soft_step"), 1)`.
 
 ## Pools
@@ -104,7 +106,7 @@ A pool is one count of experience, points and learned skills. Trees that name th
 | Builder method | What it does |
 | --- | --- |
 | `enabledWhen(player -> ...)` | Turns the pool off for a player while the condition is false. See [Switching Off](#switching-off) |
-| `capped()` | Stops paying experience to a player who has enough points for every rank they can still learn in the pool |
+| `capped()` | Stops paying experience to a player who has enough points for every rank left in the pool. Trees that are closed to the player count, and branches with `learnable` set to false do not |
 | `check(attempt -> ...)` | Adds a rule of the mod's own to learning. See [Learning](#learning) |
 | `revision(number)` | The version of the pool's trees. When a player joins with progress from a lower one, they forget every skill and get the points back. Raise it when a change to the data would leave players with skills that no longer make sense |
 | `register()` | Registers the pool. An id can only be registered once |
@@ -193,9 +195,10 @@ The skills are still loaded. `SkillData.of(world).problems()` returns the same l
 | --- | --- |
 | `addExperience(player, pool, amount)` | Pays experience and returns how many points it earned. What is left over counts towards the next point |
 | `givePoints(player, pool, points)` | Gives points without making the next earned point cost more |
-| `takePoints(player, pool, points)` | Takes points away, free ones first. If there are not enough, the newest skills are forgotten until there are. Returns the ranks that were forgotten |
+| `takePoints(player, pool, points)` | Takes points away, free ones first. If there are not enough, the newest skills are forgotten until there are. A player who is halfway to the next point stays halfway. Returns the ranks that were forgotten |
 | `forgetAll(player, pool)` | Forgets every skill and gives back the points paid for them |
-| `update(player, pool, progress -> ...)` | Changes saved progress directly, for anything the others do not cover. It sends no events |
+| `clear(player, pool)` | Removes everything the player has in the pool, points, experience, skills, bar and notes. Returns the ranks that were forgotten |
+| `update(player, pool, progress -> ...)` | Changes saved progress directly, for anything the others do not cover. It sends no events and always keeps the saved revision |
 
 `SkillCommands.add(command, pool)` adds two commands for permission level 2 under a command of the mod's own: `points <player> <amount>` gives points, and `reset <player>` makes a player forget every skill and gives the points back.
 
@@ -261,15 +264,19 @@ Notes are kept when skills are forgotten. Progress also has a place for a `Power
 
 While the condition in `enabledWhen` is false, or a tree's condition is, the skills it covers give no values and no modifiers and cannot be learned. A pool that is switched off also pays no experience. Nothing learned is lost, and it all works again as soon as the condition is true. Conditions are asked often, so keep them quick.
 
+### Rules That Run On Both Sides
+
+The client asks `enabledWhen`, tree conditions and learning checks as well as the server, to know what works and what can be learned. A rule must give the same answer on both sides, so read only what the client knows about its own player: something the game sends, such as the experience level, or an attachment the mod syncs with `syncWith`. Command tags and scoreboard data on the server are not sent. The server always has the last word.
+
 ## Events
 
 `SkillEvents` tells the mod what happened, so it can show its own message and play its own sound. They cover every pool, those of other mods too, so check which one it is about.
 
 | Event | What it gives |
 | --- | --- |
-| `EXPERIENCE_GAINED` | The player, the pool and the amount |
+| `EXPERIENCE_GAINED` | The player, the pool and the amount that was paid. A capped pool can keep less of it when the player fills up |
 | `POINTS_EARNED` | The player, the pool and how many points |
-| `SKILL_LEARNED` | The player and the `LearnAttempt`, whose branch names the tree |
+| `SKILL_LEARNED` | The player and the `LearnAttempt`, whose branch names the tree. Its `progress()` is from before the skill was learned, and `PlayerSkills.progress` returns the new one |
 | `SKILLS_FORGOTTEN` | The player, the pool and each forgotten rank with what it cost, newest first |
 
 ## Moving A Mod's Old Save Onto The Module
@@ -292,6 +299,21 @@ SkillMigration.adopt(
 
 `withLearned` takes a `LearnedSkill(skill, paid)` for each rank, oldest first, so a skill at rank 2 is in the list twice. Call `adopt` when the mod starts, and stop registering the old attachment in the mod. Set the old revision too, or a pool with a revision above 0 gives every point back.
 
-The old data is read once, when the player joins, and then removed. If it cannot be read, the module logs why and keeps the old data as it was, and tries again the next time they join. If the player already has progress in a pool, the two are added together, and a skill known in both is paid for once.
+The old data is read once, when the player joins, and then removed. If it cannot be read, the module logs why and keeps the old data as it was, and tries again the next time they join. If the player already has progress in a pool, the two are added together, and a skill known in both keeps its higher rank and is paid for once.
+
+The module keeps skills for players only. If the mod also saved skills on mobs under the same id, `adopt` returns an `OldSkills` that reads them. Keep the mobs' skills in a new attachment of the mod's own, and move them when a mob loads:
+
+```java
+private static final OldSkills<SavedSkills> OLD_SKILLS = SkillMigration.adopt(...);
+
+ServerEntityEvents.ENTITY_LOAD.register(
+	(entity, world) -> {
+		if (entity instanceof MobEntity) {
+			OLD_SKILLS.take(entity).ifPresent(old -> entity.setAttached(MOB_SKILLS, old));
+		}
+	});
+```
+
+`take` returns the old data and removes it from the entity. If it cannot be read, `take` logs why, returns empty and leaves it as it was.
 
 The test server's two sample mods are worked examples, in `CrewSkills` and `CovenSkills`, with their files under `test-server/src/main/resources/data/`. The first has three trees that share a pool. The second has two trees with a pool each, a check of its own and an old save.

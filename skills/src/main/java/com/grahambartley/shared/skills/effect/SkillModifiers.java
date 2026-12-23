@@ -23,7 +23,10 @@ import net.minecraft.util.Identifier;
 
 public final class SkillModifiers {
 
-  private record Applied(Map<Identifier, PoolProgress> progress, Set<Identifier> trees) {}
+  private record Applied(
+      Map<Identifier, PoolProgress> progress,
+      Set<Identifier> trees,
+      Map<Identifier, SkillModifier> modifiers) {}
 
   private static final AttachmentType<Applied> APPLIED =
       AttachmentRegistry.create(SkillsModule.id("applied"));
@@ -46,8 +49,11 @@ public final class SkillModifiers {
     if (last != null && last.progress() == progress && last.trees().equals(trees)) {
       return;
     }
-    player.setAttached(APPLIED, new Applied(progress, trees));
-    apply(player, wanted(ActiveSkills.of(data, progress, trees)));
+    final Map<Identifier, SkillModifier> wanted = wanted(ActiveSkills.of(data, progress, trees));
+    player.setAttached(APPLIED, new Applied(progress, trees, wanted));
+    if (last == null || !last.modifiers().equals(wanted)) {
+      apply(player, wanted);
+    }
   }
 
   static Map<Identifier, SkillModifier> wanted(final Map<Identifier, SkillRank> active) {

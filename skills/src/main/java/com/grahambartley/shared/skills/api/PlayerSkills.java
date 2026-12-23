@@ -60,12 +60,17 @@ public final class PlayerSkills {
     if (points < 0) {
       throw new IllegalArgumentException("Points to take must be 0 or more: " + points);
     }
-    return Forgetting.save(player, pool, Forgetting.take(progress(player, pool), points));
+    return Forgetting.save(
+        player, pool, Forgetting.take(progress(player, pool), points, pool.curve(player)));
   }
 
   public static List<LearnedSkill> forgetAll(
       final ServerPlayerEntity player, final SkillPool pool) {
     return Forgetting.save(player, pool, Forgetting.all(progress(player, pool)));
+  }
+
+  public static List<LearnedSkill> clear(final ServerPlayerEntity player, final SkillPool pool) {
+    return Forgetting.save(player, pool, Forgetting.clear(progress(player, pool), pool.revision()));
   }
 
   public static Optional<LearnRefusal> refusal(final PlayerEntity player, final Identifier skill) {
@@ -81,6 +86,7 @@ public final class PlayerSkills {
       final ServerPlayerEntity player,
       final SkillPool pool,
       final UnaryOperator<PoolProgress> change) {
-    SkillProgress.save(player, pool, change.apply(progress(player, pool)));
+    final PoolProgress before = progress(player, pool);
+    SkillProgress.save(player, pool, change.apply(before).withRevision(before.revision()));
   }
 }

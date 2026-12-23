@@ -4,6 +4,7 @@ import static com.grahambartley.shared.skills.TestData.id;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.shared.skills.api.LearnedSkill;
+import com.grahambartley.shared.skills.api.PointCurve;
 import com.grahambartley.shared.skills.api.PoolProgress;
 import com.grahambartley.shared.skills.api.PowerBar;
 import java.util.List;
@@ -14,6 +15,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class ForgettingTest {
 
+  private static final PointCurve FLAT = new PointCurve(100, 0.0);
   private static final LearnedSkill A1 = new LearnedSkill(id("a"), 1);
   private static final LearnedSkill B1 = new LearnedSkill(id("b"), 2);
   private static final LearnedSkill A2 = new LearnedSkill(id("a"), 3);
@@ -49,7 +51,7 @@ class ForgettingTest {
     "50, 0, 0, 0, 0",
   })
   void take(final int points, final int skills, final int earned, final int given, final int free) {
-    final Forgetting.Result result = Forgetting.take(OWNED, points);
+    final Forgetting.Result result = Forgetting.take(OWNED, points, FLAT);
     assertEquals(skills, result.progress().learned().size());
     assertEquals(earned, result.progress().earned());
     assertEquals(given, result.progress().given());
@@ -59,10 +61,26 @@ class ForgettingTest {
   @Test
   @DisplayName("Losing a later rank keeps the skill's slot, losing its first rank clears it")
   void slots() {
-    assertEquals(OWNED.bar(), Forgetting.take(OWNED, 3).progress().bar());
+    assertEquals(OWNED.bar(), Forgetting.take(OWNED, 3, FLAT).progress().bar());
     assertEquals(
         PowerBar.EMPTY.with(1, id("a")).with(2, id("other")),
-        Forgetting.take(OWNED, 6).progress().bar().orElseThrow());
+        Forgetting.take(OWNED, 6, FLAT).progress().bar().orElseThrow());
+  }
+
+  @Test
+  @DisplayName("A player stays as far through the next point when it gets cheaper")
+  void experience() {
+    final PoolProgress rich = PoolProgress.EMPTY.withEarned(3).withExperience(600.0);
+    final PoolProgress poorer = Forgetting.take(rich, 2, new PointCurve(100, 100.0)).progress();
+    assertEquals(PoolProgress.EMPTY.withEarned(1).withExperience(150.0), poorer);
+  }
+
+  @Test
+  @DisplayName("Clearing takes everything, names the skills and keeps the pool's revision")
+  void clear() {
+    final Forgetting.Result result = Forgetting.clear(OWNED, 2);
+    assertEquals(List.of(A2, B1, A1), result.forgotten());
+    assertEquals(PoolProgress.EMPTY.withRevision(2), result.progress());
   }
 
   @Test

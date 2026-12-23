@@ -2,6 +2,7 @@ package com.grahambartley.shared.testserver.skills;
 
 import com.grahambartley.shared.skills.api.DataKey;
 import com.grahambartley.shared.skills.api.LearnRefusal;
+import com.grahambartley.shared.skills.api.OldSkills;
 import com.grahambartley.shared.skills.api.PointCurve;
 import com.grahambartley.shared.skills.api.SkillConditions;
 import com.grahambartley.shared.skills.api.SkillMigration;
@@ -10,6 +11,7 @@ import com.mojang.serialization.Codec;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Identifier;
 
@@ -33,28 +35,26 @@ public final class CovenSkills implements ModInitializer {
   public static final SkillPool DAY =
       SkillPool.builder(id("day"), new PointCurve(100, 5.0)).revision(1).register();
 
-  private static final String IS_NIGHT = "gb_test_coven_night";
+  static final OldSkills<NightbornSave> OLD_SKILLS =
+      SkillMigration.adopt(
+          NightbornSave.ID,
+          NightbornSave.CODEC,
+          old -> Map.of(NIGHT, old.vampire().toProgress(), DAY, old.hunter().toProgress()));
+
+  private static final AttachmentType<Boolean> IS_NIGHT = SkillsKit.syncedSwitch(id("night"));
 
   @Override
   public void onInitialize() {
     SkillConditions.register(id("is_night"), CovenSkills::isNight);
     SkillConditions.register(id("is_day"), player -> !isNight(player));
-    SkillMigration.adopt(
-        NightbornSave.ID,
-        NightbornSave.CODEC,
-        old -> Map.of(NIGHT, old.vampire().toProgress(), DAY, old.hunter().toProgress()));
   }
 
   static void setNight(final PlayerEntity player, final boolean night) {
-    if (night) {
-      player.addCommandTag(IS_NIGHT);
-    } else {
-      player.removeCommandTag(IS_NIGHT);
-    }
+    player.setAttached(IS_NIGHT, night);
   }
 
   private static boolean isNight(final PlayerEntity player) {
-    return player.getCommandTags().contains(IS_NIGHT);
+    return player.getAttachedOrElse(IS_NIGHT, false);
   }
 
   static Identifier id(final String path) {

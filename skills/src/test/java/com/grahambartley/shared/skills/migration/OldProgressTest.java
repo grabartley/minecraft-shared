@@ -48,6 +48,15 @@ class OldProgressTest {
   }
 
   @Test
+  @DisplayName("A skill known in both keeps its higher rank, whichever side has it")
+  void higherRank() {
+    final PoolProgress one = learned(PoolProgress.EMPTY, "a");
+    final PoolProgress two = learned(PoolProgress.EMPTY, "a", "a");
+    assertEquals(two, OldProgress.merge(one, two));
+    assertEquals(two, OldProgress.merge(two, one));
+  }
+
+  @Test
   @DisplayName("The bar the player has now wins over the old one")
   void bar() {
     final PowerBar now = PowerBar.EMPTY.with(3, id("c"));

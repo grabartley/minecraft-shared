@@ -48,9 +48,14 @@ public final class SkillProgress {
     if (progress.equals(get(player, pool))) {
       return;
     }
-    final Map<Identifier, PoolProgress> next = new HashMap<>(all(player));
-    next.put(pool.id(), progress);
-    player.setAttached(TYPE, Map.copyOf(next));
+    put(player, Map.of(pool, progress));
     SkillModifiers.refresh(player);
+  }
+
+  public static void put(
+      final ServerPlayerEntity player, final Map<SkillPool, PoolProgress> changed) {
+    final Map<Identifier, PoolProgress> next = new HashMap<>(all(player));
+    changed.forEach((pool, progress) -> next.put(pool.id(), progress));
+    player.setAttached(TYPE, Map.copyOf(next));
   }
 }
