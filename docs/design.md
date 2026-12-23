@@ -153,7 +153,7 @@ Two limits keep Loom and GeckoLib where they are:
 - Loom 1.18 and later need Java 25 to run Gradle: Loom itself is compiled for Java 25 from 1.18 on, as its [build file](https://github.com/FabricMC/fabric-loom/blob/1.18/build.gradle) shows. Moving past 1.17 means running Gradle on Java 25 here, in CI and in every mod, even though the code itself still targets Java 21.
 - GeckoLib 4.9.4 and later were made with Loom 1.19, as the `Fabric-Loom-Version` line in each jar's manifest on [GeckoLib's Maven repository](https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/software/bernie/geckolib/geckolib-fabric-1.21.1/) shows, so GeckoLib stays at 4.9.3 until Loom moves.
 
-No module nests GeckoLib, so a player can still install any newer GeckoLib. Each runtime module's `fabric.mod.json` takes its lowest Fabric Loader, Fabric API, GeckoLib and Patchouli versions from `gradle.properties` when it is built. So raising one of these versions here also raises the lowest version a player needs for every mod that nests a module released after it.
+No module nests GeckoLib, so a player can still install any newer GeckoLib. Each runtime module's `fabric.mod.json` takes its lowest Fabric Loader, Fabric API, GeckoLib and Patchouli versions from `gradle.properties` when it is built. So raising one of these versions here also raises the lowest version a player needs for every mod that nests a module released after it. Patchouli is the exception: its versions end in `-FABRIC`, and Fabric Loader ranks any such build above a plain number, so the range only tells Minecraft versions apart and accepts every Patchouli build for 1.21.1.
 
 ## Compatibility
 

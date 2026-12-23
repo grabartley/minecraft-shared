@@ -22,7 +22,7 @@ abstract class PlayerAdvancementTrackerMixin {
       final CallbackInfoReturnable<Boolean> granted) {
     if (granted.getReturnValueZ()
         && ((PlayerAdvancementTracker) (Object) this).getProgress(advancement).isDone()) {
-      BookProgress.tellNextTick(this.owner);
+      BookProgress.tellSoon(this.owner);
     }
   }
 }

@@ -28,9 +28,12 @@ Patchouli reads the book from the mod's own files, as [its docs](https://vazkiim
 | `assets/my_mod/patchouli_books/field_notes/en_us/categories/` | One file per category |
 | `assets/my_mod/patchouli_books/field_notes/en_us/entries/` | One file per entry |
 
-The namespace of the book's id must be the id of the mod that ships it. The module makes the item, so `book.json` must turn Patchouli's own one off:
+The namespace of the book's id must be the id of the mod that ships it. The module makes the item, so `book.json` must turn Patchouli's own one off. It also needs a `name`, and `use_resource_pack` because the pages are under `assets`. Patchouli skips a book without them:
 
 ```json
+"name": "item.my_mod.field_notes",
+"i18n": true,
+"use_resource_pack": true,
 "dont_generate_book": true,
 "custom_book_item": "my_mod:field_notes"
 ```
@@ -72,13 +75,13 @@ An entry with no advancement is always open. To hide one until the player earns 
 
 Without `secret`, Patchouli shows the entry as locked. A category whose entries can all be hidden needs `secret` too, or it shows as locked while it is empty.
 
-When the server starts, the module checks every registered book and logs a warning for each entry or category that would show as locked, each advancement that does not exist, and a `book.json` that would make a second item. `Journals.problems(server, journal)` returns the same list, so a mod's [gametest](gametest.md) can assert that it is empty.
+When the server starts, the module checks every registered book and logs a warning for each entry or category that would show as locked, each advancement that does not exist, a `book.json` that would make a second item or that Patchouli would skip, and each file it cannot read or whose category does not exist. One such file makes Patchouli show the whole book empty. `Journals.problems(server, journal)` returns the same list, so a mod's [gametest](gametest.md) can assert that it is empty.
 
 | Method or event | What it does |
 | --- | --- |
 | `isOpen(player, journal, entry)` | Whether the player can read an entry. An id the book does not have throws |
 | `openShare(player, journal)` | How much of the book is open, from 0 to 100 |
-| `JournalEvents.PROGRESS` | Tells the mod a player's open share of each book, on the tick after they join or earn an advancement |
+| `JournalEvents.PROGRESS` | Tells the mod a player's open share of each book, shortly after they join or earn an advancement. It covers every registered journal, those of other mods too, so check which one it is about |
 
 The share leaves out entries whose advancement is hidden, has no display or is a challenge with more than one step, so a full book never depends on a surprise or on the longest goals.
 
@@ -114,7 +117,7 @@ Each page in a book gets an object of its own, so a page can remember where it d
 | `title(text)` | Draws a centred heading in the header colour and returns where the text under it starts |
 | `write(text, top)`, `write(text, top, color)` | Wraps text to the page and returns where the next line starts. Rows that do not fit are left out, and it returns `HEIGHT` |
 
-Positions start at the top left of the page, which is `WIDTH` by `HEIGHT`. `GAP` is the space to leave between blocks. A page that takes clicks also overrides `click`, which gets the position on the page and returns whether it used the click. The mouse in `PageView` is measured the same way, so compare it with your own positions rather than passing it to Patchouli's `isAreaHovered`, which expects a screen position.
+Positions start at the top left of the page, which is `WIDTH` by `HEIGHT`. `GAP` is the space to leave between blocks. A page that takes clicks also overrides `click`, which gets the position on the page and returns whether it used the click. Check the button and return `false` for one the page does not use, because Patchouli turns pages and goes back with the others. The mouse in `PageView` is measured the same way, so compare it with your own positions rather than passing it to Patchouli's `isAreaHovered`, which expects a screen position.
 
 ## Plates
 

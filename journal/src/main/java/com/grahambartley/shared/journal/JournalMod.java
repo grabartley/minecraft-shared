@@ -17,7 +17,7 @@ public final class JournalMod implements ModInitializer {
     ServerPlayConnectionEvents.JOIN.register(
         (handler, sender, server) -> {
           JoinGifts.handOver(handler.getPlayer());
-          BookProgress.tellNextTick(handler.getPlayer());
+          BookProgress.tellSoon(handler.getPlayer());
         });
   }
 }

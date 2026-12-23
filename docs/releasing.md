@@ -101,7 +101,7 @@ dependencies {
 }
 ```
 
-The mod also puts `"patchouli": ">=1.21.1-92"` under `depends` in its `fabric.mod.json`.
+The mod also puts `"patchouli": ">=1.21.1-92"` under `depends` in its `fabric.mod.json`. This accepts any Patchouli build for 1.21.1, as [the design](design.md) explains.
 
 `awareness` builds on `config`. Its jar does not nest `config`, so a mod that uses `awareness` adds and nests `config` too, at the same version.
 

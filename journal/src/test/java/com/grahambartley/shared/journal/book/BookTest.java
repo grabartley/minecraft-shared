@@ -22,7 +22,10 @@ class BookTest {
   private static final Identifier SECRET = id("secret");
   private static final JsonObject COVER =
       JsonParser.parseString(
-              "{\"dont_generate_book\": true, \"custom_book_item\": \"journal_test:notebook\"}")
+              """
+              {"name": "Notebook", "use_resource_pack": true, "dont_generate_book": true,
+               "custom_book_item": "journal_test:notebook"}
+              """)
           .getAsJsonObject();
 
   private static Identifier id(final String path) {
@@ -39,7 +42,7 @@ class BookTest {
   }
 
   private static Book book(final List<BookCategory> categories, final BookEntry... entries) {
-    return new Book(ID, Optional.of(COVER), categories, List.of(entries));
+    return new Book(ID, Optional.of(COVER), categories, List.of(entries), List.of());
   }
 
   private static BookCategory top(final Identifier id, final boolean secret) {
@@ -148,14 +151,44 @@ class BookTest {
   }
 
   @Test
-  @DisplayName("a missing cover, or one that makes a second item, is a problem")
+  @DisplayName("a category nobody wrote is a problem for an entry or a category put in it")
+  void missingCategory() {
+    final Book book =
+        book(List.of(new BookCategory(TOOLS, Optional.of(GEAR), false)), open("rope", GEAR));
+    final List<String> problems = book.problems(id -> true);
+    assertEquals(2, problems.size());
+    assertTrue(problems.getFirst().startsWith("entry journal_test:rope "));
+    assertTrue(problems.getLast().startsWith("category journal_test:tools "));
+  }
+
+  @Test
+  @DisplayName("a file that could not be read is a problem")
+  void unreadable() {
+    final Book book =
+        new Book(ID, Optional.of(COVER), List.of(), List.of(), List.of("entries/a.json broke"));
+    assertEquals(List.of("entries/a.json broke"), book.problems(id -> true));
+  }
+
+  @Test
+  @DisplayName("a cover with the wrong kind of value is a problem")
+  void mistypedCover() {
+    final JsonObject cover = COVER.deepCopy();
+    cover.addProperty("use_resource_pack", "yes");
+    final List<String> problems =
+        new Book(ID, Optional.of(cover), List.of(), List.of(), List.of()).problems(id -> true);
+    assertEquals(1, problems.size());
+    assertTrue(problems.getFirst().startsWith("book.json cannot be read: "));
+  }
+
+  @Test
+  @DisplayName("a missing cover, or one that Patchouli skips or gives a second item, is a problem")
   void cover() {
     assertEquals(
-        List.of("there is no book.json for journal_test:notebook"),
-        new Book(ID, Optional.empty(), List.of(), List.of()).problems(id -> true));
+        List.of("there is no readable book.json for journal_test:notebook"),
+        new Book(ID, Optional.empty(), List.of(), List.of(), List.of()).problems(id -> true));
     assertEquals(
-        2,
-        new Book(ID, Optional.of(new JsonObject()), List.of(), List.of())
+        4,
+        new Book(ID, Optional.of(new JsonObject()), List.of(), List.of(), List.of())
             .problems(id -> true)
             .size());
   }

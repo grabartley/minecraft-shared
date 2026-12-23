@@ -14,7 +14,7 @@ public final class BookProgress {
 
   private BookProgress() {}
 
-  public static void tellNextTick(final ServerPlayerEntity player) {
+  public static void tellSoon(final ServerPlayerEntity player) {
     final MinecraftServer server = player.getServer();
     if (server != null) {
       server.send(new ServerTask(server.getTicks(), () -> tell(player)));

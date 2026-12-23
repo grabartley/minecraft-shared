@@ -1,6 +1,7 @@
 package com.grahambartley.shared.journal.book;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -12,11 +13,13 @@ record Book(
     Identifier id,
     Optional<JsonObject> cover,
     List<BookCategory> categories,
-    List<BookEntry> entries) {
+    List<BookEntry> entries,
+    List<String> unreadable) {
 
   Book {
     categories = List.copyOf(categories);
     entries = List.copyOf(entries);
+    unreadable = List.copyOf(unreadable);
   }
 
   BookEntry entry(final Identifier entry) {
@@ -40,8 +43,17 @@ record Book(
   }
 
   List<String> problems(final Predicate<Identifier> advancementExists) {
-    final List<String> problems = new ArrayList<>(coverProblems());
+    final List<String> problems = new ArrayList<>(unreadable);
+    problems.addAll(coverProblems());
     for (final BookEntry entry : entries) {
+      if (!hasCategory(entry.category())) {
+        problems.add(
+            "entry "
+                + entry.id()
+                + " is in the category "
+                + entry.category()
+                + ", which does not exist, so the whole book is empty");
+      }
       entry
           .advancement()
           .ifPresent(
@@ -64,6 +76,17 @@ record Book(
               });
     }
     for (final BookCategory category : categories) {
+      category
+          .parent()
+          .filter(parent -> !hasCategory(parent))
+          .ifPresent(
+              parent ->
+                  problems.add(
+                      "category "
+                          + category.id()
+                          + " is in the category "
+                          + parent
+                          + ", which does not exist, so the whole book is empty"));
       if (!category.secret() && canLock(category, new ArrayList<>())) {
         problems.add(
             "category "
@@ -75,12 +98,29 @@ record Book(
     return List.copyOf(problems);
   }
 
+  private boolean hasCategory(final Identifier category) {
+    return categories.stream().anyMatch(candidate -> candidate.id().equals(category));
+  }
+
   private List<String> coverProblems() {
     if (cover.isEmpty()) {
-      return List.of("there is no book.json for " + id);
+      return List.of("there is no readable book.json for " + id);
     }
+    try {
+      return coverProblems(cover.get());
+    } catch (final JsonParseException mistyped) {
+      return List.of("book.json cannot be read: " + mistyped.getMessage());
+    }
+  }
+
+  private List<String> coverProblems(final JsonObject json) {
     final List<String> problems = new ArrayList<>();
-    final JsonObject json = cover.get();
+    if (JsonHelper.getString(json, "name", "").isEmpty()) {
+      problems.add("book.json has no \"name\", so Patchouli skips the book");
+    }
+    if (!JsonHelper.getBoolean(json, "use_resource_pack", false)) {
+      problems.add("book.json does not set \"use_resource_pack\", so Patchouli skips the book");
+    }
     if (!JsonHelper.getBoolean(json, "dont_generate_book", false)) {
       problems.add("book.json does not set \"dont_generate_book\", so the book has two items");
     }

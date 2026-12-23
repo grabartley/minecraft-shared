@@ -4,6 +4,7 @@ import com.grahambartley.shared.journal.client.api.LivePage;
 import com.grahambartley.shared.journal.client.api.PageView;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 import vazkii.patchouli.api.IComponentRenderContext;
 
 final class TallyPage implements LivePage {
@@ -32,7 +33,7 @@ final class TallyPage implements LivePage {
   @Override
   public boolean click(
       final IComponentRenderContext book, final double x, final double y, final int button) {
-    if (y < rowTop || y >= rowBottom) {
+    if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT || y < rowTop || y >= rowBottom) {
       return false;
     }
     count++;

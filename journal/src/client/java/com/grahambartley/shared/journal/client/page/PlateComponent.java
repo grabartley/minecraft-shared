@@ -55,7 +55,11 @@ public final class PlateComponent implements ICustomComponent {
       final float tickDelta,
       final int mouseX,
       final int mouseY) {
-    final PlateStyle style = PlateStyles.of(PatchouliAPI.get().getOpenBookGui());
+    draw(graphics, context, PlateStyles.of(PatchouliAPI.get().getOpenBookGui()));
+  }
+
+  void draw(
+      final DrawContext graphics, final IComponentRenderContext context, final PlateStyle style) {
     final int left = LEFT + EDGE;
     final int top = TOP + EDGE;
     style

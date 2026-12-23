@@ -1,12 +1,16 @@
 package com.grahambartley.shared.journal.book;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import java.util.Optional;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class BookEntryTest {
 
@@ -22,7 +26,23 @@ class BookEntryTest {
   void open() {
     assertEquals(
         new BookEntry(ID, PEOPLE, Optional.empty(), false),
-        read("{\"category\": \"journal_test:people\"}"));
+        read(
+            "{\"name\": \"a\", \"icon\": \"minecraft:map\", \"pages\": [], \"category\": \"journal_test:people\"}"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "{}",
+        "{'name': 'a', 'icon': 'b', 'pages': []}",
+        "{'name': 'a', 'icon': 'b', 'pages': [], 'category': 'people'}",
+        "{'name': 'a', 'icon': 'b', 'category': 'journal_test:people'}",
+        "{'name': 'a', 'pages': [], 'category': 'journal_test:people'}",
+        "{'icon': 'b', 'pages': [], 'category': 'journal_test:people'}"
+      })
+  @DisplayName("an entry Patchouli could not load is refused")
+  void refused(final String json) {
+    assertThrows(JsonParseException.class, () -> read(json));
   }
 
   @Test
@@ -33,7 +53,8 @@ class BookEntryTest {
             ID, PEOPLE, Optional.of(Identifier.of("journal_test", "met_the_fence")), true),
         read(
             """
-            {"category": "journal_test:people", "advancement": "journal_test:met_the_fence",
+            {"name": "a", "icon": "minecraft:map", "pages": [],
+             "category": "journal_test:people", "advancement": "journal_test:met_the_fence",
              "secret": true}
             """));
   }

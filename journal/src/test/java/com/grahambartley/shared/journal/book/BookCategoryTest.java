@@ -1,7 +1,9 @@
 package com.grahambartley.shared.journal.book;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import java.util.Optional;
 import net.minecraft.util.Identifier;
@@ -19,10 +21,27 @@ class BookCategoryTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"{}", "{\"parent\": \"\"}"})
+  @ValueSource(
+      strings = {
+        "{'name': 'a', 'description': 'b', 'icon': 'c'}",
+        "{'name': 'a', 'description': 'b', 'icon': 'c', 'parent': ''}"
+      })
   @DisplayName("a category with no parent, or an empty one, is at the top of the book")
   void top(final String json) {
     assertEquals(new BookCategory(ID, Optional.empty(), false), read(json));
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "{'description': 'b', 'icon': 'c'}",
+        "{'name': 'a', 'icon': 'c'}",
+        "{'name': 'a', 'description': 'b'}",
+        "{'name': 'a', 'description': 'b', 'icon': 'c', 'parent': 'gear'}"
+      })
+  @DisplayName("a category Patchouli could not load is refused")
+  void refused(final String json) {
+    assertThrows(JsonParseException.class, () -> read(json));
   }
 
   @Test
@@ -30,6 +49,10 @@ class BookCategoryTest {
   void child() {
     assertEquals(
         new BookCategory(ID, Optional.of(Identifier.of("journal_test", "gear")), true),
-        read("{\"parent\": \"journal_test:gear\", \"secret\": true}"));
+        read(
+            """
+            {"name": "a", "description": "b", "icon": "minecraft:map",
+             "parent": "journal_test:gear", "secret": true}
+            """));
   }
 }
