@@ -24,6 +24,17 @@ subprojects {
 	apply plugin: 'com.diffplug.spotless'
 
 	repositories {
+		exclusiveContent {
+			forRepository {
+				maven {
+					name = 'FabricLibraries'
+					url = 'https://maven.fabricmc.net/'
+				}
+			}
+			filter {
+				includeGroup 'me.zeroeightsix'
+			}
+		}
 		mavenCentral {
 			content {
 				excludeGroupByRegex 'net\\.fabricmc(\\..*)?'
@@ -174,6 +185,7 @@ configure(runtimeModules.collect { project(":${it}") } + project(':test-server')
 			modId: modId,
 			loaderVersion: loader_version,
 			geckolibVersion: geckolib_version,
+			patchouliVersion: patchouli_version,
 			fabricVersion: fabric_version,
 			libraryRange: rootProject.libraryRange,
 		]

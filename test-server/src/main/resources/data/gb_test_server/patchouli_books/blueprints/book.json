@@ -1,0 +1,9 @@
+{
+  "name": "item.gb_test_server.blueprints",
+  "landing_text": "gb_test_server.journal.blueprints.landing",
+  "i18n": true,
+  "use_resource_pack": true,
+  "dont_generate_book": true,
+  "custom_book_item": "gb_test_server:blueprints",
+  "show_progress": false
+}

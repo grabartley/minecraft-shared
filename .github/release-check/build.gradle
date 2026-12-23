@@ -26,6 +26,7 @@ repositories {
 		}
 		filter {
 			includeGroupByRegex 'net\\.fabricmc(\\..*)?'
+			includeGroup 'me.zeroeightsix'
 		}
 	}
 	exclusiveContent {
@@ -37,6 +38,17 @@ repositories {
 		}
 		filter {
 			includeGroup 'software.bernie.geckolib'
+		}
+	}
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'BlameJared'
+				url = 'https://maven.blamejared.com/'
+			}
+		}
+		filter {
+			includeGroup 'vazkii.patchouli'
 		}
 	}
 	exclusiveContent {

@@ -14,7 +14,11 @@
       "com.grahambartley.shared.testserver.guns.GunFixtures",
       "com.grahambartley.shared.testserver.gore.GoreFixtures",
       "com.grahambartley.shared.testserver.config.ConfigFixtures",
-      "com.grahambartley.shared.testserver.awareness.AwarenessFixtures"
+      "com.grahambartley.shared.testserver.awareness.AwarenessFixtures",
+      "com.grahambartley.shared.testserver.journal.JournalFixtures"
+    ],
+    "client": [
+      "com.grahambartley.shared.testserver.client.JournalClientFixtures"
     ],
     "fabric-gametest": [
       "com.grahambartley.shared.testserver.RuntimeModulesGameTest",
@@ -61,7 +65,8 @@
       "com.grahambartley.shared.testserver.awareness.AwarenessHoldAndSearchGameTest",
       "com.grahambartley.shared.testserver.awareness.AwarenessSearchGameTest",
       "com.grahambartley.shared.testserver.chunks.ChunkEntitiesGameTest",
-      "com.grahambartley.shared.testserver.chunks.SurfaceSpotsGameTest"
+      "com.grahambartley.shared.testserver.chunks.SurfaceSpotsGameTest",
+      "com.grahambartley.shared.testserver.journal.JournalGameTest"
     ]
   },
   "mixins": [
@@ -79,6 +84,7 @@
     "gb_awareness": "*",
     "gb_controls": "*",
     "gb_chunks": "*",
+    "gb_journal": "*",
     "gb_gametest": "*"
   }
 }
