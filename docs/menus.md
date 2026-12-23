@@ -1,0 +1,63 @@
+# Menus
+
+The `menus` module (mod id `gb_menus`) holds parts that container screens share. It sends no packets. The mod's own screen handler still decides what the choices are, what picking one does and what a result costs.
+
+Mods import only from `com.grahambartley.shared.menus.api`, and in client code from `com.grahambartley.shared.menus.client.api`. Every other package is internal and can change in any release.
+
+## A List To Pick From
+
+`ChoiceList` is the scrolling list a stonecutter shows: a grid of items, one of them picked, with a scroller beside it. A mod makes one in its screen:
+
+```java
+private static final ChoiceListLayout CHOICES = new ChoiceListLayout(123, 16, 2, 3, 156, 16);
+
+private final ChoiceList choices =
+	new ChoiceList(
+		CHOICES, ChoiceListSprites.STONECUTTER, handler::choices, handler::picked, this::choose);
+```
+
+| Argument | What it is |
+| --- | --- |
+| `ChoiceListLayout` | Where the list starts, how many columns and rows it shows, and where the scroller starts, all measured from the top left of the screen's panel. A cell is 16 by 18 pixels and the scroller is 12 by 15, as in vanilla. The scroller moves along a track as tall as the list |
+| `ChoiceListSprites` | The GUI sprites for an idle, hovered and picked cell and for the scroller when it can move and when it cannot. `STONECUTTER` uses vanilla's, so a resource pack that changes the stonecutter changes the list too |
+| Choices | The items to show now. They are read for every frame and click, so return a list the handler has already worked out |
+| Picked | The index of the picked choice, or -1 for none |
+| Choose | Runs when a choice is clicked, and returns whether the click counted. Send the click to the server and play a sound here |
+
+The screen passes these on:
+
+| In the screen | Call |
+| --- | --- |
+| `init`, after `super.init()` | `placeOn(x, y)` |
+| `drawBackground`, after the background | `draw` |
+| `drawMouseoverTooltip`, when the cursor holds no item | `drawTooltip` |
+| `mouseClicked`, `mouseDragged` and `mouseScrolled` | `click`, `drag` and `wheel`. Each returns true when the list used the input. Otherwise, call `super`. As in vanilla, the wheel scrolls the list from anywhere on the screen |
+| `mouseReleased` | `release`, then `super` |
+
+The background texture draws the box behind the list and the track behind the scroller.
+
+A press on the scroller holds it where it is until the mouse moves. A press elsewhere on the track brings the scroller there.
+
+The list goes back to the top when the items in it change. It stays where it is when only the picked choice or the number of each item changes.
+
+## A Slot For What A Station Makes
+
+`ResultSlot` holds what a crafting station has made. Nothing can be put into it. The screen handler adds one:
+
+```java
+addSlot(new ResultSlot(result, 0, 124, 35, player, this::takeResult));
+```
+
+The arguments are the inventory the result sits in, the slot's index in it, where the slot is drawn, the player using the station, and what to run after each take.
+
+It counts what really leaves the slot, by hand, by shift-click or by a number key. On each take it tells the item that the player crafted that many, which adds to their statistics. It then calls the mod with the player and the stack, so the mod can use up the ingredients and show the next result. After a shift-click that stack is only what did not fit, and is usually empty, so work out the cost from the recipe and not from the stack.
+
+For a shift-click, the handler's `quickMove` takes these steps:
+
+1. Call the item's `onCraftByPlayer` on the stack in the slot, and only then copy it. The slot only ever sees the copy, so anything the item sets as it is crafted would otherwise be missing from what the player gets.
+2. Move the stack into the inventory, then call the slot's `onQuickTransfer` with what is left and the copy.
+3. Call the slot's `onTakeItem` with what is left, then drop that at the player's feet.
+
+## Using It
+
+Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says.
