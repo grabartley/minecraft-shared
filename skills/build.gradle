@@ -1,5 +1,9 @@
-description = 'Skill trees: skills as data, experience and points, learning and forgetting, attribute modifiers and number values, and reading a mod\'s old save.'
+description = 'Skill trees: skills as data, experience and points, learning and forgetting, attribute modifiers and number values, powers with a power bar and cooldowns, and reading a mod\'s old save.'
 
 dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+	clientTestImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
+	testImplementation "org.mockito:mockito-core:${mockito_version}"
+	implementation project(path: ':controls', configuration: 'namedElements')
+	implementation project(path: ':animation', configuration: 'namedElements')
 }

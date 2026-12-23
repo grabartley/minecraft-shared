@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.shared.skills.MinecraftBootstrapExtension;
+import com.grahambartley.shared.skills.network.SkillIds;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.RegistryByteBuf;
@@ -33,7 +34,7 @@ class LearnSkillPayloadTest {
   @DisplayName("An id longer than any real one is not read")
   void tooLong() {
     final RegistryByteBuf buffer = buffer();
-    buffer.writeString("test:" + "a".repeat(LearnSkillPayload.MAX_ID_LENGTH));
+    buffer.writeString("test:" + "a".repeat(SkillIds.MAX_LENGTH));
     buffer.writeVarInt(1);
     assertThrows(DecoderException.class, () -> LearnSkillPayload.CODEC.decode(buffer));
   }

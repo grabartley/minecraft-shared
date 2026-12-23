@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.shared.controls.client.impl.BindingConditions;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -24,6 +25,6 @@ class ControlsTest {
             "key.categories.gb_controls.test");
     assertThrows(
         NullPointerException.class, () -> Controls.register(broken, Conditions.inWorld(), null));
-    assertEquals(Set.of(), BindingConditions.of(broken));
+    assertEquals(List.of(Set.of()), BindingConditions.of(broken));
   }
 }

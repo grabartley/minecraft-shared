@@ -2,17 +2,28 @@ package com.grahambartley.shared.testserver.skills;
 
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.grahambartley.shared.skills.api.PlayerSkills;
+import com.grahambartley.shared.skills.api.PowerHeading;
+import com.grahambartley.shared.skills.api.SkillData;
+import com.grahambartley.shared.skills.api.SkillPool;
+import com.grahambartley.shared.skills.api.SkillTree;
+import com.grahambartley.shared.skills.bar.PlacePowerPayload;
 import com.grahambartley.shared.skills.learn.LearnSkillPayload;
+import com.grahambartley.shared.skills.power.UsePowerPayload;
 import com.mojang.serialization.Codec;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
@@ -54,10 +65,54 @@ final class SkillsKit {
         new CustomPayloadC2SPacket(new LearnSkillPayload(skill, rank)));
   }
 
+  static void press(final ServerPlayerEntity player, final SkillPool pool, final int slot) {
+    player.networkHandler.onCustomPayload(
+        new CustomPayloadC2SPacket(new UsePowerPayload(pool.id(), slot, PowerHeading.FORWARD)));
+  }
+
+  static void place(
+      final ServerPlayerEntity player,
+      final SkillPool pool,
+      final int slot,
+      final Identifier skill) {
+    player.networkHandler.onCustomPayload(
+        new CustomPayloadC2SPacket(
+            new PlacePowerPayload(pool.id(), slot, Optional.ofNullable(skill))));
+  }
+
+  static void teach(
+      final TestContext context, final ServerPlayerEntity player, final Identifier... skills) {
+    for (final Identifier skill : skills) {
+      PlayerSkills.givePoints(player, poolOf(player, skill), 1);
+      context.assertEquals(
+          PlayerSkills.learn(player, skill), Optional.empty(), "the refusal of " + skill);
+    }
+  }
+
+  private static SkillPool poolOf(final ServerPlayerEntity player, final Identifier skill) {
+    final SkillData data = SkillData.of(player.getWorld());
+    return data.skill(skill)
+        .flatMap(data::treeOf)
+        .map(SkillTree::pool)
+        .flatMap(SkillPool::find)
+        .orElseThrow();
+  }
+
+  static HuskEntity husk(final TestContext context, final BlockPos at) {
+    final HuskEntity husk = context.spawnEntity(EntityType.HUSK, at);
+    husk.setAiDisabled(true);
+    return husk;
+  }
+
   static ServerPlayerEntity joinWithSave(
       final TestContext context, final Identifier attachment, final NbtElement saved) {
+    return joinWithSaves(context, Map.of(attachment, saved));
+  }
+
+  static ServerPlayerEntity joinWithSaves(
+      final TestContext context, final Map<Identifier, NbtElement> saved) {
     final UUID id = UUID.randomUUID();
-    final NbtCompound player = withAttachment(new NbtCompound(), attachment, saved);
+    final NbtCompound player = withAttachments(new NbtCompound(), saved);
     player.putString("Dimension", "minecraft:overworld");
     NbtHelper.putDataVersion(player);
     final Path folder = context.getWorld().getServer().getSavePath(WorldSavePath.PLAYERDATA);
@@ -72,8 +127,13 @@ final class SkillsKit {
 
   static NbtCompound withAttachment(
       final NbtCompound entity, final Identifier attachment, final NbtElement saved) {
+    return withAttachments(entity, Map.of(attachment, saved));
+  }
+
+  private static NbtCompound withAttachments(
+      final NbtCompound entity, final Map<Identifier, NbtElement> saved) {
     final NbtCompound attachments = new NbtCompound();
-    attachments.put(attachment.toString(), saved);
+    saved.forEach((id, value) -> attachments.put(id.toString(), value));
     entity.put(ATTACHMENTS, attachments);
     return entity;
   }

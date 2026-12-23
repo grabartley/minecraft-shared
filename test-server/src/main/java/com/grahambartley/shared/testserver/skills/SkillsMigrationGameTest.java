@@ -3,6 +3,7 @@ package com.grahambartley.shared.testserver.skills;
 import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.skills.SkillsModule;
 import com.grahambartley.shared.skills.api.LearnedSkill;
+import com.grahambartley.shared.skills.api.PlayerPowers;
 import com.grahambartley.shared.skills.api.PlayerSkills;
 import com.grahambartley.shared.skills.api.PoolProgress;
 import com.grahambartley.shared.skills.api.PowerBar;
@@ -12,6 +13,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.HuskEntity;
@@ -85,6 +87,32 @@ public final class SkillsMigrationGameTest implements FabricGameTest {
     context.assertTrue(
         SkillsKit.savedAttachment(player, SkillsModule.id("progress")) != null,
         "the new copy is saved");
+    TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = SkillsKit.ARENA,
+      batchId = "SkillsMigrationGameTest.aNightbornPlayerKeepsTheirCooldowns")
+  public void aNightbornPlayerKeepsTheirCooldowns(final TestContext context) {
+    final long now = context.getWorld().getTime();
+    final NbtCompound cooldowns = new NbtCompound();
+    cooldowns.putLong("nightborn:beast/claws", now + 1_000);
+    cooldowns.putLong("nightborn:shadow/shadow_step", now);
+    final ServerPlayerEntity player =
+        SkillsKit.joinWithSaves(
+            context,
+            Map.of(NightbornSave.ID, nightbornPlayer(), CovenSkills.OLD_COOLDOWNS, cooldowns));
+    context.assertEquals(
+        now + 1_000 - context.getWorld().getTime(),
+        (long) PlayerPowers.cooldownTicks(player, nightborn("beast/claws")),
+        "the ticks left");
+    context.assertEquals(
+        PlayerPowers.cooldownTicks(player, nightborn("shadow/shadow_step")), 0, "one that is over");
+    context.assertEquals(
+        PlayerSkills.progress(player, CovenSkills.NIGHT).earned(), 12, "the vampire points");
+    context.assertTrue(
+        SkillsKit.savedAttachment(player, CovenSkills.OLD_COOLDOWNS) == null,
+        "the old copy is gone");
     TestPlayers.finish(context, player);
   }
 

@@ -7,5 +7,21 @@
   "skill_refusal.gb_skills.needs_skill": "Du brauchst zuerst die Fertigkeiten davor",
   "skill_refusal.gb_skills.too_few_points": "Du hast nicht genug Fertigkeitspunkte",
   "gb_skills.command.points": "%1$s Fertigkeitspunkte an %2$s gegeben",
-  "gb_skills.command.reset": "%s hat alle Fertigkeiten vergessen und die Punkte zurückbekommen"
+  "gb_skills.command.reset": "%s hat alle Fertigkeiten vergessen und die Punkte zurückbekommen",
+  "power_refusal.gb_skills.no_power": "Du hast diese Kraft nicht",
+  "power_refusal.gb_skills.not_on_bar": "Diese Kraft ist nicht auf deiner Kraftleiste",
+  "power_refusal.gb_skills.unknown_slot": "Die Kraftleiste hat keinen solchen Platz",
+  "power_refusal.gb_skills.dead": "Tot kannst du keine Kraft einsetzen",
+  "power_refusal.gb_skills.spectator": "Zuschauer können keine Kräfte einsetzen",
+  "power_refusal.gb_skills.cooling_down": "Diese Kraft ist noch nicht bereit",
+  "power_refusal.gb_skills.busy": "Du setzt bereits eine Kraft ein",
+  "power_refusal.gb_skills.interrupted": "Deine Kraft wurde unterbrochen",
+  "key.categories.gb_skills": "Fähigkeiten",
+  "key.gb_skills.power_1": "Kraft 1",
+  "key.gb_skills.power_2": "Kraft 2",
+  "key.gb_skills.power_3": "Kraft 3",
+  "key.gb_skills.power_4": "Kraft 4",
+  "key.gb_skills.power_5": "Kraft 5",
+  "key.gb_skills.page": "Nächste Seite der Kraftleiste",
+  "key.gb_skills.screen": "Fähigkeitenmenü"
 }

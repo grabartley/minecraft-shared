@@ -1,0 +1,93 @@
+package com.grahambartley.shared.skills.client.bar;
+
+import com.grahambartley.shared.skills.api.Skill;
+import com.grahambartley.shared.skills.api.SkillData;
+import com.grahambartley.shared.skills.client.api.PowerBarLook;
+import com.grahambartley.shared.skills.client.api.PowerBarSpot;
+import com.grahambartley.shared.skills.client.api.PowerMark;
+import com.grahambartley.shared.skills.client.api.SkillKeys;
+import com.grahambartley.shared.skills.power.PlayerCooldowns;
+import java.util.Optional;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.util.Identifier;
+
+record PowerBarPainter(
+    DrawContext context, TextRenderer text, PowerBarLook look, PowerBarSpot spot) {
+
+  private static final int SLOT = PowerBarLook.SLOT_SIZE;
+  private static final int ICON = PowerBarLook.ICON_SIZE;
+  private static final int INSET = (SLOT - ICON) / 2;
+  private static final int SIGN_HEIGHT = PowerBarLook.PAGE_SIGN_HEIGHT;
+  private static final int SIGN_GAP = 1;
+  private static final float SMALL = 0.5F;
+
+  void slot(final ClientPlayerEntity player, final int slot, final Optional<Identifier> power) {
+    final int x = spot.slotX(slot);
+    final int y = spot.slotY(slot);
+    context.drawGuiTexture(power.isPresent() ? look.slot() : look.emptySlot(), x, y, SLOT, SLOT);
+    power
+        .flatMap(id -> SkillData.of(player.getWorld()).skill(id))
+        .ifPresent(skill -> power(player, skill, power.get(), x + INSET, y + INSET));
+    small(KeyLabel.of(SkillKeys.power(slot)), x + INSET - 1, y + INSET - 1, look.keyColour());
+  }
+
+  void pageSign(final int page, final int pages) {
+    final int x = spot.x();
+    final int y = spot.y() - SIGN_HEIGHT - SIGN_GAP;
+    context.drawGuiTexture(look.pageSign(), x, y, SLOT, SIGN_HEIGHT);
+    small(KeyLabel.of(SkillKeys.page()), x + INSET, y + INSET, look.keyColour());
+    final String shown = page + "/" + pages;
+    small(
+        shown,
+        x + SLOT - INSET - Math.round(text.getWidth(shown) * SMALL),
+        y + INSET,
+        look.secondsColour());
+  }
+
+  private void power(
+      final ClientPlayerEntity player,
+      final Skill skill,
+      final Identifier id,
+      final int x,
+      final int y) {
+    final PowerMark mark = look.marks().of(player, id);
+    tint(mark.tint());
+    SkillIcon.draw(context, skill.icon(), x, y);
+    tint(PowerMark.NO_TINT);
+    final SlotSweep sweep =
+        PlayerCooldowns.of(player, id)
+            .map(cooldown -> SlotSweep.of(cooldown, player.getWorld().getTime()))
+            .orElse(SlotSweep.READY);
+    if (sweep.ready()) {
+      context.drawTextWithShadow(
+          text,
+          mark.text(),
+          x + ICON + 1 - text.getWidth(mark.text()),
+          y + ICON / 2 + 1,
+          mark.textColour());
+      return;
+    }
+    context.drawGuiTexture(
+        look.cooldown(), ICON, ICON, 0, sweep.top(), x, y + sweep.top(), ICON, sweep.rows());
+    context.drawCenteredTextWithShadow(
+        text, Integer.toString(sweep.seconds()), x + ICON / 2, y + 4, look.secondsColour());
+  }
+
+  private void small(final String shown, final int x, final int y, final int colour) {
+    context.getMatrices().push();
+    context.getMatrices().translate(x, y, 0.0F);
+    context.getMatrices().scale(SMALL, SMALL, 1.0F);
+    context.drawTextWithShadow(text, shown, 0, 0, colour);
+    context.getMatrices().pop();
+  }
+
+  private void tint(final int colour) {
+    context.setShaderColor(
+        (colour >> 16 & 0xFF) / 255.0F,
+        (colour >> 8 & 0xFF) / 255.0F,
+        (colour & 0xFF) / 255.0F,
+        1.0F);
+  }
+}

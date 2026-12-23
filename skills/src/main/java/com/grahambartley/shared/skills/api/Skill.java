@@ -26,6 +26,7 @@ public final class Skill {
                           .optionalFieldOf("requires", List.of())
                           .forGetter(Skill::requires),
                       SkillRank.CODEC.listOf(1, MAX_RANKS).fieldOf("ranks").forGetter(Skill::ranks),
+                      Power.CODEC.optionalFieldOf("power").forGetter(Skill::power),
                       ExtraData.CODEC
                           .optionalFieldOf("extra", ExtraData.EMPTY)
                           .forGetter(Skill::extra))
@@ -37,6 +38,7 @@ public final class Skill {
   private final int row;
   private final List<Identifier> requires;
   private final List<SkillRank> ranks;
+  private final Optional<Power> power;
   private final ExtraData extra;
 
   private Skill(
@@ -46,6 +48,7 @@ public final class Skill {
       final int row,
       final List<Identifier> requires,
       final List<SkillRank> ranks,
+      final Optional<Power> power,
       final ExtraData extra) {
     this.branch = branch;
     this.icon = icon;
@@ -53,6 +56,7 @@ public final class Skill {
     this.row = row;
     this.requires = List.copyOf(requires);
     this.ranks = List.copyOf(ranks);
+    this.power = power;
     this.extra = extra;
   }
 
@@ -86,6 +90,10 @@ public final class Skill {
 
   public Optional<SkillRank> rank(final int rank) {
     return rank < 1 ? Optional.empty() : Optional.of(ranks.get(Math.min(rank, ranks.size()) - 1));
+  }
+
+  public Optional<Power> power() {
+    return power;
   }
 
   public ExtraData extra() {

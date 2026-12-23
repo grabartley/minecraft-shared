@@ -13,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.util.Identifier;
@@ -24,13 +25,23 @@ public final class CrewSkills implements ModInitializer {
   public static final Identifier STILL_AIR = id("shadow/still_air");
   public static final Identifier SILVER_TONGUE = id("charm/silver_tongue");
   public static final Identifier THICK_SKIN = id("force/thick_skin");
+  public static final Identifier DASH = id("gadgets/dash");
+  public static final Identifier SHROUD = id("gadgets/shroud");
+  public static final Identifier SEND = id("gadgets/send");
+  public static final Identifier SLAM = id("gadgets/slam");
   public static final Identifier QUIET_STEPS = id("quiet_steps");
-  public static final int POINTS_TO_FILL = 7;
+  public static final Identifier QUICK_HANDS = id("quick_hands");
+  public static final Identifier SHROUD_CUE = id("shroud");
+  public static final Identifier THUD_CUE = id("thud");
+  public static final int POINTS_TO_FILL = 11;
 
   public static final SkillPool POOL =
       SkillPool.builder(id("crew"), new PointCurve(200, 1.0))
           .capped()
           .enabledWhen(CrewSkills::isOn)
+          .powerCheck(CrewPowers.HANDS_FREE)
+          .powerCost(CrewPowers.LEVEL_COST)
+          .cooldownCut(QUICK_HANDS)
           .register();
 
   private static final AttachmentType<Boolean> SWITCHED_OFF = SkillsKit.syncedSwitch(id("off"));
@@ -38,6 +49,8 @@ public final class CrewSkills implements ModInitializer {
 
   @Override
   public void onInitialize() {
+    CrewPowers.register();
+    SkillEvents.POWER_USED.register((player, use) -> tell(player, "used " + use.skillId()));
     CommandRegistrationCallback.EVENT.register(
         (dispatcher, access, environment) ->
             dispatcher.register(
@@ -74,11 +87,11 @@ public final class CrewSkills implements ModInitializer {
     return !player.getAttachedOrElse(SWITCHED_OFF, false);
   }
 
-  private static void tell(final PlayerEntity player, final String what) {
-    TOLD.computeIfAbsent(player.getUuid(), id -> new ArrayList<>()).add(what);
+  static void tell(final LivingEntity who, final String what) {
+    TOLD.computeIfAbsent(who.getUuid(), id -> new ArrayList<>()).add(what);
   }
 
-  private static Identifier id(final String path) {
+  static Identifier id(final String path) {
     return Identifier.of(NAMESPACE, path);
   }
 }

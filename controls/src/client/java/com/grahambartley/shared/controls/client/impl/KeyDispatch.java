@@ -29,14 +29,14 @@ public final class KeyDispatch {
           key -> KeyBindingAccessor.gbControls$keyToBindings().get(key));
 
   private final Supplier<Situation> situation;
-  private final Function<KeyBinding, Set<Condition>> conditions;
+  private final Function<KeyBinding, List<Set<Condition>>> conditions;
   private final Supplier<Collection<KeyBinding>> bindings;
   private final Function<InputUtil.Key, KeyBinding> vanillaPicks;
   private final HeldKeys<InputUtil.Key, KeyBinding> held = new HeldKeys<>();
 
   KeyDispatch(
       final Supplier<Situation> situation,
-      final Function<KeyBinding, Set<Condition>> conditions,
+      final Function<KeyBinding, List<Set<Condition>>> conditions,
       final Supplier<Collection<KeyBinding>> bindings,
       final Function<InputUtil.Key, KeyBinding> vanillaPicks) {
     this.situation = situation;
@@ -72,7 +72,10 @@ public final class KeyDispatch {
   }
 
   public boolean ties(final KeyBinding first, final KeyBinding second) {
-    return Specificity.tie(conditions.apply(first), conditions.apply(second));
+    return conditions.apply(first).stream()
+        .anyMatch(
+            one ->
+                conditions.apply(second).stream().anyMatch(other -> Specificity.tie(one, other)));
   }
 
   public boolean refreshedState(final KeyBinding binding, final boolean keyDown) {
@@ -106,7 +109,8 @@ public final class KeyDispatch {
     return bindings.get().stream()
         .filter(binding -> key.equals(boundKey(binding)))
         .sorted(Comparator.comparing(KeyBinding::getTranslationKey))
-        .map(binding -> new Candidate<>(binding, conditions.apply(binding)))
+        .flatMap(
+            binding -> conditions.apply(binding).stream().map(set -> new Candidate<>(binding, set)))
         .toList();
   }
 

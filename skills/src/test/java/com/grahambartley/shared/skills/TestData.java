@@ -9,6 +9,7 @@ import com.grahambartley.shared.skills.api.SkillBranch;
 import com.grahambartley.shared.skills.api.SkillData;
 import com.grahambartley.shared.skills.api.SkillPool;
 import com.grahambartley.shared.skills.api.SkillTree;
+import com.grahambartley.shared.skills.api.TestEffect;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import java.util.ArrayList;
@@ -81,6 +82,19 @@ public final class TestData {
                 Stream.of(needs)
                     .map(need -> "'test:" + need + "'")
                     .collect(Collectors.joining(","))));
+  }
+
+  public TestData power(final String name, final int row, final String fields) {
+    return powerIn("branch", name, row, fields);
+  }
+
+  public TestData powerIn(
+      final String branch, final String name, final int row, final String fields) {
+    TestEffect.TYPE.id();
+    return skill(
+        name,
+        "{branch:'test:%s',icon:'test:icon',column:0,row:%d,ranks:[{cost:1}],power:{effects:[%s]%s}}"
+            .formatted(branch, row, TestEffect.JSON, fields));
   }
 
   public SkillData build() {

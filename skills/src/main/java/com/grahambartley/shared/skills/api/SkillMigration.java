@@ -16,4 +16,11 @@ public final class SkillMigration {
       final Function<T, Map<SkillPool, PoolProgress>> convert) {
     return OldSaves.adopt(attachmentId, codec, convert);
   }
+
+  public static <T> OldSkills<T> adoptCooldowns(
+      final Identifier attachmentId,
+      final Codec<T> codec,
+      final Function<T, Map<Identifier, Long>> readyAt) {
+    return OldSaves.adoptCooldowns(attachmentId, codec, readyAt);
+  }
 }

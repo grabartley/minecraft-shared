@@ -1,5 +1,6 @@
 package com.grahambartley.shared.skills.data;
 
+import com.grahambartley.shared.skills.api.Power;
 import com.grahambartley.shared.skills.api.Skill;
 import com.grahambartley.shared.skills.api.SkillBranch;
 import com.grahambartley.shared.skills.api.SkillConditions;
@@ -103,6 +104,7 @@ public final class SkillDataCheck {
     if (data.branchOf(skill).isEmpty()) {
       problems.add(id + " is in unknown branch " + skill.branch());
     }
+    skill.power().ifPresent(power -> power(id, power));
     int deepest = -1;
     boolean placeable = !looped;
     for (final Identifier needId : skill.requires()) {
@@ -127,6 +129,15 @@ public final class SkillDataCheck {
               + skill.column()
               + ", but the skills it needs put it in column "
               + (deepest + 1));
+    }
+  }
+
+  private void power(final Identifier id, final Power power) {
+    if (power.castTicks() > 0 && power.clip().isEmpty()) {
+      problems.add(id + " has cast_ticks and no clip");
+    }
+    if (power.lastTicks() == 0 && power.endSound().isPresent()) {
+      problems.add(id + " has an end_sound and no last_ticks");
     }
   }
 

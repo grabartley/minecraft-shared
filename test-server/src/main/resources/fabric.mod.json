@@ -20,7 +20,8 @@
       "com.grahambartley.shared.testserver.skills.CovenSkills"
     ],
     "client": [
-      "com.grahambartley.shared.testserver.client.JournalClientFixtures"
+      "com.grahambartley.shared.testserver.client.JournalClientFixtures",
+      "com.grahambartley.shared.testserver.client.SkillsClientFixtures"
     ],
     "fabric-gametest": [
       "com.grahambartley.shared.testserver.RuntimeModulesGameTest",
@@ -73,7 +74,10 @@
       "com.grahambartley.shared.testserver.chunks.SurfaceSpotsGameTest",
       "com.grahambartley.shared.testserver.journal.JournalGameTest",
       "com.grahambartley.shared.testserver.skills.SkillsGameTest",
-      "com.grahambartley.shared.testserver.skills.SkillsMigrationGameTest"
+      "com.grahambartley.shared.testserver.skills.SkillsMigrationGameTest",
+      "com.grahambartley.shared.testserver.skills.PowersGameTest",
+      "com.grahambartley.shared.testserver.skills.LastingPowersGameTest",
+      "com.grahambartley.shared.testserver.skills.PowerBarGameTest"
     ]
   },
   "mixins": [

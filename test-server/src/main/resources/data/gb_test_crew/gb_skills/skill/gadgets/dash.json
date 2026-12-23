@@ -1,0 +1,14 @@
+{
+  "branch": "gb_test_crew:gadgets",
+  "icon": "minecraft:textures/item/rabbit_foot.png",
+  "column": 0,
+  "row": 0,
+  "ranks": [{ "cost": 1 }],
+  "power": {
+    "cooldown_ticks": 100,
+    "clip": "gb_test_crew:powers#throw",
+    "sound": "minecraft:entity.breeze.jump",
+    "effects": [{ "type": "gb_test_crew:dash", "strength": 1.2 }],
+    "extra": { "gb_test_crew:levels": 2 }
+  }
+}

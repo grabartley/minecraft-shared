@@ -79,4 +79,18 @@ class SkillTest {
         IllegalStateException.class,
         () -> parse(Skill.CODEC, "{" + PLACE + ",ranks:" + ranks + "}"));
   }
+
+  @Test
+  @DisplayName("A skill may carry a power")
+  void power() {
+    TestEffect.TYPE.id();
+    final String start = "{" + PLACE + ",ranks:[{cost:1}]";
+    assertEquals(Optional.empty(), parse(Skill.CODEC, start + "}").power());
+    assertEquals(
+        40,
+        parse(Skill.CODEC, start + ",power:{cooldown_ticks:40,effects:[" + TestEffect.JSON + "]}}")
+            .power()
+            .orElseThrow()
+            .cooldownTicks());
+  }
 }

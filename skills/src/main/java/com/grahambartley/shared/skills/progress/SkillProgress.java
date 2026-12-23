@@ -2,7 +2,9 @@ package com.grahambartley.shared.skills.progress;
 
 import com.grahambartley.shared.skills.SkillsModule;
 import com.grahambartley.shared.skills.api.PoolProgress;
+import com.grahambartley.shared.skills.api.SkillData;
 import com.grahambartley.shared.skills.api.SkillPool;
+import com.grahambartley.shared.skills.bar.PowerBars;
 import com.grahambartley.shared.skills.effect.SkillModifiers;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
@@ -45,10 +47,13 @@ public final class SkillProgress {
 
   public static void save(
       final ServerPlayerEntity player, final SkillPool pool, final PoolProgress progress) {
-    if (progress.equals(get(player, pool))) {
+    final PoolProgress before = get(player, pool);
+    final PoolProgress next =
+        PowerBars.withNewPowers(SkillData.of(player.getWorld()), pool, before, progress);
+    if (next.equals(before)) {
       return;
     }
-    put(player, Map.of(pool, progress));
+    put(player, Map.of(pool, next));
     SkillModifiers.refresh(player);
   }
 
