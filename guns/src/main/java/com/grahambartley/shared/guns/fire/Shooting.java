@@ -38,6 +38,7 @@ import org.jetbrains.annotations.Nullable;
 public final class Shooting {
 
   static final int MISFIRE_PUFFS = 2;
+  static final double EYE_DROP = 0.1;
   static final double PUFF_SPREAD = 0.05;
   static final double PUFF_SPEED = 0.01;
 
@@ -95,7 +96,8 @@ public final class Shooting {
     }
     final Vec3d aim = aim(shooter, target);
     final ProjectileEntity shot =
-        discharge(world, shooter, muzzle, gun, state.chamber(), resolved.get(), aim, aimSpread);
+        discharge(
+            world, shooter, hand, muzzle, gun, state.chamber(), resolved.get(), aim, aimSpread);
     Blooms.shot(shooter, stats, Aims.share(shooter));
     final GunState fired =
         Feeds.chamberNext(
@@ -162,6 +164,7 @@ public final class Shooting {
   private static ProjectileEntity discharge(
       final ServerWorld world,
       final LivingEntity shooter,
+      final Hand hand,
       final Vec3d muzzle,
       final ItemStack gun,
       final ItemStack round,
@@ -171,6 +174,18 @@ public final class Shooting {
     final GunStats stats = resolved.stats();
     final float spread =
         Math.max(aimSpread, Unsteadiness.spread(shooter, stats, Aims.share(shooter)));
+    final Optional<ProjectileEntity> launched =
+        GunEvents.LAUNCH
+            .invoker()
+            .launched(new GunEvents.Launch(shooter, hand, gun, round.copyWithCount(1), stats));
+    if (launched.isPresent()) {
+      final ProjectileEntity projectile = launched.get();
+      projectile.setOwner(shooter);
+      projectile.setPosition(shooter.getX(), shooter.getEyeY() - EYE_DROP, shooter.getZ());
+      projectile.setVelocity(aim.x, aim.y, aim.z, (float) stats.get(GunStat.SPEED), spread);
+      world.spawnEntity(projectile);
+      return projectile;
+    }
     if (stats.integer(GunStat.PELLETS) > 1) {
       return Volley.fire(world, shooter, muzzle, gun, round, resolved, aim, spread);
     }

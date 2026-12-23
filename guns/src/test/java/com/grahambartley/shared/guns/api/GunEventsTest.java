@@ -2,11 +2,17 @@ package com.grahambartley.shared.guns.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.entity.projectile.thrown.SnowballEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
@@ -30,6 +36,8 @@ class GunEventsTest {
   static void listen() {
     GunEvents.FIRED.register(shot -> heard("first fired " + shot.heardAt()));
     GunEvents.FIRED.register(shot -> heard("second fired " + shot.heardAt()));
+    GunEvents.LAUNCH.register(launch -> launched("first", launch, Items.SNOWBALL));
+    GunEvents.LAUNCH.register(launch -> launched("second", launch, Items.SNOWBALL, Items.EGG));
     GunEvents.HIT.register((hit, damage) -> listening ? damage * 2 : damage);
     GunEvents.HIT.register((hit, damage) -> listening ? damage + hit.pellets() : damage);
     GunEvents.CUE.register((holder, hand, action) -> heard(hand + " " + action));
@@ -77,6 +85,42 @@ class GunEventsTest {
             "first refused minecraft:crossbow minecraft:stick no",
             "second refused minecraft:crossbow minecraft:stick no"),
         HEARD);
+  }
+
+  private static Optional<ProjectileEntity> launched(
+      final String listener, final GunEvents.Launch launch, final Item... rounds) {
+    heard(listener + " launch " + launch.round().getItem());
+    return List.of(rounds).contains(launch.round().getItem())
+        ? Optional.of(new SnowballEntity(EntityType.SNOWBALL, null))
+        : Optional.empty();
+  }
+
+  private static Optional<ProjectileEntity> launch(final Item round) {
+    return GunEvents.LAUNCH
+        .invoker()
+        .launched(
+            new GunEvents.Launch(
+                null, Hand.MAIN_HAND, ItemStack.EMPTY, new ItemStack(round), GunStats.DEFAULTS));
+  }
+
+  @Test
+  @DisplayName("the first listener to launch something wins and later ones are not asked")
+  void firstLaunchWins() {
+    assertTrue(launch(Items.SNOWBALL).isPresent());
+    assertEquals(List.of("first launch minecraft:snowball"), HEARD);
+  }
+
+  @Test
+  @DisplayName("a listener that launches nothing passes the shot on to the next")
+  void launchPassedOn() {
+    assertTrue(launch(Items.EGG).isPresent());
+    assertEquals(List.of("first launch minecraft:egg", "second launch minecraft:egg"), HEARD);
+  }
+
+  @Test
+  @DisplayName("nothing is launched when no listener wants the round")
+  void nothingLaunched() {
+    assertTrue(launch(Items.ARROW).isEmpty());
   }
 
   private static void heard(final String line) {
