@@ -12,6 +12,7 @@ import com.grahambartley.shared.guns.fire.GunBlocks;
 import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.network.InteractPayload;
 import com.grahambartley.shared.guns.network.TracerPayload;
+import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -188,6 +189,34 @@ public final class GunEffectsGameTest implements FabricGameTest {
         () -> {
           GunKit.fire(context, shooter, gun, golem);
           context.assertTrue(shooter.getMainHandStack().isEmpty(), "the shot breaks the gun");
+          context.assertEquals(
+              shots.stream().map(shot -> shot.stats().flag(GunStat.SUPPRESSED)).toList(),
+              List.of(true),
+              "whether the shot was suppressed");
+          TestPlayers.finish(context, shooter);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.theShotThatWearsOutASuppressorIsStillSuppressed",
+      tickLimit = START + 5)
+  public void theShotThatWearsOutASuppressorIsStillSuppressed(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
+    final IronGolemEntity golem = GunKit.golem(context, TARGET);
+    final List<GunEvents.Shot> shots = listen(SHOTS, shooter);
+    final ItemStack gun = pistolFitted(GunFixtures.SUPPRESSOR);
+    final ItemStack suppressor = new ItemStack(GunFixtures.SUPPRESSOR);
+    suppressor.setDamage(suppressor.getMaxDamage() - 1);
+    GunComponents.set(gun, GunComponents.state(gun).withMods(Map.of("muzzle", suppressor)));
+    context.runAtTick(
+        START,
+        () -> {
+          GunKit.fire(context, shooter, gun, golem);
+          context.assertTrue(
+              GunComponents.state(gun).mods().get("muzzle").isOf(GunFixtures.WORN_SUPPRESSOR),
+              "the shot wears the suppressor out");
           context.assertEquals(
               shots.stream().map(shot -> shot.stats().flag(GunStat.SUPPRESSED)).toList(),
               List.of(true),
