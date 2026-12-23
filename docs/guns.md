@@ -386,6 +386,7 @@ An explosion shakes the view of every player near it, up to 6 blocks for each po
 | Event | Use |
 | --- | --- |
 | `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile. `tracer` says whether the round was a tracer. `stats` holds the final stats the gun fired with, after its round, its mods and every `STATS` listener, and `heardAt` is the `heard_at` among them. Read those rather than the gun in the hand, which is worn by then and gone if the shot broke it |
+| `LAUNCH` | Fire an entity of the mod's own, such as a harpoon or a flare, in place of the bullet. A listener gets the shooter, the hand, the gun, the round and the final stats, and returns a `ProjectileEntity`, or nothing to leave the shot alone. The first listener to return one wins |
 | `HIT` | Change the damage of a hit, for headshots, silver against vampires or a server wide damage scale |
 | `CUE` | Add an effect of the mod's own, such as a moving part on the gun's model, to a shot, a misfire, a jam, a clear, a cleaning, a reload step, an inspect or a bash |
 | `STATS` | Change a gun's stats for one holder. A listener gets the holder, the gun and its stats, and returns the stats to use. To look the gun up inside a listener, use `GunInfo.of`: `GunInfo.held` runs `STATS` again and never ends |
@@ -397,6 +398,8 @@ An explosion shakes the view of every player near it, up to 6 blocks for each po
 | `LIGHT` | Hear what a gun light falls on. It gets the holder, the hand, the gun, both ends of the light, the block it lands on, if any, and the creatures it lights |
 
 `BEAM` and `LIGHT` run on the server every 5 ticks while the laser or the light is on. A creature sees a beam when part of it is within `seen_from` blocks, within 80 degrees to each side and 60 up or down of where the creature looks, and not behind a block. This is checked at the part of the beam nearest the creature and at points along it at most 4 blocks apart. A creature is lit when it is within the light's `range` and `cone` and not behind a block. Neither list holds the holder, spectators or armour stands.
+
+Do not add the entity from `LAUNCH` to the world. The module sets its owner, puts it at the shooter's eye, sends it off with the gun's `speed` and the shot's spread, and spawns it. The shot still uses the round and wears, kicks and sounds like any other, and `FIRED` gets the entity as its `projectile`. One entity replaces the whole shot, however many pellets the gun has. What it does in flight and when it lands is up to the mod: the gun's damage, range and `HIT` do not apply to it.
 
 A `HIT` listener gets the shooter, the target, the bullet, the point on the target's body where it hit, the gun, the round, how many pellets landed, whether the blow knocked the target back, and the limb chance. To act once the damage has been dealt, read the same hit with [`GunShooting.hit`](#using-guns-from-code).
 
@@ -424,7 +427,7 @@ It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and 
 | `startReload(holder, hand)` | Starts a reload and says whether it did. A jammed gun has to be cleared first: a mob does that by using the hand that holds it, with `setCurrentHand` |
 | `reloading(holder)`, `stopReloading(holder)` | Whether the holder is reloading, and stopping it. The gun keeps the steps already done |
 | `hit(source)` | The hit a gun's damage came from, with everything a `HIT` listener gets. Use it from a damage or death event, such as Fabric's `AFTER_DAMAGE`. It is there only while that damage is dealt, and is nothing for any other damage or when the bullet has no living shooter |
-| `round(projectile)` | The round a projectile was fired with, or nothing when no gun fired it |
+| `round(projectile)` | The round a projectile was fired with, or nothing when it is not a gun's bullet |
 
 `fire` is one pull of the trigger for one shot. The caller decides when a mob fires next, using the gun's `fire_interval` and burst stats from `GunInfo`.
 

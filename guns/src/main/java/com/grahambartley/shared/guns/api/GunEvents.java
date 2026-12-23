@@ -2,12 +2,14 @@ package com.grahambartley.shared.guns.api;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
@@ -57,6 +59,9 @@ public final class GunEvents {
     }
   }
 
+  public record Launch(
+      LivingEntity shooter, Hand hand, ItemStack gun, ItemStack round, GunStats stats) {}
+
   public record Hit(
       LivingEntity shooter,
       Entity target,
@@ -89,6 +94,11 @@ public final class GunEvents {
   @FunctionalInterface
   public interface Fired {
     void fired(Shot shot);
+  }
+
+  @FunctionalInterface
+  public interface Launching {
+    Optional<ProjectileEntity> launched(Launch launch);
   }
 
   @FunctionalInterface
@@ -152,6 +162,20 @@ public final class GunEvents {
                 for (final Fired listener : listeners) {
                   listener.fired(shot);
                 }
+              });
+
+  public static final Event<Launching> LAUNCH =
+      EventFactory.createArrayBacked(
+          Launching.class,
+          listeners ->
+              launch -> {
+                for (final Launching listener : listeners) {
+                  final Optional<ProjectileEntity> launched = listener.launched(launch);
+                  if (launched.isPresent()) {
+                    return launched;
+                  }
+                }
+                return Optional.empty();
               });
 
   public static final Event<Hitting> HIT =

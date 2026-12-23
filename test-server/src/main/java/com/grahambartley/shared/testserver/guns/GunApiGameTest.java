@@ -5,6 +5,7 @@ import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunHolder;
 import com.grahambartley.shared.guns.api.GunInfo;
 import com.grahambartley.shared.guns.api.GunShooting;
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunSupply;
 import com.grahambartley.shared.guns.fire.Unsteadiness;
 import java.util.ArrayList;
@@ -21,6 +22,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.SkeletonEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.entity.projectile.thrown.SnowballEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -31,8 +34,11 @@ import net.minecraft.world.World;
 public final class GunApiGameTest implements FabricGameTest {
 
   private static final int START = 20;
+  private static final double MOST_SPREAD_SHARE = 0.15;
   private static final Map<UUID, List<ItemStack>> ROUNDS = new ConcurrentHashMap<>();
   private static final Map<UUID, List<GunEvents.Hit>> HITS = new ConcurrentHashMap<>();
+
+  private static final Map<UUID, List<GunEvents.Shot>> LAUNCHED = new ConcurrentHashMap<>();
 
   static {
     GunEvents.FIRED.register(
@@ -42,6 +48,19 @@ public final class GunApiGameTest implements FabricGameTest {
                 (shooter, rounds) -> {
                   GunShooting.round(shot.projectile()).ifPresent(rounds::add);
                   return rounds;
+                }));
+    GunEvents.LAUNCH.register(
+        launch ->
+            LAUNCHED.containsKey(launch.shooter().getUuid())
+                ? Optional.of(new SnowballEntity(EntityType.SNOWBALL, launch.shooter().getWorld()))
+                : Optional.empty());
+    GunEvents.FIRED.register(
+        shot ->
+            LAUNCHED.computeIfPresent(
+                shot.shooter().getUuid(),
+                (shooter, shots) -> {
+                  shots.add(shot);
+                  return shots;
                 }));
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
         (victim, source, dealt, taken, blocked) -> hear(source));
@@ -91,6 +110,47 @@ public final class GunApiGameTest implements FabricGameTest {
           context.assertTrue(
               fired.getFirst().isOf(GunFixtures.HOLLOW_POINT_ROUND), "the round that was fired");
           context.assertEquals(GunContents.of(gun).count(), 3, "the rounds left in the gun");
+          context.complete();
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunApiGameTest.aModFiresItsOwnEntityInPlaceOfTheBullet",
+      tickLimit = START + 10)
+  public void aModFiresItsOwnEntityInPlaceOfTheBullet(final TestContext context) {
+    GunKit.isolate();
+    final SkeletonEntity shooter = context.spawnEntity(EntityType.SKELETON, new BlockPos(2, 2, 2));
+    shooter.setAiDisabled(true);
+    final IronGolemEntity target = GunKit.golem(context, new BlockPos(2, 2, 5));
+    final ItemStack gun = GunKit.chambered(GunFixtures.SERVICE_PISTOL, 1);
+    shooter.setStackInHand(Hand.MAIN_HAND, gun);
+    final List<GunEvents.Shot> shots = new ArrayList<>();
+    LAUNCHED.put(shooter.getUuid(), shots);
+    context.runAtTick(
+        START,
+        () -> {
+          context.assertEquals(
+              GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, target),
+              GunShooting.Outcome.FIRED,
+              "the outcome of the shot");
+          LAUNCHED.remove(shooter.getUuid());
+          context.assertEquals(shots.size(), 1, "the shots heard");
+          final GunEvents.Shot shot = shots.getFirst();
+          context.assertTrue(
+              shot.projectile() instanceof SnowballEntity, "the mod's own entity is fired");
+          final ProjectileEntity launched = (ProjectileEntity) shot.projectile();
+          context.assertTrue(launched.getOwner() == shooter, "the shooter owns it");
+          context.assertTrue(
+              context.getWorld().getEntity(launched.getUuid()) == launched, "it is in the world");
+          context.assertTrue(
+              launched.getPos().distanceTo(shooter.getEyePos()) < 0.2, "it starts at the eye");
+          context.assertTrue(
+              Math.abs(launched.getVelocity().length() / shot.stats().get(GunStat.SPEED) - 1.0)
+                  < MOST_SPREAD_SHARE,
+              "it flies at the gun's speed");
+          context.assertEquals(GunKit.bullets(context), 0, "the bullets in the air");
+          context.assertEquals(GunContents.of(gun).count(), 1, "the rounds left in the gun");
           context.complete();
         });
   }
