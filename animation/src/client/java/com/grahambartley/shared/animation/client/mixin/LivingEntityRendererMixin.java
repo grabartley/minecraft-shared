@@ -2,6 +2,7 @@ package com.grahambartley.shared.animation.client.mixin;
 
 import com.grahambartley.shared.animation.client.play.ClientPlays;
 import com.grahambartley.shared.animation.client.pose.BodyPoser;
+import com.grahambartley.shared.animation.client.pose.LyingLook;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -47,7 +48,7 @@ abstract class LivingEntityRendererMixin {
     original.call(model, entity, limbAngle, limbDistance, animationProgress, headYaw, headPitch);
     if (entity instanceof AbstractClientPlayerEntity player
         && (Object) model instanceof PlayerEntityModel<?> body) {
-      BodyPoser.pose(body, ClientPlays.pose(player, tickDelta));
+      BodyPoser.pose(body, ClientPlays.pose(player, tickDelta), LyingLook.of(player, tickDelta));
     }
   }
 
@@ -79,6 +80,7 @@ abstract class LivingEntityRendererMixin {
       BodyPoser.moveWithChest(
           matrices,
           ClientPlays.pose((AbstractClientPlayerEntity) entity, tickDelta),
+          LyingLook.of((AbstractClientPlayerEntity) entity, tickDelta),
           headYaw * MathHelper.RADIANS_PER_DEGREE);
     }
     original.call(

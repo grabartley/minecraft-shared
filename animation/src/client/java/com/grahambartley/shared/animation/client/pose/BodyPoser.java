@@ -4,6 +4,7 @@ import com.grahambartley.shared.animation.client.api.BonePose;
 import com.grahambartley.shared.animation.client.api.ClipPose;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
@@ -32,11 +33,13 @@ public final class BodyPoser {
   }
 
   public static void moveWithChest(
-      final MatrixStack matrices, final ClipPose pose, final float lookYaw) {
-    matrices.multiplyPositionMatrix(torso(pose, lookYaw, 1.0F / RigSpace.PIXELS));
+      final MatrixStack matrices, final ClipPose pose, final LyingLook lying, final float lookYaw) {
+    matrices.multiplyPositionMatrix(
+        torso(pose, lookYaw * lying.standing(), 1.0F / RigSpace.PIXELS));
   }
 
-  public static void pose(final PlayerEntityModel<?> model, final ClipPose pose) {
+  public static void pose(
+      final PlayerEntityModel<?> model, final ClipPose pose, final LyingLook lying) {
     restore();
     if (pose.body().isEmpty()) {
       return;
@@ -44,11 +47,14 @@ public final class BodyPoser {
     final float lookPitch = model.head.pitch;
     final float lookYaw = model.head.yaw;
     final Matrix4f lean = lean(pose, 1.0F);
-    final Matrix4f torso = torso(pose, lookYaw, 1.0F);
+    final Matrix4f torso = torso(pose, lookYaw * lying.standing(), 1.0F);
+    final Quaternionf chest = torso.getNormalizedRotation(new Quaternionf());
+    final Function<BonePose, Quaternionf> aim =
+        arm -> lying.aim(chest, lookYaw, lookPitch, arm.look() * arm.turned());
     place(model.body, torso, new Vector3f(), rotation(model.body), pose.bodyBone(Bones.BODY));
     placeHead(model.head, lean, pose.bodyBone(Bones.HEAD));
-    placeArm(model.rightArm, torso, lookPitch, pose.bodyBone(Bones.arm(Arm.RIGHT)));
-    placeArm(model.leftArm, torso, lookPitch, pose.bodyBone(Bones.arm(Arm.LEFT)));
+    placeArm(model.rightArm, torso, aim, pose.bodyBone(Bones.arm(Arm.RIGHT)));
+    placeArm(model.leftArm, torso, aim, pose.bodyBone(Bones.arm(Arm.LEFT)));
     placeLeg(model.rightLeg, pose.bodyBone(Bones.leg(Arm.RIGHT)));
     placeLeg(model.leftLeg, pose.bodyBone(Bones.leg(Arm.LEFT)));
     dress(model.hat, model.head);
@@ -89,11 +95,14 @@ public final class BodyPoser {
   }
 
   private static void placeArm(
-      final ModelPart arm, final Matrix4f torso, final float lookPitch, final BonePose bone) {
+      final ModelPart arm,
+      final Matrix4f torso,
+      final Function<BonePose, Quaternionf> aim,
+      final BonePose bone) {
     final Matrix4f shoulders =
-        new Matrix4f(torso)
-            .translate(0.0F, SHOULDERS, 0.0F)
-            .rotateX(lookPitch * bone.look() * bone.turned())
+        new Matrix4f()
+            .translation(torso.transformPosition(new Vector3f(0.0F, SHOULDERS, 0.0F)))
+            .rotate(aim.apply(bone))
             .translate(0.0F, -SHOULDERS, 0.0F);
     place(
         arm,

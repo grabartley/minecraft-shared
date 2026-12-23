@@ -43,7 +43,7 @@ A player who arrives while a clip plays sees it from where it has got to. Clips 
 | `blending(in, out)` | Ticks to blend in and out, from 2 to 4 each. 3 by default |
 | `lasting(ticks)` | Stretches or squeezes the clip to last this long. 0, the default, keeps its own length |
 | `afterBlend()` | Holds the first frame until the clip has blended in, for a clip whose start must be seen |
-| `followingLook()` | Turns the arms and body to where the player looks, for aiming |
+| `followingLook()` | Turns the arms and body to where the player looks, for aiming. When the player lies down to crawl or swim, the arms reach ahead to where they look and the body stays flat |
 | `keepingHeadStill()` | Uses only the clip's own head pose, so the head does not turn with the look |
 | `keepingHandsStill()` | Leaves the held item where it is in first person when the clip has no [first person version](#in-first-person) |
 | `with(hand)` | The hand the clip is for, as below. By default it plays as it was made |
