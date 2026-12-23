@@ -23,9 +23,13 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
 import net.minecraft.particle.ParticleTypes;
@@ -269,6 +273,71 @@ public final class GunFeelGameTest implements FabricGameTest {
               "the marks of the three shots");
           TestPlayers.finish(context, shooter);
         });
+  }
+
+  @GameTest(
+      templateName = GunKit.LANE,
+      batchId = "GunFeelGameTest.aHitThatATotemSavesStillMarks",
+      tickLimit = START + 5)
+  public void aHitThatATotemSavesStillMarks(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity shooter = join(context, SHOOTER);
+    final IronGolemEntity golem = GunKit.golem(context, SHOOTER.south(3));
+    context.runAtTick(
+        START,
+        () -> {
+          golem.setStackInHand(Hand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+          golem.setHealth(1.0F);
+          strike(context, shooter, golem);
+          context.assertTrue(
+              golem.isAlive() && golem.getHealth() + golem.getAbsorptionAmount() > 1.0F,
+              "the totem leaves it with more than it had");
+          assertMark(context, shooter, HitMark.HIT);
+          TestPlayers.finish(context, shooter);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.LANE,
+      batchId = "GunFeelGameTest.theShotThatFellsADragonIsAKill",
+      tickLimit = START + 5)
+  public void theShotThatFellsADragonIsAKill(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity shooter = join(context, SHOOTER);
+    context.runAtTick(
+        START,
+        () -> {
+          final EnderDragonEntity dragon =
+              context.spawnEntity(EntityType.ENDER_DRAGON, SHOOTER.south(5));
+          dragon.setAiDisabled(true);
+          for (final EnderDragonPart part : dragon.getBodyParts()) {
+            part.setPosition(dragon.getPos());
+          }
+          dragon.setHealth(1.0F);
+          strike(context, shooter, dragon);
+          assertMark(context, shooter, HitMark.KILL);
+          dragon.discard();
+          TestPlayers.finish(context, shooter);
+        });
+  }
+
+  private static void strike(
+      final TestContext context, final ServerPlayerEntity shooter, final LivingEntity target) {
+    GunKit.fire(
+        context,
+        shooter,
+        GunKit.muzzleLoaded(GunFixtures.MUSKETOON, 9, GunFixtures.IRON_SHOT),
+        target);
+  }
+
+  private static void assertMark(
+      final TestContext context, final ServerPlayerEntity shooter, final HitMark mark) {
+    context.assertEquals(
+        ReceivedPackets.payloads(shooter, HitMarkPayload.class).stream()
+            .map(HitMarkPayload::mark)
+            .toList(),
+        List.of(mark),
+        "the marks shown");
   }
 
   @GameTest(

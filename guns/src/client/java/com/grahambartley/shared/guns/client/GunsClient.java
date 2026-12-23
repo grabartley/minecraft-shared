@@ -100,6 +100,7 @@ public final class GunsClient implements ClientModInitializer {
   }
 
   private static void resetFeel() {
+    TracerLines.reset();
     MuzzleFlashes.reset();
     FlyingCasings.reset();
     HitMarker.reset();

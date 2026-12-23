@@ -15,21 +15,18 @@ import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public final class MuzzleFlashes {
 
-  static final float PIXELS = 16.0F;
-
-  private record Holding(int holder, boolean mainHand) {}
+  static final double PIXELS = 16.0;
 
   private static final List<Flash> FLASHES = new ArrayList<>();
-  @Nullable private static Holding holding;
 
   private MuzzleFlashes() {}
 
@@ -46,7 +43,7 @@ public final class MuzzleFlashes {
   static void tick(final MinecraftClient client) {
     if (!client.isPaused()) {
       FLASHES.forEach(Flash::tick);
-      FLASHES.removeIf(Flash::over);
+      FLASHES.removeIf(flash -> flash.over(0.0F));
     }
   }
 
@@ -54,58 +51,65 @@ public final class MuzzleFlashes {
     FLASHES.clear();
   }
 
-  public static void holding(
+  public static void inHand(
       final LivingEntity holder,
-      final boolean leftHanded,
+      final ItemStack stack,
       final ModelTransformationMode mode,
-      final Runnable draw) {
-    if (FLASHES.isEmpty() || !inHand(mode)) {
-      draw.run();
+      final boolean leftHanded,
+      final MatrixStack matrices,
+      final VertexConsumerProvider consumers) {
+    if (FLASHES.isEmpty() || !hand(mode)) {
       return;
     }
-    holding =
-        new Holding(
-            holder.getId(), Muzzle.rightArm(holder.getMainArm(), Hand.MAIN_HAND) != leftHanded);
-    try {
-      draw.run();
-    } finally {
-      holding = null;
-    }
-  }
-
-  private static boolean inHand(final ModelTransformationMode mode) {
-    return mode.isFirstPerson()
-        || mode == ModelTransformationMode.THIRD_PERSON_LEFT_HAND
-        || mode == ModelTransformationMode.THIRD_PERSON_RIGHT_HAND;
-  }
-
-  public static void atBarrel(final MatrixStack matrices, final VertexConsumerProvider consumers) {
-    if (holding == null) {
-      return;
-    }
+    final boolean mainHand = Muzzle.rightArm(holder.getMainArm(), Hand.MAIN_HAND) != leftHanded;
     for (final Flash flash : FLASHES) {
       final FlashPayload payload = flash.payload();
-      if (payload.holder() == holding.holder()
-          && payload.mainHand() == holding.mainHand()
+      if (payload.holder() == holder.getId()
+          && payload.mainHand() == mainHand
           && payload.barrel().isPresent()) {
-        final Vec3d barrel = payload.barrel().get();
-        final Vector3f at =
-            matrices
-                .peek()
-                .getPositionMatrix()
-                .transformPosition(
-                    (float) barrel.x / PIXELS,
-                    (float) barrel.y / PIXELS,
-                    (float) barrel.z / PIXELS,
-                    new Vector3f());
-        draw(new MatrixStack().peek(), consumers, flash, at);
+        draw(
+            new MatrixStack().peek(),
+            consumers,
+            flash,
+            onModel(holder, stack, mode, leftHanded, matrices, payload.barrel().get()));
         flash.drawnInHand();
       }
     }
   }
 
+  private static boolean hand(final ModelTransformationMode mode) {
+    return mode.isFirstPerson()
+        || mode == ModelTransformationMode.THIRD_PERSON_LEFT_HAND
+        || mode == ModelTransformationMode.THIRD_PERSON_RIGHT_HAND;
+  }
+
+  private static Vector3f onModel(
+      final LivingEntity holder,
+      final ItemStack stack,
+      final ModelTransformationMode mode,
+      final boolean leftHanded,
+      final MatrixStack matrices,
+      final Vec3d pixels) {
+    matrices.push();
+    MinecraftClient.getInstance()
+        .getItemRenderer()
+        .getModel(stack, holder.getWorld(), holder, holder.getId() + mode.ordinal())
+        .getTransformation()
+        .getTransformation(mode)
+        .apply(leftHanded, matrices);
+    matrices.translate(-0.5F, -0.5F, -0.5F);
+    final Vector3f at =
+        matrices
+            .peek()
+            .getPositionMatrix()
+            .transformPosition(pixels.multiply(1.0 / PIXELS).toVector3f());
+    matrices.pop();
+    return at;
+  }
+
   static void draw(final WorldRenderContext context) {
     for (final Flash flash : FLASHES) {
+      flash.see(tickDelta());
       final FlashPayload payload = flash.payload();
       final Entity entity = context.world().getEntityById(payload.holder());
       if (!(entity instanceof LivingEntity holder)
@@ -138,10 +142,15 @@ public final class MuzzleFlashes {
       final VertexConsumerProvider consumers,
       final Flash flash,
       final Vector3f at) {
+    final float tickDelta = tickDelta();
+    flash.see(tickDelta);
+    if (flash.over(tickDelta)) {
+      return;
+    }
     final Quaternionf facing =
         new Quaternionf(MinecraftClient.getInstance().gameRenderer.getCamera().getRotation())
             .rotateZ(flash.roll());
-    final float half = flash.halfWidth(tickDelta());
+    final float half = flash.halfWidth(tickDelta);
     final VertexConsumer buffer =
         consumers.getBuffer(
             RenderLayer.getEntityTranslucentEmissiveNoOutline(flash.payload().texture()));

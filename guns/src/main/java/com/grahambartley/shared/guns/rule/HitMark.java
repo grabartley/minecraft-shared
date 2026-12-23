@@ -10,14 +10,14 @@ public enum HitMark {
   KILL;
 
   public static Optional<HitMark> of(
-      final float healthBefore, final float healthAfter, final boolean alive, final boolean head) {
-    if (healthBefore <= 0.0F) {
+      final boolean aliveBefore, final boolean aliveAfter, final boolean hurt, final boolean head) {
+    if (!aliveBefore) {
       return Optional.empty();
     }
-    if (!alive) {
+    if (!aliveAfter) {
       return Optional.of(KILL);
     }
-    if (healthAfter >= healthBefore) {
+    if (!hurt) {
       return Optional.empty();
     }
     return Optional.of(head ? HEADSHOT : HIT);

@@ -215,11 +215,11 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `holder_speed` | 1 | Multiplier on the movement speed of whoever holds the gun |
 | `charge_shots` | 1 | Shots one charge item gives |
 | `heard_at` | 16 | Blocks the shot is heard |
-| `suppressed` | 0 | 1 plays the suppressed shot sound, with no far sound or echo, and hides the muzzle flash |
-| `flash` | 1 | 1 shows a muzzle flash and lights the blocks around it, 0 does not. A flash hider sets it to 0 |
+| `suppressed` | 0 | 1 plays the suppressed shot sound, with no far sound or echo, and hides the muzzle flash and its sparks |
+| `flash` | 1 | 1 shows a muzzle flash and lights the blocks around it, 0 does not and hides the sparks too. A flash hider sets it to 0 |
 | `flash_size` | 0.4 | Blocks across the muzzle flash, 0.05 to 1 |
 | `smoke` | 4 | Smoke particles at the muzzle |
-| `sparks` | 4 | Spark particles at the muzzle |
+| `sparks` | 4 | Spark particles at the muzzle, shown only when the muzzle flash is. They pop up like sparks from lava, which suits black powder. Set 0 for a modern gun |
 | `flash_width` | 0.05 | How far the smoke and sparks spread at the muzzle |
 | `clean_shots` | 0 | Shots before the gun fouls |
 | `fouled_shots` | 0 | Shots while fouled before the gun chokes |
@@ -316,7 +316,7 @@ A gun has the effects of its chambered round and of every fitted mod. When two o
 
 A gun light and a laser work in either hand, for players and for mobs.
 
-# Gun Feel
+## Gun Feel
 
 Every gun gets these with no extra data, apart from casings, which need an item to draw. The server decides each shot and hit and tells the clients what to draw. The module's own sounds are stand ins made from the game's sounds. A resource pack or a mod replaces any of them by defining the same event in `assets/gb_guns/sounds.json`, or a gun names its own.
 
@@ -328,7 +328,7 @@ Every gun gets these with no extra data, apart from casings, which need an item 
 | Hit mark | A mark on the crosshair for 6 ticks and a sound, for the shooter only | `hit`, `headshot` and `kill` |
 | Camera shake | The shooter's view shakes by a tenth of the gun's `recoil`, for 6 ticks, up to 3 degrees | `shake`. 0 drops it |
 | Near miss | A crack for each player a shot passes within 2 blocks of. The shooter and anyone it hits do not hear it | `near_miss` |
-| Echo | A short echo with a roof overhead, a long tail in the open | `enclosed_echo` and `open_echo` |
+| Echo | A short echo with a roof within 16 blocks overhead, a long tail in the open. Leaves and water are not a roof | `enclosed_echo` and `open_echo` |
 
 ### Feel Sounds
 
@@ -364,7 +364,7 @@ A semi automatic, automatic or burst gun throws its casing out as it fires. A pu
 
 | Kind | Blocks |
 | --- | --- |
-| `metal` | Blocks that sound like metal, copper, chains, lanterns or anvils. A `ricochet` sound and sparks come with it |
+| `metal` | Blocks that sound like metal, copper, chains, lanterns, anvils, netherite, heavy cores, vaults or trial spawners. A `ricochet` sound and sparks come with it |
 | `glass` | Blocks that sound like glass |
 | `wood` | Blocks an axe mines |
 | `dirt` | Blocks a shovel mines, such as sand and gravel |
@@ -375,7 +375,7 @@ Any other block plays its own hit sound. To choose the kind of a block yourself,
 
 ### Hit Marks And Shake
 
-A headshot has a stronger mark than a hit, and a kill a stronger one again. A volley shows one mark, the strongest. A shot that does no damage shows none. The mark sits at the centre of the screen, aiming or not.
+A headshot has a stronger mark than a hit, and a kill a stronger one again. A volley shows one mark, the strongest. A hit the target takes no damage from, such as one a shield stops, shows none, and so does an armour stand. The mark sits at the centre of the screen in first person, aiming or not.
 
 An explosion shakes the view of every player near it, up to 6 blocks for each point of its power and most at its centre. This covers every explosion in the world, not only those from guns, but not wind bursts, which do no harm. Each player turns the shake down or off with the `cameraShake` [setting](#settings).
 
@@ -468,9 +468,9 @@ GunMigration.adoptSettings(
 			"pistolReloadSeconds", List.of(new Target(WHEELLOCK, GunStat.RELOAD_TICKS, 20)))));
 ```
 
-# Settings
+## Settings
 
-Each player has two settings of their own, in the config screen or with `/gunsclient`. They are kept in `config/gb_guns/client.json` and never sent to the server:
+Each player has two settings of their own, in the config screen or with `/gunsclient`, such as `/gunsclient controls cameraShake 50`. They are kept in `config/gb_guns/client.json` and never sent to the server:
 
 | Setting | Default | What it does |
 | --- | --- | --- |

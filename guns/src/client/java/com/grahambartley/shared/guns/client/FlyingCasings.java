@@ -10,6 +10,8 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
@@ -142,6 +144,12 @@ final class FlyingCasings {
     return Muzzle.right(holder.getYaw()).multiply(SIDEWAYS).add(0.0, UPWARDS, 0.0);
   }
 
+  private static RenderLayer seeThrough(final RenderLayer layer) {
+    return layer == TexturedRenderLayers.getEntityCutout()
+        ? TexturedRenderLayers.getEntityTranslucentCull()
+        : layer;
+  }
+
   static void draw(final WorldRenderContext context) {
     final MinecraftClient client = MinecraftClient.getInstance();
     final Vec3d camera = context.camera().getPos();
@@ -154,7 +162,8 @@ final class FlyingCasings {
       final VertexConsumerProvider consumers =
           alpha >= 1.0F
               ? context.consumers()
-              : layer -> new FadingVertices(context.consumers().getBuffer(layer), alpha);
+              : layer ->
+                  new FadingVertices(context.consumers().getBuffer(seeThrough(layer)), alpha);
       matrices.push();
       matrices.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
       matrices.multiply(RotationAxis.POSITIVE_Y.rotation(casing.yaw()));

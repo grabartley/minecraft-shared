@@ -21,6 +21,10 @@ final class MuzzleFlashes {
     return stats.flag(GunStat.FLASH) && !stats.flag(GunStat.SUPPRESSED);
   }
 
+  static int sparks(final GunStats stats) {
+    return seen(stats) ? stats.integer(GunStat.SPARKS) : 0;
+  }
+
   static void flash(
       final ServerWorld world,
       final LivingEntity shooter,

@@ -4,10 +4,12 @@ import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.GunSounds;
 import java.util.Optional;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -16,7 +18,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 
 public final class GunNoise {
@@ -24,6 +25,7 @@ public final class GunNoise {
   static final float LOWEST_PITCH = 0.9F;
   static final float PITCH_SPREAD = 0.2F;
   static final double FAR_FROM = 32.0;
+  static final int ROOF_WITHIN = 16;
   static final double UNSET_REACH = 16.0;
   static final Identifier SILENCE = Identifier.ofVanilla("intentionally_empty");
 
@@ -115,8 +117,12 @@ public final class GunNoise {
 
   static boolean enclosed(final World world, final Entity shooter) {
     final BlockPos eye = BlockPos.ofFloored(shooter.getEyePos());
-    return world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, eye.getX(), eye.getZ())
-        > eye.getY() + 1;
+    return BlockPos.stream(eye.up(), eye.up(ROOF_WITHIN)).anyMatch(above -> roof(world, above));
+  }
+
+  private static boolean roof(final World world, final BlockPos pos) {
+    final BlockState state = world.getBlockState(pos);
+    return !state.isIn(BlockTags.LEAVES) && !state.getCollisionShape(world, pos).isEmpty();
   }
 
   static double reach(final double heardAt) {

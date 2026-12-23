@@ -8,28 +8,34 @@ final class HitMarkTimer {
 
   static final int SHOWN_TICKS = 6;
 
-  @Nullable private HitMark mark;
-  private int left;
+  private record Showing(HitMark mark, ShownTime time) {}
+
+  @Nullable private Showing showing;
 
   void show(final HitMark next) {
-    if (mark == null || next.compareTo(mark) >= 0) {
-      mark = next;
-      left = SHOWN_TICKS;
+    if (showing == null || next.compareTo(showing.mark()) >= 0) {
+      showing = new Showing(next, new ShownTime(SHOWN_TICKS));
     }
   }
 
   void tick() {
-    if (mark != null && --left <= 0) {
-      reset();
+    if (showing != null) {
+      showing.time().tick();
+      if (showing.time().over(0.0F)) {
+        reset();
+      }
     }
   }
 
   void reset() {
-    mark = null;
-    left = 0;
+    showing = null;
   }
 
-  Optional<HitMark> shown() {
-    return Optional.ofNullable(mark);
+  Optional<HitMark> shown(final float tickDelta) {
+    if (showing == null) {
+      return Optional.empty();
+    }
+    showing.time().see(tickDelta);
+    return showing.time().over(tickDelta) ? Optional.empty() : Optional.of(showing.mark());
   }
 }

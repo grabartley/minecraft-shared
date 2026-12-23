@@ -57,6 +57,8 @@
     "capacity": 12,
     "reload_ticks": 24,
     "empty_reload_ticks": 32,
+    "smoke": 1,
+    "sparks": 0,
     "heard_at": 48,
     "clean_shots": 60,
     "fouled_shots": 0,

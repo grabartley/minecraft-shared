@@ -21,12 +21,13 @@ class FlashTest {
   @DisplayName("a flash starts at its full size, shrinks and is gone after 2 ticks")
   void shrinks() {
     final Flash flash = flash(Optional.empty());
+    flash.see(0.0F);
     assertEquals(0.2F, flash.halfWidth(0.0F), 1.0E-6F);
     flash.tick();
     assertEquals(0.15F, flash.halfWidth(0.0F), 1.0E-6F);
-    assertFalse(flash.over());
+    assertFalse(flash.over(0.0F));
     flash.tick();
-    assertTrue(flash.over());
+    assertTrue(flash.over(0.0F));
   }
 
   @Test

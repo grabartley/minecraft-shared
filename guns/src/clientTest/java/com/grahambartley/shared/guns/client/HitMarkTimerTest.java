@@ -13,6 +13,7 @@ class HitMarkTimerTest {
   private static HitMarkTimer after(final HitMark mark, final int ticks) {
     final HitMarkTimer timer = new HitMarkTimer();
     timer.show(mark);
+    timer.shown(0.0F);
     for (int tick = 0; tick < ticks; tick++) {
       timer.tick();
     }
@@ -23,7 +24,7 @@ class HitMarkTimerTest {
   @CsvSource({"0, true", "5, true", "6, false", "9, false"})
   @DisplayName("a mark shows for 6 ticks")
   void lasts(final int ticks, final boolean shown) {
-    assertEquals(shown, after(HitMark.HIT, ticks).shown().isPresent());
+    assertEquals(shown, after(HitMark.HIT, ticks).shown(0.0F).isPresent());
   }
 
   @ParameterizedTest(name = "{0} then {1}: {2}")
@@ -32,7 +33,7 @@ class HitMarkTimerTest {
   void stronger(final HitMark first, final HitMark second, final HitMark shown) {
     final HitMarkTimer timer = after(first, 3);
     timer.show(second);
-    assertEquals(Optional.of(shown), timer.shown());
+    assertEquals(Optional.of(shown), timer.shown(0.0F));
   }
 
   @ParameterizedTest(name = "{0} then {1}, 5 ticks later: shown {2}")
@@ -41,9 +42,10 @@ class HitMarkTimerTest {
   void again(final HitMark first, final HitMark second, final boolean shown) {
     final HitMarkTimer timer = after(first, 3);
     timer.show(second);
+    timer.shown(0.0F);
     for (int tick = 0; tick < 5; tick++) {
       timer.tick();
     }
-    assertEquals(shown, timer.shown().isPresent());
+    assertEquals(shown, timer.shown(0.0F).isPresent());
   }
 }

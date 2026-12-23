@@ -23,7 +23,7 @@ abstract class HeldItemRendererMixin {
   @WrapMethod(
       method =
           "renderItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/json/ModelTransformationMode;ZLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V")
-  private void gbGuns$holding(
+  private void gbGuns$flashAtBarrel(
       final LivingEntity holder,
       final ItemStack stack,
       final ModelTransformationMode mode,
@@ -32,11 +32,8 @@ abstract class HeldItemRendererMixin {
       final VertexConsumerProvider consumers,
       final int light,
       final Operation<Void> original) {
-    MuzzleFlashes.holding(
-        holder,
-        leftHanded,
-        mode,
-        () -> original.call(holder, stack, mode, leftHanded, matrices, consumers, light));
+    original.call(holder, stack, mode, leftHanded, matrices, consumers, light);
+    MuzzleFlashes.inHand(holder, stack, mode, leftHanded, matrices, consumers);
   }
 
   @WrapOperation(

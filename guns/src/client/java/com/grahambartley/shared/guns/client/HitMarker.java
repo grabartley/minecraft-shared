@@ -49,14 +49,14 @@ final class HitMarker {
       return;
     }
     TIMER
-        .shown()
+        .shown(counter.getTickDelta(false))
         .ifPresent(
             mark -> {
               RenderSystem.enableBlend();
               context.drawGuiTexture(
                   Guns.id("crosshair/" + mark.name().toLowerCase(Locale.ROOT)),
-                  (context.getScaledWindowWidth() - SIZE) / 2,
-                  (context.getScaledWindowHeight() - SIZE) / 2,
+                  context.getScaledWindowWidth() / 2 - SIZE / 2,
+                  context.getScaledWindowHeight() / 2 - SIZE / 2,
                   SIZE,
                   SIZE);
               RenderSystem.disableBlend();

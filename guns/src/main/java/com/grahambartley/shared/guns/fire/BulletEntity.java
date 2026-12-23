@@ -67,6 +67,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   private int pellets = 1;
   private boolean knocked;
   private boolean onHead;
+  private boolean accepted;
   @Nullable private HitMark mark;
   private final NearMisses misses = new NearMisses();
   @Nullable private GunEvents.Hit landing;
@@ -184,9 +185,13 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
       feel(world, before);
     }
     trace(before);
-    if (!getWorld().isClient() && flight.spent(getPos().distanceTo(origin))) {
+    if (!getWorld().isClient() && outOfRange()) {
       discard();
     }
+  }
+
+  private boolean outOfRange() {
+    return flight.spent(getPos().distanceTo(origin));
   }
 
   private void landOnBlock() {
@@ -217,7 +222,8 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     }
     impacts.water(before, reached());
     misses.leaveOut(getOwner());
-    misses.passed(world, sounds.nearMiss(), before, List.of(reached()), !isRemoved());
+    misses.passed(
+        world, sounds.nearMiss(), before, List.of(reached()), !isRemoved() && !outOfRange());
   }
 
   private void trace(final Vec3d before) {
@@ -298,6 +304,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     final int stuck = target instanceof LivingEntity living ? living.getStuckArrowCount() : 0;
     final List<EntityAttributeInstance> shared =
         target instanceof LivingEntity living ? sharedArmour(living) : List.of();
+    accepted = false;
     try {
       super.onEntityHit(hit);
     } finally {
@@ -309,7 +316,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     }
     misses.leaveOut(target);
     before
-        .flatMap(health -> health.after(onHead))
+        .flatMap(health -> health.after(accepted, onHead))
         .ifPresent(
             made -> {
               mark = made;
@@ -322,6 +329,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   @Override
   protected void onHit(final LivingEntity target) {
     super.onHit(target);
+    accepted = true;
     playSound(getHitSound(), 1.0F, 1.2F / (random.nextFloat() * 0.2F + 0.9F));
     setSilent(true);
   }

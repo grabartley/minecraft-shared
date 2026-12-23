@@ -26,6 +26,7 @@
     "knockback_pellets": 4,
     "recoil": 12,
     "flash_size": 0.6,
+    "sparks": 0,
     "capacity": 5,
     "reload_ticks": 12,
     "heard_at": 64

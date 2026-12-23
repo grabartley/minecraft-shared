@@ -13,7 +13,6 @@
     "GameRendererMixin",
     "HeldItemRendererMixin",
     "InGameHudMixin",
-    "ItemRendererMixin",
     "MinecraftClientAccessor",
     "MinecraftClientMixin",
     "SubtitlesHudMixin"

@@ -20,4 +20,18 @@ class MuzzleFlashesTest {
         MuzzleFlashes.seen(
             new GunStats(Map.of(GunStat.FLASH, flash, GunStat.SUPPRESSED, suppressed))));
   }
+
+  @ParameterizedTest(name = "flash {0}, suppressed {1}: {2} sparks")
+  @CsvSource({"1, 0, 7", "0, 0, 0", "1, 1, 0"})
+  @DisplayName("sparks go with the flash")
+  void sparks(final double flash, final double suppressed, final int sparks) {
+    assertEquals(
+        sparks,
+        MuzzleFlashes.sparks(
+            new GunStats(
+                Map.of(
+                    GunStat.FLASH, flash,
+                    GunStat.SUPPRESSED, suppressed,
+                    GunStat.SPARKS, 7.0))));
+  }
 }

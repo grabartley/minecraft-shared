@@ -9,24 +9,24 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class HitMarkTest {
 
-  @ParameterizedTest(name = "{0} health to {1}, alive {2}, head {3}: {4}")
+  @ParameterizedTest(name = "alive {0} then {1}, hurt {2}, head {3}: {4}")
   @CsvSource({
-    "20, 15, true, false, HIT",
-    "20, 15, true, true, HEADSHOT",
-    "5, 0, false, false, KILL",
-    "5, 0, false, true, KILL",
-    "20, 20, true, true, ",
-    "20, 22, true, false, ",
-    "0, 0, false, false, "
+    "true, true, true, false, HIT",
+    "true, true, true, true, HEADSHOT",
+    "true, false, true, false, KILL",
+    "true, false, true, true, KILL",
+    "true, false, false, false, KILL",
+    "true, true, false, true, ",
+    "false, false, true, false, "
   })
   @DisplayName("a kill beats a headshot, and a shot that did no harm marks nothing")
   void of(
-      final float before,
-      final float after,
-      final boolean alive,
+      final boolean before,
+      final boolean after,
+      final boolean hurt,
       final boolean head,
       final HitMark mark) {
-    assertEquals(Optional.ofNullable(mark), HitMark.of(before, after, alive, head));
+    assertEquals(Optional.ofNullable(mark), HitMark.of(before, after, hurt, head));
   }
 
   @ParameterizedTest(name = "{0} and {1}: {2}")

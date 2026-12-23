@@ -27,6 +27,7 @@ import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -212,36 +213,22 @@ public final class Shooting {
     GunNoise.shot(shooter, muzzle, spec.sounds(), stats);
     final double width = stats.get(GunStat.FLASH_WIDTH);
     MuzzleFlashes.flash(world, shooter, hand, muzzle, spec.looks(), stats);
-    world.spawnParticles(
-        ParticleTypes.LAVA,
-        muzzle.x,
-        muzzle.y,
-        muzzle.z,
-        stats.integer(GunStat.SPARKS),
-        width,
-        width,
-        width,
-        0.0);
     final int puffs = stats.integer(GunStat.SMOKE);
-    world.spawnParticles(
-        ParticleTypes.LARGE_SMOKE,
-        muzzle.x,
-        muzzle.y,
-        muzzle.z,
-        puffs,
-        width * 3.0,
-        width * 2.0,
-        width * 3.0,
-        PUFF_SPEED);
-    world.spawnParticles(
-        ParticleTypes.POOF,
-        muzzle.x,
-        muzzle.y,
-        muzzle.z,
-        puffs,
-        width * 2.0,
-        width * 2.0,
-        width * 2.0,
-        PUFF_SPEED * 2.0);
+    burst(world, ParticleTypes.LAVA, muzzle, MuzzleFlashes.sparks(stats), width, width, 0.0);
+    burst(world, ParticleTypes.LARGE_SMOKE, muzzle, puffs, width * 3.0, width * 2.0, PUFF_SPEED);
+    burst(world, ParticleTypes.POOF, muzzle, puffs, width * 2.0, width * 2.0, PUFF_SPEED * 2.0);
+  }
+
+  private static void burst(
+      final ServerWorld world,
+      final ParticleEffect particle,
+      final Vec3d at,
+      final int count,
+      final double width,
+      final double height,
+      final double speed) {
+    if (count > 0) {
+      world.spawnParticles(particle, at.x, at.y, at.z, count, width, height, width, speed);
+    }
   }
 }

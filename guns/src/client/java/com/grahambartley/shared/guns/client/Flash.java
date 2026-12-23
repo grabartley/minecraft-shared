@@ -9,7 +9,7 @@ final class Flash {
 
   private final FlashPayload payload;
   private final float roll;
-  private int age;
+  private final ShownTime time = new ShownTime(TICKS);
   private boolean inHand;
 
   Flash(final FlashPayload payload, final float roll) {
@@ -26,15 +26,19 @@ final class Flash {
   }
 
   void tick() {
-    age++;
+    time.tick();
   }
 
-  boolean over() {
-    return age >= TICKS;
+  void see(final float tickDelta) {
+    time.see(tickDelta);
+  }
+
+  boolean over(final float tickDelta) {
+    return time.over(tickDelta);
   }
 
   float halfWidth(final float tickDelta) {
-    return payload.size() / 2.0F * (1.0F - SHRINK * Math.min(1.0F, (age + tickDelta) / TICKS));
+    return payload.size() / 2.0F * (1.0F - SHRINK * time.share(tickDelta));
   }
 
   void drawnInHand() {
