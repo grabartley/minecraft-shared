@@ -92,16 +92,27 @@ The jobs that then run:
 
 | Job | Runs when |
 | --- | --- |
+| `dependencies` | Every run: downloads the dependencies for the other jobs, unless they are already saved |
 | `unit-tests (<module>)` | Once per affected module: `./gradlew :<module>:check`, which runs Spotless, Checkstyle and the tests |
 | `root-format` | A Gradle or Markdown file changed: `./gradlew :spotlessCheck --configure-on-demand`. It configures only the root project, so Loom never sets up Minecraft for this job |
 | `publish-check` | A published module is affected: publishes every module to a local Maven repository and resolves it |
+| `watchdog-check` | Any module is affected: tests the watchdog that stops a stalled build |
 | `gametests` and `server-smoke` | A runtime module or `test-server` is affected |
 | `plugin-comment-check`, `plugin-test-setup-check`, `plugin-mod-ci` and `plugin-mod-release` | `gradle-plugin` or `test-support` is affected: builds `gradle-plugin/test-mod`, a mod that applies only the plugin, through the reusable mod workflows, with the release as a dry run, checks that a comment in its source fails its build, and checks that its stack split test fails when the plugin's test setup is turned off |
 | `ci` | Every run that is not cancelled. It passes only when every job that ran passed |
 
 A push to `main` is compared with the commit before it. A release runs every job, because the CI workflow it calls has an `all` input that is on by default. `ci` is the only check required to merge into `main`, beside one approval from a code owner.
 
-Maven Central sometimes turns CI away with `429 Too Many Requests`. Gradle tries a download up to 3 times, waiting 1 and then 2 seconds, which is not long enough. Every workflow, the reusable mod workflows included, sets `GRADLE_OPTS` to `-Dorg.gradle.internal.repository.max.tentatives=8`, so a download is tried 8 times and the waits double from 1 second to 64, about 2 minutes in all. This reaches builds run with `-p` too, so a mod gets it without a change of its own. The property is internal to Gradle and not documented, so on each upgrade of the Gradle version this library and the mods share, check that Gradle still reads it.
+Maven Central sometimes turns a CI runner away with `429 Too Many Requests`, because it limits downloads by IP address and other people's jobs share the runners' addresses. The limit lasts longer than a job can usefully wait: two runners that were turned away on 2026-12-23 still were 9 minutes later. About 3 in 100 runners were turned away that day. So CI is set up to need Central as rarely as it can:
+
+- The `dependencies` job downloads every file any other job needs and saves it as one GitHub Actions cache entry. The other jobs wait for it and restore that entry. The mod workflows have the same job.
+- `.github/scripts/dependency-cache-key.sh` names the entry after the tracked Gradle files, `gradle.properties` files, version catalogs and wrapper settings. While none of those change, the job finds the entry and downloads nothing. A pull request that changes one downloads once and keeps its own entry.
+- The entry is shared by every job and commit. An entry per job and commit went over GitHub's 10 GB limit, so GitHub deleted entries that were still needed.
+- `.github/scripts/resolve-dependencies.gradle` finds what to download: it resolves every configuration and runs Spotless once, since Spotless fetches its formatter only when it runs. A task that fetches files in another way must be added there.
+
+If the `dependencies` job itself lands on a runner that is turned away, Gradle gives up after 3 tries, a few seconds in all, and prints the address that answered 429. Run the failed jobs again to get another runner. Do not raise Gradle's number of tries: the waits are silent, they repeat for every few files, and they once made jobs hang for over 10 minutes.
+
+`.github/actions/setup-gradle-build` does the setup every Gradle job shares: it checks the wrapper, installs Java, restores the dependencies and adds `.github/scripts/configuration-watchdog.gradle` to Gradle. The watchdog stops a build that is still being configured after 5 minutes, which normally takes seconds, and prints what every thread was waiting for. `GRADLE_CONFIGURATION_LIMIT_SECONDS` changes the limit. `.github/scripts/configuration-watchdog-test.sh` tests it.
 
 A 429 fails the build even for a file Central does not have, so the builds never ask Central for one. Every repository we declare for files Central does not host uses `exclusiveContent`, so its groups come only from it:
 
