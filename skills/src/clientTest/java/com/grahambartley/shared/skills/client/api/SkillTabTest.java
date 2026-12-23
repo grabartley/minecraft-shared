@@ -26,6 +26,7 @@ class SkillTabTest {
     assertEquals(Optional.empty(), tab.refusal(null));
     assertEquals(SkillBranchLook.PLAIN, tab.branchLook(null, Identifier.of("test:branch")));
     assertSame(SkillRankText.FROM_DATA, tab.rankText());
+    assertEquals(List.of(), tab.notes().lines(null, null, null));
     assertEquals(0, tab.footerLines());
     assertEquals(List.of(), tab.footer(null));
   }

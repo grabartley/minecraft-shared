@@ -25,6 +25,7 @@ record Band(Identifier id, SkillBranch branch, Map<Identifier, Skill> skills) {
         .map(
             entry ->
                 new Band(entry.getKey(), entry.getValue(), skillsIn(data.skills(), entry.getKey())))
+        .filter(band -> !band.skills.isEmpty())
         .toList();
   }
 

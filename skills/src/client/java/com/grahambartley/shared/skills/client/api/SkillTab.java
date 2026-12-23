@@ -25,6 +25,7 @@ public final class SkillTab {
   private final Function<PlayerEntity, Optional<Text>> refusal;
   private final BiFunction<PlayerEntity, Identifier, SkillBranchLook> branchLook;
   private final SkillRankText rankText;
+  private final SkillNotes notes;
   private final int footerLines;
   private final SkillFooter footer;
 
@@ -37,6 +38,7 @@ public final class SkillTab {
     this.refusal = builder.refusal;
     this.branchLook = builder.branchLook;
     this.rankText = builder.rankText;
+    this.notes = builder.notes;
     this.footerLines = builder.footerLines;
     this.footer = builder.footer;
   }
@@ -83,6 +85,10 @@ public final class SkillTab {
     return rankText;
   }
 
+  public SkillNotes notes() {
+    return notes;
+  }
+
   public int footerLines() {
     return footerLines;
   }
@@ -102,6 +108,7 @@ public final class SkillTab {
     private BiFunction<PlayerEntity, Identifier, SkillBranchLook> branchLook =
         (player, branch) -> SkillBranchLook.PLAIN;
     private SkillRankText rankText = SkillRankText.FROM_DATA;
+    private SkillNotes notes = (player, id, skill) -> List.of();
     private int footerLines;
     private SkillFooter footer = player -> List.of();
 
@@ -134,6 +141,11 @@ public final class SkillTab {
 
     public Builder rankText(final SkillRankText text) {
       this.rankText = Objects.requireNonNull(text, "text");
+      return this;
+    }
+
+    public Builder notes(final SkillNotes lines) {
+      this.notes = Objects.requireNonNull(lines, "lines");
       return this;
     }
 

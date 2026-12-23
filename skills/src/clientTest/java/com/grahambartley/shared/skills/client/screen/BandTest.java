@@ -21,6 +21,7 @@ class BandTest {
           .tree("other", "{pool:'test:other'}")
           .branch("second", "{tree:'test:tree',order:2}")
           .branch("first", "{tree:'test:tree',order:1}")
+          .branch("bare", "{tree:'test:tree',order:3}")
           .branch("hidden", "{tree:'test:tree',learnable:false}")
           .branch("shut", "{tree:'test:shut'}")
           .branch("other", "{tree:'test:other'}")
@@ -33,7 +34,8 @@ class BandTest {
   private final List<Band> bands = Band.of(DATA, id("pool"), tree -> tree.condition().isEmpty());
 
   @Test
-  @DisplayName("Bands hold the open, learnable branches of the pool in the order of their data")
+  @DisplayName(
+      "Bands hold the open, learnable branches that have skills, in the order of their data")
   void order() {
     assertEquals(List.of(id("first"), id("second")), bands.stream().map(Band::id).toList());
     assertEquals(List.of(id("a"), id("b")), List.copyOf(bands.getFirst().skills().keySet()));

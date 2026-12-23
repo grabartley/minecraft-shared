@@ -19,6 +19,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class SkillCardTest {
 
   private static final String CARD = "gb_skills.screen.card.";
+  private static final Text NOTE = Text.translatable("test.note");
   private static final SkillData DATA =
       TestData.oneBranch()
           .power("power", 0, ",cooldown_ticks:50,last_ticks:20")
@@ -40,6 +41,7 @@ class SkillCardTest {
             " rank 1",
             CARD + "cost",
             CARD + "needs",
+            "test.note",
             "skill_refusal.gb_skills.needs_skill"),
         keys(lines));
     assertEquals(List.of(0, 3), ScreenData.values(lines.get(1)));
@@ -60,6 +62,7 @@ class SkillCardTest {
             " rank 2",
             CARD + "cost",
             CARD + "needs",
+            "test.note",
             "gb_skills.screen.state.available",
             CARD + "learn.mouse"),
         keys(lines));
@@ -78,6 +81,7 @@ class SkillCardTest {
             " rank 1",
             CARD + "lasts",
             CARD + "cooldown",
+            "test.note",
             "gb_skills.screen.state.learned",
             CARD + "place.mouse"),
         keys(lines));
@@ -91,7 +95,7 @@ class SkillCardTest {
     final SkillView view = view("ranked", 0, Optional.empty());
     assertEquals(
         List.of(CARD + "learn.keys", CARD + "place.keys"),
-        keys(SkillCard.of(view, SkillCardTest::rank, true, false).hints()));
+        keys(SkillCard.of(view, SkillCardTest::rank, List.of(), true, false).hints()));
   }
 
   private static List<Text> card(
@@ -99,7 +103,8 @@ class SkillCardTest {
       final int rank,
       final Optional<LearnRefusal> refusal,
       final boolean placeable) {
-    return SkillCard.of(view(name, rank, refusal), SkillCardTest::rank, placeable, true)
+    return SkillCard.of(
+            view(name, rank, refusal), SkillCardTest::rank, List.of(NOTE), placeable, true)
         .lines(SkillTheme.DEFAULT);
   }
 

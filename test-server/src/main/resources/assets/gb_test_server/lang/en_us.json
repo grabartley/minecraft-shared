@@ -85,6 +85,7 @@
   "gb_test_coven.night.title": "Powers of the Night",
   "gb_test_coven.day.name": "Day",
   "gb_test_coven.day.title": "Lessons of the Day",
+  "gb_test_coven.level": "Needs level: %s",
   "gb_test_coven.spectating": "Spectators have no powers",
   "skill_branch.gb_test_crew.shadow": "Shadow",
   "skill_branch.gb_test_crew.charm": "Charm",

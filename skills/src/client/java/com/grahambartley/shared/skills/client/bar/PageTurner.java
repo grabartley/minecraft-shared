@@ -27,7 +27,7 @@ public final class PageTurner {
     }
   }
 
-  void reset() {
+  public void reset() {
     last = null;
   }
 }

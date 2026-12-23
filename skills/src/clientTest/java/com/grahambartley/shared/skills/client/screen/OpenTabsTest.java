@@ -48,6 +48,15 @@ class OpenTabsTest {
     assertEquals(Optional.of(ONE), OpenTabs.of(List.of(ONE), tab -> Optional.empty()).current());
   }
 
+  @Test
+  @DisplayName("The tab last used is forgotten when the player leaves")
+  void forgotten() {
+    OpenTabs.use(TWO);
+    OpenTabs.forget();
+    assertEquals(
+        Optional.of(ONE), OpenTabs.of(List.of(ONE, TWO), tab -> Optional.empty()).current());
+  }
+
   private static Optional<Text> no(final String why) {
     return Optional.of(Text.literal(why));
   }

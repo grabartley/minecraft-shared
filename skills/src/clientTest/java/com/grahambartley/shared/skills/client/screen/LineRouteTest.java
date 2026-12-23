@@ -8,6 +8,8 @@ import com.grahambartley.shared.skills.TestData;
 import com.grahambartley.shared.skills.api.SkillData;
 import com.grahambartley.shared.skills.client.api.SkillStroke;
 import com.grahambartley.shared.skills.client.screen.LineRoute.Piece;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -84,8 +86,9 @@ class LineRouteTest {
   }
 
   @Test
-  @DisplayName("In a tree the data check accepts, no line touches a skill it does not join")
-  void crossesNoSkill() {
+  @DisplayName(
+      "In a tree the data check accepts, no line touches a skill or a line it does not join")
+  void crossesNothing() {
     final SkillData data =
         TestData.oneBranch()
             .skill("root", 0, 1)
@@ -100,11 +103,13 @@ class LineRouteTest {
     final List<SkillSpot> spots = SkillSpot.of(view, layout, 0);
     final Map<Identifier, SkillSpot> byId =
         spots.stream().collect(Collectors.toMap(spot -> spot.skill().id(), Function.identity()));
+    final Map<Set<Identifier>, Set<List<Integer>>> lines = new HashMap<>();
     for (final SkillSpot to : spots) {
       for (final Identifier need : to.skill().skill().requires()) {
         final SkillSpot from = byId.get(need);
         final Set<List<Integer>> line =
             pixels(LineRoute.between(from, to, layout, 0).pieces(SkillStroke.solid(3, -1)));
+        lines.put(Set.of(need, to.skill().id()), line);
         spots.forEach(
             spot ->
                 assertTrue(
@@ -112,6 +117,13 @@ class LineRouteTest {
                     () -> need + " to " + to.skill().id() + " crosses " + spot.skill().id()));
       }
     }
+    lines.forEach(
+        (ends, line) ->
+            lines.forEach(
+                (otherEnds, other) ->
+                    assertTrue(
+                        !Collections.disjoint(ends, otherEnds) || Collections.disjoint(line, other),
+                        () -> ends + " crosses " + otherEnds)));
   }
 
   private static Set<List<Integer>> pixels(final List<Piece> pieces) {

@@ -603,6 +603,7 @@ SkillTab.builder(
 | `refuseWhen(reason)` | A function that returns a message when the player may not use the tab, or empty when they may |
 | `branchLook(look)` | A function from the player and a branch to a `SkillBranchLook`: `PLAIN`, `CHOSEN`, whose name is underlined, or `CLOSED`, whose name is struck through |
 | `rankText(text)` | The lines that say what a rank does, for a mod that wants [its own](#the-box-of-a-skill) |
+| `notes(notes)` | More [lines about a skill](#the-box-of-a-skill), such as a cost or a need of the mod's own |
 | `footer(mostLines, lines)` | Lines of text under the power bar. The screen keeps room for `mostLines` |
 
 ### Tabs
@@ -634,6 +635,8 @@ For the value `my_mod:quiet_steps` above, `"skill_value.my_mod.quiet_steps": "St
 
 A mod that needs other lines gives `rankText` a function from the player, the skill's id, the skill and a rank to a list of texts. It can add to `SkillRankText.FROM_DATA`, which is the default. Read the numbers from the skill there too, so the box never says something else than the skill does.
 
+`notes` adds lines that don't depend on the rank, below the cost and the needs. It is a function from the player, the skill's id and the skill to a list of texts, for something like a price in health or a stage the player must reach.
+
 `SkillTooltip.draw` draws a box in the look of a theme on any other screen of the mod, and keeps it inside the window.
 
 ### Mouse And Keyboard
@@ -650,6 +653,8 @@ Everything works with either:
 | Scroll | The wheel or the scroller | Page Up, Page Down, Home and End, and the up and down arrows until something is selected |
 | Change tab | Click the tab | Ctrl+Tab and Ctrl+Shift+Tab, or Enter on the tab |
 | Close | | Escape or the skill key. Escape first puts down a power that is being moved |
+
+Moving the mouse puts down what the keyboard had selected. Holding a key down does its action once.
 
 The screen changes when the server answers, not on the click. The narrator reads the name, rank and state of a skill, and the slot, key and power of a slot.
 
@@ -690,7 +695,7 @@ public static final SkillTheme THEME =
 | `rules(line, edge)` | The two colours of the rules above and below the trees |
 | `shade(colour)` | The shade where the trees go on past the edge |
 | `focus(colour)` | The outline of what the keyboard has selected |
-| `sounds(learn, place)` | The sounds when the player learns a skill and when they change the bar |
+| `sounds(learn, place)` | The sounds when the player asks to learn a skill and when they change the bar |
 
 The images are GUI sprites, and one that is drawn at more than one size needs nine-slice scaling in its `.mcmeta` file. The point icon follows [the rule for icons](#data-files). Text colours are `0xRRGGBB`. The colours in `rules`, `shade`, `focus` and lines start with their opacity, `0xAARRGGBB`.
 

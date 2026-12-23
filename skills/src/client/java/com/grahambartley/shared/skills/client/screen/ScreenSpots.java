@@ -76,5 +76,13 @@ record ScreenSpots(
     };
   }
 
+  boolean isShown(final Target target) {
+    return !(target instanceof Target.OfSkill)
+        || box(target)
+            .filter(box -> box.y() + box.height() > layout.viewTop())
+            .filter(box -> box.y() < layout.viewBottom())
+            .isPresent();
+  }
+
   record Box(int x, int y, int width, int height) {}
 }

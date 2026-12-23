@@ -15,13 +15,19 @@ import net.minecraft.text.Texts;
 import net.minecraft.util.Language;
 
 record SkillCard(
-    SkillView view, List<Text> now, List<Text> next, boolean placeable, boolean byMouse) {
+    SkillView view,
+    List<Text> now,
+    List<Text> next,
+    List<Text> notes,
+    boolean placeable,
+    boolean byMouse) {
 
   private static final String KEY = "gb_skills.screen.card.";
 
   static SkillCard of(
       final SkillView view,
       final RankLinesAt rankText,
+      final List<Text> notes,
       final boolean placeable,
       final boolean byMouse) {
     final int rank = view.rank();
@@ -29,6 +35,7 @@ record SkillCard(
         view,
         rank > 0 ? rankText.lines(rank) : List.of(),
         rank < view.skill().maxRank() ? rankText.lines(rank + 1) : List.of(),
+        notes,
         placeable,
         byMouse);
   }
@@ -67,6 +74,7 @@ record SkillCard(
               Texts.join(
                   view.skill().requires(), Text.literal(", "), id -> (Text) SkillNames.skill(id))));
     }
+    lines.addAll(notes);
     lines.add(status(theme));
     hints().forEach(hint -> lines.add(hint.copy().withColor(muted)));
     return lines;

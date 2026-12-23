@@ -7,7 +7,7 @@ import net.minecraft.util.Identifier;
 @FunctionalInterface
 public interface SkillBackdrop {
 
-  void draw(DrawContext context, int screenWidth, int screenHeight);
+  void paint(DrawContext context, int screenWidth, int screenHeight);
 
   static SkillBackdrop tiled(final Identifier texture, final int width, final int height) {
     Objects.requireNonNull(texture, "texture");

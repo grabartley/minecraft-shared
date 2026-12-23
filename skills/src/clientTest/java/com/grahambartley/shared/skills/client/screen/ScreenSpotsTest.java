@@ -2,6 +2,7 @@ package com.grahambartley.shared.skills.client.screen;
 
 import static com.grahambartley.shared.skills.TestData.id;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.skills.MinecraftBootstrapExtension;
@@ -39,8 +40,12 @@ class ScreenSpotsTest {
   void hiddenSkill() {
     final Target bottom = new Target.OfSkill(id("bottom"));
     assertTrue(under(spots(TABS, true, 0), bottom).filter(bottom::equals).isEmpty());
+    assertFalse(spots(TABS, true, 0).isShown(bottom));
     final int end = layout(true).maxScroll();
     assertEquals(Optional.of(bottom), under(spots(TABS, true, end), bottom));
+    assertTrue(spots(TABS, true, end).isShown(bottom));
+    assertFalse(spots(TABS, true, end).isShown(new Target.OfSkill(id("top"))));
+    assertTrue(spots(TABS, true, end).isShown(new Target.OfSlot(0)));
   }
 
   @Test

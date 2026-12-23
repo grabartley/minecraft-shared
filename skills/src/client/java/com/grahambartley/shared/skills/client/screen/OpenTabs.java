@@ -24,6 +24,9 @@ public record OpenTabs(List<SkillTab> tabs, Optional<Text> refusal) {
     final KeyBinding key = SkillKeys.screen();
     ClientTickEvents.END_CLIENT_TICK.register(
         client -> {
+          if (client.player == null) {
+            forget();
+          }
           while (key.wasPressed()) {
             if (client.currentScreen == null) {
               show();
@@ -79,6 +82,10 @@ public record OpenTabs(List<SkillTab> tabs, Optional<Text> refusal) {
 
   static void use(final SkillTab tab) {
     LAST_USED.used(tab.pool());
+  }
+
+  static void forget() {
+    LAST_USED.reset();
   }
 
   Optional<SkillTab> current() {

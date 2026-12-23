@@ -94,6 +94,11 @@ final class SkillTabFixtures {
                 PlayerSkills.progress(player, pool).ranks().isEmpty()
                     ? SkillBranchLook.PLAIN
                     : SkillBranchLook.CHOSEN)
+        .notes(
+            (player, id, skill) ->
+                skill.extra().get(CovenSkills.STAGE).stream()
+                    .<Text>map(level -> Text.translatable("gb_test_coven.level", level))
+                    .toList())
         .register();
   }
 
