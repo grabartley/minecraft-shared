@@ -9,17 +9,33 @@ public final class Muzzle {
 
   public static final double REACH = 1.1;
   static final double DROP = 0.35;
-  static final double LYING_RISE = 0.2;
+  static final double LYING_EYES = 0.4;
+  static final double LYING_BARREL = 0.6;
   static final double SIDE = 0.35;
+
+  public enum Stance {
+    UPRIGHT,
+    CRAWLING,
+    SWIMMING
+  }
 
   private Muzzle() {}
 
   public static Vec3d offset(
-      final Vec3d facing, final float yaw, final boolean rightArm, final boolean lying) {
-    return facing
+      final float pitch, final float yaw, final boolean rightArm, final Stance stance) {
+    return Vec3d.fromPolar(pitch, yaw)
         .multiply(REACH)
-        .add(0.0, lying ? LYING_RISE : -DROP, 0.0)
+        .add(rise(pitch, yaw, stance))
         .add(right(yaw).multiply(rightArm ? SIDE : -SIDE));
+  }
+
+  private static Vec3d rise(final float pitch, final float yaw, final Stance stance) {
+    return switch (stance) {
+      case UPRIGHT -> new Vec3d(0.0, -DROP, 0.0);
+      case CRAWLING -> new Vec3d(0.0, LYING_BARREL - LYING_EYES, 0.0);
+      case SWIMMING ->
+          Vec3d.fromPolar(pitch - 90.0F, yaw).multiply(LYING_BARREL).add(0.0, -LYING_EYES, 0.0);
+    };
   }
 
   public static Vec3d right(final float yaw) {

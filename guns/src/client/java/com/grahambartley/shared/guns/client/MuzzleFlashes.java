@@ -119,7 +119,7 @@ public final class MuzzleFlashes {
       }
       final Hand hand = payload.mainHand() ? Hand.MAIN_HAND : Hand.OFF_HAND;
       final Vec3d at =
-          MuzzlePoints.of(holder, hand, tickDelta())
+          MuzzlePoints.drawn(holder, hand, tickDelta())
               .seen(OwnView.of(holder))
               .subtract(context.camera().getPos());
       draw(context.matrixStack().peek(), context.consumers(), flash, at.toVector3f());

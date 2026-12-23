@@ -69,7 +69,7 @@ public final class Shooting {
       return GunShooting.Outcome.NOT_READY;
     }
     Reloading.stopReloading(shooter);
-    final MuzzlePoints muzzle = MuzzlePoints.of(shooter, hand, 1.0F);
+    final MuzzlePoints muzzle = MuzzlePoints.ofShot(shooter, hand);
     if (state.soaked() && spec.water() == WaterRule.JAM) {
       return jam(shooter, hand, gun, spec, state.withSoaked(false));
     }

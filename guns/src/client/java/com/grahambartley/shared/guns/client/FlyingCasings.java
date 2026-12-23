@@ -114,7 +114,7 @@ final class FlyingCasings {
     }
     final Hand hand = payload.mainHand() ? Hand.MAIN_HAND : Hand.OFF_HAND;
     final Vec3d from =
-        MuzzlePoints.of(holder, hand, 1.0F)
+        MuzzlePoints.ofShot(holder, hand)
             .seen(OwnView.of(holder))
             .subtract(holder.getRotationVector().multiply(Muzzle.REACH - ALONG_GUN));
     final Random random = world.random;
