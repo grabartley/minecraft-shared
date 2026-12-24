@@ -76,11 +76,13 @@ A pull onto a ledge slows down near the end for a player with a high ping, so th
 | 150 ms | 23 |
 | 200 ms | 27 |
 
+Minecraft does not know a player's ping for the first seconds after they join. A player with a high ping who is running or jumping when a pull starts can fly past the ledge in that time. The pull then ends as `BLOCKED` or `OUT_OF_TIME`, so a mod should give back what the pull cost on those endings.
+
 ## Finding A Ledge
 
 `GrappleLedge.lookedAt(player, range)` returns the block edge the player looks at, if it can be used, with the point where they would stand. It works on the server and on the client, so a mod can mark the crosshair with the same check that starts the pull.
 
-A ledge needs 2 blocks of clear space on top, with no fluid in it, and something under the player's feet, so a ladder or an open trapdoor does not count. It also needs an open side, with room for the player from the bottom of the block to 2 blocks above it. The player can look at an open side or at the top, but not at the underside. A player below the top must be out in front of an open side, not behind it. The pull goes up an open side the player is in front of, the one nearest the point they looked at. They can look through water.
+A ledge needs 2 blocks of clear space on top, with no fluid in it, and something under the player's feet, so a ladder or an open trapdoor does not count. It also needs an open side, with room for the player from the bottom of the block to 2 blocks above it. The player can look at an open side or at the top, but not at the underside. A player below the top must be out in front of an open side, not behind it. The pull goes up an open side the player is in front of, the one nearest the point they looked at. A player above the top who is in front of no open side can still use the ledge. They can look through water.
 
 ## When A Pull Ends
 
@@ -89,7 +91,7 @@ A ledge needs 2 blocks of clear space on top, with no fluid in it, and something
 | `GrappleEnding` | When |
 | --- | --- |
 | `ARRIVED` | The player got there |
-| `BLOCKED` | The player got no closer for 20 ticks, or got into a vehicle. A pull onto a ledge waits longer by the player's ping |
+| `BLOCKED` | The player got no closer for 20 ticks, or got into a vehicle. A pull onto a ledge waits longer by the player's delay |
 | `OUT_OF_TIME` | The pull took far longer than its speed and distance need |
 | `TARGET_GONE` | The block was broken or replaced |
 | `SNEAKED` | The player pressed sneak. Holding it since before the pull does not count |
