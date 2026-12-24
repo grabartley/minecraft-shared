@@ -5,7 +5,7 @@ import net.minecraft.client.gui.DrawContext;
 
 public record FillRing(int radius, int thickness, int fillColour, int trackColour, int edgeColour) {
 
-  public static final FillRing CROSSHAIR = new FillRing(13, 3, 0xFFFFFFFF, 0x80404040, 0xA0101010);
+  public static final FillRing CROSSHAIR = new FillRing(21, 2, 0xFFFFFFFF, 0x80404040, 0xA0101010);
 
   private static final int CROSSHAIR_SIZE = 15;
 
@@ -29,10 +29,14 @@ public record FillRing(int radius, int thickness, int fillColour, int trackColou
   }
 
   public void draw(final DrawContext context, final int x, final int y, final float progress) {
-    for (final RingPixels.Run run : RingPixels.runs(radius, thickness, progress)) {
-      context.fill(
-          x + run.fromX(), y + run.y(), x + run.toX(), y + run.y() + 1, colourOf(run.part()));
-    }
+    context.draw(
+        () ->
+            RingPixels.runs(radius, thickness, progress).forEach(run -> fill(context, x, y, run)));
+  }
+
+  private void fill(final DrawContext context, final int x, final int y, final RingPixels.Run run) {
+    context.fill(
+        x + run.fromX(), y + run.y(), x + run.toX(), y + run.y() + 1, colourOf(run.part()));
   }
 
   private int colourOf(final RingPixels.Part part) {

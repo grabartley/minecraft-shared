@@ -10,18 +10,21 @@ Mods import only from `com.grahambartley.shared.hud.client.api`. Every other pac
 
 ```java
 HudRenderCallback.EVENT.register((context, counter) -> {
-	if (hold.active() && !MinecraftClient.getInstance().options.hudHidden) {
+	final GameOptions options = MinecraftClient.getInstance().options;
+	if (hold.active() && !options.hudHidden && options.getPerspective().isFirstPerson()) {
 		FillRing.CROSSHAIR.drawRoundCrosshair(context, hold.progress(counter.getTickDelta(false)));
 	}
 });
 ```
 
+The mod decides when the ring shows, so it also decides whether to draw it in third person, where Minecraft draws no crosshair.
+
 | Call | What it does |
 | --- | --- |
-| `CROSSHAIR` | A white ring of radius 13 and thickness 3. It sits outside Minecraft's crosshair and inside the wedges the [`awareness`](awareness.md) module draws at radius 36 |
+| `CROSSHAIR` | A white ring of radius 21 and thickness 2. It sits outside Minecraft's crosshair and the attack indicator under it, and inside the wedges the [`awareness`](awareness.md) module draws at radius 36 |
 | `new FillRing(radius, thickness, fillColour, trackColour, edgeColour)` | A ring of another size or in other colours. Sizes are in GUI pixels, colours are ARGB. The thickness is measured inward from the radius, and a 1 pixel edge goes round both sides so the ring shows on bright and dark ground |
 | `withFill(colour)` | The same ring with another fill colour |
-| `drawRoundCrosshair(context, progress)` | Draws it centred on Minecraft's crosshair |
+| `drawRoundCrosshair(context, progress)` | Draws it centred on the middle pixel of Minecraft's crosshair |
 | `draw(context, x, y, progress)` | Draws it centred on a GUI pixel |
 
 `progress` runs from 0, empty, to 1, full. A value outside that is drawn as the nearer of the two.

@@ -1,17 +1,21 @@
 package com.grahambartley.shared.hud.client.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import net.minecraft.client.gui.DrawContext;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -22,7 +26,21 @@ class FillRingTest {
   private static final int EDGE = 0xFF000000;
   private static final FillRing RING = new FillRing(10, 3, FILL, TRACK, EDGE);
 
+  private static final int INDICATOR_WIDTH = 16;
+  private static final int INDICATOR_HEIGHT = 7;
+
   private final DrawContext context = mock(DrawContext.class);
+
+  @BeforeEach
+  void runWhatIsDrawn() {
+    doAnswer(
+            call -> {
+              call.<Runnable>getArgument(0).run();
+              return null;
+            })
+        .when(context)
+        .draw(any(Runnable.class));
+  }
 
   @Test
   void anEmptyRingDrawsItsTrackAndEdgeOnly() {
@@ -59,8 +77,31 @@ class FillRingTest {
   }
 
   @Test
-  void theCrosshairRingFitsInsideTheAwarenessWedges() {
-    assertTrue(FillRing.CROSSHAIR.radius() + 1 < 36);
+  void theCrosshairRingIsClearOfTheVanillaAttackIndicator() {
+    when(context.getScaledWindowWidth()).thenReturn(427);
+    when(context.getScaledWindowHeight()).thenReturn(240);
+    final int left = 427 / 2 - 8;
+    final int top = 240 / 2 - 7 + 16;
+    FillRing.CROSSHAIR.drawRoundCrosshair(context, 1.0F);
+    final ArgumentCaptor<Integer> fromX = ArgumentCaptor.forClass(Integer.class);
+    final ArgumentCaptor<Integer> fromY = ArgumentCaptor.forClass(Integer.class);
+    final ArgumentCaptor<Integer> toX = ArgumentCaptor.forClass(Integer.class);
+    verify(context, atLeastOnce())
+        .fill(fromX.capture(), fromY.capture(), toX.capture(), anyInt(), anyInt());
+    for (int i = 0; i < fromX.getAllValues().size(); i++) {
+      final boolean sameRow =
+          fromY.getAllValues().get(i) >= top
+              && fromY.getAllValues().get(i) < top + INDICATOR_HEIGHT;
+      final boolean sameColumns =
+          fromX.getAllValues().get(i) < left + INDICATOR_WIDTH && toX.getAllValues().get(i) > left;
+      assertFalse(sameRow && sameColumns, "row " + fromY.getAllValues().get(i));
+    }
+  }
+
+  @Test
+  void theWholeRingIsOneDraw() {
+    RING.draw(context, 100, 50, 0.4F);
+    verify(context, times(1)).draw(any(Runnable.class));
   }
 
   @Test

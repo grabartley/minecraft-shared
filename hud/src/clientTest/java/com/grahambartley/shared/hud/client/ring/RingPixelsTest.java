@@ -25,6 +25,12 @@ class RingPixelsTest {
   }
 
   @Test
+  void progressOutsideTheRangeIsTheNearerEnd() {
+    assertEquals(runs(0.0F), runs(-0.5F));
+    assertEquals(runs(1.0F), runs(1.5F));
+  }
+
+  @Test
   void aQuarterFillsTheTopRightAndNothingElse() {
     assertEquals(Part.FILL, at(6, -6, 0.25F));
     assertEquals(Part.TRACK, at(6, 6, 0.25F));
@@ -42,7 +48,7 @@ class RingPixelsTest {
   }
 
   @Test
-  void theFillNeverShrinksAsItGrows() {
+  void moreProgressNeverFillsLess() {
     int before = 0;
     for (int step = 0; step <= 40; step++) {
       final int now = count(step / 40.0F, Part.FILL);
