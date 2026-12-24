@@ -53,24 +53,34 @@ A `GrapplePull` says where the player goes and how:
 
 `GrapplePull.shortOf` aims at the middle of a block and `GrapplePull.onto` at a ledge. `sparingFall()` turns the fall guard on. The constructor takes any other target point.
 
-`Grapples.start` returns false, and does nothing, if the player is dead, the target is out of range, the block cannot hold them or the ledge has no room. A player has one pull at a time, so a new pull ends the old one. `Grapples.current` returns the running pull, and `Grapples.stop` ends it if it has the given id.
+`Grapples.start` returns false, and does nothing, if the player is dead or riding something, the target is out of range, the block cannot hold them or the ledge cannot be used. It also returns false if an `ENDED` listener stops the new pull or starts another one in its place. A player has one pull at a time, so a new pull ends the old one. `Grapples.current` returns the running pull, and `Grapples.stop` ends it if it has the given id.
 
-Minecraft sends a velocity of at most 3.9 blocks a tick along each axis, so a higher top speed has no effect.
+Minecraft sends a velocity of at most 3.9 blocks a tick along each axis. A pull onto a ledge never goes faster than 3.9 in any direction.
 
 ## Ways To Arrive
 
 | Arrival | What happens |
 | --- | --- |
 | `SHORT_OF_TARGET` | The pull ends when the middle of the player is 1.75 blocks from the target. A pull downwards goes at 0.6 blocks a tick at most |
-| `ONTO_LEDGE` | The player goes up in front of the block, over its edge, and is put on top of it |
+| `ONTO_LEDGE` | The player goes up in front of an open side of the block, over its edge, and is put on top of it. A player who starts underneath is taken out to the side first |
 
-A pull onto a ledge slows down near the end for a player with a high ping, so they do not fly past it. On a local connection there is almost no slowing.
+A pull onto a ledge does no fall damage while it runs or when it arrives, however far down it goes. `sparingFall()` covers what happens after a pull that ends early.
+
+A pull onto a ledge slows down near the end for a player with a high ping, so they do not fly past it. At a top speed of 2 and an acceleration of 0.5, 24 blocks take about this long:
+
+| Ping | Ticks |
+| --- | --- |
+| None | 14 |
+| 50 ms | 16 |
+| 100 ms | 19 |
+| 150 ms | 23 |
+| 200 ms | 27 |
 
 ## Finding A Ledge
 
 `GrappleLedge.lookedAt(player, range)` returns the block edge the player looks at, if it can be used, with the point where they would stand. It works on the server and on the client, so a mod can mark the crosshair with the same check that starts the pull.
 
-A ledge needs 2 blocks of clear space on top, with no fluid in it. The player can look at any side of the block. The top counts only when one of its sides is open, and the underside never counts.
+A ledge needs 2 blocks of clear space on top, with no fluid in it, and something under the player's feet, so a ladder or an open trapdoor does not count. It also needs an open side, with room for the player from the bottom of the block to 2 blocks above it. The player can look at an open side or at the top, but not at the underside. They can look through water.
 
 ## When A Pull Ends
 
