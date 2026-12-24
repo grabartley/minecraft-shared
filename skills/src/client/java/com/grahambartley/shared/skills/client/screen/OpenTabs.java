@@ -1,5 +1,7 @@
 package com.grahambartley.shared.skills.client.screen;
 
+import com.grahambartley.shared.controls.client.Conditions;
+import com.grahambartley.shared.controls.client.Controls;
 import com.grahambartley.shared.skills.api.LearnRefusal;
 import com.grahambartley.shared.skills.api.SkillPool;
 import com.grahambartley.shared.skills.client.api.SkillKeys;
@@ -22,6 +24,7 @@ public record OpenTabs(List<SkillTab> tabs, Optional<Text> refusal) {
 
   public static void register() {
     final KeyBinding key = SkillKeys.screen();
+    worksOnTheScreen(key);
     ClientTickEvents.END_CLIENT_TICK.register(
         client -> {
           if (client.player == null) {
@@ -33,6 +36,10 @@ public record OpenTabs(List<SkillTab> tabs, Optional<Text> refusal) {
             }
           }
         });
+  }
+
+  static void worksOnTheScreen(final KeyBinding key) {
+    Controls.alsoWhen(key, Conditions.screen(SkillScreen.class));
   }
 
   public static boolean show() {

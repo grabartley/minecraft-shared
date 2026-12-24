@@ -1,11 +1,22 @@
 package com.grahambartley.shared.skills.client.api;
 
+import java.util.function.IntSupplier;
+
 @FunctionalInterface
 public interface PowerBarPlace {
 
   int EDGE = 2;
 
+  int RAISED_GAP = 3;
+
   PowerBarSpot in(PowerBarSpace space);
+
+  default PowerBarPlace raisedBy(final IntSupplier taken) {
+    return space -> {
+      final int height = taken.getAsInt();
+      return in(height > 0 ? space.withoutBottom(height + RAISED_GAP) : space);
+    };
+  }
 
   static PowerBarPlace rightEdge() {
     return space ->

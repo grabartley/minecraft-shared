@@ -2,6 +2,7 @@ package com.grahambartley.shared.skills.client.bar;
 
 import com.grahambartley.shared.skills.client.api.PowerBarLook;
 import com.grahambartley.shared.skills.client.api.PowerBarSpace;
+import com.grahambartley.shared.skills.client.api.PowerBarSpot;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -25,9 +26,38 @@ public final class PowerBarHud {
 
   private static void render(final DrawContext context, final RenderTickCounter counter) {
     final MinecraftClient client = MinecraftClient.getInstance();
-    if (client.player != null && !client.options.hudHidden && !client.player.isSpectator()) {
-      shown.ifPresent(bar -> draw(context, client, bar));
-    }
+    visible(client).ifPresent(bar -> draw(context, client, bar));
+  }
+
+  public static int subtitlesRight(final DrawContext context) {
+    return subtitles(context).right();
+  }
+
+  public static int subtitlesBottom(final DrawContext context) {
+    return subtitles(context).bottom();
+  }
+
+  private static SubtitleCorner subtitles(final DrawContext context) {
+    final MinecraftClient client = MinecraftClient.getInstance();
+    final int width = context.getScaledWindowWidth();
+    final int height = context.getScaledWindowHeight();
+    return visible(client)
+        .map(
+            bar ->
+                SubtitleCorner.beside(
+                    spot(context, client, bar), bar.slots(), bar.pages() > 1, width, height))
+        .orElseGet(() -> new SubtitleCorner(width, height));
+  }
+
+  private static Optional<ShownBar> visible(final MinecraftClient client) {
+    return client.player == null || client.options.hudHidden || client.player.isSpectator()
+        ? Optional.empty()
+        : shown;
+  }
+
+  private static PowerBarSpot spot(
+      final DrawContext context, final MinecraftClient client, final ShownBar bar) {
+    return PowerBarLook.of(bar.page()).place().in(space(context, client, bar.slots()));
   }
 
   private static void draw(
@@ -36,11 +66,7 @@ public final class PowerBarHud {
     final PowerBarLook look = PowerBarLook.of(shown.page());
     final PowerBarPainter painter =
         new PowerBarPainter(
-            context,
-            client.textRenderer,
-            shown.page(),
-            look,
-            look.place().in(space(context, client, slots)));
+            context, client.textRenderer, shown.page(), look, spot(context, client, shown));
     for (int slot = 0; slot < slots; slot++) {
       painter.slot(client.player, slot, shown.bar().get(slot));
     }

@@ -75,7 +75,7 @@ The ammo's name follows the number carried, as in "1 Pistol round" and "40 Pisto
 }
 ```
 
-While the counter is on the right, the game's subtitles sit above it.
+While the counter is on the right, the game's subtitles sit above it. A mod that draws something of its own there can do the same: `GunHud.counterHeightOnRight()` says how many pixels the counter takes from the bottom of the screen at the right of the hotbar, and is 0 while none is drawn there. The [power bar](skills.md#clear-of-other-huds) takes it as it is.
 
 ### Fitting Gun Mods
 

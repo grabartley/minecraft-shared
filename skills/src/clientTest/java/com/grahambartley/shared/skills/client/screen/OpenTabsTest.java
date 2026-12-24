@@ -2,12 +2,18 @@ package com.grahambartley.shared.skills.client.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.shared.controls.client.Conditions;
+import com.grahambartley.shared.controls.client.impl.BindingConditions;
 import com.grahambartley.shared.skills.client.api.SkillTab;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.lwjgl.glfw.GLFW;
 
 class OpenTabsTest {
 
@@ -55,6 +61,22 @@ class OpenTabsTest {
     OpenTabs.forget();
     assertEquals(
         Optional.of(ONE), OpenTabs.of(List.of(ONE, TWO), tab -> Optional.empty()).current());
+  }
+
+  @Test
+  @DisplayName("The screen key keeps its place in the world and works on the skill screen too")
+  void screenKey() {
+    final KeyBinding key =
+        new KeyBinding(
+            "key.gb_skills.open_tabs_test",
+            InputUtil.Type.KEYSYM,
+            GLFW.GLFW_KEY_K,
+            "key.categories.gb_skills.test");
+    BindingConditions.declare(key, Set.of(Conditions.inWorld()));
+    OpenTabs.worksOnTheScreen(key);
+    assertEquals(
+        List.of(Set.of(Conditions.inWorld()), Set.of(Conditions.screen(SkillScreen.class))),
+        BindingConditions.of(key));
   }
 
   private static Optional<Text> no(final String why) {

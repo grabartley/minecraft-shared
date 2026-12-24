@@ -517,7 +517,7 @@ The module registers these keys once, however many mods use it, and the player c
 | `SkillKeys.page()` | Full stop |
 | `SkillKeys.screen()` | K, for [the skill screen](#the-skill-screen) |
 
-They are registered through [`controls`](controls.md) with `inWorld()`, so a key with a narrower condition gets the press first. The `guns` reload key, for example, takes R while the player holds a gun. A mod can add a situation in which a power key should win after all, with [`Controls.alsoWhen`](controls.md#a-second-situation):
+They are registered through [`controls`](controls.md) with `inWorld()`, and the screen key also works on the skill screen, where it closes it. So a key with a narrower condition gets the press first. The `guns` reload key, for example, takes R while the player holds a gun. A mod can add a situation in which a power key should win after all, with [`Controls.alsoWhen`](controls.md#a-second-situation):
 
 ```java
 Controls.alsoWhen(SkillKeys.power(0), Conditions.inWorld(), GunConditions.nothingToReload());
@@ -550,9 +550,19 @@ PowerBarLook.register(
 | `slots(filled, empty)` | The GUI sprites of a slot, 22 by 22 |
 | `cooldown(sprite)` | The GUI sprite of the shade over a power that cools down, 16 by 16 |
 | `pageSign(sprite)` | The GUI sprite behind the page number, 22 by 9 |
-| `place(place)` | Where the bar stands: `PowerBarPlace.rightEdge()`, `besideHotbar()`, or a function from a `PowerBarSpace`, which has the size of the screen, to a `PowerBarSpot` |
+| `place(place)` | Where the bar stands: `PowerBarPlace.rightEdge()`, `besideHotbar()`, either of them with [`raisedBy`](#clear-of-other-huds), or a function from a `PowerBarSpace`, which has the size of the screen, to a `PowerBarSpot` |
 | `marks(marks)` | A `PowerMark` for each power: a tint for the icon, a tint for the slot behind it and a short text on it, such as its price and whether the player can pay it |
 | `keyColour(rgb)`, `secondsColour(rgb)` | The colours of the texts |
+
+#### Clear Of Other Huds
+
+`raisedBy(taken)` moves a place up while something else is drawn at the bottom of the screen. `taken` is asked on every frame how many pixels that takes. At 0 the place stays where it is, and otherwise the bar stands 3 pixels above it. A mod with guns uses it to keep the bar clear of the [ammo counter](guns.md#the-ammo-counter):
+
+```java
+PowerBarPlace.besideHotbar().raisedBy(GunHud::counterHeightOnRight)
+```
+
+The game's subtitles keep clear of the bar by themselves. They sit above a row, and to the left of a column that reaches down to them.
 
 ### Clips And Sounds
 

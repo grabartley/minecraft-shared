@@ -3,6 +3,7 @@ package com.grahambartley.shared.testserver.client;
 import com.grahambartley.shared.controls.client.Conditions;
 import com.grahambartley.shared.controls.client.Controls;
 import com.grahambartley.shared.guns.client.api.GunConditions;
+import com.grahambartley.shared.guns.client.api.GunHud;
 import com.grahambartley.shared.skills.client.api.PowerBarLook;
 import com.grahambartley.shared.skills.client.api.PowerBarPlace;
 import com.grahambartley.shared.skills.client.api.PowerCue;
@@ -31,7 +32,7 @@ public final class SkillsClientFixtures implements ClientModInitializer {
     PowerBarLook.register(
         CovenSkills.NIGHT,
         PowerBarLook.builder()
-            .place(PowerBarPlace.besideHotbar())
+            .place(PowerBarPlace.besideHotbar().raisedBy(GunHud::counterHeightOnRight))
             .keyColour(0xC8B8A0)
             .marks(
                 (player, skill) -> {
