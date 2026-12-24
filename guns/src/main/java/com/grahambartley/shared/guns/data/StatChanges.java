@@ -51,6 +51,13 @@ public record StatChanges(Map<GunStat, StatChange> changes) {
     return value;
   }
 
+  public StatChanges overriddenBy(final StatChanges closer) {
+    final EnumMap<GunStat, StatChange> merged = new EnumMap<>(GunStat.class);
+    merged.putAll(changes);
+    merged.putAll(closer.changes);
+    return new StatChanges(merged);
+  }
+
   public boolean isEmpty() {
     return changes.isEmpty();
   }

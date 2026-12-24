@@ -113,6 +113,10 @@ public record GunSpec(
     return trigger.controls();
   }
 
+  public boolean takes(final ItemStack mod, final String slot) {
+    return modSlots.getOrDefault(slot, List.of()).stream().anyMatch(match -> match.matches(mod));
+  }
+
   public boolean repairedBy(final ItemStack ingredient) {
     return repair.map(match -> match.matches(ingredient)).orElse(false);
   }

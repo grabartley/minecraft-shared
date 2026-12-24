@@ -1,0 +1,8 @@
+{
+  "model": "gb_test_server:item/long_barrel",
+  "moves_muzzle": [
+    0,
+    0,
+    -5
+  ]
+}

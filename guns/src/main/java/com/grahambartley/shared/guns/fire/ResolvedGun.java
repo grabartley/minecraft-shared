@@ -47,7 +47,7 @@ public record ResolvedGun(
                           gun,
                           StatChanges.apply(
                               spec.stats(),
-                              changes(data, spec, GunComponents.state(gun), crowded)));
+                              changes(data, item.gun(), spec, GunComponents.state(gun), crowded)));
               return new ResolvedGun(
                   item.gun(), spec, stats, effects(data, spec, GunComponents.state(gun)), crowded);
             });
@@ -67,11 +67,15 @@ public record ResolvedGun(
   }
 
   public static List<StatChanges> changes(
-      final GunData data, final GunSpec spec, final GunState state, final boolean crowded) {
+      final GunData data,
+      final Identifier gun,
+      final GunSpec spec,
+      final GunState state,
+      final boolean crowded) {
     final List<StatChanges> changes = new ArrayList<>();
     data.ammoFor(state.chamber()).map(AmmoSpec::changes).ifPresent(changes::add);
     for (final ItemStack mod : state.mods().values()) {
-      data.modFor(mod).map(ModSpec::changes).ifPresent(changes::add);
+      data.modFor(mod).map(found -> found.changesOn(gun)).ifPresent(changes::add);
     }
     if (crowded) {
       changes.add(spec.crowded());

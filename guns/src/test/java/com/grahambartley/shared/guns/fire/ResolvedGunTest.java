@@ -36,6 +36,10 @@ class ResolvedGunTest {
   private static final StatChanges SUBSONIC =
       StatChanges.of(GunStat.HEARD_AT, StatChange.multiply(0.5));
   private static final StatChanges SUPPRESSED = StatChanges.of(GunStat.HEARD_AT, StatChange.set(8));
+  private static final StatChanges SUPPRESSED_ON_A_RIFLE =
+      StatChanges.of(GunStat.HEARD_AT, StatChange.set(12));
+  private static final Identifier GUN = Identifier.of("test", "gun");
+  private static final Identifier RIFLE = Identifier.of("test", "rifle");
   private static final StatChanges CROWDED = StatChanges.of(GunStat.CONE, StatChange.set(14));
 
   private static final GunEffects TRACER =
@@ -96,6 +100,7 @@ class ResolvedGunTest {
                 TestItems.match(TestItems.SUPPRESSOR),
                 "muzzle",
                 SUPPRESSED,
+                Map.of(RIFLE, SUPPRESSED_ON_A_RIFLE),
                 Optional.empty(),
                 LASER)));
   }
@@ -116,16 +121,27 @@ class ResolvedGunTest {
             .withMods(Map.of("muzzle", new ItemStack(TestItems.SUPPRESSOR)));
     assertEquals(
         List.of(SUBSONIC, SUPPRESSED, CROWDED),
-        ResolvedGun.changes(data(), crowdable(Hands.ONE), state, true));
+        ResolvedGun.changes(data(), GUN, crowdable(Hands.ONE), state, true));
     assertEquals(
         List.of(SUBSONIC, SUPPRESSED),
-        ResolvedGun.changes(data(), crowdable(Hands.ONE), state, false));
+        ResolvedGun.changes(data(), GUN, crowdable(Hands.ONE), state, false));
+  }
+
+  @Test
+  @DisplayName("a mod changes a gun it names by the amount for that gun")
+  void changesForAGun() {
+    final GunState state =
+        GunState.EMPTY.withMods(Map.of("muzzle", new ItemStack(TestItems.SUPPRESSOR)));
+    assertEquals(
+        List.of(SUPPRESSED_ON_A_RIFLE),
+        ResolvedGun.changes(data(), RIFLE, crowdable(Hands.ONE), state, false));
   }
 
   @Test
   @DisplayName("an empty gun with no mods has no changes")
   void noChanges() {
-    assertTrue(ResolvedGun.changes(data(), crowdable(Hands.ONE), GunState.EMPTY, false).isEmpty());
+    assertTrue(
+        ResolvedGun.changes(data(), GUN, crowdable(Hands.ONE), GunState.EMPTY, false).isEmpty());
   }
 
   @Test

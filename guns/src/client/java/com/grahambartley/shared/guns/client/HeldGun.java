@@ -1,8 +1,10 @@
 package com.grahambartley.shared.guns.client;
 
+import com.grahambartley.shared.guns.client.model.AssembledGunModel;
 import com.grahambartley.shared.guns.rule.Muzzle;
 import java.util.Optional;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
@@ -37,19 +39,22 @@ public record HeldGun(
   }
 
   private Vector3f onModel(final Vec3d pixels) {
+    final BakedModel model =
+        MinecraftClient.getInstance()
+            .getItemRenderer()
+            .getModel(stack, holder.getWorld(), holder, holder.getId() + mode.ordinal());
     matrices.push();
-    MinecraftClient.getInstance()
-        .getItemRenderer()
-        .getModel(stack, holder.getWorld(), holder, holder.getId() + mode.ordinal())
-        .getTransformation()
-        .getTransformation(mode)
-        .apply(leftHanded, matrices);
+    model.getTransformation().getTransformation(mode).apply(leftHanded, matrices);
     matrices.translate(-0.5F, -0.5F, -0.5F);
     final Vector3f at =
         matrices
             .peek()
             .getPositionMatrix()
-            .transformPosition(pixels.multiply(1.0 / PIXELS).toVector3f());
+            .transformPosition(
+                pixels
+                    .add(AssembledGunModel.muzzleMove(model))
+                    .multiply(1.0 / PIXELS)
+                    .toVector3f());
     matrices.pop();
     return at;
   }

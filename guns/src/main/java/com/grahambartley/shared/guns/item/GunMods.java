@@ -5,7 +5,6 @@ import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.ItemMatch;
 import com.grahambartley.shared.guns.data.ModSpec;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.state.GunComponents;
@@ -26,11 +25,7 @@ public final class GunMods {
 
   public static Optional<ModSpec> fitting(
       final GunSpec spec, final GunData data, final ItemStack mod) {
-    return data.modFor(mod)
-        .filter(
-            found ->
-                spec.modSlots().getOrDefault(found.slot(), List.of()).stream()
-                    .anyMatch((ItemMatch match) -> match.matches(mod)));
+    return data.modFor(mod).filter(found -> spec.takes(mod, found.slot()));
   }
 
   public static Optional<ItemStack> fit(
