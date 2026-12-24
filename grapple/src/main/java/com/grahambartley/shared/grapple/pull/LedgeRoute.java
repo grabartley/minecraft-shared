@@ -14,8 +14,8 @@ public record LedgeRoute(Vec3d standing, Direction side, double bodyWidth) imple
   private static final double RISING_ROOM = 0.2;
   private static final double SWINGING_ROOM = 0.7;
 
-  public double distanceOut(final Vec3d feet) {
-    return feet.subtract(standing).dotProduct(Vec3d.of(side.getVector()));
+  public boolean isOpenTo(final Vec3d feet) {
+    return isAboveEdge(feet) || distanceOut(feet) > HALF_A_BLOCK;
   }
 
   public Vec3d inFront() {
@@ -66,6 +66,10 @@ public record LedgeRoute(Vec3d standing, Direction side, double bodyWidth) imple
     return isUnderneath(feet)
         ? List.of(outBy(feet, touching() + SWINGING_ROOM - distanceOut(feet)), overEdge, standing)
         : List.of(overEdge, standing);
+  }
+
+  private double distanceOut(final Vec3d feet) {
+    return feet.subtract(standing).dotProduct(Vec3d.of(side.getVector()));
   }
 
   private boolean isAboveEdge(final Vec3d feet) {

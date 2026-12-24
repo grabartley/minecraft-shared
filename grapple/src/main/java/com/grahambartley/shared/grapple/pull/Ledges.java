@@ -36,9 +36,10 @@ public final class Ledges {
         .filter(ledge -> isWithinRange(player, ledge.edge(), range));
   }
 
-  public static Optional<LedgeRoute> routeOnto(final PlayerEntity player, final BlockPos block) {
+  public static Optional<LedgeRoute> routeOnto(
+      final PlayerEntity player, final BlockPos block, final Vec3d target) {
     return routesOnto(player, block)
-        .max(Comparator.comparingDouble(route -> route.distanceOut(player.getPos())));
+        .min(Comparator.comparingDouble(route -> route.inFront().squaredDistanceTo(target)));
   }
 
   public static boolean isWithinRange(
@@ -48,7 +49,8 @@ public final class Ledges {
 
   public static boolean canStepOnto(final PlayerEntity player, final Vec3d standing) {
     final Box way = player.getBoundingBox().stretch(standing.subtract(player.getPos()));
-    return hasRoom(player, standing)
+    return holdsFeet(player, standing)
+        && hasRoom(player, standing)
         && player.getWorld().isSpaceEmpty(player, way.contract(TOUCHING));
   }
 
@@ -71,7 +73,7 @@ public final class Ledges {
             standing ->
                 Direction.Type.HORIZONTAL.stream()
                     .map(side -> new LedgeRoute(standing, side, player.getWidth())))
-        .filter(route -> isOpen(player, block, route));
+        .filter(route -> route.isOpenTo(player.getPos()) && isOpen(player, block, route));
   }
 
   private static boolean isOpen(

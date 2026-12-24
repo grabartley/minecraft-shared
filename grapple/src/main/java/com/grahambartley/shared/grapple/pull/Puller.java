@@ -17,7 +17,7 @@ public record Puller(Vec3d feet, Vec3d middle, double gravity, int lagTicks) {
         lagTicks(player.networkHandler.getLatency()));
   }
 
-  static int lagTicks(final int latencyMillis) {
+  public static int lagTicks(final int latencyMillis) {
     return TICKS_TO_ANSWER + MathHelper.ceil(Math.max(0, latencyMillis) / MILLIS_PER_TICK);
   }
 

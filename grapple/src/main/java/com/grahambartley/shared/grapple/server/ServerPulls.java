@@ -87,7 +87,7 @@ public final class ServerPulls {
       final ServerPlayerEntity player, final GrapplePull pull) {
     return pull.arrival() == GrappleArrival.SHORT_OF_TARGET
         ? Optional.of(new ShortRoute(pull.target()))
-        : Ledges.routeOnto(player, pull.block()).map(PullRoute.class::cast);
+        : Ledges.routeOnto(player, pull.block(), pull.target()).map(PullRoute.class::cast);
   }
 
   private static void tick(final ServerWorld world) {
@@ -101,6 +101,10 @@ public final class ServerPulls {
   }
 
   private static void pull(final ServerPlayerEntity player, final ActivePull active) {
+    if (player.hasVehicle()) {
+      PULLS.end(player.getUuid(), GrappleEnding.BLOCKED);
+      return;
+    }
     final PullSession session = active.session();
     final Surroundings around =
         new Surroundings(

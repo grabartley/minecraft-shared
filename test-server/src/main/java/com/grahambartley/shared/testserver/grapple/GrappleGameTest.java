@@ -237,6 +237,117 @@ public final class GrappleGameTest implements FabricGameTest {
         });
   }
 
+  @GameTest(templateName = YARD, batchId = "GrappleGameTest.aLedgeIsNotUsedFromBehind")
+  public void aLedgeIsNotUsedFromBehind(TestContext context) {
+    final BlockPos wall = new BlockPos(2, 2, 8);
+    fill(context, 0, 2, 8, 4, 2, 8);
+    final ServerPlayerEntity player = FlyingClient.join(context, START);
+    context.runAtTick(
+        SETTLED,
+        () -> {
+          player.lookAt(EntityAnchor.EYES, Vec3d.ofCenter(context.getAbsolutePos(wall), 0.99));
+          context.assertTrue(
+              GrappleLedge.lookedAt(player, GrappleFixtures.CLIMB_RANGE).isPresent(),
+              "the side in front is open");
+          context.setBlockState(wall.north(), Blocks.STONE_SLAB);
+          context.assertTrue(
+              GrappleLedge.lookedAt(player, GrappleFixtures.CLIMB_RANGE).isEmpty(),
+              "only the side behind is open");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = YARD, batchId = "GrappleGameTest.aPlayerIsPulledUpTheSideTheyLookAt")
+  public void aPlayerIsPulledUpTheSideTheyLookAt(TestContext context) {
+    final BlockPos block = new BlockPos(1, 11, 10);
+    context.setBlockState(block, Blocks.STONE);
+    fill(context, 3, 2, 10, 3, 14, 11);
+    final ServerPlayerEntity player = FlyingClient.join(context, new Vec3d(4.5, 2.0, 8.5));
+    context.runAtTick(
+        SETTLED,
+        () ->
+            context.assertTrue(
+                Grapples.start(
+                    player,
+                    GrappleFixtures.climb(lookAtTopOf(context, player, block).orElseThrow())),
+                "the pull starts"));
+    context
+        .createTimedTaskRunner()
+        .createAndAdd(() -> assertStandsOn(context, player, block))
+        .createAndAddReported(() -> TestPlayers.leave(player))
+        .completeIfSuccessful();
+  }
+
+  @GameTest(templateName = YARD, batchId = "GrappleGameTest.aPullDownOntoALedgeDoesNotHurt")
+  public void aPullDownOntoALedgeDoesNotHurt(TestContext context) {
+    final BlockPos high = new BlockPos(2, 14, 2);
+    final BlockPos low = new BlockPos(2, 2, 12);
+    context.setBlockState(high, Blocks.STONE);
+    context.setBlockState(low, Blocks.STONE);
+    final ServerPlayerEntity player = FlyingClient.join(context, Vec3d.ofBottomCenter(high.up()));
+    context.runAtTick(
+        SETTLED,
+        () -> {
+          final GrappleLedge ledge = lookAtTopOf(context, player, low).orElseThrow();
+          context.assertTrue(
+              Grapples.start(
+                  player, GrapplePull.onto(GrappleFixtures.CLIMB, ledge, 2.0, 0.5, 24.0)),
+              "the pull starts");
+        });
+    context.runAtTick(
+        SETTLED + 2 * TICKS_PER_SECOND,
+        () -> {
+          assertStandsOn(context, player, low);
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = YARD,
+      batchId = "GrappleGameTest.aPullStoppedEarlySparesTheFall",
+      tickLimit = 200)
+  public void aPullStoppedEarlySparesTheFall(TestContext context) {
+    context.setBlockState(HIGH_BLOCK, Blocks.STONE);
+    final ServerPlayerEntity player = FlyingClient.join(context, START);
+    final double high = context.getAbsolute(new Vec3d(0.0, 9.0, 0.0)).y;
+    context.runAtTick(
+        SETTLED,
+        () -> Grapples.start(player, GrappleFixtures.drag(context.getAbsolutePos(HIGH_BLOCK))));
+    context
+        .createTimedTaskRunner()
+        .createAndAdd(() -> context.assertTrue(player.getY() > high, "the player is high up"))
+        .createAndAddReported(() -> Grapples.stop(player, GrappleFixtures.DRAG))
+        .createAndAdd(() -> assertLandedUnhurt(context, player, GrappleEnding.STOPPED))
+        .createAndAddReported(() -> TestPlayers.leave(player))
+        .completeIfSuccessful();
+  }
+
+  @GameTest(
+      templateName = YARD,
+      batchId = "GrappleGameTest.aSparedLandingIsNotSpentBeforeThePlayerLeavesTheGround",
+      tickLimit = 200)
+  public void aSparedLandingIsNotSpentBeforeThePlayerLeavesTheGround(TestContext context) {
+    final ServerPlayerEntity player = FlyingClient.join(context, START);
+    final Vec3d high = context.getAbsolute(new Vec3d(2.5, 14.0, 4.5));
+    context.runAtTick(
+        SETTLED,
+        () -> {
+          context.assertTrue(player.isOnGround(), "the player starts on the ground");
+          Grapples.spareNextLanding(player);
+          player.networkHandler.requestTeleport(high.x, high.y, high.z, 0.0F, 0.0F);
+        });
+    context
+        .createTimedTaskRunner()
+        .createAndAdd(() -> context.assertFalse(player.isOnGround(), "the player falls"))
+        .createAndAdd(
+            () -> {
+              context.assertTrue(player.isOnGround(), "the player lands");
+              context.assertEquals(player.getHealth(), player.getMaxHealth(), "health");
+            })
+        .createAndAddReported(() -> TestPlayers.leave(player))
+        .completeIfSuccessful();
+  }
+
   @GameTest(templateName = YARD, batchId = "GrappleGameTest.aRidingPlayerIsNotPulled")
   public void aRidingPlayerIsNotPulled(TestContext context) {
     context.setBlockState(HIGH_BLOCK, Blocks.STONE);
@@ -249,8 +360,18 @@ public final class GrappleGameTest implements FabricGameTest {
           context.assertFalse(Grapples.start(player, slow(context)), "the pull starts");
           player.stopRiding();
           context.assertTrue(Grapples.start(player, slow(context)), "the pull starts on foot");
-          TestPlayers.finish(context, player);
+          player.startRiding(boat, true);
         });
+    context
+        .createTimedTaskRunner()
+        .createAndAdd(
+            () ->
+                context.assertEquals(
+                    GrappleFixtures.endingsOf(player),
+                    List.of(GrappleEnding.BLOCKED),
+                    "how it ended"))
+        .createAndAddReported(() -> TestPlayers.leave(player))
+        .completeIfSuccessful();
   }
 
   @GameTest(
@@ -290,6 +411,13 @@ public final class GrappleGameTest implements FabricGameTest {
               TestPlayers.leave(player, watcher);
             })
         .completeIfSuccessful();
+  }
+
+  private static void assertLandedUnhurt(
+      final TestContext context, final ServerPlayerEntity player, final GrappleEnding ending) {
+    context.assertEquals(GrappleFixtures.endingsOf(player), List.of(ending), "how it ended");
+    context.assertTrue(player.isOnGround(), "the player lands");
+    context.assertEquals(player.getHealth(), player.getMaxHealth(), "health");
   }
 
   private static void climbsOntoTheRoof(final TestContext context, final Vec3d from) {

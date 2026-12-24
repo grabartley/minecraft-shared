@@ -159,8 +159,15 @@ class LedgeRouteTest {
       "a pull is never faster than Minecraft can send, so it never jumps the rest of the way")
   void neverFasterThanSent() {
     final Vec3d far = STANDING.add(0.0, 40.0, 0.0);
-    assertEquals(LedgeRoute.FASTEST, ROUTE.velocity(at(far, 1), 10.0).length(), 1.0e-6);
+    assertEquals(3.9, ROUTE.velocity(at(far, 1), 10.0).length(), 1.0e-6);
     assertFalse(ROUTE.reaches(at(STANDING.add(0.0, 4.0, 0.0), 1), 10.0));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"3.0, 60.0, true", "0.6, 60.0, true", "-1.0, 60.0, false", "-1.0, 70.0, true"})
+  @DisplayName("a side is open to a player out in front of it, or above it")
+  void openTo(final double out, final double y, final boolean open) {
+    assertEquals(open, ROUTE.isOpenTo(new Vec3d(STANDING.x + out, y, 0.5)));
   }
 
   @Test
