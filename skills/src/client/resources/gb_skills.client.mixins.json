@@ -4,6 +4,7 @@
   "package": "com.grahambartley.shared.skills.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "KeyboardMixin",
     "SubtitlesHudMixin"
   ],
   "mixinextras": {

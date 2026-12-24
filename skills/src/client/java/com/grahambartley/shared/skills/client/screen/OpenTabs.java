@@ -12,8 +12,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
 
@@ -35,8 +37,7 @@ public record OpenTabs(List<SkillTab> tabs, Optional<Text> refusal) {
           while (key.wasPressed()) {
             pressed = true;
           }
-          if (KEY.opens(pressed, ScreenKey.codeWhileDown().isPresent())
-              && client.currentScreen == null) {
+          if (KEY.opens(pressed, onTheMouse(key)) && client.currentScreen == null) {
             show();
           }
         });
@@ -95,8 +96,18 @@ public record OpenTabs(List<SkillTab> tabs, Optional<Text> refusal) {
     LAST_USED.used(tab.pool());
   }
 
-  static void closedByKey() {
-    KEY.closedTheScreen();
+  public static void keyPressed(final int key, final int scanCode) {
+    if (SkillKeys.screen().matchesKey(key, scanCode)) {
+      KEY.press();
+    }
+  }
+
+  static boolean takeKeyPress() {
+    return KEY.takePress();
+  }
+
+  private static boolean onTheMouse(final KeyBinding key) {
+    return KeyBindingHelper.getBoundKeyOf(key).getCategory() == InputUtil.Type.MOUSE;
   }
 
   static void forget() {

@@ -11,25 +11,50 @@ class ScreenKeyTest {
   private final ScreenKey key = new ScreenKey();
 
   @Test
-  @DisplayName("a press opens the screen, and nothing opens it without one")
+  @DisplayName("a press opens the screen once")
   void press() {
-    assertTrue(key.opens(true, true));
-    assertFalse(key.opens(false, false));
+    key.press();
+    assertTrue(key.opens(true, false));
+    assertFalse(key.opens(true, false));
   }
 
   @Test
-  @DisplayName("holding the key that closed the screen does not open it again")
-  void heldAfterClosing() {
-    key.closedTheScreen();
-    assertFalse(key.opens(true, true));
-    assertFalse(key.opens(true, true));
+  @DisplayName("the repeats of a held key open nothing after its press closed the screen")
+  void repeatsAfterClosing() {
+    key.press();
+    assertTrue(key.takePress());
+    assertFalse(key.opens(true, false));
   }
 
   @Test
-  @DisplayName("the key opens the screen again once it has been let go")
-  void letGo() {
-    key.closedTheScreen();
+  @DisplayName("the repeats of the key that opened the screen do not close it")
+  void repeatsAfterOpening() {
+    key.press();
+    assertTrue(key.opens(true, false));
+    assertFalse(key.takePress());
+  }
+
+  @Test
+  @DisplayName("a second press right after the one that closed the screen opens it again")
+  void secondPress() {
+    key.press();
+    assertTrue(key.takePress());
+    key.press();
+    assertTrue(key.opens(true, false));
+  }
+
+  @Test
+  @DisplayName("a press that another key or screen took does not wait for the next tick")
+  void takenElsewhere() {
+    key.press();
     assertFalse(key.opens(false, false));
+    assertFalse(key.opens(true, false));
+  }
+
+  @Test
+  @DisplayName("a mouse button never repeats, so each of its presses opens the screen")
+  void mouseButton() {
     assertTrue(key.opens(true, true));
+    assertFalse(key.opens(false, true));
   }
 }

@@ -29,24 +29,11 @@ public final class PowerBarHud {
     visible(client).ifPresent(bar -> draw(context, client, bar));
   }
 
-  public static int subtitlesRight(final DrawContext context) {
-    return subtitles(context).right();
-  }
-
-  public static int subtitlesBottom(final DrawContext context) {
-    return subtitles(context).bottom();
-  }
-
-  private static SubtitleCorner subtitles(final DrawContext context) {
+  public static SubtitleMove clearing(final DrawContext context, final SubtitleStack subtitles) {
     final MinecraftClient client = MinecraftClient.getInstance();
-    final int width = context.getScaledWindowWidth();
-    final int height = context.getScaledWindowHeight();
     return visible(client)
-        .map(
-            bar ->
-                SubtitleCorner.beside(
-                    spot(context, client, bar), bar.slots(), bar.pages() > 1, width, height))
-        .orElseGet(() -> new SubtitleCorner(width, height));
+        .map(bar -> subtitles.clearOf(spot(context, client, bar), bar.slots(), bar.pages() > 1))
+        .orElse(SubtitleMove.NONE);
   }
 
   private static Optional<ShownBar> visible(final MinecraftClient client) {

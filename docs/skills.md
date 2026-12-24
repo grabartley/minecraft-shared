@@ -523,7 +523,7 @@ They are registered through [`controls`](controls.md) with `inWorld()`, so a key
 Controls.alsoWhen(SkillKeys.power(0), Conditions.inWorld(), GunConditions.nothingToReload());
 ```
 
-The screen key works on the skill screen too, where it closes it.
+The screen key works on the skill screen too, where it closes it, unless it is set to the left mouse button. Holding it down opens or closes the screen once.
 
 `SkillKeys` is for client code. `SkillKeyNames` holds the id of each key and works on the server too, for a message that names the player's own key. It has `power(slot)`, `PAGE` and `SCREEN`. Slots count from 0 here as well, while the ids count from 1, so `power(0)` is `key.gb_skills.power_1`:
 
@@ -564,7 +564,7 @@ PowerBarLook.register(
 PowerBarPlace.besideHotbar().raisedBy(GunHud::counterHeightOnRight)
 ```
 
-The game's subtitles keep clear of the bar by themselves. They sit above a row, and to the left of a column that reaches down to them.
+The game's subtitles keep clear of the bar by themselves, however many there are and however long. They sit above a row, and to the left of a column that reaches down to them.
 
 ### Clips And Sounds
 
