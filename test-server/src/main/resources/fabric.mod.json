@@ -96,6 +96,7 @@
     "gb_controls": "*",
     "gb_chunks": "*",
     "gb_menus": "*",
+    "gb_hud": "*",
     "gb_journal": "*",
     "gb_skills": "*",
     "gb_gametest": "*"
