@@ -35,6 +35,7 @@ public final class GunsClient implements ClientModInitializer {
     AmmoCounter.register();
     CountedName.register();
     RefusalLine.register();
+    WorldView.register();
     GunScenery.register();
     MuzzleWisps.register();
     HitMarker.register();

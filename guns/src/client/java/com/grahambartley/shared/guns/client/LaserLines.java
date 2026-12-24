@@ -34,6 +34,7 @@ final class LaserLines {
         }
       }
     }
+    LaserMuzzles.forget();
   }
 
   private static void draw(
@@ -48,7 +49,11 @@ final class LaserLines {
             .getTickDelta(!context.world().getTickManager().shouldSkipTick(holder));
     final Beam beam = Beam.first(holder, hand, laser.range(), tickDelta);
     final Vec3d camera = context.camera().getPos();
-    final Vec3d from = beam.seenFrom(OwnView.of(holder)).subtract(camera);
+    final Vec3d from =
+        LaserMuzzles.fromCamera(holder, hand)
+            .map(barrel -> beam.outOfBlocks(holder, barrel.add(camera)))
+            .orElseGet(() -> beam.seenFrom(OwnView.of(holder)))
+            .subtract(camera);
     final Vec3d to = beam.to().subtract(camera);
     LineBrush.line(
         context.matrixStack().peek(),

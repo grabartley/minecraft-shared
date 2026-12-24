@@ -1,13 +1,18 @@
 package com.grahambartley.shared.guns.client;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.minecraft.util.Arm;
+import net.minecraft.util.Hand;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class HeldGunTest {
 
@@ -24,6 +29,11 @@ class HeldGunTest {
     return new Vector3f(shown.x, shown.y, shown.z).div(shown.w);
   }
 
+  private static Vector3f inWorld(
+      final Vector3f inHand, final Matrix4fc handToScreen, final Matrix4fc worldToScreen) {
+    return HeldGun.inWorld(HeldGun.onScreen(inHand, handToScreen), worldToScreen);
+  }
+
   @Test
   @DisplayName(
       "a barrel lands where the hand's view draws it, whatever the zoom, the turn and the step")
@@ -31,7 +41,7 @@ class HeldGunTest {
     final Vector3f stepped = STEP.transformPosition(new Vector3f(DRAWN));
     final Vector3f inHand = new Matrix4f(TURNED).invert().transformPosition(new Vector3f(stepped));
     final Vector3f inWorld =
-        HeldGun.inWorld(inHand, lens(70.0).mul(TURNED), lens(110.0).mul(STEP).mul(TURNED));
+        inWorld(inHand, lens(70.0).mul(TURNED), lens(110.0).mul(STEP).mul(TURNED));
     final Vector3f seen = TURNED.transformPosition(new Vector3f(inWorld));
     assertTrue(screen(lens(70.0), stepped).equals(screen(lens(110.0).mul(STEP), seen), 1.0E-4F));
   }
@@ -40,7 +50,7 @@ class HeldGunTest {
   @DisplayName("a barrel keeps its distance from the eye when a shader flattens the hand's depth")
   void flattenedHand() {
     final Matrix4f flattened = new Matrix4f().scale(1.0F, 1.0F, 0.125F).mul(lens(70.0));
-    assertTrue(HeldGun.inWorld(DRAWN, flattened, lens(70.0)).equals(DRAWN, 1.0E-5F));
+    assertTrue(inWorld(DRAWN, flattened, lens(70.0)).equals(DRAWN, 1.0E-5F));
   }
 
   @Test
@@ -48,6 +58,18 @@ class HeldGunTest {
   void sameView() {
     final Matrix4f view = lens(70.0).mul(TURNED);
     final Vector3f inHand = new Matrix4f(TURNED).invert().transformPosition(new Vector3f(DRAWN));
-    assertTrue(HeldGun.inWorld(inHand, view, view).equals(inHand, 1.0E-3F));
+    assertTrue(inWorld(inHand, view, view).equals(inHand, 1.0E-3F));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "RIGHT, false, MAIN_HAND",
+    "RIGHT, true, OFF_HAND",
+    "LEFT, true, MAIN_HAND",
+    "LEFT, false, OFF_HAND"
+  })
+  @DisplayName("a gun drawn on the holder's main arm is in their main hand")
+  void hand(final Arm mainArm, final boolean leftHanded, final Hand hand) {
+    assertEquals(hand, HeldGun.hand(mainArm, leftHanded));
   }
 }

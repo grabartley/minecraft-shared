@@ -7,6 +7,7 @@ import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunLight;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.control.Interactions;
+import com.grahambartley.shared.guns.effect.Beam;
 import com.grahambartley.shared.guns.effect.GunLights;
 import com.grahambartley.shared.guns.fire.GunBlocks;
 import com.grahambartley.shared.guns.fire.Shooting;
@@ -44,6 +45,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.border.WorldBorder;
 
 public final class GunEffectsGameTest implements FabricGameTest {
@@ -262,6 +264,25 @@ public final class GunEffectsGameTest implements FabricGameTest {
           context.expectBlock(Blocks.AIR, LIT);
           TestPlayers.finish(context, player);
         });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.aLaserStartsWhereABuriedBarrelGoesIntoTheFloor",
+      tickLimit = 20)
+  public void aLaserStartsWhereABuriedBarrelGoesIntoTheFloor(final TestContext context) {
+    GunKit.isolate();
+    final HuskEntity husk = husk(context, SHOOTER, Direction.SOUTH.asRotation());
+    final Beam beam = Beam.blocks(husk, Hand.MAIN_HAND, 16.0, 1.0F);
+    final Vec3d raised = husk.getPos().add(0.0, 1.0, 0.5);
+    context.assertEquals(beam.outOfBlocks(husk, raised), raised, "the start of a clear barrel");
+    final Vec3d start = beam.outOfBlocks(husk, husk.getPos().add(0.0, -0.3, 0.5));
+    context.assertTrue(
+        start.isInRange(new Vec3d(husk.getX(), husk.getY(), start.getZ()), 0.05)
+            && start.getZ() > husk.getZ()
+            && start.getZ() < husk.getZ() + 0.5,
+        "a barrel under the floor starts its beam on the floor, not at " + start);
+    context.complete();
   }
 
   @GameTest(
