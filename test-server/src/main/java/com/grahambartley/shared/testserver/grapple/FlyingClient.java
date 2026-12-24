@@ -42,12 +42,12 @@ final class FlyingClient {
   }
 
   private void tick() {
+    player.networkHandler.tick();
     ClientActions.watchSurroundings(player);
     if (player.isAlive()) {
       readPackets();
       move();
     }
-    player.networkHandler.tick();
   }
 
   private void readPackets() {
