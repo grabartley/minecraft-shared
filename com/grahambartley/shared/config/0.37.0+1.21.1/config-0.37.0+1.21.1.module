@@ -1,0 +1,96 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.grahambartley.shared",
+    "module": "config",
+    "version": "0.37.0+1.21.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "config-0.37.0+1.21.1.jar",
+          "url": "config-0.37.0+1.21.1.jar",
+          "size": 199788,
+          "sha512": "4ca97e0b6f6693dc215e5296aca844f75c149f294cae5584dd77700245476cd7c02f9de0248f696eb947a1bf00e8f9b8539b923b014e38480b5991a0efa863e5",
+          "sha256": "509620c02a94e7182ea393100fef2c739c2011046f9be019c4b1283781a66c09",
+          "sha1": "e8c7bb5f5b7840cebcf73153366e6704d96b0fd3",
+          "md5": "acb9436c9ebf44028fb7e9b25bef0c1c"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "net.fabricmc",
+          "module": "fabric-loader",
+          "version": {
+            "requires": "0.20.1"
+          }
+        },
+        {
+          "group": "net.fabricmc.fabric-api",
+          "module": "fabric-api",
+          "version": {
+            "requires": "0.116.19+1.21.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "config-0.37.0+1.21.1.jar",
+          "url": "config-0.37.0+1.21.1.jar",
+          "size": 199788,
+          "sha512": "4ca97e0b6f6693dc215e5296aca844f75c149f294cae5584dd77700245476cd7c02f9de0248f696eb947a1bf00e8f9b8539b923b014e38480b5991a0efa863e5",
+          "sha256": "509620c02a94e7182ea393100fef2c739c2011046f9be019c4b1283781a66c09",
+          "sha1": "e8c7bb5f5b7840cebcf73153366e6704d96b0fd3",
+          "md5": "acb9436c9ebf44028fb7e9b25bef0c1c"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "config-0.37.0+1.21.1-sources.jar",
+          "url": "config-0.37.0+1.21.1-sources.jar",
+          "size": 78566,
+          "sha512": "3597fe69da01906dc4f3bb1c8d2854e77249ae94956ab5c06bdd22b03ff2dad7ca4a95f247b4dff269b040cded28adbc719d59af5c9b0637ece1f40345000cfc",
+          "sha256": "8d5f931add2a00a0fc7e9c9946d0ff320cbbf2a3a39560919cb04835d5725d68",
+          "sha1": "5c4c28185c9332a63927fca88c7b7ab3d78e52f4",
+          "md5": "d85c95b58f29f91e5863f8c8b72c2f4b"
+        }
+      ]
+    }
+  ]
+}
