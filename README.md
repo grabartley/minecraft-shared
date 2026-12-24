@@ -48,7 +48,7 @@ The build needs JDK 21.
 
 - [`docs/design.md`](docs/design.md): how the modules are built, versioned and released, and the compatibility rules a module follows.
 - [`docs/releasing.md`](docs/releasing.md): how to cut a release, and how a mod adds the Maven repository at `https://grabartley.github.io/minecraft-shared` and a module.
-- [`docs/standards.md`](docs/standards.md): engineering standards for the library and every mod.
+- [Shared mod standards](https://github.com/grabartley/grabartley-plugins/blob/main/plugins/minecraft-modding/standards.md): engineering standards for the library and every mod.
 - [ADR 0001](docs/adr/0001-one-repo-of-nested-modules-released-by-tag.md): why the library is one repo of nested modules released by tag.
 
 ## Credits
