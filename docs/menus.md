@@ -1,6 +1,6 @@
 # Menus
 
-The `menus` module (mod id `gb_menus`) holds parts that container screens share. It sends no packets. The mod's own screen handler still decides what the choices are, what picking one does and what a result costs.
+The `menus` module (mod id `gb_menus`) holds parts that container screens share. The recipe panel sends a packet of its own, and the other parts send none. The mod's own screen handler still decides what the choices are, what picking one does and what a result costs.
 
 Mods import only from `com.grahambartley.shared.menus.api`, and in client code from `com.grahambartley.shared.menus.client.api`. Every other package is internal and can change in any release.
 
@@ -57,6 +57,107 @@ For a shift-click, the handler's `quickMove` takes these steps:
 1. Call the item's `onCraftByPlayer` on the stack in the slot, and only then copy it. The slot only ever sees the copy, so anything the item sets as it is crafted would otherwise be missing from what the player gets.
 2. Move the stack into the inventory, then call the slot's `onQuickTransfer` with what is left and the copy.
 3. Call the slot's `onTakeItem` with what is left, then drop that at the player's feet.
+
+## A Recipe Panel For A Station
+
+The recipe panel lists every recipe a station can make, shows what the player can make now, and fills the station's grid with one click. It looks and works like vanilla's recipe book, and uses its textures, so a resource pack that changes the recipe book changes the panel too.
+
+It has two parts. The station's screen handler implements `RecipeStation`, which says where the grid is and what the station makes. The station's screen extends `RecipePanelScreen`, which draws the panel. The module does the rest, on the client and the server.
+
+### The Screen Handler
+
+```java
+public final class BenchScreenHandler extends ScreenHandler implements RecipeStation {
+
+	@Override
+	public Identifier stationId() {
+		return Identifier.of("mymod", "bench");
+	}
+
+	@Override
+	public StationGrid stationGrid() {
+		return new StationGrid(1, 3, 3);
+	}
+
+	@Override
+	public List<StationRecipe> stationRecipes() {
+		return List.of(
+			StationRecipe.shapeless(
+				Identifier.of("mymod", "arrow_bundle"),
+				new ItemStack(Items.ARROW, 64),
+				List.of(
+					new StationIngredient(Ingredient.ofItems(Items.FLINT), 16),
+					StationIngredient.one(Ingredient.ofItems(Items.STICK)))));
+	}
+}
+```
+
+| Call | What it is |
+| --- | --- |
+| `stationId` | The station's id. The panel is open the first time a player uses a station, and after that it stays as they left it for each id. This is saved on the client in `config/gb_menus/recipe_panels.json` |
+| `stationGrid` | The grid the ingredients go in: the index of its first slot in the handler, its width and its height. Its slots come one after another in the handler, row by row |
+| `stationRecipes` | Every recipe to list, in the order to list them. Each needs its own id. The client and the server must give the same recipes. Leave out any the player should not see: the server fills in any recipe on this list, and no other |
+
+A `StationRecipe` is made in one of three ways:
+
+| Call | What it makes |
+| --- | --- |
+| `shapeless(id, result, ingredients)` | A recipe whose ingredients go in the grid from its first cell |
+| `shaped(id, result, width, height, pattern)` | A recipe with a shape. The pattern goes row by row, with `StationIngredient.NONE` for a gap. A shape smaller than the grid goes in the middle |
+| `of(entry, registries)` | Either of those, read from one of the game's recipes, such as those in `world.getRecipeManager()` |
+
+A `StationIngredient` is an `Ingredient` and how many of it one set needs. Each ingredient takes one cell and is filled with one kind of item, so an ingredient of 16 is never made up of two kinds. The panel only lays the items out. The handler still works out what the grid makes and uses the items up when the result is taken, as a crafting table does.
+
+### The Screen
+
+```java
+final class BenchScreen extends RecipePanelScreen<BenchScreenHandler> {
+
+	private static final List<RecipeTab> TABS =
+		List.of(
+			new RecipeTab(
+				Text.translatable("mymod.bench.ammo"),
+				new ItemStack(Items.ARROW),
+				recipe -> recipe.result().isIn(ItemTags.ARROWS)));
+
+	BenchScreen(BenchScreenHandler handler, PlayerInventory inventory, Text title) {
+		super(handler, inventory, title, TABS, 5, 34);
+	}
+
+	@Override
+	protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
+		context.drawTexture(BACKGROUND, x, y, 0, 0, backgroundWidth, backgroundHeight);
+	}
+}
+```
+
+A `RecipeTab` has a name that shows on hover, an item for its icon, and a rule for which recipes are in it. A screen has 1 to 6 tabs. A tab with no recipes in it does not show. The last two arguments are where the button that opens and closes the panel goes, measured from the top left of the station's own panel. The button is 20 by 18 pixels.
+
+The station moves to the right when the panel opens. On a window too narrow for both, the panel covers the station, and closes when the player picks a recipe.
+
+What else a screen needs to know:
+
+- `init` runs again each time the panel opens or closes, with the new `x`. Call `super.init()` first, then place the screen's own parts.
+- `panelCoversStation()` is true while the panel covers the station. A screen with parts of its own, such as a `ChoiceList`, must not draw or click them while it is.
+- `RecipePanelScreen` draws the tooltips of the slots, so a screen that overrides `render` must not call `drawMouseoverTooltip` as well.
+- The list is worked out again when the player's items, the game's recipes, the tab or the search changes. If the station's recipes change for any other reason, such as a level the player has reached, call `refreshRecipes()`.
+
+### What The Player Can Do
+
+- Recipes the player has the items for come first and the rest are greyed out, each in the mod's order. Items in the inventory, the hotbar and the grid all count.
+- Pointing at a recipe shows its result and what it needs. What is missing is in red and marked with a cross.
+- A click on a recipe the player has the items for puts one set in the grid, and a shift-click puts in as many sets as fit.
+- What was in the grid goes back to the inventory first. If it does not fit there, nothing moves.
+- A click on a greyed-out recipe shows its ingredients as ghosts in the empty cells of the grid and moves nothing.
+- Every part can be reached with the keyboard and is read out by the narrator. The chat key goes to the search box.
+
+As in vanilla's recipe book, items that are damaged, enchanted or renamed are never used up. The player can still put them in the grid by hand.
+
+### On The Server
+
+The client sends only the recipe's id and whether shift was held. The server checks that the player has the station open and can use it, that the station lists the recipe, and that the items are there. If anything is wrong, nothing moves.
+
+`RecipeStation.fill(player, recipe, asManyAsFit)` does the same from the server's code, for a mod's gametests or a button of its own. It returns whether the grid was filled.
 
 ## An Item That Holds Other Items
 

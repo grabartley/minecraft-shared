@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "${modId}",
   "version": "${version}",
-  "description": "Parts for container screens: a scrolling list of items a player picks from, a slot for what a station makes, and items that hold other items.",
+  "description": "Parts for container screens: a scrolling list of items a player picks from, a slot for what a station makes, a recipe panel for a station, and items that hold other items.",
   "authors": [
     "Vit\u00f3ria Vedana",
     "Graham Bartley"
@@ -13,6 +13,11 @@
   },
   "license": "MIT",
   "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.grahambartley.shared.menus.MenusMod"
+    ]
+  },
   "depends": {
     "fabricloader": ">=${loaderVersion}",
     "minecraft": "~1.21.1",

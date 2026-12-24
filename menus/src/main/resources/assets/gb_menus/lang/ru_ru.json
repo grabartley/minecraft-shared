@@ -1,0 +1,11 @@
+{
+  "gb_menus.recipes.show": "Показать рецепты",
+  "gb_menus.recipes.hide": "Скрыть рецепты",
+  "gb_menus.recipes.previous_page": "Предыдущая страница",
+  "gb_menus.recipes.next_page": "Следующая страница",
+  "gb_menus.recipes.needs": "Требуется:",
+  "gb_menus.recipes.ingredient": "%1$s × %2$s",
+  "gb_menus.recipes.missing": "✘ %s",
+  "gb_menus.recipes.missing.narration": "Не хватает: %s",
+  "gb_menus.recipes.or_similar.narration": "%s или похожее"
+}

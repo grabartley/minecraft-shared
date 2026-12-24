@@ -1,0 +1,11 @@
+{
+  "gb_menus.recipes.show": "Show Recipes",
+  "gb_menus.recipes.hide": "Hide Recipes",
+  "gb_menus.recipes.previous_page": "Previous Page",
+  "gb_menus.recipes.next_page": "Next Page",
+  "gb_menus.recipes.needs": "Needs:",
+  "gb_menus.recipes.ingredient": "%1$s × %2$s",
+  "gb_menus.recipes.missing": "✘ %s",
+  "gb_menus.recipes.missing.narration": "Missing: %s",
+  "gb_menus.recipes.or_similar.narration": "%s or similar"
+}

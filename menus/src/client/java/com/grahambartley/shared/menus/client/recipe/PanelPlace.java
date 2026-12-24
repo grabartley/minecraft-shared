@@ -1,0 +1,30 @@
+package com.grahambartley.shared.menus.client.recipe;
+
+record PanelPlace(int left, int top, int stationLeft, boolean covers) {
+
+  static final int WIDTH = 147;
+  static final int HEIGHT = 166;
+
+  private static final int VANILLA_STATION_WIDTH = 176;
+  private static final int NARROW_WINDOW = 379;
+  private static final int WIDE_SHIFT = 86;
+  private static final int WIDE_STATION_LEFT = 177;
+  private static final int WIDE_MARGIN = 200;
+
+  static PanelPlace of(
+      final int windowWidth, final int windowHeight, final int stationWidth, final boolean open) {
+    final int centred = (windowWidth - WIDTH) / 2;
+    final int top = (windowHeight - HEIGHT) / 2;
+    final int wider = stationWidth - VANILLA_STATION_WIDTH;
+    final boolean narrow = windowWidth < NARROW_WINDOW + wider;
+    if (narrow || !open) {
+      return new PanelPlace(centred, top, (windowWidth - stationWidth) / 2, narrow && open);
+    }
+    final int shift = Math.floorDiv(wider, 2);
+    return new PanelPlace(
+        centred - WIDE_SHIFT - shift,
+        top,
+        WIDE_STATION_LEFT + (windowWidth - VANILLA_STATION_WIDTH - WIDE_MARGIN) / 2 - shift,
+        false);
+  }
+}

@@ -16,12 +16,14 @@
       "com.grahambartley.shared.testserver.config.ConfigFixtures",
       "com.grahambartley.shared.testserver.awareness.AwarenessFixtures",
       "com.grahambartley.shared.testserver.journal.JournalFixtures",
+      "com.grahambartley.shared.testserver.menus.MenusFixtures",
       "com.grahambartley.shared.testserver.skills.CrewSkills",
       "com.grahambartley.shared.testserver.skills.CovenSkills"
     ],
     "client": [
       "com.grahambartley.shared.testserver.client.HudClientFixtures",
       "com.grahambartley.shared.testserver.client.JournalClientFixtures",
+      "com.grahambartley.shared.testserver.client.MenusClientFixtures",
       "com.grahambartley.shared.testserver.client.SkillsClientFixtures"
     ],
     "fabric-gametest": [
@@ -74,6 +76,7 @@
       "com.grahambartley.shared.testserver.chunks.ChunkEntitiesGameTest",
       "com.grahambartley.shared.testserver.chunks.SurfaceSpotsGameTest",
       "com.grahambartley.shared.testserver.journal.JournalGameTest",
+      "com.grahambartley.shared.testserver.menus.RecipePanelGameTest",
       "com.grahambartley.shared.testserver.skills.SkillsGameTest",
       "com.grahambartley.shared.testserver.skills.SkillsMigrationGameTest",
       "com.grahambartley.shared.testserver.skills.PowersGameTest",
