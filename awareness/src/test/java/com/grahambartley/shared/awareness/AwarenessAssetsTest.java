@@ -96,8 +96,8 @@ class AwarenessAssetsTest {
     "marker_fill, 9, 12",
     "marker_question, 9, 12",
     "marker_exclamation, 9, 12",
-    "chevron_up, 5, 4",
-    "chevron_down, 5, 4"
+    "chevron_up, 5, 3",
+    "chevron_down, 5, 3"
   })
   void spritesHaveTheirDrawnSize(final String sprite, final int width, final int height)
       throws IOException {
