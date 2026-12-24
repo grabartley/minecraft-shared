@@ -303,7 +303,7 @@ public final class GunApiGameTest implements FabricGameTest {
   @GameTest(
       templateName = GunKit.ARENA,
       batchId = "GunApiGameTest.aModRaisesAndLowersAPlayersGun",
-      tickLimit = TestPlayers.READY + 5)
+      tickLimit = TestPlayers.READY + 2 * GunKit.SETTLE_TICKS + 5)
   public void aModRaisesAndLowersAPlayersGun(final TestContext context) {
     GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
@@ -313,8 +313,16 @@ public final class GunApiGameTest implements FabricGameTest {
           player.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.SERVICE_PISTOL, 1));
           context.assertFalse(GunShooting.aiming(player), "the gun starts lowered");
           GunShooting.aim(player, true);
+        });
+    context.runAtTick(
+        TestPlayers.READY + GunKit.SETTLE_TICKS,
+        () -> {
           context.assertTrue(GunShooting.aiming(player), "the gun is raised");
           GunShooting.aim(player, false);
+        });
+    context.runAtTick(
+        TestPlayers.READY + 2 * GunKit.SETTLE_TICKS,
+        () -> {
           context.assertFalse(GunShooting.aiming(player), "the gun is lowered again");
           TestPlayers.finish(context, player);
         });
