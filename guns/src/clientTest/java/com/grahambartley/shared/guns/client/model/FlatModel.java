@@ -10,16 +10,21 @@ import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 
-record FlatModel(Sprite sprite, ModelOverrideList overrides) implements BakedModel {
+record FlatModel(Sprite sprite, float at, boolean isBuiltin, ModelOverrideList overrides)
+    implements BakedModel {
 
   FlatModel(final Sprite sprite) {
-    this(sprite, ModelOverrideList.EMPTY);
+    this(sprite, 0.5F);
+  }
+
+  FlatModel(final Sprite sprite, final float at) {
+    this(sprite, at, false, ModelOverrideList.EMPTY);
   }
 
   @Override
   public List<BakedQuad> getQuads(
       final BlockState state, final Direction side, final Random random) {
-    return side == null ? List.of(TestSprites.quad(sprite, 0.5F)) : List.of();
+    return side == null ? List.of(TestSprites.quad(sprite, at)) : List.of();
   }
 
   @Override
@@ -35,11 +40,6 @@ record FlatModel(Sprite sprite, ModelOverrideList overrides) implements BakedMod
   @Override
   public boolean isSideLit() {
     return true;
-  }
-
-  @Override
-  public boolean isBuiltin() {
-    return false;
   }
 
   @Override

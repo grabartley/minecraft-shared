@@ -37,11 +37,15 @@ final class TestSprites {
   }
 
   static BakedQuad quad(final Sprite sprite, final float at) {
+    return quad(sprite, at, at, at);
+  }
+
+  static BakedQuad quad(final Sprite sprite, final float... at) {
     final int[] vertices = new int[PartQuads.CORNERS * STRIDE];
     for (int corner = 0; corner < PartQuads.CORNERS; corner++) {
       final int start = corner * STRIDE;
       for (int axis = 0; axis < 3; axis++) {
-        vertices[start + axis] = Float.floatToRawIntBits(at);
+        vertices[start + axis] = Float.floatToRawIntBits(at[axis]);
       }
       vertices[start + PartQuads.U] =
           Float.floatToRawIntBits(corner < 2 ? sprite.getMinU() : sprite.getMaxU());

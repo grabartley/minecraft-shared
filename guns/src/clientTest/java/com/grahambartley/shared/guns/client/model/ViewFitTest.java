@@ -29,11 +29,23 @@ class ViewFitTest {
     return List.of(TestSprites.quad(steel, muzzle), TestSprites.quad(steel, 1.0F));
   }
 
+  private static List<BakedQuad> box(
+      final float left, final float bottom, final float right, final float top) {
+    final Sprite steel = TestSprites.sprite(Identifier.of("test", "item/steel"), 0, 0);
+    return List.of(
+        TestSprites.quad(steel, left, bottom, 0.5F), TestSprites.quad(steel, right, top, 0.5F));
+  }
+
   private static Vector3f drawn(final Transformation view, final float at) {
     final MatrixStack matrices = new MatrixStack();
     view.apply(false, matrices);
     matrices.translate(-0.5F, -0.5F, -0.5F);
     return matrices.peek().getPositionMatrix().transformPosition(new Vector3f(at, at, at));
+  }
+
+  private static void assertDrawn(final float x, final float y, final Vector3f drawn) {
+    assertEquals(x, drawn.x(), ROUNDING);
+    assertEquals(y, drawn.y(), ROUNDING);
   }
 
   @Test
@@ -52,6 +64,40 @@ class ViewFitTest {
   @DisplayName("a gun that is no bigger keeps its view")
   void noBigger() {
     assertSame(VIEW, ViewFit.fitted(VIEW, gun(-1.0F), gun(0.0F)));
+  }
+
+  @Test
+  @DisplayName("a wide gun keeps its view while a scope stays in the square around it")
+  void scopeInside() {
+    assertSame(
+        Transformation.IDENTITY,
+        ViewFit.fitted(Transformation.IDENTITY, box(0, 0.25F, 1, 0.5F), box(0, 0.25F, 1, 0.8125F)));
+  }
+
+  @Test
+  @DisplayName("a wide gun with a scope that leaves the square is moved back without shrinking")
+  void scopeOutside() {
+    final Transformation fitted =
+        ViewFit.fitted(Transformation.IDENTITY, box(0, 0.25F, 1, 0.5F), box(0, 0.25F, 1, 1));
+    assertEquals(new Vector3f(1.0F), fitted.scale);
+    assertDrawn(0, -0.25F, fitted.translation);
+  }
+
+  @Test
+  @DisplayName("a gun as long as before but further along is moved back to where it was")
+  void sameLengthMoved() {
+    final Transformation fitted =
+        ViewFit.fitted(Transformation.IDENTITY, box(0, 0, 1, 0.25F), box(-0.25F, 0, 0.75F, 0.25F));
+    assertEquals(new Vector3f(1.0F), fitted.scale);
+    assertDrawn(0.25F, 0, fitted.translation);
+  }
+
+  @Test
+  @DisplayName("only the longest side counts towards how far a gun shrinks")
+  void longestSide() {
+    final Transformation fitted =
+        ViewFit.fitted(Transformation.IDENTITY, box(0, 0, 1, 0.25F), box(-1, 0, 1, 0.5F));
+    assertEquals(new Vector3f(0.5F), fitted.scale);
   }
 
   @Test

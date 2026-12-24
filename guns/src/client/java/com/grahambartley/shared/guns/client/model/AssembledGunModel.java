@@ -44,7 +44,7 @@ public final class AssembledGunModel implements BakedModel {
       quads.put(side, side(side, assembly, parts, swaps));
     }
     this.views =
-        standard == null
+        standard == null || gun.isBuiltin()
             ? gun.getTransformation()
             : ViewFit.fitted(gun.getTransformation(), standard.every(), every());
   }

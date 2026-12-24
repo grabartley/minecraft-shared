@@ -11,7 +11,19 @@ final class ViewFit {
 
   private static final float MIDDLE = 0.5F;
 
-  private record Seen(Vector3f middle, float size) {}
+  private static final float ROUNDING = 1.0E-4F;
+
+  private record Seen(Vector3f middle, Vector3f reach) {
+
+    float size() {
+      return Math.max(reach.x(), reach.y());
+    }
+
+    boolean squareHolds(final Seen other) {
+      return Math.abs(other.middle.x() - middle.x()) + other.reach.x() <= size() + ROUNDING
+          && Math.abs(other.middle.y() - middle.y()) + other.reach.y() <= size() + ROUNDING;
+    }
+  }
 
   private ViewFit() {}
 
@@ -35,10 +47,10 @@ final class ViewFit {
     }
     final Seen before = seen(view, bare);
     final Seen after = seen(view, fitted);
-    if (after.size() <= before.size()) {
+    if (before.squareHolds(after)) {
       return view;
     }
-    final float share = before.size() / after.size();
+    final float share = Math.min(1.0F, before.size() / after.size());
     return new Transformation(
         view.rotation,
         new Vector3f(view.translation)
@@ -73,7 +85,6 @@ final class ViewFit {
       }
     }
     return new Seen(
-        new Vector3f(least).add(most).mul(MIDDLE),
-        Math.max(most.x() - least.x(), most.y() - least.y()));
+        new Vector3f(least).add(most).mul(MIDDLE), new Vector3f(most).sub(least).mul(MIDDLE));
   }
 }

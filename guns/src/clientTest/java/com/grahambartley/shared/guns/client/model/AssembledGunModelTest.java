@@ -79,4 +79,23 @@ class AssembledGunModelTest {
   void views() {
     assertSame(gun.getTransformation(), assembled.getTransformation());
   }
+
+  @Test
+  @DisplayName("a gun drawn by code shows no parts, so a long one does not shrink it")
+  void drawnByCode() {
+    final BakedModel coded =
+        new FlatModel(TestSprites.sprite(STEEL, 0, 0), 0.5F, true, ModelOverrideList.EMPTY);
+    final AssembledGunModel fitted =
+        new AssembledGunModel(
+            coded,
+            new GunAssembly(
+                List.of(new GunAssembly.Part(SCOPE, new Vec3d(0, 40, 0), false)),
+                Map.of(),
+                Vec3d.ZERO),
+            part -> gun,
+            Map.of(),
+            ModelOverrideList.EMPTY,
+            assembled);
+    assertSame(coded.getTransformation(), fitted.getTransformation());
+  }
 }

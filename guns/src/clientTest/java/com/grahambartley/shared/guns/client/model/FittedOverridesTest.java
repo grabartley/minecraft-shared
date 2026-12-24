@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.json.ModelOverrideList;
+import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
@@ -20,6 +21,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -44,6 +46,8 @@ class FittedOverridesTest {
     final BakedModel gun =
         new FlatModel(
             TestSprites.sprite(BODY, 0, 0),
+            0.5F,
+            false,
             new ModelOverrideList(null, null, List.of()) {
               @Override
               public BakedModel apply(
@@ -74,8 +78,8 @@ class FittedOverridesTest {
                     Map.of(BODY, CAMO, LONG, CAMO))));
     final Map<Identifier, BakedModel> parts =
         Map.of(
-            STUB, new FlatModel(TestSprites.sprite(STUB, 16, 0)),
-            LONG, new FlatModel(TestSprites.sprite(LONG, 32, 0)));
+            STUB, new FlatModel(TestSprites.sprite(STUB, 16, 0), 0.0F),
+            LONG, new FlatModel(TestSprites.sprite(LONG, 32, 0), -0.5F));
     bare =
         new FittedOverrides(
                 GUN, gun, files, parts::get, Map.of(CAMO, TestSprites.sprite(CAMO, 48, 0)))
@@ -113,6 +117,17 @@ class FittedOverridesTest {
     final BakedModel gun = drawn(Map.of("barrel", Items.STICK));
     assertEquals(List.of(BODY, LONG), textures(gun));
     assertEquals(new Vec3d(0, 0, -3), AssembledGunModel.muzzleMove(gun));
+  }
+
+  @Test
+  @DisplayName(
+      "a gun a mod makes twice as long is half the size in a slot and the same in the hand")
+  void longGunInASlot() {
+    final ModelTransformation views = drawn(Map.of("barrel", Items.STICK)).getTransformation();
+    assertEquals(new Vector3f(0.5F), views.gui.scale);
+    assertEquals(new Vector3f(1.0F), views.firstPersonRightHand.scale);
+    assertEquals(
+        new Vector3f(1.0F), drawn(Map.of("barrel", Items.FLINT)).getTransformation().gui.scale);
   }
 
   @Test
