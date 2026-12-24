@@ -21,6 +21,12 @@
       "com.grahambartley.shared.skills.client.SkillsClient"
     ]
   },
+  "mixins": [
+    {
+      "config": "gb_skills.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=${loaderVersion}",
     "minecraft": "~1.21.1",

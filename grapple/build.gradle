@@ -1,0 +1,5 @@
+description = 'Pulls a player to a point or up onto a ledge, spares them the fall, and draws the rope.'
+
+dependencies {
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}

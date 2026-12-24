@@ -93,6 +93,21 @@ public final class SkillData {
     return branchOf(skill).flatMap(branch -> tree(branch.tree()));
   }
 
+  public boolean isTreeComplete(final Identifier tree, final PoolProgress progress) {
+    final List<Map.Entry<Identifier, Skill>> learnable =
+        skills.entrySet().stream()
+            .filter(
+                entry ->
+                    branchOf(entry.getValue())
+                        .filter(branch -> branch.learnable() && branch.tree().equals(tree))
+                        .isPresent())
+            .toList();
+    return tree(tree).isPresent()
+        && !learnable.isEmpty()
+        && learnable.stream()
+            .allMatch(entry -> progress.rank(entry.getKey()) >= entry.getValue().maxRank());
+  }
+
   public List<String> problems() {
     return SkillDataCheck.problems(this);
   }

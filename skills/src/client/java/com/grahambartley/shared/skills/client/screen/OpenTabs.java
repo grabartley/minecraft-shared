@@ -1,5 +1,7 @@
 package com.grahambartley.shared.skills.client.screen;
 
+import com.grahambartley.shared.controls.client.Conditions;
+import com.grahambartley.shared.controls.client.Controls;
 import com.grahambartley.shared.skills.api.LearnRefusal;
 import com.grahambartley.shared.skills.api.SkillPool;
 import com.grahambartley.shared.skills.client.api.SkillKeys;
@@ -18,21 +20,29 @@ import net.minecraft.text.Text;
 public record OpenTabs(List<SkillTab> tabs, Optional<Text> refusal) {
 
   private static final PageTurner LAST_USED = new PageTurner();
+  private static final ScreenKey KEY = new ScreenKey();
   private static final Text CLOSED = Text.translatable("gb_skills.screen.closed");
 
   public static void register() {
     final KeyBinding key = SkillKeys.screen();
+    worksOnTheScreen(key);
     ClientTickEvents.END_CLIENT_TICK.register(
         client -> {
           if (client.player == null) {
             forget();
           }
+          boolean pressed = false;
           while (key.wasPressed()) {
-            if (client.currentScreen == null) {
-              show();
-            }
+            pressed = true;
+          }
+          if (KEY.takesEffect() && pressed && client.currentScreen == null) {
+            show();
           }
         });
+  }
+
+  static void worksOnTheScreen(final KeyBinding key) {
+    Controls.alsoWhen(key, Conditions.screen(SkillScreen.class));
   }
 
   public static boolean show() {
@@ -82,6 +92,21 @@ public record OpenTabs(List<SkillTab> tabs, Optional<Text> refusal) {
 
   static void use(final SkillTab tab) {
     LAST_USED.used(tab.pool());
+  }
+
+  public static void keyDown(final int key, final int scanCode, final boolean repeat) {
+    if (!SkillKeys.screen().matchesKey(key, scanCode)) {
+      return;
+    }
+    if (repeat) {
+      KEY.repeat();
+    } else {
+      KEY.press();
+    }
+  }
+
+  static boolean keyTakesEffect() {
+    return KEY.takesEffect();
   }
 
   static void forget() {

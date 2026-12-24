@@ -5,6 +5,7 @@ public final class ConfigLayout {
   public static final int HEADER_HEIGHT = 33;
   public static final int BUTTON_BAR_HEIGHT = 33;
   public static final int MESSAGE_HEIGHT = 12;
+  public static final int MAX_MESSAGE_LINES = 2;
   public static final int LINE_HEIGHT = 10;
   public static final int ROW_PADDING = 3;
   public static final int MIN_ROW_HEIGHT = 26;
@@ -29,6 +30,14 @@ public final class ConfigLayout {
 
   public static int rowWidth(final int screenWidth) {
     return Math.min(MAX_ROW_WIDTH, screenWidth - 2 * (SIDE_MARGIN + SCROLLBAR_SPACE));
+  }
+
+  public static int messageWidth(final int screenWidth) {
+    return screenWidth - 2 * SIDE_MARGIN;
+  }
+
+  public static int messageY(final int slotY, final int buttonsY, final int messageHeight) {
+    return Math.min(slotY, buttonsY - messageHeight);
   }
 
   public static int labelWidth(final int rowWidth) {

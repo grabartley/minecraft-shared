@@ -39,6 +39,11 @@ public final class PlayerSkills {
 
   public static int addExperience(
       final ServerPlayerEntity player, final SkillPool pool, final double amount) {
+    return gainExperience(player, pool, amount).points();
+  }
+
+  public static ExperienceGain gainExperience(
+      final ServerPlayerEntity player, final SkillPool pool, final double amount) {
     return Earning.award(player, pool, amount);
   }
 

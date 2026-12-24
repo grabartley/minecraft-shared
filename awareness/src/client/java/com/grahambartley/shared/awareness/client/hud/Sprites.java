@@ -12,7 +12,7 @@ final class Sprites {
   static final Identifier CHEVRON_UP = sprite("chevron_up");
   static final Identifier CHEVRON_DOWN = sprite("chevron_down");
   static final int CHEVRON_WIDTH = 5;
-  static final int CHEVRON_HEIGHT = 4;
+  static final int CHEVRON_HEIGHT = 3;
 
   private Sprites() {}
 

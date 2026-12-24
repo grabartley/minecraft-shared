@@ -8,7 +8,9 @@ import com.grahambartley.shared.guns.fire.Bursts;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Ticks;
 import com.grahambartley.shared.guns.fire.TriggerPull;
+import com.grahambartley.shared.guns.item.DryClicks;
 import com.grahambartley.shared.guns.item.HeldGuns;
+import com.grahambartley.shared.guns.item.PressedClears;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.reload.Reloading;
 import com.grahambartley.shared.guns.rule.GunControls;
@@ -26,7 +28,6 @@ public final class Triggers {
   private static final class Trigger {
     private final ItemStack gun;
     private boolean held;
-    private boolean dry;
     private boolean waiting;
     private long pulledAt = Ticks.NEVER;
     private long firedAt = Ticks.NEVER;
@@ -62,12 +63,17 @@ public final class Triggers {
       final ResolvedGun gun,
       final Trigger trigger,
       final ItemStack stack) {
+    GunComponents.migrate(stack);
+    final GunState state = GunComponents.state(stack);
+    if (GunControls.pressClears(gun.spec().controls(), state.jammed())) {
+      trigger.held = false;
+      PressedClears.press(player, Hand.MAIN_HAND, stack, gun.spec());
+      return;
+    }
     if (player.getItemCooldownManager().isCoolingDown(stack.getItem())) {
       trigger.held = true;
       return;
     }
-    GunComponents.migrate(stack);
-    final GunState state = GunComponents.state(stack);
     if (gun.blocked() || state.jammed()) {
       trigger.held = false;
       GunActions.dryClick(player, Hand.MAIN_HAND, gun.spec());
@@ -95,6 +101,7 @@ public final class Triggers {
 
   private static boolean held(final ServerPlayerEntity player, final Trigger trigger) {
     if (player.isRemoved() || !player.isAlive() || player.getMainHandStack() != trigger.gun) {
+      DryClicks.forget(player, Hand.MAIN_HAND);
       return false;
     }
     final Optional<ResolvedGun> gun = HeldGuns.main(player);
@@ -115,9 +122,8 @@ public final class Triggers {
       return true;
     }
     if (!ReloadPlan.fireable(gun.get().spec(), GunComponents.state(trigger.gun))) {
-      GunActions.dryClick(player, Hand.MAIN_HAND, gun.get().spec());
+      DryClicks.click(player, Hand.MAIN_HAND, trigger.gun, gun.get().spec());
       trigger.held = false;
-      trigger.dry = true;
       return true;
     }
     shoot(player, gun.get(), trigger);
@@ -143,7 +149,7 @@ public final class Triggers {
 
   private static void shoot(
       final ServerPlayerEntity player, final ResolvedGun gun, final Trigger trigger) {
-    trigger.dry = false;
+    DryClicks.forget(player, Hand.MAIN_HAND);
     trigger.firedAt = player.getServerWorld().getTime();
     final GunShooting.Outcome outcome =
         TriggerPull.pull(player.getServerWorld(), player, Hand.MAIN_HAND, trigger.gun, gun);
@@ -166,13 +172,14 @@ public final class Triggers {
   private static void emptyPress(
       final ServerPlayerEntity player, final ResolvedGun gun, final Trigger trigger) {
     final GunControls.EmptyPress press =
-        GunControls.emptyPress(trigger.dry, gun.stats().flag(GunStat.KEY_RELOADS));
+        GunControls.emptyPress(
+            DryClicks.clicked(player, Hand.MAIN_HAND, trigger.gun),
+            gun.stats().flag(GunStat.KEY_RELOADS));
     if (press == GunControls.EmptyPress.RELOAD && KeyedReloads.start(player)) {
-      trigger.dry = false;
+      DryClicks.forget(player, Hand.MAIN_HAND);
       return;
     }
-    GunActions.dryClick(player, Hand.MAIN_HAND, gun.spec());
-    trigger.dry = true;
+    DryClicks.click(player, Hand.MAIN_HAND, trigger.gun, gun.spec());
   }
 
   private static Trigger trigger(final ServerPlayerEntity player, final ItemStack gun) {
@@ -180,6 +187,7 @@ public final class Triggers {
     if (trigger.isPresent() && trigger.get().gun == gun) {
       return trigger.get();
     }
+    DryClicks.forget(player, Hand.MAIN_HAND);
     final Trigger fresh = new Trigger(gun);
     TRIGGERS.put(player, fresh);
     return fresh;

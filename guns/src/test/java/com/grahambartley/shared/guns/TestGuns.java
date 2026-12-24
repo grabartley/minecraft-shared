@@ -10,6 +10,7 @@ import com.grahambartley.shared.guns.data.GunClips;
 import com.grahambartley.shared.guns.data.GunLooks;
 import com.grahambartley.shared.guns.data.GunSounds;
 import com.grahambartley.shared.guns.data.GunSpec;
+import com.grahambartley.shared.guns.data.GunTrigger;
 import com.grahambartley.shared.guns.data.ItemMatch;
 import com.grahambartley.shared.guns.data.ReloadStep;
 import com.grahambartley.shared.guns.data.StatChanges;
@@ -90,7 +91,7 @@ public final class TestGuns {
                     GunStat.SPEEDLOADER_RELOAD_TICKS, 30.0)));
     return new GunSpec(
         base.hands(),
-        base.action(),
+        base.trigger(),
         base.feed(),
         base.ammo(),
         base.charge(),
@@ -114,7 +115,7 @@ public final class TestGuns {
       final Map<String, List<ItemMatch>> modSlots) {
     return new GunSpec(
         base.hands(),
-        action,
+        new GunTrigger(action, base.controls()),
         base.feed(),
         base.ammo(),
         base.charge(),
@@ -134,7 +135,7 @@ public final class TestGuns {
   public static GunSpec looking(final GunSpec base, final GunLooks looks) {
     return new GunSpec(
         base.hands(),
-        base.action(),
+        base.trigger(),
         base.feed(),
         base.ammo(),
         base.charge(),
@@ -154,7 +155,7 @@ public final class TestGuns {
   public static GunSpec mendedWith(final GunSpec base, final ItemMatch repair) {
     return new GunSpec(
         base.hands(),
-        base.action(),
+        base.trigger(),
         base.feed(),
         base.ammo(),
         base.charge(),
@@ -178,7 +179,7 @@ public final class TestGuns {
       final GunStats stats) {
     return new GunSpec(
         Hands.ONE,
-        FireAction.SEMI,
+        GunTrigger.DEFAULTS,
         feed,
         BALL,
         charge,

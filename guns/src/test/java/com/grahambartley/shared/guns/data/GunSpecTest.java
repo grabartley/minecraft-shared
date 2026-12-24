@@ -37,6 +37,7 @@ class GunSpecTest {
         {
           "hands": "two",
           "action": "automatic",
+          "trigger_controls": "press",
           "feed": "magazine",
           "ammo": "#c:ammunition",
           "water": "jam",
@@ -57,6 +58,7 @@ class GunSpecTest {
     assertEquals(Hands.TWO, spec.hands());
     assertTrue(spec.twoHanded());
     assertEquals(FireAction.AUTOMATIC, spec.action());
+    assertEquals(TriggerControls.PRESS, spec.controls());
     assertEquals(Feed.MAGAZINE, spec.feed());
     assertTrue(spec.cycles());
     assertEquals(new ItemMatch(Identifier.of("c", "ammunition"), true), spec.ammo());
@@ -92,6 +94,7 @@ class GunSpecTest {
     assertEquals(Hands.ONE, spec.hands());
     assertFalse(spec.twoHanded());
     assertEquals(FireAction.SEMI, spec.action());
+    assertEquals(TriggerControls.HOLD, spec.controls());
     assertFalse(spec.cycles());
     assertEquals(WaterRule.NONE, spec.water());
     assertEquals(FailureKind.MISFIRE, spec.failure());
@@ -122,6 +125,9 @@ class GunSpecTest {
             + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"seat_round\"}]}",
         "no feed | {\"ammo\": \"a:b\", \"reload_steps\": [{\"name\": \"x\"}]}",
         "unknown action | {\"feed\": \"muzzle\", \"action\": \"lever\", \"ammo\": \"a:b\","
+            + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"seat_round\"}]}",
+        "unknown trigger controls | {\"feed\": \"muzzle\", \"trigger_controls\": \"tap\","
+            + " \"ammo\": \"a:b\","
             + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"seat_round\"}]}"
       })
   @DisplayName("a gun that could never load or fire is an error")

@@ -23,7 +23,7 @@ Read the binding as before: `wasPressed()` and `isPressed()` in the world, and `
 
 Mods use only `Controls`, `Conditions`, `Condition` and `Situation`. `Controls.situation()` gives the current situation, for a mod that wants to check a condition itself. The classes in the `impl` packages are internal and can change in any release.
 
-The `guns` module registers its reload key, R by default, through this module with `inWorld()` and `holdingItem(GunItem.class)`, as [Guns](guns.md#reloading) describes. Its interact key, O by default, takes O only while a gun is in the main hand, or a gun with a [light](guns.md#effects) is in the off hand. The `skills` module registers five power keys, a page key and a screen key with `inWorld()`, as [Skills](skills.md#pages-and-keys) describes.
+The `guns` module registers its reload key, R by default, through this module with `inWorld()` and `holdingItem(GunItem.class)`, as [Guns](guns.md#reloading) describes. Its interact key, O by default, takes O only while a gun is in the main hand, or a gun with a [light](guns.md#effects) is in the off hand. The `skills` module registers five power keys, a page key and a screen key with `inWorld()`, and the screen key also with the skill screen open, as [Skills](skills.md#pages-and-keys) describes.
 
 ## Conditions
 

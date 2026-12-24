@@ -187,7 +187,7 @@ Its type in code is `ExtraData`: `ids()` and `has(key)` say what is there, and `
 
 ### Reading And Checking The Data
 
-`SkillData.of(world)` returns everything that is loaded: `trees()`, `branches()` and `skills()` in the order to show them, `tree(id)`, `branch(id)` and `skill(id)` for one, and `branchOf(skill)` and `treeOf(skill)`. `SkillData.of(trees, branches, skills)` builds the same from three maps, for a unit test. `tree.isOpenTo(player)` says whether the player meets the tree's condition, and `SkillConditions.test(id, player)` asks any condition. A condition nobody registered is never met, and `SkillConditions.isRegistered(id)` says if it was.
+`SkillData.of(world)` returns everything that is loaded: `trees()`, `branches()` and `skills()` in the order to show them, `tree(id)`, `branch(id)` and `skill(id)` for one, and `branchOf(skill)` and `treeOf(skill)`. `isTreeComplete(tree, progress)` says whether the player has every skill of a tree at its last rank, where `progress` is theirs in the tree's pool. Skills in a branch that is not learnable do not count, and a tree with nothing to learn is never complete. `SkillData.of(trees, branches, skills)` builds the same from three maps, for a unit test. `tree.isOpenTo(player)` says whether the player meets the tree's condition, and `SkillConditions.test(id, player)` asks any condition. A condition nobody registered is never met, and `SkillConditions.isRegistered(id)` says if it was.
 
 When the server starts and on `/reload`, the module logs an error for each of these:
 
@@ -205,6 +205,7 @@ The skills are still loaded. `SkillData.of(world).problems()` returns the same l
 | Method | What it does |
 | --- | --- |
 | `addExperience(player, pool, amount)` | Pays experience and returns how many points it earned. What is left over counts towards the next point |
+| `gainExperience(player, pool, amount)` | Does the same and returns an `ExperienceGain`: `points()` earned and the experience `kept()`. A player who fills a capped pool keeps less than was paid, so a message about the pay should show `kept()` |
 | `givePoints(player, pool, points)` | Gives points without making the next earned point cost more |
 | `takePoints(player, pool, points)` | Takes points away, free ones first. If there are not enough, the newest skills are forgotten until there are. A player who is halfway to the next point stays halfway. Returns the ranks that were forgotten |
 | `forgetAll(player, pool)` | Forgets every skill and gives back the points paid for them |
@@ -522,6 +523,14 @@ They are registered through [`controls`](controls.md) with `inWorld()`, so a key
 Controls.alsoWhen(SkillKeys.power(0), Conditions.inWorld(), GunConditions.nothingToReload());
 ```
 
+The screen key works on the skill screen too, where it closes it, unless it is set to the left mouse button. Holding it down opens or closes the screen once.
+
+`SkillKeys` is for client code. `SkillKeyNames` holds the id of each key and works on the server too, for a message that names the player's own key. It has `power(slot)`, `PAGE` and `SCREEN`. Slots count from 0 here as well, while the ids count from 1, so `power(0)` is `key.gb_skills.power_1`:
+
+```java
+Text.translatable("my_mod.new_point", Text.keybind(SkillKeyNames.SCREEN));
+```
+
 ### Drawing The Bar
 
 The module draws the page the player is on: each slot with its icon, its key, and a shade with the seconds left while the power cools down. It draws up to the last slot with a power on it, and nothing when the page has none. It hides with the HUD and for spectators.
@@ -546,6 +555,18 @@ PowerBarLook.register(
 | `place(place)` | Where the bar stands: `PowerBarPlace.rightEdge()`, `besideHotbar()`, or a function from a `PowerBarSpace`, which has the size of the screen, to a `PowerBarSpot` |
 | `marks(marks)` | A `PowerMark` for each power: a tint for the icon, a tint for the slot behind it and a short text on it, such as its price and whether the player can pay it |
 | `keyColour(rgb)`, `secondsColour(rgb)` | The colours of the texts |
+
+#### Clear Of Other Huds
+
+`raisedBy(taken)` keeps a place clear of something else that is drawn at the bottom of the screen. `taken` is asked on every frame how many pixels that takes. At 0 the place stays where it is. Otherwise the place is worked out as if the screen ended 3 pixels above what is taken, so `besideHotbar()` stands just above it and `rightEdge()` is the middle of the height that is left. A mod with guns uses it for the [ammo counter](guns.md#the-ammo-counter):
+
+```java
+PowerBarPlace.besideHotbar().raisedBy(GunHud::counterHeightOnRight)
+```
+
+A place function of the mod's own can do the same for a space it is given: `withoutBottom(taken)` on `PowerBarSpace` returns that space with `taken` pixels less at the bottom.
+
+The game's subtitles keep clear of the bar by themselves, however many there are and however long. They sit above a row, and to the left of a column that reaches down to where five of them would be.
 
 ### Clips And Sounds
 
@@ -717,7 +738,7 @@ The client asks `enabledWhen`, `freeWhen`, tree conditions and learning checks a
 
 | Event | What it gives |
 | --- | --- |
-| `EXPERIENCE_GAINED` | The player, the pool and the amount that was paid. A capped pool can keep less of it when the player fills up |
+| `EXPERIENCE_GAINED` | The player, the pool and the amount that was paid. A capped pool can keep less of it when the player fills up. `gainExperience` returns the amount that was kept |
 | `POINTS_EARNED` | The player, the pool and how many points |
 | `SKILL_LEARNED` | The player and the `LearnAttempt`, whose branch names the tree. Its `progress()` is from before the skill was learned, and `PlayerSkills.progress` returns the new one |
 | `SKILLS_FORGOTTEN` | The player, the pool and each forgotten rank with what it cost, newest first |

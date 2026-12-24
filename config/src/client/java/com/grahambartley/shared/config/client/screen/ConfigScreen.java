@@ -5,7 +5,6 @@ import com.grahambartley.shared.config.access.ConfigAccess;
 import com.grahambartley.shared.config.client.ClientConfigs;
 import com.grahambartley.shared.config.client.PendingEdits;
 import com.grahambartley.shared.config.client.SyncedConfigs;
-import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.edit.Problem;
 import com.grahambartley.shared.config.network.ConfigEditPayload;
 import com.grahambartley.shared.config.network.ConfigReplyPayload;
@@ -23,7 +22,8 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
-import net.minecraft.client.gui.widget.TextWidget;
+import net.minecraft.client.gui.widget.EmptyWidget;
+import net.minecraft.client.gui.widget.MultilineTextWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
@@ -42,17 +42,19 @@ public final class ConfigScreen extends Screen {
   private Runnable unlisten = () -> {};
   private ConfigListWidget list;
   private ThreePartsLayoutWidget layout;
-  private TextWidget message;
+  private EmptyWidget messageSlot;
+  private MultilineTextWidget message;
   private ButtonWidget done;
   private ButtonWidget reset;
   private double scroll;
 
-  public ConfigScreen(final DeclaredSpec spec, final Screen parent) {
+  public ConfigScreen(
+      final DeclaredSpec spec, final List<DeclaredSpec> modules, final Screen parent) {
     super(Text.translatable(spec.titleKey()));
     this.parent = parent;
     this.spec = spec;
     this.draft =
-        new ConfigDraft(spec, ClientConfigs.values(spec), SyncedConfigs.values(spec), false);
+        new ConfigDraft(spec, modules, ClientConfigs::values, SyncedConfigs.values(spec), false);
   }
 
   private boolean waiting() {
@@ -67,7 +69,7 @@ public final class ConfigScreen extends Screen {
 
   @Override
   protected void init() {
-    draft.rebase(ClientConfigs.values(spec), SyncedConfigs.values(spec));
+    draft.rebase(ClientConfigs::values, SyncedConfigs.values(spec));
     access = ScreenAccess.of(client, spec);
     draft.worldEditable(access == ScreenAccess.EDITABLE);
     if (list != null) {
@@ -87,6 +89,7 @@ public final class ConfigScreen extends Screen {
     rows();
     footer();
     layout.forEachChild(this::addDrawableChild);
+    addDrawableChild(message);
     position();
     list.setScrollAmount(scroll);
     refresh();
@@ -104,7 +107,7 @@ public final class ConfigScreen extends Screen {
     final SettingControls controls =
         new SettingControls(textRenderer, draft, this::edited, this::openList);
     boolean noWorldShown = false;
-    for (final DeclaredSection section : spec.sections()) {
+    for (final DeclaredSection section : draft.sections()) {
       if (!section.client() && access == ScreenAccess.NO_WORLD) {
         if (!noWorldShown) {
           list.add(
@@ -166,14 +169,14 @@ public final class ConfigScreen extends Screen {
   private void footer() {
     final DirectionalLayoutWidget footer =
         layout.addFooter(DirectionalLayoutWidget.vertical().spacing(2));
+    messageSlot =
+        footer.add(new EmptyWidget(ConfigLayout.rowWidth(width), ConfigLayout.MESSAGE_HEIGHT - 2));
     message =
-        footer.add(
-            new TextWidget(
-                ConfigLayout.rowWidth(width),
-                ConfigLayout.MESSAGE_HEIGHT - 2,
-                Text.empty(),
-                textRenderer),
-            positioner -> positioner.alignHorizontalCenter());
+        new MultilineTextWidget(Text.empty(), textRenderer)
+            .setMaxWidth(ConfigLayout.messageWidth(width))
+            .setMaxRows(ConfigLayout.MAX_MESSAGE_LINES)
+            .setCentered(true)
+            .setTextColor(TextRows.RED);
     final DirectionalLayoutWidget buttons =
         footer.add(DirectionalLayoutWidget.horizontal().spacing(ConfigLayout.BUTTON_GAP));
     final int buttonWidth = ConfigLayout.buttonWidth(width);
@@ -202,7 +205,9 @@ public final class ConfigScreen extends Screen {
             ? Optional.ofNullable(failure)
             : Optional.of(problems.getFirst().message());
     message.setMessage(shown.orElse(Text.empty()));
-    message.setTextColor(TextRows.RED);
+    message.setPosition(
+        (width - message.getWidth()) / 2,
+        ConfigLayout.messageY(messageSlot.getY(), reset.getY(), message.getHeight()));
     done.active = problems.isEmpty() && !waiting();
     reset.active = !waiting();
   }
@@ -239,15 +244,12 @@ public final class ConfigScreen extends Screen {
     if (!problems.isEmpty() || waiting()) {
       return;
     }
-    final Map<DeclaredSetting<?>, Object> clientChanges = draft.clientChanges();
-    if (!clientChanges.isEmpty()) {
-      final EditOutcome outcome = ClientConfigs.edit(spec, clientChanges);
-      if (outcome instanceof EditOutcome.Rejected rejected) {
-        failure = rejected.reason();
-        refresh();
-        return;
-      }
-      draft.rebase(ClientConfigs.values(spec), SyncedConfigs.values(spec));
+    final Optional<Text> refused = draft.saveClient(ClientConfigs::edit);
+    draft.rebase(ClientConfigs::values, SyncedConfigs.values(spec));
+    if (refused.isPresent()) {
+      failure = refused.get();
+      refresh();
+      return;
     }
     final Map<DeclaredSetting<?>, Object> worldChanges = draft.worldChanges();
     if (worldChanges.isEmpty() || access != ScreenAccess.EDITABLE) {

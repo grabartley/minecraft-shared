@@ -1,0 +1,11 @@
+{
+  "gb_menus.recipes.show": "显示配方",
+  "gb_menus.recipes.hide": "隐藏配方",
+  "gb_menus.recipes.previous_page": "上一页",
+  "gb_menus.recipes.next_page": "下一页",
+  "gb_menus.recipes.needs": "需要：",
+  "gb_menus.recipes.ingredient": "%1$s × %2$s",
+  "gb_menus.recipes.missing": "✘ %s",
+  "gb_menus.recipes.missing.narration": "缺少：%s",
+  "gb_menus.recipes.or_similar.narration": "%s或类似物品"
+}

@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns;
 
+import com.grahambartley.shared.guns.api.GunsConfig;
 import com.grahambartley.shared.guns.clip.ServerStances;
 import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.control.ControlHints;
@@ -16,13 +17,13 @@ import com.grahambartley.shared.guns.fire.GunBlocks;
 import com.grahambartley.shared.guns.fire.GunEntities;
 import com.grahambartley.shared.guns.fire.GunParticles;
 import com.grahambartley.shared.guns.fire.Subduing;
+import com.grahambartley.shared.guns.item.PressedClears;
 import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.reload.Charging;
 import com.grahambartley.shared.guns.reload.Cleaning;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.settings.GunSettingsCommand;
 import com.grahambartley.shared.guns.settings.GunSettingsStore;
-import com.grahambartley.shared.guns.settings.GunsConfig;
 import com.grahambartley.shared.guns.state.GunComponents;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -67,6 +68,7 @@ public final class GunsMod implements ModInitializer {
           server.getPlayerManager().getPlayerList().forEach(ControlHints::tick);
           Bursts.tick();
           KeyedReloads.tick();
+          PressedClears.tick();
           Aims.tick();
           Triggers.tick();
           server.getPlayerManager().getPlayerList().forEach(Cleaning::watch);
