@@ -105,15 +105,18 @@ class ConfigLayoutTest {
   }
 
   @Test
-  @DisplayName("a one line message keeps its place and a two line one fits in the footer above it")
+  @DisplayName(
+      "a one line message keeps its place and a two line one fits between the list and the buttons")
   void messageY() {
-    final int footer = 435;
-    final int slot = 442;
-    final int buttons = 454;
     final int fontHeight = 9;
+    final int buttonHeight = 20;
+    final int contentHeight = ConfigLayout.MESSAGE_HEIGHT + buttonHeight;
+    final int slot = (ConfigLayout.footerHeight() - contentHeight) / 2;
+    final int buttons = slot + ConfigLayout.MESSAGE_HEIGHT;
     assertEquals(slot, ConfigLayout.messageY(slot, buttons, fontHeight));
-    final int twoLines = ConfigLayout.messageY(slot, buttons, 2 * fontHeight);
-    assertTrue(twoLines >= footer, "below the list");
-    assertTrue(twoLines + 2 * fontHeight <= buttons, "above the buttons");
+    final int tallest = ConfigLayout.MAX_MESSAGE_LINES * fontHeight;
+    final int top = ConfigLayout.messageY(slot, buttons, tallest);
+    assertTrue(top >= 0, "below the list");
+    assertTrue(top + tallest <= buttons, "above the buttons");
   }
 }
