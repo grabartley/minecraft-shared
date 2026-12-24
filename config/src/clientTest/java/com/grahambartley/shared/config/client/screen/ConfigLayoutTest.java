@@ -105,9 +105,15 @@ class ConfigLayoutTest {
   }
 
   @Test
-  @DisplayName("a refusal has more room than a row and stays inside the screen's margins")
-  void messageWidth() {
-    assertEquals(407, ConfigLayout.messageWidth(427));
-    assertEquals(300, ConfigLayout.messageWidth(320));
+  @DisplayName("a one line message keeps its place and a two line one fits in the footer above it")
+  void messageY() {
+    final int footer = 435;
+    final int slot = 442;
+    final int buttons = 454;
+    final int fontHeight = 9;
+    assertEquals(slot, ConfigLayout.messageY(slot, buttons, fontHeight));
+    final int twoLines = ConfigLayout.messageY(slot, buttons, 2 * fontHeight);
+    assertTrue(twoLines >= footer, "below the list");
+    assertTrue(twoLines + 2 * fontHeight <= buttons, "above the buttons");
   }
 }

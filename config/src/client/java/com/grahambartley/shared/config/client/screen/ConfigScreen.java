@@ -22,7 +22,8 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
-import net.minecraft.client.gui.widget.TextWidget;
+import net.minecraft.client.gui.widget.EmptyWidget;
+import net.minecraft.client.gui.widget.MultilineTextWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
@@ -41,7 +42,8 @@ public final class ConfigScreen extends Screen {
   private Runnable unlisten = () -> {};
   private ConfigListWidget list;
   private ThreePartsLayoutWidget layout;
-  private TextWidget message;
+  private EmptyWidget messageSlot;
+  private MultilineTextWidget message;
   private ButtonWidget done;
   private ButtonWidget reset;
   private double scroll;
@@ -87,6 +89,7 @@ public final class ConfigScreen extends Screen {
     rows();
     footer();
     layout.forEachChild(this::addDrawableChild);
+    addDrawableChild(message);
     position();
     list.setScrollAmount(scroll);
     refresh();
@@ -166,16 +169,16 @@ public final class ConfigScreen extends Screen {
   private void footer() {
     final DirectionalLayoutWidget footer =
         layout.addFooter(DirectionalLayoutWidget.vertical().spacing(2));
-    final int messageWidth = ConfigLayout.messageWidth(width);
+    messageSlot =
+        footer.add(new EmptyWidget(ConfigLayout.rowWidth(width), ConfigLayout.MESSAGE_HEIGHT - 2));
     message =
-        footer.add(
-            new TextWidget(
-                messageWidth, ConfigLayout.MESSAGE_HEIGHT - 2, Text.empty(), textRenderer),
-            positioner -> positioner.alignHorizontalCenter());
+        new MultilineTextWidget(Text.empty(), textRenderer)
+            .setMaxWidth(ConfigLayout.messageWidth(width))
+            .setMaxRows(ConfigLayout.MAX_MESSAGE_LINES)
+            .setCentered(true)
+            .setTextColor(TextRows.RED);
     final DirectionalLayoutWidget buttons =
-        footer.add(
-            DirectionalLayoutWidget.horizontal().spacing(ConfigLayout.BUTTON_GAP),
-            positioner -> positioner.marginLeft((messageWidth - ConfigLayout.rowWidth(width)) / 2));
+        footer.add(DirectionalLayoutWidget.horizontal().spacing(ConfigLayout.BUTTON_GAP));
     final int buttonWidth = ConfigLayout.buttonWidth(width);
     reset =
         buttons.add(
@@ -202,7 +205,9 @@ public final class ConfigScreen extends Screen {
             ? Optional.ofNullable(failure)
             : Optional.of(problems.getFirst().message());
     message.setMessage(shown.orElse(Text.empty()));
-    message.setTextColor(TextRows.RED);
+    message.setPosition(
+        (width - message.getWidth()) / 2,
+        ConfigLayout.messageY(messageSlot.getY(), reset.getY(), message.getHeight()));
     done.active = problems.isEmpty() && !waiting();
     reset.active = !waiting();
   }
