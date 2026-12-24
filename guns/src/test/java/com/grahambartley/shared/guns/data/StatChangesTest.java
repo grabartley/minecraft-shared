@@ -89,4 +89,15 @@ class StatChangesTest {
             GunStats.DEFAULTS, List.of(StatChanges.of(GunStat.FLASH, StatChange.add(5))));
     assertEquals(1.0, changed.get(GunStat.FLASH));
   }
+
+  @Test
+  @DisplayName("closer changes replace a stat's change and leave the other stats alone")
+  void overridden() {
+    final StatChanges general =
+        new StatChanges(
+            Map.of(GunStat.DAMAGE, StatChange.multiply(0.95), GunStat.HEARD_AT, StatChange.set(8)));
+    assertEquals(
+        Map.of(GunStat.DAMAGE, StatChange.multiply(0.95), GunStat.HEARD_AT, StatChange.set(12)),
+        general.overriddenBy(StatChanges.of(GunStat.HEARD_AT, StatChange.set(12))).changes());
+  }
 }

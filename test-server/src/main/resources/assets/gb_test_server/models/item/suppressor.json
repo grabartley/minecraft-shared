@@ -1,0 +1,61 @@
+{
+  "textures": {
+    "part": "minecraft:block/black_concrete",
+    "particle": "#part"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        6.5,
+        2
+      ],
+      "to": [
+        9.5,
+        9.5,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#part"
+        },
+        "south": {
+          "texture": "#part"
+        },
+        "east": {
+          "texture": "#part"
+        },
+        "west": {
+          "texture": "#part"
+        },
+        "up": {
+          "texture": "#part"
+        },
+        "down": {
+          "texture": "#part"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        45,
+        0
+      ],
+      "scale": [
+        1.6,
+        1.6,
+        1.6
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

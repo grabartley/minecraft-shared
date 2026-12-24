@@ -2,7 +2,7 @@
 
 The `guns` module (mod id `gb_guns`) runs every gun in our mods. A mod registers its own gun, round and gun mod items under its own namespace, and describes each gun in a data file. The module does the rest: firing, falloff, spread, recoil, reloading, the ammo counter, wear, jams, cleaning, gun mods, and the flash, casings, sounds and shake of each shot.
 
-The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol, submachine gun and revolver, with HeistCraft's extended and drum magazines, suppressor and armour piercing rounds, and add a rubber round, a tracer round, a flash hider, a flashlight, a laser sight, an outline scope, a bayonet and a pump shotgun, in `test-server/src/main/resources/data/gb_test_server/`.
+The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol, submachine gun and revolver, with HeistCraft's extended and drum magazines, suppressor and armour piercing rounds, and add a rubber round, a tracer round, a flash hider, a flashlight, a laser sight, an outline scope, a bayonet, a long barrel, a gold finish and a pump shotgun, in `test-server/src/main/resources/data/gb_test_server/`.
 
 Everything a mod may use from its code is in `com.grahambartley.shared.guns.api` and `com.grahambartley.shared.guns.client.api`. The other packages are the module's own and can change in any release.
 
@@ -121,7 +121,7 @@ An item field takes an item id, or a tag id starting with `#`.
 | `reload_steps` | none | The steps of a reload, in order |
 | `sounds` | none | Sound ids for `shot`, `far_shot`, `suppressed_shot`, `click`, `misfire`, `jam`, `unjam`, `cycle`, `charge`, `clean` and `interrupt`. Players far from a shot hear `far_shot` blended in by distance. A suppressed gun plays `suppressed_shot` and no far sound. The same block holds the [feel sounds](#feel-sounds), which have defaults |
 | `flash_texture` | the module's own | The picture of the muzzle flash, as a full path such as `my_mod:textures/effect/flash.png` |
-| `barrel` | none | Where the barrel ends on the gun's model, as `[x, y, z]` in model pixels, 16 to a block. The flash sits there in first and third person. Without it the flash sits where the muzzle usually is, ahead of the hand |
+| `barrel` | none | Where the barrel ends on the gun's model, as `[x, y, z]` in model pixels, 16 to a block. The flash sits there in first and third person, and moves with a fitted mod that [moves the muzzle](#drawing-gun-mods). Without it the flash sits where the muzzle usually is, ahead of the hand |
 | `casing` | none | The item drawn as this gun's spent [casing](#casings). A gun with none throws nothing out |
 | `clips` | none | The clip for each thing a player does with the gun, as [Clips](#clips) says |
 | `stats` | defaults | The gun's numbers, by the stat names below |
@@ -282,7 +282,23 @@ Changes apply in the order round, then mods, then crowded. Each stat takes every
 
 ### Ammo And Mods
 
-A `gun_ammo` file has `items`, `changes` and [`effects`](#effects). A `gun_mods` file has `items`, `slot`, `changes`, `effects` and an optional `worn` item. Each shot costs a damageable mod one point. A worn out mod turns into its `worn` item, or is gone when there is none.
+A `gun_ammo` file has `items`, `changes` and [`effects`](#effects). A `gun_mods` file has `items`, `slot`, `changes`, `effects`, an optional `worn` item and an optional `on_guns`. Each shot costs a damageable mod one point. A worn out mod turns into its `worn` item, or is gone when there is none.
+
+`on_guns` changes a stat by another amount on the guns it names, by gun id. A stat it lists replaces the mod's own change to that stat on that gun, and every other stat keeps the mod's own. This suppressor is heard at 8 blocks, or 12 from a rifle:
+
+```json
+{
+"items": "examplemod:suppressor",
+"slot": "muzzle",
+"changes": {
+"heard_at": {"set": 8},
+"damage": {"multiply": 0.95}
+},
+"on_guns": {
+"examplemod:rifle": {"heard_at": {"set": 12}}
+}
+}
+```
 
 ### Effects
 
@@ -389,6 +405,49 @@ A headshot has a stronger mark than a hit, and a kill a stronger one again. A vo
 
 An explosion shakes the view of every player near it, up to 6 blocks for each point of its power and most at its centre. This covers every explosion in the world, not only those from guns, but not wind bursts, which do no harm. Each player turns the shake down or off with the `cameraShake` [setting](#settings).
 
+## Drawing Gun Mods
+
+A fitted gun mod shows on the gun wherever the gun is drawn: in both hands, on other players and mobs, in an inventory, in an item frame and on the ground. It takes two resource pack files and no code. A gun or a mod with no file is drawn as it always was.
+
+`assets/<namespace>/gun_models/<gun item>.json` says where each slot sits on the gun's own item model:
+
+```json
+{
+"slots": {
+"barrel": {"at": [8, 11, 2], "standard": "examplemod:item/pistol_barrel"},
+"muzzle": {"at": [8, 11, -4], "on_muzzle": true},
+"optic": {"at": [8, 13, 8]}
+}
+}
+```
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `at` | required | Where the slot is on the gun's model, as `[x, y, z]` in model pixels |
+| `on_muzzle` | false | The slot sits at the end of the barrel, so a barrel that moves the muzzle carries it along |
+| `standard` | none | A model to draw while nothing in the slot has a part of its own. Use it for a piece a mod takes the place of, such as a stock or a magazine, and leave that piece out of the gun's model |
+
+`assets/<namespace>/gun_mod_models/<mod item>.json` says what a mod looks like on a gun:
+
+```json
+{
+"model": "examplemod:item/long_barrel",
+"moves_muzzle": [0, 0, -4],
+"on_guns": {
+"examplemod:rifle": {"model": "examplemod:item/long_rifle_barrel", "moves_muzzle": [0, 0, -6]}
+}
+}
+```
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `model` | none | The part to draw. The middle of its model, `[8, 8, 8]`, lands on the slot's `at` |
+| `moves_muzzle` | none | How far the part moves the end of the barrel, in model pixels. The flash and every `on_muzzle` slot follow it. A mod in an `on_muzzle` slot, such as a suppressor, moves the flash alone |
+| `on_guns` | none | Another `model` and `moves_muzzle` for the guns it names, by gun item id |
+| `textures` | none | Textures to swap on the gun and its standard parts, from the old id to the new one. A finish is a mod with only this. The other fitted mods keep their own textures. When two mods swap the same texture, the slot that sorts last by name wins |
+
+The parts are ordinary item models and need no list anywhere. Their `display` settings are not used, since the gun's own apply. Keep textures under `textures/item/` or `textures/block/`, so they are in the block atlas. A broken file is skipped and named in the log.
+
 ## Hooks
 
 `GunEvents` lets a mod change what the module does:
@@ -425,8 +484,11 @@ A mob reloads only when it implements `GunHolder`, which gives the module a `Gun
 | `of(world, gun)`, `of(world, id)` | The gun of a stack, or the gun with an id. Nothing when the stack is not a gun or has no data file |
 | `held(holder, hand)` | The gun in a hand, with the changes from its round, its gun mods, a full other hand and `STATS` applied |
 | `parse(id, json)` | Reads a data file with no world, for a mod's unit tests. Unit tests have no item tags, so `fires` and the like only match items the file names one by one |
+| `with(mods)` | The gun with the changes of some gun mods applied, for checking what mods do together |
 
-It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and says whether a stack is a round it `fires`, a speedloader for it (`speedloadedBy`) or an item that mends it (`repairedBy`).
+It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and says whether a stack is a round it `fires`, a speedloader for it (`speedloadedBy`) or an item that mends it (`repairedBy`). `takes(mod, slot)` says whether a slot takes a gun mod.
+
+`GunModInfo` says what a gun mod's data file holds: its `slot`, whether it `describes` a stack and what it is `wornInto`. `of(world, mod)` finds a stack's file, and `parse(json)` reads one with no world.
 
 `GunShooting` works a gun from code, such as a mob's attack goal. Call it on the server:
 
@@ -438,6 +500,7 @@ It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and 
 | `startReload(holder, hand)` | Starts a reload and says whether it did. A jammed gun has to be cleared first: a mob does that by using the hand that holds it, with `setCurrentHand` |
 | `reloading(holder)`, `stopReloading(holder)` | Whether the holder is reloading, and stopping it. The gun keeps the steps already done |
 | `hit(source)` | The hit a gun's damage came from, with everything a `HIT` listener gets. Use it from a damage or death event, such as Fabric's `AFTER_DAMAGE`. It is there only while that damage is dealt, and is nothing for any other damage or when the bullet has no living shooter |
+| `aiming(player)`, `aim(player, aiming)` | Whether the player is aiming, and raising or lowering their gun as the aim key does |
 | `round(projectile)` | The round a projectile was fired with, or nothing when it is not a gun's bullet |
 
 `fire` is one pull of the trigger for one shot. The caller decides when a mob fires next, using the gun's `fire_interval` and burst stats from `GunInfo`.
@@ -452,7 +515,7 @@ It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and 
 
 `GunContents` reads and writes what is in a gun: the chambered round, the other rounds, the charge, wear, and whether it is jammed or soaked. `GunContents.of(gun)` reads it, and `GunContents.loaded(chamber, rounds).putIn(gun)` hands out a loaded gun, for a loot table, a mob's kit or a test. `putIn` takes only guns, and it does not check the gun's capacity.
 
-`FittedMods` reads the server's gun mod data, so test fitting mods in a gametest rather than a unit test.
+`FittedMods` reads the server's gun mod data, so test fitting mods in a gametest rather than a unit test. To unit test what a mod does to a gun, read both files with `parse` and use `with` and `takes`.
 
 ## Moving A Mod Onto The Module
 

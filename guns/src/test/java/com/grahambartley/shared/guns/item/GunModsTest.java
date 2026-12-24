@@ -45,6 +45,7 @@ class GunModsTest {
         TestItems.match(TestItems.SUPPRESSOR),
         MUZZLE,
         StatChanges.of(GunStat.HEARD_AT, StatChange.set(8)),
+        Map.of(),
         worn,
         GunEffects.NONE);
   }

@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.client;
 
+import com.grahambartley.shared.guns.client.model.GunModelLoading;
 import com.grahambartley.shared.guns.control.GunReadiness;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
@@ -34,6 +35,7 @@ public final class GunsClient implements ClientModInitializer {
     RefusalLine.register();
     GunScenery.register();
     HitMarker.register();
+    GunModelLoading.register();
     EntityRendererRegistry.register(GunEntities.BULLET, FlyingItemEntityRenderer::new);
     ClientPlayNetworking.registerGlobalReceiver(
         GunDataPayload.ID,

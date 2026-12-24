@@ -56,6 +56,8 @@ public final class GunFixtures implements ModInitializer {
   public static final Item OUTLINE_SCOPE = item("outline_scope", new Item.Settings());
   public static final Item BAYONET = item("bayonet", new Item.Settings());
   public static final Item FLASH_HIDER = item("flash_hider", new Item.Settings());
+  public static final Item LONG_BARREL = item("long_barrel", new Item.Settings());
+  public static final Item GOLD_FINISH = item("gold_finish", new Item.Settings());
 
   public static final Item PISTOL_CASING = item("pistol_casing", new Item.Settings());
   public static final Item SHOT_CASING = item("shot_casing", new Item.Settings());

@@ -1,0 +1,61 @@
+{
+  "textures": {
+    "part": "minecraft:block/sculk",
+    "particle": "#part"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        8,
+        5
+      ],
+      "to": [
+        9,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#part"
+        },
+        "south": {
+          "texture": "#part"
+        },
+        "east": {
+          "texture": "#part"
+        },
+        "west": {
+          "texture": "#part"
+        },
+        "up": {
+          "texture": "#part"
+        },
+        "down": {
+          "texture": "#part"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        45,
+        0
+      ],
+      "scale": [
+        1.6,
+        1.6,
+        1.6
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

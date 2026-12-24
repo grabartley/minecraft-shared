@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.client;
 
+import com.grahambartley.shared.guns.client.model.AssembledGunModel;
 import com.grahambartley.shared.guns.fire.MuzzlePoints;
 import com.grahambartley.shared.guns.network.FlashPayload;
 import com.grahambartley.shared.guns.rule.Muzzle;
@@ -13,6 +14,7 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
@@ -92,19 +94,22 @@ public final class MuzzleFlashes {
       final boolean leftHanded,
       final MatrixStack matrices,
       final Vec3d pixels) {
+    final BakedModel model =
+        MinecraftClient.getInstance()
+            .getItemRenderer()
+            .getModel(stack, holder.getWorld(), holder, holder.getId() + mode.ordinal());
     matrices.push();
-    MinecraftClient.getInstance()
-        .getItemRenderer()
-        .getModel(stack, holder.getWorld(), holder, holder.getId() + mode.ordinal())
-        .getTransformation()
-        .getTransformation(mode)
-        .apply(leftHanded, matrices);
+    model.getTransformation().getTransformation(mode).apply(leftHanded, matrices);
     matrices.translate(-0.5F, -0.5F, -0.5F);
     final Vector3f at =
         matrices
             .peek()
             .getPositionMatrix()
-            .transformPosition(pixels.multiply(1.0 / PIXELS).toVector3f());
+            .transformPosition(
+                pixels
+                    .add(AssembledGunModel.muzzleMove(model))
+                    .multiply(1.0 / PIXELS)
+                    .toVector3f());
     matrices.pop();
     return at;
   }

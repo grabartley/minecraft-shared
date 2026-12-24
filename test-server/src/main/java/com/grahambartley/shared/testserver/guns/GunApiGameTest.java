@@ -1,5 +1,6 @@
 package com.grahambartley.shared.testserver.guns;
 
+import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.api.GunContents;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunHolder;
@@ -24,6 +25,7 @@ import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.thrown.SnowballEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -296,5 +298,25 @@ public final class GunApiGameTest implements FabricGameTest {
         }
       };
     }
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunApiGameTest.aModRaisesAndLowersAPlayersGun",
+      tickLimit = TestPlayers.READY + 5)
+  public void aModRaisesAndLowersAPlayersGun(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.SERVICE_PISTOL, 1));
+          context.assertFalse(GunShooting.aiming(player), "the gun starts lowered");
+          GunShooting.aim(player, true);
+          context.assertTrue(GunShooting.aiming(player), "the gun is raised");
+          GunShooting.aim(player, false);
+          context.assertFalse(GunShooting.aiming(player), "the gun is lowered again");
+          TestPlayers.finish(context, player);
+        });
   }
 }

@@ -1,0 +1,13 @@
+{
+  "items": "gb_test_server:long_barrel",
+  "slot": "barrel",
+  "changes": {
+    "true_range": {"multiply": 1.5},
+    "spent_range": {"multiply": 1.5}
+  },
+  "on_guns": {
+    "gb_test_server:service_pistol": {
+      "true_range": {"multiply": 1.25}
+    }
+  }
+}
