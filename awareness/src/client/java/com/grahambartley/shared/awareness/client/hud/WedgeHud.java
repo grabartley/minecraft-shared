@@ -85,7 +85,7 @@ final class WedgeHud {
     context.drawGuiTexture(
         sprite,
         -Sprites.CHEVRON_WIDTH / 2,
-        -(Sprites.CHEVRON_HEIGHT - 1) / 2,
+        -Sprites.CHEVRON_HEIGHT / 2,
         Sprites.CHEVRON_WIDTH,
         Sprites.CHEVRON_HEIGHT);
     context.getMatrices().pop();
