@@ -3,18 +3,15 @@ package com.grahambartley.shared.skills.api;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import com.grahambartley.shared.skills.TestLanguages;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class SkillKeyNamesTest {
 
@@ -42,14 +39,9 @@ class SkillKeyNamesTest {
 
   @DisplayName("Every key has a text in every language")
   @ParameterizedTest
-  @ValueSource(strings = {"en_us", "de_de", "es_es", "fr_fr", "pt_br", "ru_ru", "zh_cn"})
-  void texts(final String language) throws IOException {
-    try (InputStream file =
-        SkillKeyNames.class.getResourceAsStream("/assets/gb_skills/lang/" + language + ".json")) {
-      final JsonObject lang =
-          JsonParser.parseString(new String(file.readAllBytes(), StandardCharsets.UTF_8))
-              .getAsJsonObject();
-      names().forEach(name -> assertTrue(lang.has(name), name));
-    }
+  @MethodSource("com.grahambartley.shared.skills.TestLanguages#all")
+  void texts(final String language) {
+    final Map<String, String> texts = TestLanguages.load(language);
+    names().forEach(name -> assertTrue(texts.containsKey(name), name));
   }
 }

@@ -4,16 +4,13 @@ import static com.grahambartley.shared.skills.TestData.id;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import com.grahambartley.shared.skills.TestLanguages;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class PowerRefusalTest {
 
@@ -25,15 +22,9 @@ class PowerRefusalTest {
 
   @DisplayName("Every reason and the key category of the module have a text in every language")
   @ParameterizedTest
-  @ValueSource(strings = {"en_us", "de_de", "es_es", "fr_fr", "pt_br", "ru_ru", "zh_cn"})
-  void texts(final String language) throws IOException {
-    final JsonObject lang;
-    try (InputStream file =
-        PowerRefusal.class.getResourceAsStream("/assets/gb_skills/lang/" + language + ".json")) {
-      lang =
-          JsonParser.parseString(new String(file.readAllBytes(), StandardCharsets.UTF_8))
-              .getAsJsonObject();
-    }
+  @MethodSource("com.grahambartley.shared.skills.TestLanguages#all")
+  void texts(final String language) {
+    final Map<String, String> texts = TestLanguages.load(language);
     Stream.concat(
             Stream.of(
                     PowerRefusal.NO_POWER,
@@ -46,6 +37,6 @@ class PowerRefusalTest {
                     PowerRefusal.INTERRUPTED)
                 .map(PowerRefusal::translationKey),
             Stream.of("key.categories.gb_skills"))
-        .forEach(key -> assertTrue(lang.has(key), key));
+        .forEach(key -> assertTrue(texts.containsKey(key), key));
   }
 }
