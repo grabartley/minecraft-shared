@@ -39,6 +39,20 @@ class ClientPhysicsTest {
     assertEquals(expected, ClientPhysics.fallGravity(gravity, rise, slowFalling), CLOSE);
   }
 
+  @ParameterizedTest(name = "moved {0}, {1}, {2}: keeps {3}, {4}, {5}")
+  @CsvSource({
+    "0.5, 0.4, -0.3, 0.5, 0.4, -0.3",
+    "0.2, 0.4, -0.3, 0.0, 0.4, -0.3",
+    "0.5, 0.1, -0.3, 0.5, 0.0, -0.3",
+    "0.5, 0.4, -0.1, 0.5, 0.4, 0.0"
+  })
+  @DisplayName("a block in the way takes all the speed along its axis and none of the rest")
+  void blocked(double x, double y, double z, double keptX, double keptY, double keptZ) {
+    assertEquals(
+        new Vec3d(keptX, keptY, keptZ),
+        ClientPhysics.unblocked(new Vec3d(0.5, 0.4, -0.3), new Vec3d(x, y, z)));
+  }
+
   @Test
   @DisplayName("a speed too small to see becomes a standstill")
   void settles() {

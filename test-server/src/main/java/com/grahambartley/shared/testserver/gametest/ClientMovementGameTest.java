@@ -72,7 +72,7 @@ public final class ClientMovementGameTest implements FabricGameTest {
 
   @GameTest(templateName = YARD, batchId = BATCH + "aBlastThrowsThePlayer", tickLimit = 40)
   public void aBlastThrowsThePlayer(TestContext context) {
-    ServerPlayerEntity player = join(context);
+    ServerPlayerEntity player = join(context, PLAYER_LANE);
     Vec3d start = player.getPos();
     context.runAtTick(
         SETTLED,
@@ -93,22 +93,41 @@ public final class ClientMovementGameTest implements FabricGameTest {
   public void aWallStopsAPushedPlayer(TestContext context) {
     BlockPos wall = BlockPos.ofFloored(PLAYER_LANE).south(2);
     context.setBlockState(wall, Blocks.STONE);
-    ServerPlayerEntity player = join(context);
+    ServerPlayerEntity player = join(context, PLAYER_LANE);
     context.runAtTick(SETTLED, () -> push(player, new Vec3d(0.0, 0.0, 2.0)));
+    context.runAtTick(20, () -> assertStandsAgainst(context, player, wall));
+  }
+
+  @GameTest(
+      templateName = YARD,
+      batchId = BATCH + "aWallTakesTheSpeedOfAPlayerRisingPastIt",
+      tickLimit = 60)
+  public void aWallTakesTheSpeedOfAPlayerRisingPastIt(TestContext context) {
+    BlockPos wall = BlockPos.ofFloored(PLAYER_LANE).south();
+    context.setBlockState(wall, Blocks.STONE);
+    ServerPlayerEntity player = join(context, PLAYER_LANE.subtract(0.0, 0.0, 0.5));
+    context.runAtTick(SETTLED, () -> push(player, new Vec3d(0.0, 0.5, 0.5)));
+    context.runAtTick(40, () -> assertStandsAgainst(context, player, wall));
+  }
+
+  @GameTest(templateName = YARD, batchId = BATCH + "aPushedPlayerSlidesUpOntoASlab", tickLimit = 40)
+  public void aPushedPlayerSlidesUpOntoASlab(TestContext context) {
+    BlockPos slab = BlockPos.ofFloored(PLAYER_LANE).south();
+    context.setBlockState(slab, Blocks.STONE_SLAB);
+    ServerPlayerEntity player = join(context, PLAYER_LANE);
+    double floor = player.getY();
+    context.runAtTick(SETTLED, () -> push(player, new Vec3d(0.0, 0.0, 0.5)));
     context.runAtTick(
-        20,
+        30,
         () -> {
-          context.assertEquals(
-              player.getBoundingBox().maxZ,
-              (double) context.getAbsolutePos(wall).getZ(),
-              "the player stops against the wall");
+          context.assertEquals(player.getY(), floor + 0.5, "the player stands on the slab");
           TestPlayers.finish(context, player);
         });
   }
 
   @GameTest(templateName = YARD, batchId = BATCH + "aTeleportEndsTheFlight", tickLimit = 40)
   public void aTeleportEndsTheFlight(TestContext context) {
-    ServerPlayerEntity player = join(context);
+    ServerPlayerEntity player = join(context, PLAYER_LANE);
     Vec3d target = player.getPos().add(0.0, 0.0, 10.0);
     context.runAtTick(SETTLED, () -> push(player, new Vec3d(0.0, 0.8, 0.5)));
     context.runAtTick(
@@ -127,7 +146,7 @@ public final class ClientMovementGameTest implements FabricGameTest {
 
   @GameTest(templateName = YARD, batchId = BATCH + "aPushOnSomeoneElseIsIgnored", tickLimit = 20)
   public void aPushOnSomeoneElseIsIgnored(TestContext context) {
-    ServerPlayerEntity player = join(context);
+    ServerPlayerEntity player = join(context, PLAYER_LANE);
     ArmorStandEntity other = context.spawnEntity(EntityType.ARMOR_STAND, STAND_LANE);
     Vec3d start = player.getPos();
     context.runAtTick(
@@ -145,7 +164,7 @@ public final class ClientMovementGameTest implements FabricGameTest {
 
   @GameTest(templateName = YARD, batchId = BATCH + "aKeepAliveIsAnswered", tickLimit = 20)
   public void aKeepAliveIsAnswered(TestContext context) {
-    ServerPlayerEntity player = join(context);
+    ServerPlayerEntity player = join(context, PLAYER_LANE);
     KeepAliveAccessor connection = (KeepAliveAccessor) player.networkHandler;
     context.runAtTick(
         SETTLED,
@@ -170,7 +189,7 @@ public final class ClientMovementGameTest implements FabricGameTest {
         context.setBlockState(new BlockPos(x, 1, z), push.floor());
       }
     }
-    ServerPlayerEntity player = join(context);
+    ServerPlayerEntity player = join(context, PLAYER_LANE);
     ArmorStandEntity stand = context.spawnEntity(EntityType.ARMOR_STAND, STAND_LANE);
     Track played = new Track(player);
     Track stood = new Track(stand);
@@ -207,8 +226,18 @@ public final class ClientMovementGameTest implements FabricGameTest {
     }
   }
 
-  private static ServerPlayerEntity join(TestContext context) {
-    return TestPlayers.join(context, TestPlayerSpec.at(PLAYER_LANE).movingLikeItsClient());
+  private static void assertStandsAgainst(
+      TestContext context, ServerPlayerEntity player, BlockPos wall) {
+    BlockPos against = context.getAbsolutePos(wall);
+    context.assertTrue(
+        Math.abs(player.getBoundingBox().maxZ - against.getZ()) < CLOSE,
+        "the player stops against the wall");
+    context.assertEquals(player.getY(), (double) against.getY(), "the player is on the floor");
+    TestPlayers.finish(context, player);
+  }
+
+  private static ServerPlayerEntity join(TestContext context, Vec3d relative) {
+    return TestPlayers.join(context, TestPlayerSpec.at(relative).movingLikeItsClient());
   }
 
   private static void push(ServerPlayerEntity player, Vec3d velocity) {

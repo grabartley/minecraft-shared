@@ -1,13 +1,12 @@
 package com.grahambartley.shared.gametest;
 
+import com.grahambartley.shared.gametest.mixin.EntityCollisionInvoker;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelOutboundHandlerAdapter;
 import io.netty.channel.ChannelPromise;
 import java.util.ArrayDeque;
-import java.util.List;
 import java.util.Queue;
 import java.util.Set;
-import net.minecraft.entity.Entity;
 import net.minecraft.network.packet.c2s.common.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.s2c.common.KeepAliveS2CPacket;
@@ -50,7 +49,7 @@ final class ClientMovement extends ChannelOutboundHandlerAdapter {
       switch (unanswered.remove()) {
         case PlayerPositionLookS2CPacket teleport -> {
           ClientActions.confirmTeleports(player);
-          velocity = keptThrough(teleport.getFlags());
+          velocity = keptThrough(velocity, teleport.getFlags());
         }
         case EntityVelocityUpdateS2CPacket pushed when pushed.getEntityId() == player.getId() ->
             velocity =
@@ -68,7 +67,7 @@ final class ClientMovement extends ChannelOutboundHandlerAdapter {
     }
   }
 
-  private Vec3d keptThrough(Set<PositionFlag> relative) {
+  static Vec3d keptThrough(Vec3d velocity, Set<PositionFlag> relative) {
     return new Vec3d(
         relative.contains(PositionFlag.X) ? velocity.x : 0.0,
         relative.contains(PositionFlag.Y) ? velocity.y : 0.0,
@@ -78,9 +77,8 @@ final class ClientMovement extends ChannelOutboundHandlerAdapter {
   private void move(ServerPlayerEntity player) {
     velocity = ClientPhysics.settled(velocity);
     float drag = ClientPhysics.dragUnder(player, onGround);
-    Vec3d moved =
-        Entity.adjustMovementForCollisions(
-            player, velocity, player.getBoundingBox(), player.getWorld(), List.of());
+    player.setOnGround(onGround);
+    Vec3d moved = ((EntityCollisionInvoker) player).gbGametest$collide(velocity);
     onGround = velocity.y < 0.0 && moved.y != velocity.y;
     Vec3d to = player.getPos().add(moved);
     player.networkHandler.onPlayerMove(

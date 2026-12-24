@@ -4,6 +4,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 final class ClientPhysics {
@@ -19,13 +20,20 @@ final class ClientPhysics {
 
   static Vec3d afterMoving(
       ServerPlayerEntity player, Vec3d velocity, Vec3d moved, float horizontalDrag) {
-    double rise = moved.y == velocity.y ? moved.y : 0.0;
+    Vec3d free = unblocked(velocity, moved);
     StatusEffectInstance levitation = player.getStatusEffect(StatusEffects.LEVITATION);
     double pulled =
         levitation == null
-            ? rise - gravity(player, velocity.y)
-            : levitated(rise, levitation.getAmplifier());
-    return new Vec3d(moved.x * horizontalDrag, pulled * FALL_DRAG, moved.z * horizontalDrag);
+            ? free.y - gravity(player, velocity.y)
+            : levitated(free.y, levitation.getAmplifier());
+    return new Vec3d(free.x * horizontalDrag, pulled * FALL_DRAG, free.z * horizontalDrag);
+  }
+
+  static Vec3d unblocked(Vec3d velocity, Vec3d moved) {
+    return new Vec3d(
+        MathHelper.approximatelyEquals(velocity.x, moved.x) ? velocity.x : 0.0,
+        moved.y == velocity.y ? velocity.y : 0.0,
+        MathHelper.approximatelyEquals(velocity.z, moved.z) ? velocity.z : 0.0);
   }
 
   static float dragUnder(ServerPlayerEntity player, boolean onGround) {
