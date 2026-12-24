@@ -5,7 +5,6 @@ import com.grahambartley.shared.config.access.ConfigAccess;
 import com.grahambartley.shared.config.client.ClientConfigs;
 import com.grahambartley.shared.config.client.PendingEdits;
 import com.grahambartley.shared.config.client.SyncedConfigs;
-import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.edit.Problem;
 import com.grahambartley.shared.config.network.ConfigEditPayload;
 import com.grahambartley.shared.config.network.ConfigReplyPayload;
@@ -47,12 +46,13 @@ public final class ConfigScreen extends Screen {
   private ButtonWidget reset;
   private double scroll;
 
-  public ConfigScreen(final DeclaredSpec spec, final Screen parent) {
+  public ConfigScreen(
+      final DeclaredSpec spec, final List<DeclaredSpec> modules, final Screen parent) {
     super(Text.translatable(spec.titleKey()));
     this.parent = parent;
     this.spec = spec;
     this.draft =
-        new ConfigDraft(spec, ClientConfigs.values(spec), SyncedConfigs.values(spec), false);
+        new ConfigDraft(spec, modules, ClientConfigs::values, SyncedConfigs.values(spec), false);
   }
 
   private boolean waiting() {
@@ -67,7 +67,7 @@ public final class ConfigScreen extends Screen {
 
   @Override
   protected void init() {
-    draft.rebase(ClientConfigs.values(spec), SyncedConfigs.values(spec));
+    draft.rebase(ClientConfigs::values, SyncedConfigs.values(spec));
     access = ScreenAccess.of(client, spec);
     draft.worldEditable(access == ScreenAccess.EDITABLE);
     if (list != null) {
@@ -104,7 +104,7 @@ public final class ConfigScreen extends Screen {
     final SettingControls controls =
         new SettingControls(textRenderer, draft, this::edited, this::openList);
     boolean noWorldShown = false;
-    for (final DeclaredSection section : spec.sections()) {
+    for (final DeclaredSection section : draft.sections()) {
       if (!section.client() && access == ScreenAccess.NO_WORLD) {
         if (!noWorldShown) {
           list.add(
@@ -239,15 +239,12 @@ public final class ConfigScreen extends Screen {
     if (!problems.isEmpty() || waiting()) {
       return;
     }
-    final Map<DeclaredSetting<?>, Object> clientChanges = draft.clientChanges();
-    if (!clientChanges.isEmpty()) {
-      final EditOutcome outcome = ClientConfigs.edit(spec, clientChanges);
-      if (outcome instanceof EditOutcome.Rejected rejected) {
-        failure = rejected.reason();
-        refresh();
-        return;
-      }
-      draft.rebase(ClientConfigs.values(spec), SyncedConfigs.values(spec));
+    final Optional<Text> refused = draft.saveClient(ClientConfigs::edit);
+    draft.rebase(ClientConfigs::values, SyncedConfigs.values(spec));
+    if (refused.isPresent()) {
+      failure = refused.get();
+      refresh();
+      return;
     }
     final Map<DeclaredSetting<?>, Object> worldChanges = draft.worldChanges();
     if (worldChanges.isEmpty() || access != ScreenAccess.EDITABLE) {

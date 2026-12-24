@@ -1,10 +1,11 @@
-package com.grahambartley.shared.guns.settings;
+package com.grahambartley.shared.guns.api;
 
 import com.grahambartley.shared.config.api.ConfigSection;
 import com.grahambartley.shared.config.api.ConfigSpec;
 import com.grahambartley.shared.config.api.Setting;
 import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.guns.Guns;
+import com.grahambartley.shared.guns.settings.GunSettingsCommand;
 
 public final class GunsConfig {
 

@@ -4,7 +4,7 @@ The `config` module (mod id `gb_config`) gives every mod the same settings syste
 
 Mods import only from `com.grahambartley.shared.config.api` and, in client code, `com.grahambartley.shared.config.client.api`. Every other package is internal and can change in any release.
 
-The test server's `ConfigFixtures` is a worked example. It declares a world section with every kind of setting and a client section, and `ConfigGameTest` proves its commands, screen edits and sync on a running server.
+The test server's `ConfigFixtures` is a worked example. It declares a world section with every kind of setting and a client section, and `ConfigGameTest` proves its commands, screen edits and sync on a running server. `/testsettings` opens its screen, which also shows the settings of `guns` and `awareness`.
 
 ## Adding Config To A Mod
 
@@ -146,7 +146,7 @@ Before the client has heard from a server, `SyncedSettings` gives the defaults.
 
 `ConfigScreens.create(SPEC, parent)` makes the mod's config screen. It is the same screen for every mod.
 
-- Client sections come first, because they are always there and always editable. World sections follow, in the spec's order.
+- Client sections come first, because they are always there and always editable. The client sections of any [other modules](#settings-of-other-modules) follow, then the mod's world sections, in the spec's order.
 - Each section has a heading and a one-line description.
 - Opened with no world loaded, the world sections are hidden, and one grey line says world settings show when you are in a world.
 - Opened by a player who cannot edit, world settings show in vanilla's disabled look with their values still readable, and one line under the heading says why.
@@ -156,6 +156,21 @@ Before the client has heard from a server, `SyncedSettings` gives the defaults.
 - A value the screen refuses turns that row's label red and shows the reason above the footer, and Done stays disabled until it is fixed. A refusal from the server does the same and keeps the screen open.
 - The open screen follows live changes from the server to rows the player has not edited.
 - It uses white labels, grey hints, red for problems and vanilla's chrome, with no colours of its own. It fits at GUI scale 1 to 4 on screens from 240 to 1080 pixels high.
+
+### Settings Of Other Modules
+
+A mod can show the player's own settings from the modules it uses on its screen too. Pass their specs after the parent:
+
+```java
+ConfigScreens.create(MyModConfig.SPEC, parent, GunsConfig.SPEC, AwarenessConfig.SPEC)
+```
+
+- Each module's client sections come after the mod's own client sections, in the order given, with names and descriptions from the module's lang keys. Its world sections are never shown.
+- Done saves each value to its own module's file, and it takes effect at once, as it does from the module's client command. If a file cannot be saved, the screen stays open and says why.
+- Reset puts these settings back to their module's defaults too.
+- Each module registers its own spec, so the mod only passes it.
+
+[`guns`](guns.md#settings) and [`awareness`](awareness.md) have client settings to show.
 
 ## Mod Menu
 

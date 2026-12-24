@@ -1,4 +1,4 @@
-package com.grahambartley.shared.guns.settings;
+package com.grahambartley.shared.guns.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
