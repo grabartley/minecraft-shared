@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.recipebook.RecipeBookWidget;
@@ -47,7 +48,6 @@ public final class RecipePanel {
   private static final int BUTTON_WIDTH = 20;
   private static final int BUTTON_HEIGHT = 18;
   private static final int BUTTON_GAP = 2;
-  private static final int TAB_LEFT = -30;
   private static final int TAB_TOP = 3;
   private static final int SEARCH_LEFT = 25;
   private static final int SEARCH_TOP = 13;
@@ -195,7 +195,7 @@ public final class RecipePanel {
     for (final TabButton tab : tabs) {
       tab.visible = open && browser.filledTabs().contains(tab.tab());
       if (tab.visible) {
-        tab.setPosition(place.left() + TAB_LEFT, tabTop);
+        tab.setPosition(place.left() - PanelPlace.TABS_WIDTH, tabTop);
         tabTop += TabButton.HEIGHT;
       }
     }
@@ -286,11 +286,18 @@ public final class RecipePanel {
 
   public boolean contains(final double mouseX, final double mouseY) {
     return open
-        && (mouseX >= place.left()
-                && mouseY >= place.top()
-                && mouseX < place.left() + PanelPlace.WIDTH
-                && mouseY < place.top() + PanelPlace.HEIGHT
-            || tabs.stream().anyMatch(tab -> tab.isMouseOver(mouseX, mouseY)));
+        && mouseX >= place.left()
+        && mouseY >= place.top()
+        && mouseX < place.left() + PanelPlace.WIDTH
+        && mouseY < place.top() + PanelPlace.HEIGHT;
+  }
+
+  public boolean isOverWidget(final double mouseX, final double mouseY) {
+    return widgets.stream().anyMatch(widget -> widget.isMouseOver(mouseX, mouseY));
+  }
+
+  public Optional<ScreenRect> bounds() {
+    return open ? Optional.of(place.bounds()) : Optional.empty();
   }
 
   public TextFieldWidget search() {

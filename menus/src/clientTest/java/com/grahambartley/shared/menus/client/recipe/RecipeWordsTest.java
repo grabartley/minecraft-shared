@@ -1,6 +1,7 @@
 package com.grahambartley.shared.menus.client.recipe;
 
 import static com.grahambartley.shared.menus.TestRecipes.making;
+import static com.grahambartley.shared.menus.TestRecipes.named;
 import static com.grahambartley.shared.menus.TestRecipes.need;
 import static com.grahambartley.shared.menus.TestRecipes.stacks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,6 +17,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.recipe.Ingredient;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
@@ -71,6 +73,23 @@ class RecipeWordsTest {
         2 × Stick
         ✘ 12 × Flint""",
         tooltip(new ItemStack(Items.STICK, 2), new ItemStack(Items.FLINT, 11)).getString());
+  }
+
+  @Test
+  void ingredientsWithTheirOwnRulesAreNotAddedTogether() {
+    final ListedRecipe listed =
+        ListedRecipe.of(
+            making(
+                Items.TORCH,
+                named(Items.STICK, "Twig"),
+                named(Items.FLINT, "Shard"),
+                StationIngredient.one(Ingredient.ofItems(Items.COAL))),
+            new StationGrid(0, 3, 3),
+            Stock.of(List.of()),
+            (cell, stack) -> 64);
+    assertEquals(
+        List.of("✘ 1 × Twig", "✘ 1 × Shard", "✘ 1 × Coal"),
+        RecipeWords.tooltip(listed, List.of(), turns).getString().lines().skip(1).toList());
   }
 
   @Test

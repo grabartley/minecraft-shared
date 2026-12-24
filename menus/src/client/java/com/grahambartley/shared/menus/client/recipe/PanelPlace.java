@@ -1,9 +1,12 @@
 package com.grahambartley.shared.menus.client.recipe;
 
+import net.minecraft.client.gui.ScreenRect;
+
 record PanelPlace(int left, int top, int stationLeft, boolean covers) {
 
   static final int WIDTH = 147;
   static final int HEIGHT = 166;
+  static final int TABS_WIDTH = 30;
 
   private static final int VANILLA_STATION_WIDTH = 176;
   private static final int NARROW_WINDOW = 379;
@@ -26,5 +29,9 @@ record PanelPlace(int left, int top, int stationLeft, boolean covers) {
         top,
         WIDE_STATION_LEFT + (windowWidth - VANILLA_STATION_WIDTH - WIDE_MARGIN) / 2 - shift,
         false);
+  }
+
+  ScreenRect bounds() {
+    return new ScreenRect(left - TABS_WIDTH, top, TABS_WIDTH + WIDTH, HEIGHT);
   }
 }

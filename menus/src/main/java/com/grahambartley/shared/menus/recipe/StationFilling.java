@@ -24,13 +24,16 @@ public final class StationFilling {
     if (!grid.canEmpty(player)) {
       return false;
     }
+    final Optional<StationRecipe> listed =
+        station.stationRecipes().stream().filter(each -> each.id().equals(recipe)).findFirst();
     final Optional<GridFill> plan =
-        station.stationRecipes().stream()
-            .filter(listed -> listed.id().equals(recipe))
-            .findFirst()
-            .flatMap(listed -> plan(player.getInventory(), grid, station, listed, asManyAsFit));
-    plan.ifPresent(fill -> apply(player.getInventory(), grid, fill));
-    return plan.isPresent();
+        listed.flatMap(found -> plan(player.getInventory(), grid, station, found, asManyAsFit));
+    if (plan.isEmpty()) {
+      return false;
+    }
+    apply(player.getInventory(), grid, plan.get());
+    station.recipeFilled(player, listed.get());
+    return true;
   }
 
   private static Optional<GridFill> plan(

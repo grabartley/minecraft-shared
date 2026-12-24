@@ -92,7 +92,8 @@ final class RecipeBrowser {
   }
 
   private boolean matchesSearch(final StationRecipe recipe) {
-    return recipe.result().getName().getString().toLowerCase(Locale.ROOT).contains(search);
+    return search.isEmpty()
+        || recipe.result().getName().getString().toLowerCase(Locale.ROOT).contains(search);
   }
 
   private static boolean sameStacks(final List<ItemStack> before, final List<ItemStack> now) {

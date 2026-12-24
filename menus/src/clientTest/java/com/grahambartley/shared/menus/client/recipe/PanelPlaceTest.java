@@ -2,6 +2,8 @@ package com.grahambartley.shared.menus.client.recipe;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import net.minecraft.client.gui.ScreenRect;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -30,5 +32,10 @@ class PanelPlaceTest {
     assertEquals(
         new PanelPlace(left, top, stationLeft, covers),
         PanelPlace.of(windowWidth, windowHeight, stationWidth, open));
+  }
+
+  @Test
+  void itsBoundsTakeInTheTabsOnItsLeft() {
+    assertEquals(new ScreenRect(50, 52, 177, 166), PanelPlace.of(480, 270, 176, true).bounds());
   }
 }

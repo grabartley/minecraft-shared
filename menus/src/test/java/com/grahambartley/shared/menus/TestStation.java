@@ -9,6 +9,7 @@ import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
 public final class TestStation extends ScreenHandler implements RecipeStation {
@@ -17,6 +18,8 @@ public final class TestStation extends ScreenHandler implements RecipeStation {
 
   public final SimpleInventory items = new SimpleInventory(3);
   public boolean usable = true;
+  public StationRecipe lastFilled;
+  public List<String> gridWhenFilled = List.of();
   private final List<StationRecipe> recipes;
 
   public TestStation(final StationRecipe... recipes) {
@@ -40,6 +43,12 @@ public final class TestStation extends ScreenHandler implements RecipeStation {
   @Override
   public List<StationRecipe> stationRecipes() {
     return recipes;
+  }
+
+  @Override
+  public void recipeFilled(final ServerPlayerEntity player, final StationRecipe recipe) {
+    lastFilled = recipe;
+    gridWhenFilled = TestRecipes.described(List.of(items.getStack(1), items.getStack(2)));
   }
 
   @Override

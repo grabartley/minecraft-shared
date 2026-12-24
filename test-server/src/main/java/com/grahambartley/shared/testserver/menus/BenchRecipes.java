@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.recipe.CraftingRecipe;
@@ -19,24 +20,28 @@ import net.minecraft.world.World;
 
 public final class BenchRecipes {
 
-  public static final StationRecipe ARROW_BUNDLE =
-      StationRecipe.shapeless(
-          Identifier.of("gb_test_server", "arrow_bundle"),
-          new ItemStack(Items.ARROW, 64),
-          List.of(
-              new StationIngredient(Ingredient.ofItems(Items.FLINT), 16),
-              StationIngredient.one(Ingredient.ofItems(Items.STICK)),
-              StationIngredient.one(Ingredient.ofItems(Items.FEATHER))));
+  public static final StationRecipe ARROW_BUNDLE = bundle("arrow_bundle", Items.ARROW);
+  public static final StationRecipe SPECTRAL_BUNDLE =
+      bundle("spectral_arrow_bundle", Items.SPECTRAL_ARROW);
 
   private BenchRecipes() {}
 
+  private static StationRecipe bundle(final String name, final Item arrow) {
+    return StationRecipe.shapeless(
+        Identifier.of("gb_test_server", name),
+        new ItemStack(arrow, 64),
+        List.of(
+            new StationIngredient(Ingredient.ofItems(Items.FLINT), 16),
+            StationIngredient.one(Ingredient.ofItems(Items.STICK)),
+            StationIngredient.one(Ingredient.ofItems(Items.FEATHER))));
+  }
+
   static List<StationRecipe> all(final World world) {
     return Stream.concat(
-            Stream.of(ARROW_BUNDLE),
+            Stream.of(ARROW_BUNDLE, SPECTRAL_BUNDLE),
             world.getRecipeManager().listAllOfType(RecipeType.CRAFTING).stream()
-                .filter(entry -> !entry.value().isIgnoredInRecipeBook())
                 .sorted(Comparator.comparing(RecipeEntry::id))
-                .map(entry -> StationRecipe.of(entry, world.getRegistryManager())))
+                .flatMap(entry -> StationRecipe.of(entry, world.getRegistryManager()).stream()))
         .toList();
   }
 
@@ -50,7 +55,7 @@ public final class BenchRecipes {
         .orElse(false);
   }
 
-  static Optional<List<Integer>> arrowBundleCost(final List<ItemStack> grid) {
+  static Optional<List<Integer>> bundleCost(final List<ItemStack> grid) {
     final List<StationIngredient> wanted = new ArrayList<>(ARROW_BUNDLE.ingredients());
     final List<Integer> cost = new ArrayList<>();
     for (final ItemStack stack : grid) {

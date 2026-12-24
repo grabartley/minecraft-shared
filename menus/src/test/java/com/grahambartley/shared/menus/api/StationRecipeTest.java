@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.stream.IntStream;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.recipe.ArmorDyeRecipe;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.recipe.RawShapedRecipe;
 import net.minecraft.recipe.RecipeEntry;
@@ -113,7 +114,8 @@ class StationRecipeTest {
                 " s"),
             new ItemStack(Items.TORCH, 4));
     final StationRecipe recipe =
-        StationRecipe.of(new RecipeEntry<>(id("torch"), torch), DynamicRegistryManager.EMPTY);
+        StationRecipe.of(new RecipeEntry<>(id("torch"), torch), DynamicRegistryManager.EMPTY)
+            .orElseThrow();
     assertEquals(id("torch"), recipe.id());
     assertEquals(4, recipe.result().getCount());
     assertEquals(List.of(0, 4), filledCells(recipe, GRID));
@@ -132,7 +134,16 @@ class StationRecipeTest {
                 Ingredient.ofItems(Items.FLINT)));
     final StationRecipe recipe =
         StationRecipe.of(
-            new RecipeEntry<>(id("lighter"), flintAndSteel), DynamicRegistryManager.EMPTY);
+                new RecipeEntry<>(id("lighter"), flintAndSteel), DynamicRegistryManager.EMPTY)
+            .orElseThrow();
     assertEquals(List.of(0, 1), filledCells(recipe, GRID));
+  }
+
+  @Test
+  void aGameRecipeThatDoesNotSayWhatItNeedsIsLeftOut() {
+    final ArmorDyeRecipe dyeing = new ArmorDyeRecipe(CraftingRecipeCategory.MISC);
+    assertTrue(
+        StationRecipe.of(new RecipeEntry<>(id("dyeing"), dyeing), DynamicRegistryManager.EMPTY)
+            .isEmpty());
   }
 }

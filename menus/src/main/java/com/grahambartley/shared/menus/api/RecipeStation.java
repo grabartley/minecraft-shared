@@ -13,6 +13,8 @@ public interface RecipeStation {
 
   List<StationRecipe> stationRecipes();
 
+  default void recipeFilled(final ServerPlayerEntity player, final StationRecipe recipe) {}
+
   static boolean fill(
       final ServerPlayerEntity player, final Identifier recipe, final boolean asManyAsFit) {
     return StationFilling.fill(player, recipe, asManyAsFit);

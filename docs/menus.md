@@ -69,6 +69,15 @@ It has two parts. The station's screen handler implements `RecipeStation`, which
 ```java
 public final class BenchScreenHandler extends ScreenHandler implements RecipeStation {
 
+	private static final List<StationRecipe> RECIPES =
+		List.of(
+			StationRecipe.shapeless(
+				Identifier.of("mymod", "arrow_bundle"),
+				new ItemStack(Items.ARROW, 64),
+				List.of(
+					new StationIngredient(Ingredient.ofItems(Items.FLINT), 16),
+					StationIngredient.one(Ingredient.ofItems(Items.STICK)))));
+
 	@Override
 	public Identifier stationId() {
 		return Identifier.of("mymod", "bench");
@@ -81,13 +90,7 @@ public final class BenchScreenHandler extends ScreenHandler implements RecipeSta
 
 	@Override
 	public List<StationRecipe> stationRecipes() {
-		return List.of(
-			StationRecipe.shapeless(
-				Identifier.of("mymod", "arrow_bundle"),
-				new ItemStack(Items.ARROW, 64),
-				List.of(
-					new StationIngredient(Ingredient.ofItems(Items.FLINT), 16),
-					StationIngredient.one(Ingredient.ofItems(Items.STICK)))));
+		return RECIPES;
 	}
 }
 ```
@@ -96,7 +99,8 @@ public final class BenchScreenHandler extends ScreenHandler implements RecipeSta
 | --- | --- |
 | `stationId` | The station's id. The panel is open the first time a player uses a station, and after that it stays as they left it for each id. This is saved on the client in `config/gb_menus/recipe_panels.json` |
 | `stationGrid` | The grid the ingredients go in: the index of its first slot in the handler, its width and its height. Its slots come one after another in the handler, row by row |
-| `stationRecipes` | Every recipe to list, in the order to list them. Each needs its own id. The client and the server must give the same recipes. Leave out any the player should not see: the server fills in any recipe on this list, and no other |
+| `stationRecipes` | Every recipe to list, in the order to list them. Each needs its own id. The client and the server must give the same recipes. Leave out any the player should not see: the server fills in any recipe on this list, and no other. It is asked for on every click, so keep the list rather than building it each time |
+| `recipeFilled` | Optional. Called on the server when the panel has filled the grid, with the recipe the player picked. A station with two recipes that take the same ingredients uses it to know which one to make |
 
 A `StationRecipe` is made in one of three ways:
 
@@ -104,7 +108,7 @@ A `StationRecipe` is made in one of three ways:
 | --- | --- |
 | `shapeless(id, result, ingredients)` | A recipe whose ingredients go in the grid from its first cell |
 | `shaped(id, result, width, height, pattern)` | A recipe with a shape. The pattern goes row by row, with `StationIngredient.NONE` for a gap. A shape smaller than the grid goes in the middle |
-| `of(entry, registries)` | Either of those, read from one of the game's recipes, such as those in `world.getRecipeManager()` |
+| `of(entry, registries)` | Either of those, read from one of the game's recipes, such as those in `world.getRecipeManager()`. Empty for a recipe that does not say what it needs, such as dyeing armour or smithing |
 
 A `StationIngredient` is an `Ingredient` and how many of it one set needs. Each ingredient takes one cell and is filled with one kind of item, so an ingredient of 16 is never made up of two kinds. The panel only lays the items out. The handler still works out what the grid makes and uses the items up when the result is taken, as a crafting table does.
 
@@ -139,6 +143,7 @@ What else a screen needs to know:
 
 - `init` runs again each time the panel opens or closes, with the new `x`. Call `super.init()` first, then place the screen's own parts.
 - `panelCoversStation()` is true while the panel covers the station. A screen with parts of its own, such as a `ChoiceList`, must not draw or click them while it is.
+- `panelBounds()` is the part of the window the open panel and its tabs take up, and empty while it is closed. Use it to keep other things out of the way, such as a recipe viewer's item list.
 - `RecipePanelScreen` draws the tooltips of the slots, so a screen that overrides `render` must not call `drawMouseoverTooltip` as well.
 - The list is worked out again when the player's items, the game's recipes, the tab or the search changes. If the station's recipes change for any other reason, such as a level the player has reached, call `refreshRecipes()`.
 
@@ -151,7 +156,7 @@ What else a screen needs to know:
 - A click on a greyed-out recipe shows its ingredients as ghosts in the empty cells of the grid and moves nothing.
 - Every part can be reached with the keyboard and is read out by the narrator. The chat key goes to the search box.
 
-As in vanilla's recipe book, items that are damaged, enchanted or renamed are never used up. The player can still put them in the grid by hand.
+As in vanilla's recipe book, items that are damaged, enchanted or renamed are not used, unless the ingredient itself asks for them, such as one made with Fabric's `DefaultCustomIngredients.components`. The player can still put them in the grid by hand.
 
 ### On The Server
 

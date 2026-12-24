@@ -3,8 +3,11 @@ package com.grahambartley.shared.menus.client.api;
 import com.grahambartley.shared.menus.api.RecipeStation;
 import com.grahambartley.shared.menus.client.recipe.RecipePanel;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Element;
+import net.minecraft.client.gui.ScreenRect;
+import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.entity.player.PlayerInventory;
@@ -25,6 +28,7 @@ public abstract class RecipePanelScreen<T extends ScreenHandler & RecipeStation>
   private final int buttonY;
   private RecipePanel panel;
   private boolean ignoreTyping;
+  private boolean pressedPanel;
 
   protected RecipePanelScreen(
       final T handler,
@@ -46,6 +50,10 @@ public abstract class RecipePanelScreen<T extends ScreenHandler & RecipeStation>
 
   protected final boolean panelCoversStation() {
     return panel != null && panel.coversStation();
+  }
+
+  public final Optional<ScreenRect> panelBounds() {
+    return panel == null ? Optional.empty() : panel.bounds();
   }
 
   protected final void refreshRecipes() {
@@ -75,6 +83,13 @@ public abstract class RecipePanelScreen<T extends ScreenHandler & RecipeStation>
     if (panel.coversStation()) {
       toggle();
     }
+  }
+
+  @Override
+  protected <E extends Element & Selectable> E addSelectableChild(final E child) {
+    return panelCoversStation() && !panel.widgets().contains(child)
+        ? child
+        : super.addSelectableChild(child);
   }
 
   @Override
@@ -111,6 +126,7 @@ public abstract class RecipePanelScreen<T extends ScreenHandler & RecipeStation>
 
   @Override
   public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+    pressedPanel = panel.coversStation() || panel.isOverWidget(mouseX, mouseY);
     if (panel.isSearching() && !panel.search().isMouseOver(mouseX, mouseY)) {
       setFocused(null);
     }
@@ -119,11 +135,23 @@ public abstract class RecipePanelScreen<T extends ScreenHandler & RecipeStation>
     }
     for (final Element child : panel.widgets()) {
       if (child.mouseClicked(mouseX, mouseY, button)) {
-        setFocused(child);
+        if (panel.coversStation()) {
+          setFocused(child);
+        }
         break;
       }
     }
     return true;
+  }
+
+  @Override
+  public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
+    if (pressedPanel) {
+      pressedPanel = false;
+      setDragging(false);
+      return true;
+    }
+    return super.mouseReleased(mouseX, mouseY, button);
   }
 
   @Override

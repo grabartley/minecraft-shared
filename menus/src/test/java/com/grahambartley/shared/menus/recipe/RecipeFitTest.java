@@ -1,6 +1,8 @@
 package com.grahambartley.shared.menus.recipe;
 
 import static com.grahambartley.shared.menus.TestRecipes.described;
+import static com.grahambartley.shared.menus.TestRecipes.named;
+import static com.grahambartley.shared.menus.TestRecipes.namedStack;
 import static com.grahambartley.shared.menus.TestRecipes.need;
 import static com.grahambartley.shared.menus.TestRecipes.stacks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -93,6 +95,17 @@ class RecipeFitTest {
             new ItemStack(Items.OAK_PLANKS, 2),
             new ItemStack(Items.BIRCH_PLANKS, 7));
     assertEquals(7, fit.mostSets());
+  }
+
+  @Test
+  void aNamedItemIsUsedOnlyByAnIngredientThatAsksForIt() {
+    final ItemStack twig = namedStack(Items.STICK, "Twig");
+    assertTrue(fit(List.of(need(1, Items.STICK)), FULL_STACKS, twig).filled(1).isEmpty());
+    assertTrue(fit(List.of(named(Items.STICK, "Twig")), FULL_STACKS, twig).filled(1).isPresent());
+    assertTrue(
+        fit(List.of(named(Items.STICK, "Twig")), FULL_STACKS, new ItemStack(Items.STICK))
+            .filled(1)
+            .isEmpty());
   }
 
   @Test

@@ -3,6 +3,7 @@ package com.grahambartley.shared.menus.client.recipe;
 import com.grahambartley.shared.menus.api.StationIngredient;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.Ingredient;
@@ -60,16 +61,17 @@ final class RecipeWords {
 
   private static List<Need> needs(final ListedRecipe listed) {
     final List<Need> needs = new ArrayList<>();
+    final List<Integer> missingCells = listed.missing();
     for (int cell = 0; cell < listed.cells().size(); cell++) {
       final StationIngredient ingredient = listed.cells().get(cell);
       if (ingredient.isNone()) {
         continue;
       }
       int same = 0;
-      while (same < needs.size() && !needs.get(same).items().equals(ingredient.items())) {
+      while (same < needs.size() && !sameItems(needs.get(same).items(), ingredient.items())) {
         same++;
       }
-      final boolean missing = listed.missing().contains(cell);
+      final boolean missing = missingCells.contains(cell);
       if (same == needs.size()) {
         needs.add(new Need(ingredient.items(), ingredient.count(), missing));
       } else {
@@ -81,5 +83,10 @@ final class RecipeWords {
       }
     }
     return needs;
+  }
+
+  private static boolean sameItems(final Ingredient one, final Ingredient other) {
+    return one.equals(other)
+        && Objects.equals(one.getCustomIngredient(), other.getCustomIngredient());
   }
 }

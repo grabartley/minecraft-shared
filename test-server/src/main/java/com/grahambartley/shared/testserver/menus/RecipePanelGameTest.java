@@ -70,6 +70,30 @@ public final class RecipePanelGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = PlayerArena.TEMPLATE,
+      batchId = "RecipePanelGameTest.theRecipeThePlayerPicksIsTheOneMade")
+  public void theRecipeThePlayerPicksIsTheOneMade(final TestContext context) {
+    final ServerPlayerEntity player = atBench(context);
+    give(
+        player,
+        new ItemStack(Items.FLINT, 16),
+        new ItemStack(Items.STICK),
+        new ItemStack(Items.FEATHER));
+
+    click(player, BenchRecipes.SPECTRAL_BUNDLE.id(), false);
+    context.assertTrue(result(player).isOf(Items.SPECTRAL_ARROW), "spectral arrows are offered");
+    click(player, BenchRecipes.ARROW_BUNDLE.id(), false);
+    context.assertTrue(result(player).isOf(Items.ARROW), "arrows are offered");
+    click(player, BenchRecipes.SPECTRAL_BUNDLE.id(), false);
+    player.currentScreenHandler.quickMove(player, BenchScreenHandler.RESULT);
+
+    context.assertEquals(
+        64, player.getInventory().count(Items.SPECTRAL_ARROW), "spectral arrows the player made");
+    context.assertTrue(gridCounts(player).stream().allMatch(count -> count == 0), "empty grid");
+    TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
       batchId = "RecipePanelGameTest.nothingMovesWhenTheGridCannotBeEmptied")
   public void nothingMovesWhenTheGridCannotBeEmptied(final TestContext context) {
     final ServerPlayerEntity player = atBench(context);
@@ -179,6 +203,10 @@ public final class RecipePanelGameTest implements FabricGameTest {
       final ServerPlayerEntity player, final Identifier recipe, final boolean shift) {
     player.networkHandler.onCustomPayload(
         new CustomPayloadC2SPacket(new FillGridPayload(recipe, shift)));
+  }
+
+  private static ItemStack result(final ServerPlayerEntity player) {
+    return player.currentScreenHandler.getSlot(BenchScreenHandler.RESULT).getStack();
   }
 
   private static List<ItemStack> grid(final ServerPlayerEntity player) {

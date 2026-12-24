@@ -53,7 +53,7 @@ final class TabButton extends PressableWidget {
     final int x = isChosen ? getX() - CHOSEN_SHIFT : getX();
     context.drawGuiTexture(isChosen ? CHOSEN : IDLE, x, getY(), getWidth(), getHeight());
     context.drawItemWithoutEntity(tab.icon(), x + ICON_X, getY() + ICON_Y);
-    if (isFocused()) {
+    if (KeyboardFocus.isOn(this)) {
       context.drawBorder(x, getY(), OUTLINE_WIDTH, getHeight(), OUTLINE);
     }
   }

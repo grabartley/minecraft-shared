@@ -30,11 +30,16 @@ class StockTest {
   }
 
   @Test
-  void leavesOutItemsThePlayerWouldNotWantUsedUp() {
+  void keepsItemsThePlayerWouldNotWantUsedUpAfterThePlainOnes() {
     final ItemStack worn = new ItemStack(Items.BOW);
     worn.setDamage(5);
     final ItemStack named = new ItemStack(Items.STICK);
     named.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Twig"));
-    assertEquals(List.of(), Stock.of(stacks(worn, named)).kinds());
+    final Stock stock = Stock.of(stacks(worn, named, new ItemStack(Items.STICK, 4)));
+    assertEquals(1, stock.plainKinds());
+    assertEquals(
+        List.of("1 minecraft:stick", "1 minecraft:bow", "1 minecraft:stick"),
+        described(stock.kinds()));
+    assertEquals(List.of(4, 1, 1), stock.counts());
   }
 }

@@ -56,14 +56,18 @@ public final class StationRecipe {
     return new StationRecipe(id, result, pattern, width, height);
   }
 
-  public static StationRecipe of(
+  public static Optional<StationRecipe> of(
       final RecipeEntry<?> entry, final RegistryWrapper.WrapperLookup registries) {
     final ItemStack result = entry.value().getResult(registries);
     final List<StationIngredient> ingredients =
         entry.value().getIngredients().stream().map(StationIngredient::one).toList();
-    return entry.value() instanceof ShapedRecipe shaped
-        ? shaped(entry.id(), result, shaped.getWidth(), shaped.getHeight(), ingredients)
-        : shapeless(entry.id(), result, ingredients);
+    if (ingredients.stream().allMatch(StationIngredient::isNone)) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        entry.value() instanceof ShapedRecipe shaped
+            ? shaped(entry.id(), result, shaped.getWidth(), shaped.getHeight(), ingredients)
+            : shapeless(entry.id(), result, ingredients));
   }
 
   public Identifier id() {

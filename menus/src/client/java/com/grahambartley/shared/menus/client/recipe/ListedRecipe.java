@@ -7,28 +7,30 @@ import com.grahambartley.shared.menus.recipe.CellRoom;
 import com.grahambartley.shared.menus.recipe.RecipeFit;
 import com.grahambartley.shared.menus.recipe.Stock;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 
 record ListedRecipe(
-    StationRecipe recipe, List<StationIngredient> cells, List<Integer> missing, boolean fits) {
+    StationRecipe recipe, List<StationIngredient> cells, Optional<RecipeFit> fit, boolean canMake) {
 
   static ListedRecipe of(
       final StationRecipe recipe, final StationGrid grid, final Stock stock, final CellRoom room) {
     return recipe
         .placedOn(grid)
         .map(
-            cells ->
-                new ListedRecipe(
-                    recipe, cells, new RecipeFit(cells, stock, room).missingCells(), true))
-        .orElseGet(
-            () -> {
-              final List<StationIngredient> needed = recipe.ingredients();
-              return new ListedRecipe(
-                  recipe, needed, IntStream.range(0, needed.size()).boxed().toList(), false);
-            });
+            cells -> {
+              final RecipeFit fit = new RecipeFit(cells, stock, room);
+              return new ListedRecipe(recipe, cells, Optional.of(fit), fit.filled(1).isPresent());
+            })
+        .orElseGet(() -> new ListedRecipe(recipe, recipe.ingredients(), Optional.empty(), false));
   }
 
-  boolean canMake() {
-    return missing.isEmpty();
+  List<Integer> missing() {
+    return fit.map(RecipeFit::missingCells)
+        .orElseGet(() -> IntStream.range(0, cells.size()).boxed().toList());
+  }
+
+  boolean fits() {
+    return fit.isPresent();
   }
 }

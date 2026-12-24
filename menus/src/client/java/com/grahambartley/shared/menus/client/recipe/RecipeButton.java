@@ -68,7 +68,7 @@ final class RecipeButton extends PressableWidget {
       context.fill(RenderLayer.getGuiGhostRecipeOverlay(), x, y, x + ITEM, y + ITEM, GREY);
     }
     context.drawItemInSlot(client.textRenderer, result, x, y);
-    if (isSelected()) {
+    if (isHovered() || KeyboardFocus.isOn(this)) {
       context.drawBorder(getX(), getY(), getWidth(), getHeight(), OUTLINE);
       describe(client, result);
     }
