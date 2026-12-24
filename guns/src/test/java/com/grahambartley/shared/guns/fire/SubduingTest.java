@@ -58,6 +58,7 @@ class SubduingTest {
                     Optional.empty(),
                     Optional.empty(),
                     Optional.empty(),
+                    Optional.empty(),
                     Optional.empty())));
     return bullet;
   }

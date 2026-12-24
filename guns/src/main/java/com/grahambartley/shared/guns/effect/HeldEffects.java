@@ -26,9 +26,9 @@ public final class HeldEffects {
       return GunEffects.NONE;
     }
     final GunData data = GunDefinitions.of(holder.getWorld());
-    return data.gun(item.gun()).isPresent()
-        ? ResolvedGun.effects(data, GunComponents.state(gun))
-        : GunEffects.NONE;
+    return data.gun(item.gun())
+        .map(spec -> ResolvedGun.effects(data, spec, GunComponents.state(gun)))
+        .orElse(GunEffects.NONE);
   }
 
   public static void tick(final LivingEntity holder) {

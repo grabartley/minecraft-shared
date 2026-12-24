@@ -5,6 +5,7 @@
   "ammo": "#gb_test_server:pistol_rounds",
   "barrel": [8, 8.5, -1],
   "casing": "gb_test_server:pistol_casing",
+  "effects": {"muzzle_smoke": "wisp"},
   "sounds": {
     "shot": "minecraft:entity.firework_rocket.blast",
     "far_shot": "minecraft:entity.firework_rocket.blast_far"

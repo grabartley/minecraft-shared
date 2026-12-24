@@ -9,10 +9,12 @@ import com.grahambartley.shared.guns.network.CasingPayload;
 import com.grahambartley.shared.guns.network.FlashPayload;
 import com.grahambartley.shared.guns.network.GunDataPayload;
 import com.grahambartley.shared.guns.network.HitMarkPayload;
+import com.grahambartley.shared.guns.network.OwnSmokePayload;
 import com.grahambartley.shared.guns.network.RecoilPayload;
 import com.grahambartley.shared.guns.network.ReloadStepPayload;
 import com.grahambartley.shared.guns.network.ShakePayload;
 import com.grahambartley.shared.guns.network.TracerPayload;
+import com.grahambartley.shared.guns.network.WispPayload;
 import com.grahambartley.shared.guns.reload.Cleaning;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -33,6 +35,7 @@ public final class GunsClient implements ClientModInitializer {
     CountedName.register();
     RefusalLine.register();
     GunScenery.register();
+    MuzzleWisps.register();
     HitMarker.register();
     EntityRendererRegistry.register(GunEntities.BULLET, FlyingItemEntityRenderer::new);
     ClientPlayNetworking.registerGlobalReceiver(
@@ -55,6 +58,10 @@ public final class GunsClient implements ClientModInitializer {
         TracerPayload.ID, (payload, context) -> TracerLines.add(payload));
     ClientPlayNetworking.registerGlobalReceiver(
         FlashPayload.ID, (payload, context) -> MuzzleFlashes.add(context.client(), payload));
+    ClientPlayNetworking.registerGlobalReceiver(
+        WispPayload.ID, (payload, context) -> MuzzleWisps.add(context.client(), payload));
+    ClientPlayNetworking.registerGlobalReceiver(
+        OwnSmokePayload.ID, (payload, context) -> OwnSmoke.add(context.client(), payload));
     ClientPlayNetworking.registerGlobalReceiver(
         CasingPayload.ID, (payload, context) -> FlyingCasings.add(context.client(), payload));
     ClientPlayNetworking.registerGlobalReceiver(
@@ -93,6 +100,7 @@ public final class GunsClient implements ClientModInitializer {
           TracerLines.tick(client);
           OutlineOptic.tick(client);
           MuzzleFlashes.tick(client);
+          MuzzleWisps.tick();
           FlyingCasings.tick(client);
           HitMarker.tick(client);
           CameraShake.tick(client);
@@ -102,6 +110,7 @@ public final class GunsClient implements ClientModInitializer {
   private static void resetFeel() {
     TracerLines.reset();
     MuzzleFlashes.reset();
+    MuzzleWisps.reset();
     FlyingCasings.reset();
     HitMarker.reset();
     CameraShake.reset();

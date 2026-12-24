@@ -103,6 +103,10 @@ public record GunSpec(
         looks);
   }
 
+  public GunEffects effects() {
+    return looks.effects();
+  }
+
   public boolean repairedBy(final ItemStack ingredient) {
     return repair.map(match -> match.matches(ingredient)).orElse(false);
   }

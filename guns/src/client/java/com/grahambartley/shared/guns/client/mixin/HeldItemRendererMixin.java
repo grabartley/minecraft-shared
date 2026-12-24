@@ -3,6 +3,7 @@ package com.grahambartley.shared.guns.client.mixin;
 import com.grahambartley.shared.guns.api.GunItem;
 import com.grahambartley.shared.guns.client.LoweredGun;
 import com.grahambartley.shared.guns.client.MuzzleFlashes;
+import com.grahambartley.shared.guns.client.MuzzleWisps;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -23,7 +24,7 @@ abstract class HeldItemRendererMixin {
   @WrapMethod(
       method =
           "renderItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/json/ModelTransformationMode;ZLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V")
-  private void gbGuns$flashAtBarrel(
+  private void gbGuns$smokeAndFlashAtBarrel(
       final LivingEntity holder,
       final ItemStack stack,
       final ModelTransformationMode mode,
@@ -34,6 +35,7 @@ abstract class HeldItemRendererMixin {
       final Operation<Void> original) {
     original.call(holder, stack, mode, leftHanded, matrices, consumers, light);
     MuzzleFlashes.inHand(holder, stack, mode, leftHanded, matrices, consumers);
+    MuzzleWisps.inHand(holder, stack, mode, leftHanded, matrices);
   }
 
   @WrapOperation(

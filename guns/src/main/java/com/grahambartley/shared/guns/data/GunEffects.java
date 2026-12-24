@@ -10,7 +10,8 @@ public record GunEffects(
     Optional<Tracer> tracer,
     Optional<Light> light,
     Optional<Laser> laser,
-    Optional<Outline> outline) {
+    Optional<Outline> outline,
+    Optional<MuzzleSmoke> muzzleSmoke) {
 
   private static final Codec<Integer> COLOR =
       TextColor.CODEC.xmap(TextColor::getRgb, TextColor::fromRgb);
@@ -77,7 +78,13 @@ public record GunEffects(
   }
 
   public static final GunEffects NONE =
-      new GunEffects(false, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+      new GunEffects(
+          false,
+          Optional.empty(),
+          Optional.empty(),
+          Optional.empty(),
+          Optional.empty(),
+          Optional.empty());
 
   public static final Codec<GunEffects> CODEC =
       RecordCodecBuilder.create(
@@ -90,7 +97,10 @@ public record GunEffects(
                       Tracer.CODEC.optionalFieldOf("tracer").forGetter(GunEffects::tracer),
                       Light.CODEC.optionalFieldOf("light").forGetter(GunEffects::light),
                       Laser.CODEC.optionalFieldOf("laser").forGetter(GunEffects::laser),
-                      Outline.CODEC.optionalFieldOf("outline").forGetter(GunEffects::outline))
+                      Outline.CODEC.optionalFieldOf("outline").forGetter(GunEffects::outline),
+                      MuzzleSmoke.CODEC
+                          .optionalFieldOf("muzzle_smoke")
+                          .forGetter(GunEffects::muzzleSmoke))
                   .apply(instance, GunEffects::new));
 
   public GunEffects then(final GunEffects later) {
@@ -99,6 +109,7 @@ public record GunEffects(
         later.tracer.or(() -> tracer),
         later.light.or(() -> light),
         later.laser.or(() -> laser),
-        later.outline.or(() -> outline));
+        later.outline.or(() -> outline),
+        later.muzzleSmoke.or(() -> muzzleSmoke));
   }
 }

@@ -22,5 +22,6 @@ final class GunScenery {
     LaserLines.draw(context, buffer);
     FlyingCasings.draw(context);
     MuzzleFlashes.draw(context);
+    MuzzleWisps.draw(context);
   }
 }

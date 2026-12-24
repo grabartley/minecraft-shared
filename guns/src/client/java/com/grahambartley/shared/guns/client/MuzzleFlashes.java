@@ -26,8 +26,6 @@ import org.joml.Vector3f;
 
 public final class MuzzleFlashes {
 
-  static final double PIXELS = 16.0;
-
   private static final List<Flash> FLASHES = new ArrayList<>();
 
   private MuzzleFlashes() {}
@@ -60,7 +58,7 @@ public final class MuzzleFlashes {
       final boolean leftHanded,
       final MatrixStack matrices,
       final VertexConsumerProvider consumers) {
-    if (FLASHES.isEmpty() || !hand(mode)) {
+    if (FLASHES.isEmpty() || !BarrelPoint.held(mode)) {
       return;
     }
     final boolean mainHand = Muzzle.rightArm(holder.getMainArm(), Hand.MAIN_HAND) != leftHanded;
@@ -73,40 +71,10 @@ public final class MuzzleFlashes {
             new MatrixStack().peek(),
             consumers,
             flash,
-            onModel(holder, stack, mode, leftHanded, matrices, payload.barrel().get()));
+            BarrelPoint.onModel(holder, stack, mode, leftHanded, matrices, payload.barrel().get()));
         flash.drawnInHand();
       }
     }
-  }
-
-  private static boolean hand(final ModelTransformationMode mode) {
-    return mode.isFirstPerson()
-        || mode == ModelTransformationMode.THIRD_PERSON_LEFT_HAND
-        || mode == ModelTransformationMode.THIRD_PERSON_RIGHT_HAND;
-  }
-
-  private static Vector3f onModel(
-      final LivingEntity holder,
-      final ItemStack stack,
-      final ModelTransformationMode mode,
-      final boolean leftHanded,
-      final MatrixStack matrices,
-      final Vec3d pixels) {
-    matrices.push();
-    MinecraftClient.getInstance()
-        .getItemRenderer()
-        .getModel(stack, holder.getWorld(), holder, holder.getId() + mode.ordinal())
-        .getTransformation()
-        .getTransformation(mode)
-        .apply(leftHanded, matrices);
-    matrices.translate(-0.5F, -0.5F, -0.5F);
-    final Vector3f at =
-        matrices
-            .peek()
-            .getPositionMatrix()
-            .transformPosition(pixels.multiply(1.0 / PIXELS).toVector3f());
-    matrices.pop();
-    return at;
   }
 
   static void draw(final WorldRenderContext context) {

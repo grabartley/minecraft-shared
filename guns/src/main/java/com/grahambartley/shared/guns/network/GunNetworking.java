@@ -38,6 +38,8 @@ public final class GunNetworking {
     PayloadTypeRegistry.playS2C().register(ReloadStepPayload.ID, ReloadStepPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(TracerPayload.ID, TracerPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(FlashPayload.ID, FlashPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(WispPayload.ID, WispPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(OwnSmokePayload.ID, OwnSmokePayload.CODEC);
     PayloadTypeRegistry.playS2C().register(CasingPayload.ID, CasingPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(HitMarkPayload.ID, HitMarkPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(ShakePayload.ID, ShakePayload.CODEC);

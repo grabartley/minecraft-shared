@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "AbstractClientPlayerEntityMixin",
+    "BillboardParticleMixin",
     "ClientPlayerEntityMixin",
     "ClientPlayerInteractionManagerAccessor",
     "ClientWorldAccessor",
@@ -13,8 +14,10 @@
     "GameRendererMixin",
     "HeldItemRendererMixin",
     "InGameHudMixin",
+    "LavaEmberParticleMixin",
     "MinecraftClientAccessor",
     "MinecraftClientMixin",
+    "ParticleManagerMixin",
     "SubtitlesHudMixin"
   ],
   "mixinextras": {

@@ -3,6 +3,7 @@
   "action": "automatic",
   "feed": "magazine",
   "ammo": "#gb_test_server:pistol_rounds",
+  "effects": {"muzzle_smoke": "wisp"},
   "water": "jam",
   "failure": "jam",
   "reload_steps": [

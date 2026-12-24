@@ -2,7 +2,7 @@
 
 The `guns` module (mod id `gb_guns`) runs every gun in our mods. A mod registers its own gun, round and gun mod items under its own namespace, and describes each gun in a data file. The module does the rest: firing, falloff, spread, recoil, reloading, the ammo counter, wear, jams, cleaning, gun mods, and the flash, casings, sounds and shake of each shot.
 
-The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol, submachine gun and revolver, with HeistCraft's extended and drum magazines, suppressor and armour piercing rounds, and add a rubber round, a tracer round, a flash hider, a flashlight, a laser sight, an outline scope, a bayonet and a pump shotgun, in `test-server/src/main/resources/data/gb_test_server/`.
+The test server's fixtures are worked examples. They reproduce Nightborn's wheellock pistol and musketoon and HeistCraft's service pistol, submachine gun and revolver, with HeistCraft's extended and drum magazines, suppressor and armour piercing rounds, and add a rubber round, a tracer round, a flash hider, a flashlight, a laser sight, an outline scope, a bayonet and a pump shotgun, in `test-server/src/main/resources/data/gb_test_server/`. The service pistol and submachine gun leave a wisp of smoke, and the others a puff.
 
 Everything a mod may use from its code is in `com.grahambartley.shared.guns.api` and `com.grahambartley.shared.guns.client.api`. The other packages are the module's own and can change in any release.
 
@@ -117,8 +117,9 @@ An item field takes an item id, or a tag id starting with `#`.
 | `reload_steps` | none | The steps of a reload, in order |
 | `sounds` | none | Sound ids for `shot`, `far_shot`, `suppressed_shot`, `click`, `misfire`, `jam`, `unjam`, `cycle`, `charge`, `clean` and `interrupt`. Players far from a shot hear `far_shot` blended in by distance. A suppressed gun plays `suppressed_shot` and no far sound. The same block holds the [feel sounds](#feel-sounds), which have defaults |
 | `flash_texture` | the module's own | The picture of the muzzle flash, as a full path such as `my_mod:textures/effect/flash.png` |
-| `barrel` | none | Where the barrel ends on the gun's model, as `[x, y, z]` in model pixels, 16 to a block. The flash sits there in first and third person. Without it the flash sits where the muzzle usually is, ahead of the hand |
+| `barrel` | none | Where the barrel ends on the gun's model, as `[x, y, z]` in model pixels, 16 to a block. The flash and the wisp of smoke sit there in first and third person. Without it they sit where the muzzle usually is, ahead of the hand |
 | `casing` | none | The item drawn as this gun's spent [casing](#casings). A gun with none throws nothing out |
+| `effects` | none | What the gun does besides its stats, before its round and mods add theirs, as [Effects](#effects) says |
 | `clips` | none | The clip for each thing a player does with the gun, as [Clips](#clips) says |
 | `stats` | defaults | The gun's numbers, by the stat names below |
 | `crowded` | none | Stat changes while the other hand holds anything |
@@ -222,7 +223,7 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `suppressed` | 0 | 1 plays the suppressed shot sound, with no far sound or echo, and hides the muzzle flash and its sparks |
 | `flash` | 1 | 1 shows a muzzle flash and lights the blocks around it, 0 does not and hides the sparks too. A flash hider sets it to 0 |
 | `flash_size` | 0.4 | Blocks across the muzzle flash, 0.05 to 1 |
-| `smoke` | 4 | Smoke particles at the muzzle |
+| `smoke` | 4 | Smoke particles in a `puff` at the muzzle. A `wisp` is one a shot whatever the number, and 0 leaves none of either. [Effects](#effects) says how a gun chooses |
 | `sparks` | 4 | Spark particles at the muzzle, shown only when the muzzle flash is. They pop up like sparks from lava, which suits black powder. Set 0 for a modern gun |
 | `flash_width` | 0.05 | How far the smoke and sparks spread at the muzzle |
 | `clean_shots` | 0 | Shots before the gun fouls |
@@ -282,7 +283,7 @@ A `gun_ammo` file has `items`, `changes` and [`effects`](#effects). A `gun_mods`
 
 ### Effects
 
-`effects` gives a round or a gun mod something it does besides changing stats. Every effect is optional, and so is every field in it:
+`effects` gives a gun, a round or a gun mod something it does besides changing stats. Every effect is optional, and so is every field in it:
 
 ```json
 {
@@ -307,16 +308,18 @@ A `gun_ammo` file has `items`, `changes` and [`effects`](#effects). A `gun_mods`
 | | `seen_from` | 16 | Blocks from the beam within which the `BEAM` event counts a creature as seeing it, 0 to 64 |
 | | `color` | `#FF2020` | Colour of the beam |
 | `outline` | `range` | 16 | Blocks within which creatures are outlined, 1 to 128 |
+| `muzzle_smoke` | none | `puff` | The smoke each shot leaves at the muzzle: `puff`, a cloud of dark smoke, or `wisp`, one thin wisp of pale smoke |
 
 A colour is `#RRGGBB` or the name of a chat colour, such as `aqua`.
 
-A gun has the effects of its chambered round and of every fitted mod. When two of them give the same effect, a mod's replaces the round's, and the mod whose slot name comes last in the alphabet replaces the others. `non_lethal` counts when any of them sets it.
+A gun has its own effects, those of its chambered round and those of every fitted mod. When two of them give the same effect, the round's replaces the gun's, a mod's replaces both, and the mod whose slot name comes last in the alphabet replaces the others. `non_lethal` counts when any of them sets it.
 
 - **Non-lethal** shots do their damage as usual, but a blow that would kill a mob or a player leaves it at 1 health instead and calls `SUBDUED`. This comes before a totem of undying, so no totem is used up. Another such blow at 1 health calls `SUBDUED` again. Any other damage still kills, bashes included.
 - **Tracers** draw the path of each shot or pellet. Every player within 128 blocks of the path sees it, and it fades out over the second half of its time.
 - **A gun light** starts off. The interact key switches it when the player looks at nothing that can be used. With a light in each hand, one press switches both off if either is on, and both on otherwise. It lights the free space in front of whatever the holder looks at, through real light in the world, so every player sees it. Water still flows through the lit space, and a fire or a portal can still be lit in it. The gun remembers whether its light is on, but only lights the world while it is held.
 - **A laser** draws a beam from the gun to the first thing in its way, with a dot where it lands. Every player who has the holder in view sees it. It is hidden while the holder sprints.
 - **An outline optic** outlines creatures through walls while the gun is fully aimed. Only the player who aims sees it. It leaves out armour stands and anything invisible to that player.
+- **A wisp of smoke** starts at the gun's `barrel` in first and third person, rises and is gone in 10 ticks. It is at most a quarter of a block wide and 40% opaque. A gun's holder has at most 3 at once, and the oldest goes first, so automatic fire never builds a cloud. A suppressor or a flash hider does not remove it. It is the particle `gb_guns:muzzle_wisp`, so a resource pack changes it in `assets/gb_guns/particles/muzzle_wisp.json`.
 
 A gun light and a laser work in either hand, for players and for mobs.
 
@@ -329,6 +332,7 @@ Every gun gets these with no extra data, apart from casings, which need an item 
 | Effect | What it does | How a gun changes or drops it |
 | --- | --- | --- |
 | Muzzle flash | A flash at the end of the barrel for 2 ticks, seen within 128 blocks, that also lights the blocks around it. It never covers the screen, however close | `flash_texture`, `barrel` and `flash_size`. `flash` at 0 or `suppressed` at 1 drops it |
+| Muzzle smoke | Smoke at the muzzle, seen within 32 blocks. While a shooter aims in first person, none of the smoke from their own gun is drawn over the middle third of their screen, by width and by height. Others still see it | `smoke` and [`muzzle_smoke`](#effects). `smoke` at 0 drops it |
 | Casings | A casing leaves the gun, bounces, clinks and lies for 3 seconds, then fades | `casing`. Leave it out for none |
 | Impacts | A sound and particles that suit the block | `impacts` |
 | Hit mark | A mark on the crosshair for 6 ticks and a sound, for the shooter only | `hit`, `headshot` and `kill` |
