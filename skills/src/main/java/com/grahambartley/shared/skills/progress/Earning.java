@@ -17,6 +17,8 @@ public final class Earning {
 
   static final int NO_CAP = Integer.MAX_VALUE;
 
+  record Award(PoolProgress after, double kept) {}
+
   private Earning() {}
 
   public static ExperienceGain award(
@@ -30,8 +32,8 @@ public final class Earning {
     final PoolProgress before = SkillProgress.get(player, pool);
     final int wanted =
         pool.isCapped() ? pointsWanted(SkillData.of(player.getWorld()), pool.id(), before) : NO_CAP;
-    final PointCurve curve = pool.curve(player);
-    final PoolProgress after = add(before, amount, curve, wanted);
+    final Award award = add(before, amount, pool.curve(player), wanted);
+    final PoolProgress after = award.after();
     if (after.equals(before)) {
       return ExperienceGain.NONE;
     }
@@ -41,37 +43,27 @@ public final class Earning {
     if (points > 0) {
       SkillEvents.POINTS_EARNED.invoker().earned(player, pool, points);
     }
-    return new ExperienceGain(kept(before, after, amount, curve), points);
+    return new ExperienceGain(award.kept(), points);
   }
 
-  static PoolProgress add(
+  static Award add(
       final PoolProgress progress, final double amount, final PointCurve curve, final int wanted) {
     if (amount <= 0.0 || isFull(progress, progress.earned(), wanted)) {
-      return progress;
+      return new Award(progress, 0.0);
     }
     int earned = progress.earned();
     double experience = progress.experience() + amount;
+    double lost = 0.0;
     while (experience >= curve.cost(earned)) {
       experience -= curve.cost(earned);
       earned++;
       if (isFull(progress, earned, wanted)) {
+        lost = Math.min(amount, experience);
         experience = 0.0;
         break;
       }
     }
-    return progress.withEarned(earned).withExperience(experience);
-  }
-
-  static double kept(
-      final PoolProgress before,
-      final PoolProgress after,
-      final double amount,
-      final PointCurve curve) {
-    double kept = after.experience() - before.experience();
-    for (int earned = before.earned(); earned < after.earned(); earned++) {
-      kept += curve.cost(earned);
-    }
-    return Math.min(amount, kept);
+    return new Award(progress.withEarned(earned).withExperience(experience), amount - lost);
   }
 
   static int pointsWanted(

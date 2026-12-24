@@ -68,11 +68,15 @@ class SkillDataTest {
   }
 
   @Test
-  @DisplayName("A tree with nothing to learn is never complete")
+  @DisplayName("A tree with nothing to learn, or that is not loaded, is never complete")
   void emptyTree() {
-    final SkillData data = TestData.oneBranch().build();
+    final SkillData data =
+        TestData.oneBranch()
+            .branch("lost", "{tree:'test:gone'}")
+            .skillIn("lost", "a", 0, 0)
+            .build();
     assertFalse(data.isTreeComplete(id("tree"), PoolProgress.EMPTY));
-    assertFalse(data.isTreeComplete(id("gone"), PoolProgress.EMPTY));
+    assertFalse(data.isTreeComplete(id("gone"), learned(PoolProgress.EMPTY, "a")));
   }
 
   @Test

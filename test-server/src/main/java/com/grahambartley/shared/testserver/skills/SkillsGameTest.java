@@ -257,7 +257,10 @@ public final class SkillsGameTest implements FabricGameTest {
   public void aModHearsOfEverythingThatHappens(final TestContext context) {
     final ServerPlayerEntity player = SkillsKit.join(context);
     PlayerSkills.addExperience(player, CrewSkills.POOL, 10.0);
-    PlayerSkills.addExperience(player, CrewSkills.POOL, FIRST_POINT);
+    context.assertEquals(
+        PlayerSkills.gainExperience(player, CrewSkills.POOL, FIRST_POINT),
+        new ExperienceGain(FIRST_POINT, 1),
+        "the gain");
     learn(context, player, CrewSkills.SOFT_STEP);
     PlayerSkills.forgetAll(player, CrewSkills.POOL);
     context.assertEquals(

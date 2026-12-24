@@ -102,7 +102,8 @@ public final class SkillData {
                         .filter(branch -> branch.learnable() && branch.tree().equals(tree))
                         .isPresent())
             .toList();
-    return !learnable.isEmpty()
+    return tree(tree).isPresent()
+        && !learnable.isEmpty()
         && learnable.stream()
             .allMatch(entry -> progress.rank(entry.getKey()) >= entry.getValue().maxRank());
   }
