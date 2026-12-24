@@ -420,7 +420,7 @@ final class SkillScreen extends Screen {
       return true;
     }
     if (SkillKeys.screen().matchesKey(key, scanCode)) {
-      if (OpenTabs.takeKeyPress()) {
+      if (OpenTabs.keyTakesEffect()) {
         close();
       }
       return true;

@@ -564,7 +564,9 @@ PowerBarLook.register(
 PowerBarPlace.besideHotbar().raisedBy(GunHud::counterHeightOnRight)
 ```
 
-The game's subtitles keep clear of the bar by themselves, however many there are and however long. They sit above a row, and to the left of a column that reaches down to them.
+A place function of the mod's own can do the same for a space it is given: `withoutBottom(taken)` on `PowerBarSpace` returns that space with `taken` pixels less at the bottom.
+
+The game's subtitles keep clear of the bar by themselves, however many there are and however long. They sit above a row, and to the left of a column that reaches down to where five of them would be.
 
 ### Clips And Sounds
 

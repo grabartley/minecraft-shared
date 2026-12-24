@@ -19,8 +19,8 @@ abstract class KeyboardMixin {
       final int action,
       final int modifiers,
       final CallbackInfo ci) {
-    if (action == GLFW.GLFW_PRESS) {
-      OpenTabs.keyPressed(key, scanCode);
+    if (action != GLFW.GLFW_RELEASE) {
+      OpenTabs.keyDown(key, scanCode, action == GLFW.GLFW_REPEAT);
     }
   }
 }

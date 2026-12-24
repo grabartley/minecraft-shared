@@ -11,50 +11,37 @@ class ScreenKeyTest {
   private final ScreenKey key = new ScreenKey();
 
   @Test
-  @DisplayName("a press opens the screen once")
+  @DisplayName("a press takes effect")
   void press() {
     key.press();
-    assertTrue(key.opens(true, false));
-    assertFalse(key.opens(true, false));
+    assertTrue(key.takesEffect());
   }
 
   @Test
-  @DisplayName("the repeats of a held key open nothing after its press closed the screen")
-  void repeatsAfterClosing() {
+  @DisplayName("the repeats of a held key do nothing more")
+  void repeats() {
     key.press();
-    assertTrue(key.takePress());
-    assertFalse(key.opens(true, false));
+    assertTrue(key.takesEffect());
+    key.repeat();
+    assertFalse(key.takesEffect());
+    key.repeat();
+    assertFalse(key.takesEffect());
   }
 
   @Test
-  @DisplayName("the repeats of the key that opened the screen do not close it")
-  void repeatsAfterOpening() {
-    key.press();
-    assertTrue(key.opens(true, false));
-    assertFalse(key.takePress());
-  }
-
-  @Test
-  @DisplayName("a second press right after the one that closed the screen opens it again")
+  @DisplayName("a second press takes effect even when repeats of the first came with it")
   void secondPress() {
+    key.repeat();
     key.press();
-    assertTrue(key.takePress());
-    key.press();
-    assertTrue(key.opens(true, false));
+    assertTrue(key.takesEffect());
   }
 
   @Test
-  @DisplayName("a press that another key or screen took does not wait for the next tick")
-  void takenElsewhere() {
-    key.press();
-    assertFalse(key.opens(false, false));
-    assertFalse(key.opens(true, false));
-  }
-
-  @Test
-  @DisplayName("a mouse button never repeats, so each of its presses opens the screen")
-  void mouseButton() {
-    assertTrue(key.opens(true, true));
-    assertFalse(key.opens(false, true));
+  @DisplayName("a press that did not come from the keyboard takes effect, also after a held key")
+  void notFromTheKeyboard() {
+    assertTrue(key.takesEffect());
+    key.repeat();
+    assertFalse(key.takesEffect());
+    assertTrue(key.takesEffect());
   }
 }
