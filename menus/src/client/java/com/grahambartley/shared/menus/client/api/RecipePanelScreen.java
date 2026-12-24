@@ -171,6 +171,7 @@ public abstract class RecipePanelScreen<T extends ScreenHandler & RecipeStation>
       final double mouseX, final double mouseY, final int left, final int top, final int button) {
     return !panelCoversStation()
         && !panel.contains(mouseX, mouseY)
+        && !panel.isOverWidget(mouseX, mouseY)
         && super.isClickOutsideBounds(mouseX, mouseY, left, top, button);
   }
 

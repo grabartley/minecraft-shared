@@ -76,11 +76,12 @@ class RecipeWordsTest {
   }
 
   @Test
-  void ingredientsWithTheirOwnRulesAreNotAddedTogether() {
+  void ingredientsWithTheirOwnRulesAreAddedTogetherOnlyWhenTheyLookTheSame() {
     final ListedRecipe listed =
         ListedRecipe.of(
             making(
                 Items.TORCH,
+                named(Items.STICK, "Twig"),
                 named(Items.STICK, "Twig"),
                 named(Items.FLINT, "Shard"),
                 StationIngredient.one(Ingredient.ofItems(Items.COAL))),
@@ -88,7 +89,7 @@ class RecipeWordsTest {
             Stock.of(List.of()),
             (cell, stack) -> 64);
     assertEquals(
-        List.of("✘ 1 × Twig", "✘ 1 × Shard", "✘ 1 × Coal"),
+        List.of("✘ 2 × Twig", "✘ 1 × Shard", "✘ 1 × Coal"),
         RecipeWords.tooltip(listed, List.of(), turns).getString().lines().skip(1).toList());
   }
 

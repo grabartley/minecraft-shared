@@ -7,6 +7,9 @@ record PanelPlace(int left, int top, int stationLeft, boolean covers) {
   static final int WIDTH = 147;
   static final int HEIGHT = 166;
   static final int TABS_WIDTH = 30;
+  static final int CHOSEN_TAB_SHIFT = 2;
+  static final int BUTTON_WIDTH = 20;
+  static final int BUTTON_GAP = 2;
 
   private static final int VANILLA_STATION_WIDTH = 176;
   private static final int NARROW_WINDOW = 379;
@@ -32,6 +35,8 @@ record PanelPlace(int left, int top, int stationLeft, boolean covers) {
   }
 
   ScreenRect bounds() {
-    return new ScreenRect(left - TABS_WIDTH, top, TABS_WIDTH + WIDTH, HEIGHT);
+    final int tabs = TABS_WIDTH + CHOSEN_TAB_SHIFT;
+    final int button = covers ? BUTTON_GAP + BUTTON_WIDTH : 0;
+    return new ScreenRect(left - tabs, top, tabs + WIDTH + button, HEIGHT);
   }
 }

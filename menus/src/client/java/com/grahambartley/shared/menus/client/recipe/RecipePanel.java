@@ -45,9 +45,7 @@ public final class RecipePanel {
 
   private static final float RAISED = 100.0f;
   private static final int WHITE = 0xFFFFFF;
-  private static final int BUTTON_WIDTH = 20;
   private static final int BUTTON_HEIGHT = 18;
-  private static final int BUTTON_GAP = 2;
   private static final int TAB_TOP = 3;
   private static final int SEARCH_LEFT = 25;
   private static final int SEARCH_TOP = 13;
@@ -103,7 +101,7 @@ public final class RecipePanel {
             () -> Stream.concat(inventory.main.stream(), grid.stacks().stream()).toList());
     this.button =
         new TexturedButtonWidget(
-            BUTTON_WIDTH,
+            PanelPlace.BUTTON_WIDTH,
             BUTTON_HEIGHT,
             RecipeBookWidget.BUTTON_TEXTURES,
             pressed -> toggle.run(),
@@ -172,7 +170,8 @@ public final class RecipePanel {
 
   public void placeButton(final int x, final int y) {
     if (place.covers()) {
-      button.setPosition(place.left() + PanelPlace.WIDTH + BUTTON_GAP, place.top() + TAB_TOP);
+      button.setPosition(
+          place.left() + PanelPlace.WIDTH + PanelPlace.BUTTON_GAP, place.top() + TAB_TOP);
     } else {
       button.setPosition(x, y);
     }

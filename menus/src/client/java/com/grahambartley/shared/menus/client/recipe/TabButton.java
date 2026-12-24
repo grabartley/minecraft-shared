@@ -20,7 +20,6 @@ final class TabButton extends PressableWidget {
   private static final Identifier CHOSEN = Identifier.ofVanilla("recipe_book/tab_selected");
   private static final int ICON_X = 9;
   private static final int ICON_Y = 5;
-  private static final int CHOSEN_SHIFT = 2;
   private static final int OUTLINE_WIDTH = 30;
   private static final int OUTLINE = 0xFFFFFFFF;
 
@@ -50,7 +49,7 @@ final class TabButton extends PressableWidget {
   protected void renderWidget(
       final DrawContext context, final int mouseX, final int mouseY, final float delta) {
     final boolean isChosen = chosen.get() == tab;
-    final int x = isChosen ? getX() - CHOSEN_SHIFT : getX();
+    final int x = isChosen ? getX() - PanelPlace.CHOSEN_TAB_SHIFT : getX();
     context.drawGuiTexture(isChosen ? CHOSEN : IDLE, x, getY(), getWidth(), getHeight());
     context.drawItemWithoutEntity(tab.icon(), x + ICON_X, getY() + ICON_Y);
     if (KeyboardFocus.isOn(this)) {

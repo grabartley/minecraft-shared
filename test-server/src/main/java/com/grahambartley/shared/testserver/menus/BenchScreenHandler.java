@@ -38,7 +38,7 @@ public final class BenchScreenHandler extends ScreenHandler implements RecipeSta
   private final World world;
   private final SimpleInventory grid = new SimpleInventory(GRID.size());
   private final CraftingResultInventory result = new CraftingResultInventory();
-  private StationRecipe bundle = BenchRecipes.ARROW_BUNDLE;
+  private Optional<StationRecipe> bundle = Optional.of(BenchRecipes.ARROW_BUNDLE);
   private Object recipesReadFrom;
   private List<StationRecipe> recipes = List.of();
 
@@ -94,10 +94,8 @@ public final class BenchScreenHandler extends ScreenHandler implements RecipeSta
 
   @Override
   public void recipeFilled(final ServerPlayerEntity player, final StationRecipe recipe) {
-    if (BenchRecipes.bundleCost(grid.getHeldStacks()).isPresent()) {
-      bundle = recipe;
-      showResult();
-    }
+    bundle = Optional.of(recipe).filter(BenchRecipes::isBundle);
+    showResult();
   }
 
   private CraftingRecipeInput input() {
@@ -112,26 +110,33 @@ public final class BenchScreenHandler extends ScreenHandler implements RecipeSta
   public void onContentChanged(final Inventory changed) {
     if (!world.isClient()) {
       if (BenchRecipes.bundleCost(grid.getHeldStacks()).isEmpty()) {
-        bundle = BenchRecipes.ARROW_BUNDLE;
+        bundle = Optional.of(BenchRecipes.ARROW_BUNDLE);
       }
       showResult();
     }
     super.onContentChanged(changed);
   }
 
+  private Optional<StationRecipe> bundleToMake() {
+    return bundle.filter(picked -> BenchRecipes.bundleCost(grid.getHeldStacks()).isPresent());
+  }
+
   private void showResult() {
     result.setStack(
         0,
-        BenchRecipes.bundleCost(grid.getHeldStacks()).isPresent()
-            ? bundle.result()
-            : crafting()
-                .map(entry -> entry.value().craft(input(), world.getRegistryManager()))
-                .orElse(ItemStack.EMPTY));
+        bundleToMake()
+            .map(StationRecipe::result)
+            .or(
+                () ->
+                    crafting()
+                        .map(entry -> entry.value().craft(input(), world.getRegistryManager())))
+            .orElse(ItemStack.EMPTY));
   }
 
   private void takeResult(final PlayerEntity taker, final ItemStack made) {
     final List<Integer> cost =
-        BenchRecipes.bundleCost(grid.getHeldStacks())
+        bundleToMake()
+            .flatMap(picked -> BenchRecipes.bundleCost(grid.getHeldStacks()))
             .orElseGet(() -> Stream.generate(() -> 1).limit(GRID.size()).toList());
     for (int cell = 0; cell < cost.size(); cell++) {
       final ItemStack stack = grid.getHeldStacks().get(cell);

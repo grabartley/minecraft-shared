@@ -94,6 +94,27 @@ public final class RecipePanelGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = PlayerArena.TEMPLATE,
+      batchId = "RecipePanelGameTest.aCheaperRecipeIsNotChargedAsADearerOne")
+  public void aCheaperRecipeIsNotChargedAsADearerOne(final TestContext context) {
+    final ServerPlayerEntity player = atBench(context);
+    give(
+        player,
+        new ItemStack(Items.FLINT, 20),
+        new ItemStack(Items.STICK, 20),
+        new ItemStack(Items.FEATHER, 20));
+
+    click(player, Identifier.ofVanilla("arrow"), true);
+    context.assertEquals(4, result(player).getCount(), "arrows offered");
+    player.currentScreenHandler.quickMove(player, BenchScreenHandler.RESULT);
+
+    context.assertEquals(4, player.getInventory().count(Items.ARROW), "arrows the player made");
+    context.assertTrue(
+        gridCounts(player).equals(List.of(0, 19, 0, 0, 19, 0, 0, 19, 0)), "one of each is used");
+    TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
       batchId = "RecipePanelGameTest.nothingMovesWhenTheGridCannotBeEmptied")
   public void nothingMovesWhenTheGridCannotBeEmptied(final TestContext context) {
     final ServerPlayerEntity player = atBench(context);

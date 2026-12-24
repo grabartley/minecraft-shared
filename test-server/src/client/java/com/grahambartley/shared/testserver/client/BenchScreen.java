@@ -33,10 +33,7 @@ final class BenchScreen extends RecipePanelScreen<BenchScreenHandler> {
         tab(world, "equipment", Items.IRON_AXE, CraftingRecipeCategory.EQUIPMENT),
         tab(world, "redstone", Items.REDSTONE, CraftingRecipeCategory.REDSTONE),
         tab(world, "misc", Items.LAVA_BUCKET, CraftingRecipeCategory.MISC),
-        new RecipeTab(
-            name("bundles"),
-            new ItemStack(Items.ARROW),
-            recipe -> recipe.id().equals(BenchRecipes.ARROW_BUNDLE.id())),
+        new RecipeTab(name("bundles"), new ItemStack(Items.ARROW), BenchRecipes::isBundle),
         new RecipeTab(name("empty"), new ItemStack(Items.BARRIER), recipe -> false));
   }
 

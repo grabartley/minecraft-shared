@@ -24,6 +24,8 @@ public final class BenchRecipes {
   public static final StationRecipe SPECTRAL_BUNDLE =
       bundle("spectral_arrow_bundle", Items.SPECTRAL_ARROW);
 
+  private static final List<StationRecipe> BUNDLES = List.of(ARROW_BUNDLE, SPECTRAL_BUNDLE);
+
   private BenchRecipes() {}
 
   private static StationRecipe bundle(final String name, final Item arrow) {
@@ -38,11 +40,16 @@ public final class BenchRecipes {
 
   static List<StationRecipe> all(final World world) {
     return Stream.concat(
-            Stream.of(ARROW_BUNDLE, SPECTRAL_BUNDLE),
+            BUNDLES.stream(),
             world.getRecipeManager().listAllOfType(RecipeType.CRAFTING).stream()
+                .filter(entry -> !entry.value().isIgnoredInRecipeBook())
                 .sorted(Comparator.comparing(RecipeEntry::id))
                 .flatMap(entry -> StationRecipe.of(entry, world.getRegistryManager()).stream()))
         .toList();
+  }
+
+  public static boolean isBundle(final StationRecipe recipe) {
+    return BUNDLES.contains(recipe);
   }
 
   public static boolean isIn(

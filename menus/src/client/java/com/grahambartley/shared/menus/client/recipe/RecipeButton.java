@@ -42,6 +42,7 @@ final class RecipeButton extends PressableWidget {
     listed = shown;
     visible = true;
     described = null;
+    setTooltip(null);
     setMessage(shown.recipe().result().getName());
   }
 

@@ -35,7 +35,8 @@ class PanelPlaceTest {
   }
 
   @Test
-  void itsBoundsTakeInTheTabsOnItsLeft() {
-    assertEquals(new ScreenRect(50, 52, 177, 166), PanelPlace.of(480, 270, 176, true).bounds());
+  void itsBoundsTakeInTheTabsAndTheButtonBesideIt() {
+    assertEquals(new ScreenRect(48, 52, 179, 166), PanelPlace.of(480, 270, 176, true).bounds());
+    assertEquals(new ScreenRect(54, 37, 201, 166), PanelPlace.of(320, 240, 176, true).bounds());
   }
 }

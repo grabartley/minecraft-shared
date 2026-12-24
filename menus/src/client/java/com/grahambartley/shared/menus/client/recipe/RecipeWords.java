@@ -2,8 +2,8 @@ package com.grahambartley.shared.menus.client.recipe;
 
 import com.grahambartley.shared.menus.api.StationIngredient;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Function;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.Ingredient;
@@ -86,7 +86,12 @@ final class RecipeWords {
   }
 
   private static boolean sameItems(final Ingredient one, final Ingredient other) {
-    return one.equals(other)
-        && Objects.equals(one.getCustomIngredient(), other.getCustomIngredient());
+    if (one.getCustomIngredient() == null || other.getCustomIngredient() == null) {
+      return one.getCustomIngredient() == other.getCustomIngredient() && one.equals(other);
+    }
+    return Arrays.equals(
+        one.getMatchingStacks(),
+        other.getMatchingStacks(),
+        (first, second) -> ItemStack.areEqual(first, second) ? 0 : 1);
   }
 }

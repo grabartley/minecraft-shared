@@ -143,7 +143,7 @@ What else a screen needs to know:
 
 - `init` runs again each time the panel opens or closes, with the new `x`. Call `super.init()` first, then place the screen's own parts.
 - `panelCoversStation()` is true while the panel covers the station. A screen with parts of its own, such as a `ChoiceList`, must not draw or click them while it is.
-- `panelBounds()` is the part of the window the open panel and its tabs take up, and empty while it is closed. Use it to keep other things out of the way, such as a recipe viewer's item list.
+- `panelBounds()` is the part of the window the open panel, its tabs and any button beside it take up, and empty while it is closed. Use it to keep other things out of the way, such as a recipe viewer's item list.
 - `RecipePanelScreen` draws the tooltips of the slots, so a screen that overrides `render` must not call `drawMouseoverTooltip` as well.
 - The list is worked out again when the player's items, the game's recipes, the tab or the search changes. If the station's recipes change for any other reason, such as a level the player has reached, call `refreshRecipes()`.
 
@@ -156,7 +156,7 @@ What else a screen needs to know:
 - A click on a greyed-out recipe shows its ingredients as ghosts in the empty cells of the grid and moves nothing.
 - Every part can be reached with the keyboard and is read out by the narrator. The chat key goes to the search box.
 
-As in vanilla's recipe book, items that are damaged, enchanted or renamed are not used, unless the ingredient itself asks for them, such as one made with Fabric's `DefaultCustomIngredients.components`. The player can still put them in the grid by hand.
+As in vanilla's recipe book, items that are damaged, enchanted or renamed are not used. The exception is an ingredient that checks more than the item, such as one made with Fabric's `DefaultCustomIngredients.components`. It can use anything it accepts, and takes plain items first. The player can still put them in the grid by hand.
 
 ### On The Server
 
