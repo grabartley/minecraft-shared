@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns;
 
+import com.grahambartley.shared.guns.api.GunsConfig;
 import com.grahambartley.shared.guns.clip.ServerStances;
 import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.control.ControlHints;
@@ -22,7 +23,6 @@ import com.grahambartley.shared.guns.reload.Cleaning;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.settings.GunSettingsCommand;
 import com.grahambartley.shared.guns.settings.GunSettingsStore;
-import com.grahambartley.shared.guns.settings.GunsConfig;
 import com.grahambartley.shared.guns.state.GunComponents;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;

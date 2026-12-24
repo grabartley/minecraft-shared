@@ -7,6 +7,7 @@ import com.grahambartley.shared.config.client.api.CustomRow;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.value.SettingValues;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
@@ -19,7 +20,8 @@ class CustomRowsTest {
         DeclaredSpec.builder("custom_rows").clientSection("general", setting).build();
     return new ConfigDraft(
         spec,
-        SettingValues.defaults(spec.clientSettings()),
+        List.of(),
+        shown -> SettingValues.defaults(shown.clientSettings()),
         SettingValues.defaults(spec.worldSettings()),
         false);
   }

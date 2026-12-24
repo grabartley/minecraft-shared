@@ -1,9 +1,9 @@
 package com.grahambartley.shared.guns.client;
 
 import com.grahambartley.shared.config.client.api.ClientSettings;
+import com.grahambartley.shared.guns.api.GunsConfig;
 import com.grahambartley.shared.guns.control.AimState;
 import com.grahambartley.shared.guns.network.AimPayload;
-import com.grahambartley.shared.guns.settings.GunsConfig;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;

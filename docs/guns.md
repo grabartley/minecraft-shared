@@ -491,6 +491,8 @@ Each player has two settings of their own, in the config screen or with `/gunscl
 | `aimToggle` | off | Aims with one press and lowers with the next, in place of holding use |
 | `cameraShake` | 100% | How much shots and explosions shake the view. 0% keeps it still |
 
+`GunsConfig` in the API holds both settings and their spec. `ConfigScreens.create(GunsConfig.SPEC, parent)` from the `config` module shows them on a screen of their own, and passing `GunsConfig.SPEC` [after the parent](config.md#settings-of-other-modules) shows them on a mod's own screen. Code reads them with `ClientSettings.value(GunsConfig.AIM_TOGGLE)` and `ClientSettings.value(GunsConfig.CAMERA_SHAKE)`.
+
 Each world keeps its gun settings in `<world>/gb_guns/gun-settings.json`, as stat overrides by gun id:
 
 ```json

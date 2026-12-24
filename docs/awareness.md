@@ -121,7 +121,7 @@ Markers and wedges hide with the HUD (F1) and while the debug screen is open, an
 Each player picks whether they see markers and wedges. Both are on by default. They are client settings of the `config` module, kept in `config/gb_awareness/client.json` and never sent to the server, so they are the same whichever of our mods is installed.
 
 - In game: `/awareness hud awarenessMarkers <true|false>` and `/awareness hud awarenessWedges <true|false>`.
-- On a screen: `ConfigScreens.create(AwarenessConfig.SPEC, parent)` from the `config` module shows both, labelled with the module's `config.gb_awareness.hud` keys. Code reads them with `ClientSettings.value(AwarenessConfig.MARKERS)` and `ClientSettings.value(AwarenessConfig.WEDGES)`.
+- On a screen: `ConfigScreens.create(AwarenessConfig.SPEC, parent)` from the `config` module shows both, labelled with the module's `config.gb_awareness.hud` keys. To show them on a mod's own screen, pass `AwarenessConfig.SPEC` [after the parent](config.md#settings-of-other-modules). Code reads them with `ClientSettings.value(AwarenessConfig.MARKERS)` and `ClientSettings.value(AwarenessConfig.WEDGES)`.
 
 ## Lang Keys
 

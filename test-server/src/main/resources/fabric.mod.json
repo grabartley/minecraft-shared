@@ -22,6 +22,7 @@
       "com.grahambartley.shared.testserver.skills.CovenSkills"
     ],
     "client": [
+      "com.grahambartley.shared.testserver.client.ConfigClientFixtures",
       "com.grahambartley.shared.testserver.client.GrappleClientFixtures",
       "com.grahambartley.shared.testserver.client.HudClientFixtures",
       "com.grahambartley.shared.testserver.client.JournalClientFixtures",
