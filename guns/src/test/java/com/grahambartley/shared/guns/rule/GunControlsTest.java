@@ -82,7 +82,7 @@ class GunControlsTest {
     assertEquals(aimable, GunControls.aimable(gun, dual, blocked, usingItem));
   }
 
-  @ParameterizedTest(name = "clicked dry {0}, key reloads {1}: {2}")
+  @ParameterizedTest(name = "clicked dry {0}, may reload {1}: {2}")
   @CsvSource({
     "false, true, CLICK",
     "true, true, RELOAD",
@@ -91,8 +91,8 @@ class GunControlsTest {
   })
   @DisplayName("an empty gun clicks dry, and a second press starts a reload")
   void emptyPress(
-      final boolean clickedDry, final boolean keyReloads, final GunControls.EmptyPress press) {
-    assertEquals(press, GunControls.emptyPress(clickedDry, keyReloads));
+      final boolean clickedDry, final boolean mayReload, final GunControls.EmptyPress press) {
+    assertEquals(press, GunControls.emptyPress(clickedDry, mayReload));
   }
 
   @ParameterizedTest(name = "{0}, jammed {1}: hold clears {2}, press clears {3}")
@@ -139,5 +139,12 @@ class GunControlsTest {
   @DisplayName("a press starts one clear, and only clicks for a holder who may not clear")
   void jamPress(final boolean mayClear, final boolean clearing, final GunControls.JamPress press) {
     assertEquals(press, GunControls.jamPress(mayClear, clearing));
+  }
+
+  @ParameterizedTest(name = "{0}, cycles {1}: {2}")
+  @CsvSource({"HOLD, true, true", "HOLD, false, false", "PRESS, true, true", "PRESS, false, true"})
+  @DisplayName("a press gun waits for use to be let go after any shot, so a held key is one press")
+  void holdsAfterShot(final TriggerControls controls, final boolean cycles, final boolean holds) {
+    assertEquals(holds, GunControls.holdsAfterShot(controls, cycles));
   }
 }

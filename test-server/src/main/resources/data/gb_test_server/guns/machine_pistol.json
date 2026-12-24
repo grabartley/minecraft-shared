@@ -1,0 +1,23 @@
+{
+  "hands": "one",
+  "action": "automatic",
+  "trigger_controls": "press",
+  "feed": "magazine",
+  "ammo": "#gb_test_server:pistol_rounds",
+  "failure": "jam",
+  "reload_steps": [
+    {"name": "insert", "action": "swap_magazine"},
+    {"name": "rack", "action": "chamber", "only_when_chamber_empty": true}
+  ],
+  "stats": {
+    "damage": 2,
+    "fire_interval": 2,
+    "capacity": 12,
+    "reload_ticks": 10,
+    "empty_reload_ticks": 10,
+    "key_reloads": 0,
+    "clean_shots": 60,
+    "failure_start": 100,
+    "clear_ticks": 20
+  }
+}

@@ -24,6 +24,7 @@ public final class GunFixtures implements ModInitializer {
   public static final Item SERVICE_PISTOL = gun("service_pistol", 600);
   public static final Item SUBMACHINE_GUN = gun("submachine_gun", 900);
   public static final Item BURST_RIFLE = gun("burst_rifle", 900);
+  public static final Item MACHINE_PISTOL = gun("machine_pistol", 600);
   public static final Item REVOLVER = gun("revolver", 800);
   public static final Item PUMP_SHOTGUN = gun("pump_shotgun", 800);
 

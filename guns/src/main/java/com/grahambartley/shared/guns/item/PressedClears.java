@@ -7,6 +7,7 @@ import com.grahambartley.shared.guns.reload.Reloading;
 import com.grahambartley.shared.guns.rule.GunControls;
 import com.grahambartley.shared.guns.state.PerHolder;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
@@ -18,7 +19,7 @@ public final class PressedClears {
   private record Clear(ItemStack gun, int used) {}
 
   private static final Map<Hand, PerHolder<LivingEntity, Clear>> CLEARING =
-      Map.of(Hand.MAIN_HAND, new PerHolder<>(), Hand.OFF_HAND, new PerHolder<>());
+      new EnumMap<>(Map.of(Hand.MAIN_HAND, new PerHolder<>(), Hand.OFF_HAND, new PerHolder<>()));
 
   private PressedClears() {}
 

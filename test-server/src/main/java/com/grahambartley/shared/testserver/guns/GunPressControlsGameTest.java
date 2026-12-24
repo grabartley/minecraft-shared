@@ -18,6 +18,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
@@ -30,6 +31,7 @@ public final class GunPressControlsGameTest implements FabricGameTest {
   private static final int START = TestPlayers.READY;
   private static final int CLEAR_TICKS = 20;
   private static final int IN_FEED = 3;
+  private static final int CLEAN_SHOTS = 60;
   private static final BlockPos FEET = new BlockPos(2, 2, 2);
 
   private static ItemStack jammed() {
@@ -244,6 +246,119 @@ public final class GunPressControlsGameTest implements FabricGameTest {
         () -> {
           context.assertEquals(Aims.share(player), 1.0, "the aim of a jammed gun");
           TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunPressControlsGameTest.aHeldUseThatJamsTheGunClearsNothingUntilPressedAgain",
+      tickLimit = START + 2 * CLEAR_TICKS)
+  public void aHeldUseThatJamsTheGunClearsNothingUntilPressedAgain(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = join(context, FEET);
+    final ItemStack gun = GunKit.chambered(GunFixtures.MACHINE_PISTOL, 11);
+    GunComponents.set(gun, GunComponents.state(gun).withWear(CLEAN_SHOTS - 2));
+    TestPlayers.beforeEachTick(
+        player,
+        () -> {
+          if (context.getTick() > START
+              && context.getTick() < START + CLEAR_TICKS
+              && !player.isUsingItem()) {
+            GunKit.press(player, Hand.OFF_HAND);
+          }
+        });
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.REVOLVER, IN_FEED));
+          player.setStackInHand(Hand.OFF_HAND, gun);
+          GunKit.press(player, Hand.OFF_HAND);
+        });
+    context.runAtTick(
+        START + CLEAR_TICKS - 1,
+        () -> {
+          context.assertEquals(inFeed(gun), 9, "the rounds left after two shots");
+          context.assertTrue(GunComponents.state(gun).jammed(), "the third shot jams");
+          context.assertFalse(PressedClears.clearing(player), "a held use starts no clear");
+          GunKit.press(player, Hand.OFF_HAND);
+          context.assertTrue(PressedClears.clearing(player), "a new press clears");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunPressControlsGameTest.bothHandsClearAtOnce",
+      tickLimit = START + CLEAR_TICKS + 10)
+  public void bothHandsClearAtOnce(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = join(context, FEET);
+    final ItemStack main = jammed();
+    final ItemStack off = jammed();
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, main);
+          player.setStackInHand(Hand.OFF_HAND, off);
+          player.getItemCooldownManager().set(GunFixtures.REVOLVER, 5);
+          GunKit.pull(player);
+          player.getItemCooldownManager().remove(GunFixtures.REVOLVER);
+          GunKit.press(player, Hand.OFF_HAND);
+        });
+    context.runAtTick(
+        START + CLEAR_TICKS + 3,
+        () -> {
+          checkCleared(context, player, Hand.MAIN_HAND, main);
+          checkCleared(context, player, Hand.OFF_HAND, off);
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunPressControlsGameTest.theSecondUseReloadsAGunWithNoReloadKeyWhileHeld",
+      tickLimit = START + 25)
+  public void theSecondUseReloadsAGunWithNoReloadKeyWhileHeld(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = join(context, FEET);
+    final ItemStack gun = GunKit.gun(GunFixtures.MACHINE_PISTOL, GunState.EMPTY);
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.REVOLVER, IN_FEED));
+          player.setStackInHand(Hand.OFF_HAND, gun);
+          player.getInventory().insertStack(GunKit.rounds(12));
+          GunKit.press(player, Hand.OFF_HAND);
+          GunKit.press(player, Hand.OFF_HAND);
+          context.assertFalse(KeyedReloads.reloading(player), "the reload is held, not keyed");
+        });
+    context.runAtTick(
+        START + 22,
+        () -> {
+          context.assertTrue(GunComponents.state(gun).chambered(), "holding use loads the gun");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunPressControlsGameTest.aMobClearsAPressGunByUsingIt",
+      tickLimit = START + CLEAR_TICKS + 10)
+  public void aMobClearsAPressGunByUsingIt(final TestContext context) {
+    GunKit.isolate();
+    final IronGolemEntity mob = GunKit.golem(context, FEET);
+    final ItemStack gun = jammed();
+    context.runAtTick(
+        START,
+        () -> {
+          mob.setStackInHand(Hand.MAIN_HAND, gun);
+          mob.setCurrentHand(Hand.MAIN_HAND);
+        });
+    context.runAtTick(
+        START + CLEAR_TICKS + 3,
+        () -> {
+          context.assertFalse(GunComponents.state(gun).jammed(), "a mob clears its gun");
+          context.complete();
         });
   }
 }

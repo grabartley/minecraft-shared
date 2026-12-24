@@ -53,8 +53,8 @@ public final class GunControls {
     return mainGun && !dual && !blocked && !usingItem;
   }
 
-  public static EmptyPress emptyPress(final boolean clickedDry, final boolean keyReloads) {
-    return clickedDry && keyReloads ? EmptyPress.RELOAD : EmptyPress.CLICK;
+  public static EmptyPress emptyPress(final boolean clickedDry, final boolean mayReload) {
+    return clickedDry && mayReload ? EmptyPress.RELOAD : EmptyPress.CLICK;
   }
 
   public static boolean holdClears(final TriggerControls controls, final boolean jammed) {
@@ -68,6 +68,10 @@ public final class GunControls {
   public static boolean usePresses(
       final TriggerControls controls, final boolean offHand, final boolean fireable) {
     return controls == TriggerControls.PRESS && offHand && !fireable;
+  }
+
+  public static boolean holdsAfterShot(final TriggerControls controls, final boolean cycles) {
+    return cycles || controls == TriggerControls.PRESS;
   }
 
   public static JamPress jamPress(final boolean mayClear, final boolean clearing) {

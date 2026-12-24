@@ -4,6 +4,7 @@
     "gb_test_server:musketoon",
     "gb_test_server:service_pistol",
     "gb_test_server:submachine_gun",
-    "gb_test_server:burst_rifle"
+    "gb_test_server:burst_rifle",
+    "gb_test_server:machine_pistol"
   ]
 }

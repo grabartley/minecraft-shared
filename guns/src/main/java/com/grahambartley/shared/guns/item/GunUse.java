@@ -92,7 +92,7 @@ public final class GunUse {
       return TypedActionResult.fail(stack);
     }
     if (world instanceof ServerWorld server) {
-      UsePresses.forget(user);
+      DryClicks.forget(user, hand);
       TriggerPull.pull(server, user, hand, stack, resolved);
     } else {
       TriggerPull.cool(user, stack, resolved);
@@ -101,7 +101,7 @@ public final class GunUse {
     if (action == FireAction.AUTOMATIC) {
       return held(user, hand, stack, GunHolds.Hold.AUTOMATIC);
     }
-    if (resolved.spec().cycles()) {
+    if (GunControls.holdsAfterShot(resolved.spec().controls(), resolved.spec().cycles())) {
       return held(user, hand, stack, GunHolds.Hold.TRIGGER);
     }
     return TypedActionResult.consume(stack);
@@ -148,17 +148,30 @@ public final class GunUse {
       final ItemStack stack,
       final int used) {
     final Optional<ResolvedGun> resolved = ResolvedGun.of(user, hand, stack);
-    if (resolved.isPresent()
-        && GunControls.pressClears(
-            resolved.get().spec().controls(), GunComponents.state(stack).jammed())) {
-      GunHolds.hold(user, GunHolds.Hold.TRIGGER);
+    if (waitsForPress(user, stack, resolved)) {
       return true;
     }
     final int interval = resolved.map(gun -> gun.stats().integer(GunStat.FIRE_INTERVAL)).orElse(1);
     if (used <= 0 || used % interval != 0) {
       return true;
     }
-    return Shooting.fire(world, user, hand, stack, 0.0F, null) == GunShooting.Outcome.FIRED;
+    return Shooting.fire(world, user, hand, stack, 0.0F, null) == GunShooting.Outcome.FIRED
+        || waitsForPress(user, stack, resolved);
+  }
+
+  private static boolean waitsForPress(
+      final LivingEntity user, final ItemStack stack, final Optional<ResolvedGun> resolved) {
+    final boolean waits =
+        resolved
+            .filter(
+                gun ->
+                    GunControls.pressClears(
+                        gun.spec().controls(), GunComponents.state(stack).jammed()))
+            .isPresent();
+    if (waits) {
+      GunHolds.hold(user, GunHolds.Hold.TRIGGER);
+    }
+    return waits;
   }
 
   static boolean clearing(
