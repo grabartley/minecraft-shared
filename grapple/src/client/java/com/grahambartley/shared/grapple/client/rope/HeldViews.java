@@ -16,6 +16,8 @@ import org.joml.Matrix4fc;
 public final class HeldViews {
 
   private static final Map<Key, Matrix4fc> VIEWS = new HashMap<>();
+  private static final float FIST_ASIDE = 6.0F / 16.0F;
+  private static final float FIST_DOWN = 11.0F / 16.0F;
 
   private HeldViews() {}
 
@@ -28,14 +30,19 @@ public final class HeldViews {
     if (!(holder instanceof PlayerEntity) || stack.isEmpty() || !isInHand(mode)) {
       return;
     }
-    final Matrix4f drawn = new Matrix4f(matrices.peek().getPositionMatrix());
     VIEWS.put(
         new Key(holder.getId(), leftHanded ? Arm.LEFT : Arm.RIGHT, mode.isFirstPerson()),
         mode.isFirstPerson()
-            ? new Matrix4f(RenderSystem.getProjectionMatrix())
-                .mul(RenderSystem.getModelViewMatrix())
-                .mul(drawn)
-            : drawn);
+            ? onScreen(matrices)
+            : new Matrix4f(matrices.peek().getPositionMatrix()));
+  }
+
+  public static void seeBareArm(
+      final PlayerEntity player, final Arm arm, final MatrixStack matrices) {
+    final float side = arm == Arm.RIGHT ? 1.0F : -1.0F;
+    VIEWS.put(
+        new Key(player.getId(), arm, true),
+        onScreen(matrices).translate(-side * FIST_ASIDE, FIST_DOWN, 0.0F));
   }
 
   static Optional<Matrix4fc> of(
@@ -45,6 +52,12 @@ public final class HeldViews {
 
   public static void clear() {
     VIEWS.clear();
+  }
+
+  private static Matrix4f onScreen(final MatrixStack matrices) {
+    return new Matrix4f(RenderSystem.getProjectionMatrix())
+        .mul(RenderSystem.getModelViewMatrix())
+        .mul(matrices.peek().getPositionMatrix());
   }
 
   private static boolean isInHand(final ModelTransformationMode mode) {

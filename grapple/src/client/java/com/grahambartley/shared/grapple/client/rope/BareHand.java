@@ -9,7 +9,7 @@ import net.minecraft.util.math.Vec3d;
 
 final class BareHand {
 
-  private static final Vec3d IN_VIEW = new Vec3d(0.45, -0.4, 0.7);
+  private static final Vec3d BELOW_VIEW = new Vec3d(0.45, -1.1, 0.7);
   private static final Vec3d ON_BODY = new Vec3d(0.35, -0.9, 0.3);
 
   private BareHand() {}
@@ -24,9 +24,9 @@ final class BareHand {
       final Camera camera = context.camera();
       return camera
           .getPos()
-          .add(new Vec3d(camera.getDiagonalPlane()).multiply(-side * IN_VIEW.getX()))
-          .add(new Vec3d(camera.getVerticalPlane()).multiply(IN_VIEW.getY()))
-          .add(new Vec3d(camera.getHorizontalPlane()).multiply(IN_VIEW.getZ()));
+          .add(new Vec3d(camera.getDiagonalPlane()).multiply(-side * BELOW_VIEW.getX()))
+          .add(new Vec3d(camera.getVerticalPlane()).multiply(BELOW_VIEW.getY()))
+          .add(new Vec3d(camera.getHorizontalPlane()).multiply(BELOW_VIEW.getZ()));
     }
     final float tickDelta = context.tickCounter().getTickDelta(true);
     final float yaw = MathHelper.lerpAngleDegrees(tickDelta, player.prevBodyYaw, player.bodyYaw);
