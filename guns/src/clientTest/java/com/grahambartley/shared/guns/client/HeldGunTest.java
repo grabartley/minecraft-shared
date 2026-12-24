@@ -33,8 +33,7 @@ class HeldGunTest {
     final Vector3f inWorld =
         HeldGun.inWorld(inHand, lens(70.0).mul(TURNED), lens(110.0).mul(STEP).mul(TURNED));
     final Vector3f seen = TURNED.transformPosition(new Vector3f(inWorld));
-    assertTrue(
-        screen(lens(70.0), stepped).equals(screen(lens(110.0).mul(STEP), seen), 1.0E-4F));
+    assertTrue(screen(lens(70.0), stepped).equals(screen(lens(110.0).mul(STEP), seen), 1.0E-4F));
   }
 
   @Test

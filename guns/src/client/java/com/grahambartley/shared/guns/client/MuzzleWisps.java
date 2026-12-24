@@ -73,9 +73,7 @@ public final class MuzzleWisps {
       final Wisp wisp, final LivingEntity holder, final Vec3d fromCamera) {
     final Vec3d camera = MinecraftClient.getInstance().gameRenderer.getCamera().getPos();
     place(
-        wisp,
-        holder,
-        MuzzlePoints.outOfBlocks(holder, holder.getEyePos(), camera.add(fromCamera)));
+        wisp, holder, MuzzlePoints.outOfBlocks(holder, holder.getEyePos(), camera.add(fromCamera)));
   }
 
   static void draw(final WorldRenderContext context) {
