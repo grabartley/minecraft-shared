@@ -32,6 +32,7 @@
     "fabric-gametest": [
       "com.grahambartley.shared.testserver.RuntimeModulesGameTest",
       "com.grahambartley.shared.testserver.gametest.TestPlayersGameTest",
+      "com.grahambartley.shared.testserver.gametest.ClientMovementGameTest",
       "com.grahambartley.shared.testserver.gametest.TestPlayerMovesGameTest",
       "com.grahambartley.shared.testserver.gametest.TestPlayerItemsGameTest",
       "com.grahambartley.shared.testserver.gametest.ReceivedPacketsGameTest",

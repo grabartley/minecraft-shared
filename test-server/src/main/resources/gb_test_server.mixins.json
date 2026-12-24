@@ -4,6 +4,7 @@
   "package": "com.grahambartley.shared.testserver.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "KeepAliveAccessor",
     "MobGoalsAccessor",
     "PiglinBrainInvoker"
   ],

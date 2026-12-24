@@ -97,13 +97,21 @@ public final class TestPlayerSpec {
   public TestPlayerSpec withoutPlayerTick() {
     TestPlayerSpec copy = copy();
     copy.playerTick = false;
-    return copy;
+    return copy.checked();
   }
 
   public TestPlayerSpec movingLikeItsClient() {
     TestPlayerSpec copy = copy();
     copy.clientMovement = true;
-    return copy;
+    return copy.checked();
+  }
+
+  private TestPlayerSpec checked() {
+    if (clientMovement && !playerTick) {
+      throw new IllegalArgumentException(
+          "A player that moves like its client needs its player tick, so it can't go without it");
+    }
+    return this;
   }
 
   private TestPlayerSpec copy() {
@@ -158,7 +166,7 @@ public final class TestPlayerSpec {
   }
 
   boolean runsPlayerTick() {
-    return playerTick && !clientMovement;
+    return playerTick;
   }
 
   boolean movesLikeItsClient() {

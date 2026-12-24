@@ -6,26 +6,31 @@ import io.netty.channel.ChannelPromise;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
 import net.minecraft.entity.Entity;
+import net.minecraft.network.packet.c2s.common.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.network.packet.s2c.common.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
+import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3d;
 
 final class ClientMovement extends ChannelOutboundHandlerAdapter {
 
-  private static final double AIR_DRAG = 0.91;
-  private static final double FALL_DRAG = 0.98;
-
   private final Queue<Object> unanswered = new ArrayDeque<>();
   private Vec3d velocity = Vec3d.ZERO;
+  private boolean onGround;
 
   @Override
   public void write(ChannelHandlerContext context, Object packet, ChannelPromise promise)
       throws Exception {
     if (packet instanceof EntityVelocityUpdateS2CPacket
-        || packet instanceof PlayerPositionLookS2CPacket) {
+        || packet instanceof ExplosionS2CPacket
+        || packet instanceof PlayerPositionLookS2CPacket
+        || packet instanceof KeepAliveS2CPacket) {
       unanswered.add(packet);
     }
     super.write(context, packet, promise);
@@ -42,30 +47,44 @@ final class ClientMovement extends ChannelOutboundHandlerAdapter {
 
   private void answer(ServerPlayerEntity player) {
     while (!unanswered.isEmpty()) {
-      Object packet = unanswered.remove();
-      if (packet instanceof PlayerPositionLookS2CPacket) {
-        ClientActions.confirmTeleports(player);
-        velocity = Vec3d.ZERO;
-      } else if (packet instanceof EntityVelocityUpdateS2CPacket pushed
-          && pushed.getEntityId() == player.getId()) {
-        velocity = new Vec3d(pushed.getVelocityX(), pushed.getVelocityY(), pushed.getVelocityZ());
+      switch (unanswered.remove()) {
+        case PlayerPositionLookS2CPacket teleport -> {
+          ClientActions.confirmTeleports(player);
+          velocity = keptThrough(teleport.getFlags());
+        }
+        case EntityVelocityUpdateS2CPacket pushed when pushed.getEntityId() == player.getId() ->
+            velocity =
+                new Vec3d(pushed.getVelocityX(), pushed.getVelocityY(), pushed.getVelocityZ());
+        case ExplosionS2CPacket blast ->
+            velocity =
+                velocity.add(
+                    blast.getPlayerVelocityX(),
+                    blast.getPlayerVelocityY(),
+                    blast.getPlayerVelocityZ());
+        case KeepAliveS2CPacket asked ->
+            player.networkHandler.onKeepAlive(new KeepAliveC2SPacket(asked.getId()));
+        default -> {}
       }
     }
   }
 
+  private Vec3d keptThrough(Set<PositionFlag> relative) {
+    return new Vec3d(
+        relative.contains(PositionFlag.X) ? velocity.x : 0.0,
+        relative.contains(PositionFlag.Y) ? velocity.y : 0.0,
+        relative.contains(PositionFlag.Z) ? velocity.z : 0.0);
+  }
+
   private void move(ServerPlayerEntity player) {
+    velocity = ClientPhysics.settled(velocity);
+    float drag = ClientPhysics.dragUnder(player, onGround);
     Vec3d moved =
         Entity.adjustMovementForCollisions(
             player, velocity, player.getBoundingBox(), player.getWorld(), List.of());
-    boolean landed = velocity.y < 0.0 && moved.y != velocity.y;
+    onGround = velocity.y < 0.0 && moved.y != velocity.y;
     Vec3d to = player.getPos().add(moved);
     player.networkHandler.onPlayerMove(
-        new PlayerMoveC2SPacket.PositionAndOnGround(to.x, to.y, to.z, landed));
-    velocity = slowed(moved, moved.y == velocity.y, player.getFinalGravity());
-  }
-
-  static Vec3d slowed(Vec3d moved, boolean freeToFall, double gravity) {
-    double rise = freeToFall ? moved.y : 0.0;
-    return new Vec3d(moved.x * AIR_DRAG, (rise - gravity) * FALL_DRAG, moved.z * AIR_DRAG);
+        new PlayerMoveC2SPacket.PositionAndOnGround(to.x, to.y, to.z, onGround));
+    velocity = ClientPhysics.afterMoving(player, velocity, moved, drag);
   }
 }

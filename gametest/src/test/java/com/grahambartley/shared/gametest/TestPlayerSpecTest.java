@@ -84,13 +84,21 @@ class TestPlayerSpecTest {
   }
 
   @Test
-  @DisplayName("a player moved by its client keeps that through later options, and ticks only once")
+  @DisplayName("a player moved by its client keeps that through later options")
   void movingLikeItsClient() {
     TestPlayerSpec moving = base.movingLikeItsClient().withoutJoinProtection();
     assertTrue(moving.movesLikeItsClient());
-    assertFalse(moving.runsPlayerTick());
+    assertTrue(moving.runsPlayerTick());
     assertFalse(base.movesLikeItsClient());
-    assertTrue(base.runsPlayerTick());
+  }
+
+  @Test
+  @DisplayName("a player moved by its client can't go without its player tick, in either order")
+  void movingNeedsThePlayerTick() {
+    TestPlayerSpec still = base.withoutPlayerTick();
+    TestPlayerSpec moving = base.movingLikeItsClient();
+    assertThrows(IllegalArgumentException.class, still::movingLikeItsClient);
+    assertThrows(IllegalArgumentException.class, moving::withoutPlayerTick);
   }
 
   @Test

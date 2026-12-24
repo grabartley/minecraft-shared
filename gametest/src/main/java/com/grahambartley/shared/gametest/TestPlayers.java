@@ -56,7 +56,7 @@ public final class TestPlayers {
             server,
             new EmbeddedChannel(connection),
             spec.channels(),
-            spec.runsPlayerTick());
+            spec.runsPlayerTick() && !spec.movesLikeItsClient());
     if (spec.movesLikeItsClient()) {
       ClientMovement movement = new ClientMovement();
       joined.channel().pipeline().addLast(movement);
