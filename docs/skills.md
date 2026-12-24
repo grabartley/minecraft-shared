@@ -516,6 +516,12 @@ The module registers these keys once, however many mods use it, and the player c
 | `SkillKeys.page()` | Full stop |
 | `SkillKeys.screen()` | K, for [the skill screen](#the-skill-screen) |
 
+`SkillKeys` is for client code. `SkillKeyNames` holds the id of each key and works on the server too, for a message that names the player's own key:
+
+```java
+Text.translatable("my_mod.new_point", Text.keybind(SkillKeyNames.SCREEN));
+```
+
 They are registered through [`controls`](controls.md) with `inWorld()`, so a key with a narrower condition gets the press first. The `guns` reload key, for example, takes R while the player holds a gun. A mod can add a situation in which a power key should win after all, with [`Controls.alsoWhen`](controls.md#a-second-situation):
 
 ```java

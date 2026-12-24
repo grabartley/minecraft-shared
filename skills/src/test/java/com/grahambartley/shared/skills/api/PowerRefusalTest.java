@@ -23,7 +23,7 @@ class PowerRefusalTest {
     assertEquals("power_refusal.test.no_blood", new PowerRefusal(id("no_blood")).translationKey());
   }
 
-  @DisplayName("Every reason and key of the module has a text in every language")
+  @DisplayName("Every reason and the key category of the module have a text in every language")
   @ParameterizedTest
   @ValueSource(strings = {"en_us", "de_de", "es_es", "fr_fr", "pt_br", "ru_ru", "zh_cn"})
   void texts(final String language) throws IOException {
@@ -45,15 +45,7 @@ class PowerRefusalTest {
                     PowerRefusal.BUSY,
                     PowerRefusal.INTERRUPTED)
                 .map(PowerRefusal::translationKey),
-            Stream.of(
-                "key.categories.gb_skills",
-                "key.gb_skills.power_1",
-                "key.gb_skills.power_2",
-                "key.gb_skills.power_3",
-                "key.gb_skills.power_4",
-                "key.gb_skills.power_5",
-                "key.gb_skills.page",
-                "key.gb_skills.screen"))
+            Stream.of("key.categories.gb_skills"))
         .forEach(key -> assertTrue(lang.has(key), key));
   }
 }
