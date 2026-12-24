@@ -193,6 +193,13 @@ final class GunKit {
     GunDefinitions.overrides(overrides);
   }
 
+  static GunOverrides misfiring() {
+    GunOverrides misfiring =
+        override(GunOverrides.NONE, GunFixtures.WHEELLOCK_PISTOL, GunStat.FAILURE_START, 100);
+    misfiring = override(misfiring, GunFixtures.WHEELLOCK_PISTOL, GunStat.FAILURE_MAX, 100);
+    return misfiring;
+  }
+
   static GunOverrides override(
       final GunOverrides base, final Item gun, final GunStat stat, final double value) {
     return base.with(Registries.ITEM.getId(gun), stat, value);

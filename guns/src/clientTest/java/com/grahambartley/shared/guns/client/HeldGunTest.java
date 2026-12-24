@@ -37,6 +37,13 @@ class HeldGunTest {
   }
 
   @Test
+  @DisplayName("a barrel keeps its distance from the eye when a shader flattens the hand's depth")
+  void flattenedHand() {
+    final Matrix4f flattened = new Matrix4f().scale(1.0F, 1.0F, 0.125F).mul(lens(70.0));
+    assertTrue(HeldGun.inWorld(DRAWN, flattened, lens(70.0)).equals(DRAWN, 1.0E-5F));
+  }
+
+  @Test
   @DisplayName("a barrel stays put when both views are the same")
   void sameView() {
     final Matrix4f view = lens(70.0).mul(TURNED);

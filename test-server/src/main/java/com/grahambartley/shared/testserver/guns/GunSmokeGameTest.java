@@ -9,6 +9,7 @@ import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.network.OwnSmokePayload;
 import com.grahambartley.shared.guns.network.WispPayload;
+import com.grahambartley.shared.guns.state.GunComponents;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -61,7 +62,7 @@ public final class GunSmokeGameTest implements FabricGameTest {
   private static List<ParticleEffect> particles(final ServerPlayerEntity player) {
     return ReceivedPackets.ofType(player, ParticleS2CPacket.class).stream()
         .<ParticleEffect>map(ParticleS2CPacket::getParameters)
-        .filter(SPARKS_AND_SMOKE::contains)
+        .filter(shown -> shown == ParticleTypes.SMOKE || SPARKS_AND_SMOKE.contains(shown))
         .toList();
   }
 
@@ -149,6 +150,51 @@ public final class GunSmokeGameTest implements FabricGameTest {
           context.assertEquals(ownSmoke(watcher), List.of(), "the watcher's own smoke");
           context.assertEquals(
               ReceivedPackets.payloads(watcher, WispPayload.class), List.of(), "the wisps");
+          TestPlayers.finish(context, shooter, watcher);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunSmokeGameTest.aFlashHiderLeavesTheWisp",
+      tickLimit = TestPlayers.READY + 5)
+  public void aFlashHiderLeavesTheWisp(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity shooter = join(context, SHOOTER);
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          shoot(context, shooter, GunKit.fitted(pistol(), GunFixtures.FLASH_HIDER));
+          context.assertEquals(
+              ReceivedPackets.payloads(shooter, WispPayload.class).size(), 1, "the wisps");
+          TestPlayers.finish(context, shooter);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunSmokeGameTest.onlyTheShooterIsToldTheSmokeOfAMisfireIsTheirs",
+      tickLimit = TestPlayers.READY + 5)
+  public void onlyTheShooterIsToldTheSmokeOfAMisfireIsTheirs(final TestContext context) {
+    GunKit.isolate(GunKit.misfiring());
+    final ServerPlayerEntity shooter = join(context, SHOOTER);
+    final ServerPlayerEntity watcher = join(context, WATCHER);
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          final ItemStack gun =
+              GunKit.muzzleLoaded(GunFixtures.WHEELLOCK_PISTOL, 19, GunFixtures.IRON_BALL);
+          GunComponents.set(gun, GunComponents.state(gun).withWear(30));
+          shooter.setStackInHand(Hand.MAIN_HAND, gun);
+          context.assertEquals(
+              Shooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, gun, 0.0F, null),
+              GunShooting.Outcome.MISFIRE,
+              "the outcome of a fully choked shot");
+          final List<ParticleEffect> smoke = List.of(ParticleTypes.SMOKE);
+          context.assertEquals(ownSmoke(shooter), smoke, "the shooter's own smoke");
+          context.assertEquals(particles(shooter), List.of(), "the shooter's other smoke");
+          context.assertEquals(particles(watcher), smoke, "the watcher's smoke");
+          context.assertEquals(ownSmoke(watcher), List.of(), "the watcher's own smoke");
           TestPlayers.finish(context, shooter, watcher);
         });
   }

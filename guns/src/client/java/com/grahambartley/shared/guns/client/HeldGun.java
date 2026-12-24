@@ -9,10 +9,11 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Matrix4f;
+import org.joml.Matrix3f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.joml.Vector4f;
 
 public record HeldGun(
     LivingEntity holder,
@@ -55,9 +56,24 @@ public record HeldGun(
 
   static Vector3f inWorld(
       final Vector3fc inHand, final Matrix4fc handToScreen, final Matrix4fc worldToScreen) {
-    return new Matrix4f(worldToScreen)
+    final Vector4f drawn = handToScreen.transform(new Vector4f(inHand, 1.0F));
+    final Matrix3f acrossUpAndAway =
+        new Matrix3f(
+            worldToScreen.m00(),
+            worldToScreen.m01(),
+            worldToScreen.m03(),
+            worldToScreen.m10(),
+            worldToScreen.m11(),
+            worldToScreen.m13(),
+            worldToScreen.m20(),
+            worldToScreen.m21(),
+            worldToScreen.m23());
+    return acrossUpAndAway
         .invert()
-        .mul(handToScreen)
-        .transformProject(inHand, new Vector3f());
+        .transform(
+            new Vector3f(
+                drawn.x - worldToScreen.m30(),
+                drawn.y - worldToScreen.m31(),
+                drawn.w - worldToScreen.m33()));
   }
 }

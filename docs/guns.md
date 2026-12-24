@@ -312,7 +312,7 @@ A `gun_ammo` file has `items`, `changes` and [`effects`](#effects). A `gun_mods`
 | | `seen_from` | 16 | Blocks from the beam within which the `BEAM` event counts a creature as seeing it, 0 to 64 |
 | | `color` | `#FF2020` | Colour of the beam |
 | `outline` | `range` | 16 | Blocks within which creatures are outlined, 1 to 128 |
-| `muzzle_smoke` | none | `puff` | The smoke each shot leaves at the muzzle: `puff`, a cloud of dark smoke with pale specks, or `wisp`, one thin wisp of pale smoke |
+| `muzzle_smoke` | none | `puff`, if nothing on the gun sets it | The smoke each shot leaves at the muzzle: `puff`, a cloud of dark smoke with pale specks, or `wisp`, one thin wisp of pale smoke |
 
 A colour is `#RRGGBB` or the name of a chat colour, such as `aqua`.
 

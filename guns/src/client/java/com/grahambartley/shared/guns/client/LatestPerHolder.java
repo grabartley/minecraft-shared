@@ -26,6 +26,10 @@ final class LatestPerHolder<T> {
     return Optional.of(theirs.getFirst().value());
   }
 
+  boolean isEmpty() {
+    return held.isEmpty();
+  }
+
   List<T> all() {
     return held.stream().map(Held::value).toList();
   }

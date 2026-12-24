@@ -6,6 +6,7 @@ import com.grahambartley.shared.guns.network.WispPayload;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.entity.LivingEntity;
@@ -21,6 +22,7 @@ public final class MuzzleWisps {
 
   private static final LatestPerHolder<Wisp> WISPS = new LatestPerHolder<>(MOST);
   private static final Matrix4f WORLD_TO_SCREEN = new Matrix4f();
+  private static boolean worldDrawsEntities;
 
   private MuzzleWisps() {}
 
@@ -35,6 +37,8 @@ public final class MuzzleWisps {
                         new Vec3d(x, y, z),
                         new Vec3d(velocityX, velocityY, velocityZ),
                         sprites));
+    WorldRenderEvents.BEFORE_ENTITIES.register(context -> worldDrawsEntities = true);
+    WorldRenderEvents.AFTER_ENTITIES.register(context -> worldDrawsEntities = false);
   }
 
   static void add(final MinecraftClient client, final WispPayload payload) {
@@ -52,6 +56,9 @@ public final class MuzzleWisps {
   }
 
   public static void inHand(final HeldGun gun) {
+    if (WISPS.isEmpty() || !gun.mode().isFirstPerson() && !worldDrawsEntities) {
+      return;
+    }
     for (final Wisp wisp : WISPS.all()) {
       if (!wisp.waits()) {
         continue;
