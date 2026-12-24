@@ -6,6 +6,10 @@ public sealed interface PullRoute permits ShortRoute, LedgeRoute {
 
   double distanceFrom(Puller puller);
 
+  int legsFrom(Puller puller);
+
+  int idleTicksAllowed(Puller puller);
+
   boolean reaches(Puller puller, double speed);
 
   Vec3d velocity(Puller puller, double speed);

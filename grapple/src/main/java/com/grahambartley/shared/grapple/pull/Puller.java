@@ -25,6 +25,10 @@ public record Puller(Vec3d feet, Vec3d middle, double gravity, int lagTicks) {
     return new Puller(feet, middle, gravity, Math.max(lagTicks, ticks));
   }
 
+  int ticksSeenLate() {
+    return lagTicks - TICKS_TO_ANSWER;
+  }
+
   Vec3d carriedAt(final Vec3d velocity) {
     return velocity.add(0.0, Math.max(0.0, gravity), 0.0);
   }

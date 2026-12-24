@@ -13,6 +13,16 @@ public record ShortRoute(Vec3d target) implements PullRoute {
   }
 
   @Override
+  public int legsFrom(final Puller puller) {
+    return 1;
+  }
+
+  @Override
+  public int idleTicksAllowed(final Puller puller) {
+    return PullProgress.IDLE_TICKS_LIMIT;
+  }
+
+  @Override
   public boolean reaches(final Puller puller, final double speed) {
     return distanceFrom(puller) <= ARRIVAL_DISTANCE;
   }

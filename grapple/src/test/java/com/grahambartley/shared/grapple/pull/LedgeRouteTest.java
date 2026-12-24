@@ -26,8 +26,11 @@ class LedgeRouteTest {
   private static final GrappleLedge LEDGE =
       new GrappleLedge(new BlockPos(0, 69, 0), STANDING, STANDING);
   private static final Surroundings CLEAR = new Surroundings(true, true, false, () -> true);
-  private static final double ROOF_EDGE = STANDING.x + 0.8;
-  private static final double UNDER_ROOF = STANDING.y - 1.0 - 1.8;
+  private static final double REACH = 0.8;
+  private static final Obstacle ROOF =
+      new Obstacle(Double.NEGATIVE_INFINITY, STANDING.y - 1.0 - 1.8, Double.NEGATIVE_INFINITY);
+  private static final Obstacle BLOCK_ON_THE_GROUND =
+      new Obstacle(STANDING.x - REACH, STANDING.y - 1.0 - 1.8, STANDING.y - 1.0);
   private static final double GRAVITY = 0.08;
 
   private static Puller at(final Vec3d feet, final int lag) {
@@ -39,18 +42,7 @@ class LedgeRouteTest {
   }
 
   private static boolean inTheRoof(final Vec3d feet) {
-    return feet.x < ROOF_EDGE && feet.y > UNDER_ROOF && feet.y < STANDING.y;
-  }
-
-  private static Vec3d moved(final Vec3d feet, final Vec3d velocity) {
-    final double raised = feet.y + velocity.y;
-    final boolean levelWithRoof = feet.x < ROOF_EDGE;
-    final double height =
-        levelWithRoof && feet.y <= UNDER_ROOF
-            ? Math.min(raised, UNDER_ROOF)
-            : levelWithRoof && feet.y >= STANDING.y ? Math.max(raised, STANDING.y) : raised;
-    final Vec3d across = new Vec3d(feet.x + velocity.x, height, feet.z + velocity.z);
-    return inTheRoof(across) ? new Vec3d(ROOF_EDGE, across.y, across.z) : across;
+    return ROOF.contains(feet);
   }
 
   private static List<Vec3d> fly(
@@ -59,9 +51,25 @@ class LedgeRouteTest {
       final double acceleration,
       final int lag,
       final int knownPing) {
+    return fly(ROOF, from, Vec3d.ZERO, topSpeed, acceleration, lag, knownPing);
+  }
+
+  private static List<Vec3d> fly(
+      final Obstacle obstacle,
+      final Vec3d from,
+      final Vec3d falling,
+      final double topSpeed,
+      final double acceleration,
+      final int lag,
+      final int knownPing) {
     final int answeredIn = answeredIn(knownPing);
     final GrapplePull pull = GrapplePull.onto(ID, LEDGE, topSpeed, acceleration, 64.0);
     final List<Vec3d> path = new ArrayList<>(List.of(from));
+    Vec3d drop = falling;
+    for (int unanswered = 0; unanswered < lag; unanswered++) {
+      path.add(obstacle.moved(path.getLast(), drop));
+      drop = falling.equals(Vec3d.ZERO) ? drop : drop.subtract(0.0, GRAVITY, 0.0);
+    }
     PullSession session = PullSession.beginning(pull, ROUTE, at(from, answeredIn), false);
     while (true) {
       final Puller seen = at(path.get(Math.max(0, path.size() - 1 - lag)), answeredIn);
@@ -72,7 +80,7 @@ class LedgeRouteTest {
         }
         case PullStep.Onward onward -> {
           session = onward.session();
-          path.add(moved(path.getLast(), onward.velocity()));
+          path.add(obstacle.moved(path.getLast(), onward.velocity()));
         }
       }
     }
@@ -106,7 +114,29 @@ class LedgeRouteTest {
       fly(new Vec3d(12.0, 85.0, -6.0), speed, speed / 4.0, lag, knownPing);
       fly(new Vec3d(2.5, 60.0, 5.0), speed, speed / 4.0, lag, knownPing);
       fly(new Vec3d(1.1, 60.0, 0.5), speed, speed / 4.0, lag, knownPing);
-      fly(new Vec3d(-1.5, 60.0, 3.0), speed, speed / 4.0, lag, knownPing);
+      fly(new Vec3d(1.05, 60.0, 3.0), speed, speed / 4.0, lag, knownPing);
+    }
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0, 0", "1, 1", "2, 2", "4, 4", "8, 8", "4, 0", "8, 0", "1, 8"})
+  @DisplayName("a player who falls below the top before the pull takes hold still gets onto it")
+  void recoversFromAFall(final int lag, final int knownPing) {
+    for (final double across : new double[] {-20.0, -10.0, -5.0, -1.0, 1.0, 5.0, 10.0, 20.0}) {
+      for (final double above : new double[] {0.0, 0.05, 0.3, 1.0}) {
+        for (final double falling : new double[] {-0.08, -0.3}) {
+          for (final double speed : new double[] {0.3, 0.8, 2.0, 3.0}) {
+            fly(
+                BLOCK_ON_THE_GROUND,
+                STANDING.add(across, above, 0.0),
+                new Vec3d(0.0, falling, 0.0),
+                speed,
+                speed / 4.0,
+                lag,
+                knownPing);
+          }
+        }
+      }
     }
   }
 
@@ -170,9 +200,42 @@ class LedgeRouteTest {
     assertEquals(open, ROUTE.isOpenTo(new Vec3d(STANDING.x + out, y, 0.5)));
   }
 
+  @ParameterizedTest
+  @CsvSource({"0, 20", "50, 21", "400, 28"})
+  @DisplayName("a player seen late is given that much longer before they count as blocked")
+  void idleTicks(final int ping, final int allowed) {
+    assertEquals(allowed, ROUTE.idleTicksAllowed(at(STANDING, Puller.lagTicks(ping))));
+  }
+
   @Test
   @DisplayName("a pull with no speed moves nobody")
   void noSpeed() {
     assertEquals(Vec3d.ZERO, ROUTE.velocity(at(STANDING.add(5.0, 0.0, 0.0), 1), 0.0));
+  }
+
+  private record Obstacle(double behind, double under, double floor) {
+
+    boolean isAcross(final double x) {
+      return x > behind && x < STANDING.x + REACH;
+    }
+
+    boolean contains(final Vec3d feet) {
+      return isAcross(feet.x) && feet.y > under && feet.y < STANDING.y;
+    }
+
+    Vec3d moved(final Vec3d feet, final Vec3d velocity) {
+      final double raised = Math.max(floor, feet.y + velocity.y);
+      final double height =
+          !isAcross(feet.x)
+              ? raised
+              : feet.y <= under ? Math.min(raised, under) : Math.max(raised, STANDING.y);
+      final Vec3d to = new Vec3d(feet.x + velocity.x, height, feet.z + velocity.z);
+      if (height <= under || height >= STANDING.y || isAcross(feet.x)) {
+        return to;
+      }
+      final double edge = STANDING.x + REACH;
+      final double x = feet.x >= edge ? Math.max(edge, to.x) : Math.min(behind, to.x);
+      return new Vec3d(x, to.y, to.z);
+    }
   }
 }

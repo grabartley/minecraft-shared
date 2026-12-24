@@ -51,8 +51,8 @@ class ActivePullsTest {
             new ShortRoute(Vec3d.ZERO),
             20,
             0,
-            PullProgress.startingAt(1.0),
-            PullAnswer.awaitedFrom(1.0),
+            PullProgress.startingAt(1.0, 1),
+            PullAnswer.awaitedFrom(Vec3d.ZERO),
             false));
   }
 

@@ -20,6 +20,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LadderBlock;
 import net.minecraft.block.TrapdoorBlock;
+import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -318,6 +319,39 @@ public final class GrappleGameTest implements FabricGameTest {
         .createAndAdd(() -> context.assertTrue(player.getY() > high, "the player is high up"))
         .createAndAddReported(() -> Grapples.stop(player, GrappleFixtures.DRAG))
         .createAndAdd(() -> assertLandedUnhurt(context, player, GrappleEnding.STOPPED))
+        .createAndAddReported(() -> TestPlayers.leave(player))
+        .completeIfSuccessful();
+  }
+
+  @GameTest(
+      templateName = YARD,
+      batchId = "GrappleGameTest.aPlayerIsNotStoodOnATrapdoorThatOpens",
+      tickLimit = 200)
+  public void aPlayerIsNotStoodOnATrapdoorThatOpens(TestContext context) {
+    final BlockPos block = new BlockPos(2, 11, 10);
+    final BlockState shut =
+        Blocks.OAK_TRAPDOOR
+            .getDefaultState()
+            .with(TrapdoorBlock.FACING, Direction.SOUTH)
+            .with(TrapdoorBlock.HALF, BlockHalf.TOP);
+    context.setBlockState(block, shut);
+    final ServerPlayerEntity player = FlyingClient.join(context, START);
+    context.runAtTick(
+        SETTLED,
+        () -> {
+          final GrappleLedge ledge = lookAtTopOf(context, player, block).orElseThrow();
+          context.assertTrue(
+              Grapples.start(player, GrappleFixtures.climb(ledge)), "the pull starts");
+          context.setBlockState(block, shut.with(TrapdoorBlock.OPEN, true));
+        });
+    context
+        .createTimedTaskRunner()
+        .createAndAdd(
+            () ->
+                context.assertEquals(
+                    GrappleFixtures.endingsOf(player),
+                    List.of(GrappleEnding.BLOCKED),
+                    "how it ended"))
         .createAndAddReported(() -> TestPlayers.leave(player))
         .completeIfSuccessful();
   }

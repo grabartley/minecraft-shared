@@ -19,8 +19,8 @@ public record PullSession(
         route,
         route.ticksAllowed(puller, pull.topSpeed(), pull.acceleration()),
         0,
-        PullProgress.startingAt(route.distanceFrom(puller)),
-        PullAnswer.awaitedFrom(route.distanceFrom(puller)),
+        PullProgress.startingAt(route.distanceFrom(puller), route.legsFrom(puller)),
+        PullAnswer.awaitedFrom(puller.feet()),
         sneaking);
   }
 
@@ -39,22 +39,24 @@ public record PullSession(
       return new PullStep.Over(GrappleEnding.ARRIVED);
     }
     final double distance = route.distanceFrom(puller);
-    final PullAnswer answered = pulledTicks == 0 ? answer : answer.at(distance);
+    final PullAnswer answered = pulledTicks == 0 ? answer : answer.at(puller.feet());
     final PullSession pulled =
         new PullSession(
             pull,
             route,
             remainingTicks - 1,
             pulledTicks + 1,
-            progress.closedTo(distance),
+            progress.closedTo(distance, route.legsFrom(puller)),
             answered,
             around.sneaking());
     if (pulled.remainingTicks <= 0) {
       return new PullStep.Over(GrappleEnding.OUT_OF_TIME);
     }
-    if (pulled.progress.hasStopped()) {
+    final Puller answering = puller.answeringIn(answered.ticks());
+    if (pulled.progress.hasStoppedFor(
+        route.idleTicksAllowed(answered.seen() ? answering : puller))) {
       return new PullStep.Over(GrappleEnding.BLOCKED);
     }
-    return new PullStep.Onward(pulled, route.velocity(puller.answeringIn(answered.ticks()), speed));
+    return new PullStep.Onward(pulled, route.velocity(answering, speed));
   }
 }

@@ -39,7 +39,9 @@ public final class Ledges {
   public static Optional<LedgeRoute> routeOnto(
       final PlayerEntity player, final BlockPos block, final Vec3d target) {
     return routesOnto(player, block)
-        .min(Comparator.comparingDouble(route -> route.inFront().squaredDistanceTo(target)));
+        .min(
+            Comparator.comparing((LedgeRoute route) -> !route.isFacing(player.getPos()))
+                .thenComparingDouble(route -> route.inFront().squaredDistanceTo(target)));
   }
 
   public static boolean isWithinRange(

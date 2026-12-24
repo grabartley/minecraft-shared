@@ -1,6 +1,6 @@
 package com.grahambartley.shared.grapple.pull;
 
-public record PullProgress(double closestApproach, int idleTicks) {
+public record PullProgress(double closestApproach, int legs, int idleTicks) {
 
   public static final double MEANINGFUL_CLOSING = 0.05;
   public static final int IDLE_TICKS_LIMIT = 20;
@@ -10,17 +10,18 @@ public record PullProgress(double closestApproach, int idleTicks) {
     idleTicks = Math.max(0, idleTicks);
   }
 
-  public static PullProgress startingAt(final double distance) {
-    return new PullProgress(distance, 0);
+  public static PullProgress startingAt(final double distance, final int legs) {
+    return new PullProgress(distance, legs, 0);
   }
 
-  public PullProgress closedTo(final double distance) {
-    return distance <= closestApproach - MEANINGFUL_CLOSING
-        ? new PullProgress(distance, 0)
-        : new PullProgress(closestApproach, idleTicks + 1);
+  public PullProgress closedTo(final double distance, final int legsLeft) {
+    if (legsLeft > legs || distance <= closestApproach - MEANINGFUL_CLOSING) {
+      return new PullProgress(distance, legsLeft, 0);
+    }
+    return new PullProgress(closestApproach, legs, idleTicks + 1);
   }
 
-  public boolean hasStopped() {
-    return idleTicks >= IDLE_TICKS_LIMIT;
+  public boolean hasStoppedFor(final int idleTicksAllowed) {
+    return idleTicks >= idleTicksAllowed;
   }
 }

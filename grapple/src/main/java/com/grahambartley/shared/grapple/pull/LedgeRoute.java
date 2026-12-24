@@ -15,7 +15,11 @@ public record LedgeRoute(Vec3d standing, Direction side, double bodyWidth) imple
   private static final double SWINGING_ROOM = 0.7;
 
   public boolean isOpenTo(final Vec3d feet) {
-    return isAboveEdge(feet) || distanceOut(feet) > HALF_A_BLOCK;
+    return isAboveEdge(feet) || isFacing(feet);
+  }
+
+  public boolean isFacing(final Vec3d feet) {
+    return distanceOut(feet) > HALF_A_BLOCK;
   }
 
   public Vec3d inFront() {
@@ -31,6 +35,16 @@ public record LedgeRoute(Vec3d standing, Direction side, double bodyWidth) imple
       from = next;
     }
     return distance;
+  }
+
+  @Override
+  public int legsFrom(final Puller puller) {
+    return wayFrom(puller.feet()).size();
+  }
+
+  @Override
+  public int idleTicksAllowed(final Puller puller) {
+    return PullProgress.IDLE_TICKS_LIMIT + puller.ticksSeenLate();
   }
 
   @Override
@@ -62,6 +76,9 @@ public record LedgeRoute(Vec3d standing, Direction side, double bodyWidth) imple
     if (isAboveEdge(feet)) {
       return List.of(standing);
     }
+    if (!isFacing(feet)) {
+      return List.of(standing.add(0.0, CLEARANCE, 0.0), standing);
+    }
     final Vec3d overEdge = inFront().add(0.0, CLEARANCE, 0.0);
     return isUnderneath(feet)
         ? List.of(outBy(feet, touching() + SWINGING_ROOM - distanceOut(feet)), overEdge, standing)
@@ -77,7 +94,7 @@ public record LedgeRoute(Vec3d standing, Direction side, double bodyWidth) imple
   }
 
   private boolean isUnderneath(final Vec3d feet) {
-    return !isAboveEdge(feet) && distanceOut(feet) < touching();
+    return !isAboveEdge(feet) && isFacing(feet) && distanceOut(feet) < touching();
   }
 
   private double touching() {

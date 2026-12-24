@@ -120,4 +120,11 @@ class ShortRouteTest {
     assertEquals(Vec3d.ZERO, toward(0.0, 20.0, 0.0).velocity(at(START, 0.08), -0.5));
     assertEquals(Vec3d.ZERO, toward(1.0, 0.0, 0.0).velocity(at(START, 0.08), 0.8));
   }
+
+  @Test
+  @DisplayName("20 ticks without getting closer end a pull that stops short, whatever the ping")
+  void idleTicks() {
+    final Puller late = new Puller(Vec3d.ZERO, Vec3d.ZERO, 0.08, Puller.lagTicks(400));
+    assertEquals(20, new ShortRoute(new Vec3d(9.0, 0.0, 0.0)).idleTicksAllowed(late));
+  }
 }

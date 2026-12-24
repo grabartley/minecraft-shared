@@ -1,12 +1,20 @@
 package com.grahambartley.shared.grapple.pull;
 
-public record PullAnswer(double lastDistance, int ticks, boolean seen) {
+import net.minecraft.util.math.Vec3d;
 
-  public static PullAnswer awaitedFrom(final double distance) {
-    return new PullAnswer(distance, 0, false);
+public record PullAnswer(Vec3d lastSeenAt, int ticks, boolean seen) {
+
+  private static final double STILL = 1.0e-4;
+
+  public static PullAnswer awaitedFrom(final Vec3d feet) {
+    return new PullAnswer(feet, 0, false);
   }
 
-  public PullAnswer at(final double distance) {
-    return seen ? this : new PullAnswer(distance, ticks + 1, distance < lastDistance);
+  public PullAnswer at(final Vec3d feet) {
+    return seen ? this : new PullAnswer(feet, ticks + 1, isPulled(feet.subtract(lastSeenAt)));
+  }
+
+  private static boolean isPulled(final Vec3d moved) {
+    return moved.getY() > STILL || moved.horizontalLength() > STILL;
   }
 }
