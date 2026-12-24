@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.client.mixin;
 
 import com.grahambartley.shared.guns.api.GunItem;
+import com.grahambartley.shared.guns.client.HeldGun;
 import com.grahambartley.shared.guns.client.LoweredGun;
 import com.grahambartley.shared.guns.client.MuzzleFlashes;
 import com.grahambartley.shared.guns.client.MuzzleWisps;
@@ -34,8 +35,9 @@ abstract class HeldItemRendererMixin {
       final int light,
       final Operation<Void> original) {
     original.call(holder, stack, mode, leftHanded, matrices, consumers, light);
-    MuzzleFlashes.inHand(holder, stack, mode, leftHanded, matrices, consumers);
-    MuzzleWisps.inHand(holder, stack, mode, leftHanded, matrices);
+    final HeldGun gun = new HeldGun(holder, stack, mode, leftHanded, matrices);
+    MuzzleFlashes.inHand(gun, consumers);
+    MuzzleWisps.inHand(gun);
   }
 
   @WrapOperation(

@@ -323,7 +323,7 @@ A gun has its own effects, those of its chambered round and those of every fitte
 
 A gun light and a laser work in either hand, for players and for mobs.
 
-A player who crawls or swims holds the gun up in front of their face, so their shots, lasers and gun lights start there. Smoke, sparks, tracers and thrown cases do too, and so do the points that `BEAM` and `LIGHT` give. The game draws a gun low and to the side in the first person view, so the shooter, and anyone spectating through their eyes, sees them start at that lower point instead. The server can't tell when a shooter has switched to the third person view, so they still see smoke, sparks and tracers from the lower point there. Mobs always use the standing start point.
+A player who crawls or swims holds the gun up in front of their face, so their shots, lasers and gun lights start there. Smoke, sparks, tracers and thrown cases do too, and so do the points that `BEAM` and `LIGHT` give. The game draws a gun low and to the side in the first person view, so the shooter, and anyone spectating through their eyes, sees them start at that lower point instead. The server can't tell when a shooter has switched to the third person view, so they still see puffs of smoke, sparks and tracers from the lower point there. A wisp of smoke starts at the gun as each player sees it, in every pose. Mobs always use the standing start point.
 
 ## Gun Feel
 

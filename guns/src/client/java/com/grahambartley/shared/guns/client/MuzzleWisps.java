@@ -3,19 +3,15 @@ package com.grahambartley.shared.guns.client;
 import com.grahambartley.shared.guns.fire.GunParticles;
 import com.grahambartley.shared.guns.fire.MuzzlePoints;
 import com.grahambartley.shared.guns.network.WispPayload;
-import com.grahambartley.shared.guns.rule.Muzzle;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.ParticlesMode;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.model.json.ModelTransformationMode;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 public final class MuzzleWisps {
@@ -24,7 +20,7 @@ public final class MuzzleWisps {
   static final double RISE = 0.03;
 
   private static final LatestPerHolder<Wisp> WISPS = new LatestPerHolder<>(MOST);
-  private static float worldZoom = 1.0F;
+  private static final Matrix4f WORLD_TO_SCREEN = new Matrix4f();
 
   private MuzzleWisps() {}
 
@@ -55,44 +51,35 @@ public final class MuzzleWisps {
     WISPS.clear();
   }
 
-  public static void inHand(
-      final LivingEntity holder,
-      final ItemStack stack,
-      final ModelTransformationMode mode,
-      final boolean leftHanded,
-      final MatrixStack matrices) {
-    if (!BarrelPoint.held(mode)) {
-      return;
-    }
-    final boolean mainHand = Muzzle.rightArm(holder.getMainArm(), Hand.MAIN_HAND) != leftHanded;
+  public static void inHand(final HeldGun gun) {
     for (final Wisp wisp : WISPS.all()) {
-      final WispPayload payload = wisp.payload();
-      if (wisp.waits()
-          && payload.holder() == holder.getId()
-          && payload.mainHand() == mainHand
-          && payload.barrel().isPresent()) {
-        final Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
-        final Vector3f barrel =
-            BarrelPoint.onModel(holder, stack, mode, leftHanded, matrices, payload.barrel().get());
-        final Vector3f seen =
-            mode.isFirstPerson()
-                ? BarrelPoint.inWorld(
-                    barrel,
-                    camera.getHorizontalPlane(),
-                    zoom(RenderSystem.getProjectionMatrix().m11()),
-                    worldZoom)
-                : barrel;
-        place(
-            wisp,
-            holder,
-            MuzzlePoints.outOfBlocks(
-                holder, holder.getEyePos(), camera.getPos().add(new Vec3d(seen))));
+      if (!wisp.waits()) {
+        continue;
       }
+      final WispPayload payload = wisp.payload();
+      gun.barrel(payload.holder(), payload.mainHand(), payload.barrel())
+          .map(barrel -> gun.mode().isFirstPerson() ? inWorld(barrel) : barrel)
+          .ifPresent(barrel -> placeFromCamera(wisp, gun.holder(), new Vec3d(barrel)));
     }
   }
 
+  private static Vector3f inWorld(final Vector3f inHand) {
+    final Matrix4f handToScreen =
+        new Matrix4f(RenderSystem.getProjectionMatrix()).mul(RenderSystem.getModelViewMatrix());
+    return HeldGun.inWorld(inHand, handToScreen, WORLD_TO_SCREEN);
+  }
+
+  private static void placeFromCamera(
+      final Wisp wisp, final LivingEntity holder, final Vec3d fromCamera) {
+    final Vec3d camera = MinecraftClient.getInstance().gameRenderer.getCamera().getPos();
+    place(
+        wisp,
+        holder,
+        MuzzlePoints.outOfBlocks(holder, holder.getEyePos(), camera.add(fromCamera)));
+  }
+
   static void draw(final WorldRenderContext context) {
-    worldZoom = zoom(context.projectionMatrix().m11());
+    WORLD_TO_SCREEN.set(context.projectionMatrix()).mul(context.positionMatrix());
     for (final Wisp wisp : WISPS.all()) {
       if (!wisp.waits()) {
         continue;
@@ -105,10 +92,6 @@ public final class MuzzleWisps {
         place(wisp, holder, MuzzlePoints.ofShot(holder, hand).seen(OwnView.of(holder)));
       }
     }
-  }
-
-  private static float zoom(final float projected) {
-    return Math.abs(projected);
   }
 
   private static void place(final Wisp wisp, final LivingEntity holder, final Vec3d at) {
