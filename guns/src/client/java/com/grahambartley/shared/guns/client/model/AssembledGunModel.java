@@ -24,6 +24,7 @@ public final class AssembledGunModel implements BakedModel {
   private final BakedModel gun;
   private final ModelOverrideList overrides;
   private final Vec3d muzzleMove;
+  private final ModelTransformation views;
   private final Map<Direction, List<BakedQuad>> quads = new HashMap<>();
 
   AssembledGunModel(
@@ -31,7 +32,8 @@ public final class AssembledGunModel implements BakedModel {
       final GunAssembly assembly,
       final Function<Identifier, BakedModel> parts,
       final Map<Identifier, Sprite> sprites,
-      final ModelOverrideList overrides) {
+      final ModelOverrideList overrides,
+      @Nullable final AssembledGunModel standard) {
     this.gun = gun;
     this.overrides = overrides;
     this.muzzleMove = assembly.muzzleMove();
@@ -41,6 +43,14 @@ public final class AssembledGunModel implements BakedModel {
     for (final Direction side : Direction.values()) {
       quads.put(side, side(side, assembly, parts, swaps));
     }
+    this.views =
+        standard == null
+            ? gun.getTransformation()
+            : ViewFit.fitted(gun.getTransformation(), standard.every(), every());
+  }
+
+  private List<BakedQuad> every() {
+    return quads.values().stream().flatMap(List::stream).toList();
   }
 
   public static Vec3d muzzleMove(final BakedModel model) {
@@ -99,7 +109,7 @@ public final class AssembledGunModel implements BakedModel {
 
   @Override
   public ModelTransformation getTransformation() {
-    return gun.getTransformation();
+    return views;
   }
 
   @Override

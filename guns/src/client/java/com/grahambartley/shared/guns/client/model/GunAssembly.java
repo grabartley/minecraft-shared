@@ -24,7 +24,7 @@ record GunAssembly(List<Part> parts, Map<Identifier, Identifier> textures, Vec3d
     for (final Map.Entry<String, GunModModel> mod : mods.entrySet()) {
       final SlotPlace place = model.slots().get(mod.getKey());
       if (place != null) {
-        final Vec3d moved = mod.getValue().on(gun).movesMuzzle();
+        final Vec3d moved = mod.getValue().on(gun).muzzleMove();
         muzzleMove = muzzleMove.add(moved);
         barrelMove = place.onMuzzle() ? barrelMove : barrelMove.add(moved);
       }

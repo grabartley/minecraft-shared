@@ -8,7 +8,6 @@ import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -81,8 +80,7 @@ public final class GunInfo {
   }
 
   public boolean takes(final ItemStack mod, final String slot) {
-    return spec.modSlots().getOrDefault(slot, List.of()).stream()
-        .anyMatch(match -> match.matches(mod));
+    return spec.takes(mod, slot);
   }
 
   public boolean fires(final ItemStack round) {

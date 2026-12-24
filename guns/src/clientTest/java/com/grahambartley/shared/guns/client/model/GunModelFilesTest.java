@@ -91,8 +91,11 @@ class GunModelFilesTest {
         new SlotPlace(new Vec3d(8, 10, 1), true, Optional.empty()),
         files.guns().get(id("pistol")).slots().get("muzzle"));
     assertEquals(
-        new PartModel(Optional.of(id("item/long_barrel")), new Vec3d(0, 0, -3)),
+        new PartModel(Optional.of(id("item/long_barrel")), Optional.of(new Vec3d(0, 0, -3))),
         files.mods().get(id("long_barrel")).on(id("pistol")));
+    assertEquals(
+        new PartModel(Optional.of(id("item/rifle_barrel")), Optional.of(new Vec3d(0, 0, -3))),
+        files.mods().get(id("long_barrel")).on(id("rifle")));
     assertEquals(
         Set.of(id("item/stub"), id("item/long_barrel"), id("item/rifle_barrel")),
         Set.copyOf(files.parts()));
@@ -103,19 +106,21 @@ class GunModelFilesTest {
   @DisplayName("a broken file is named and skipped, and the others still load")
   void skipsBroken() {
     final List<String> problems = new ArrayList<>();
-    final Map<Identifier, GunModel> read =
-        GunModelFiles.read(
+    final GunModelFiles files =
+        GunModelFiles.load(
             new Files(
                 Map.of(
                     id("gun_models/good.json"), "{\"slots\": {}}",
-                    id("gun_models/no_slots.json"), "{}",
-                    id("gun_models/not_json.json"), "{")),
-            GunModelFiles.GUNS,
-            GunModel.CODEC,
+                    id("gun_models/not_json.json"), "{",
+                    id("gun_models/half_right.json"),
+                        "{\"slots\": {\"optic\": {\"at\": [1, 2, 3]}, \"stock\": {}}}",
+                    id("gun_mod_models/bad_model.json"), "{\"model\": \"NOT AN ID\"}")),
             problems::add);
-    assertEquals(Set.of(id("good")), read.keySet());
-    assertEquals(2, problems.size());
-    assertTrue(problems.stream().anyMatch(problem -> problem.contains("test:no_slots")));
-    assertTrue(problems.stream().anyMatch(problem -> problem.contains("test:not_json")));
+    assertEquals(Set.of(id("good")), files.guns().keySet());
+    assertEquals(Set.of(), files.mods().keySet());
+    assertEquals(3, problems.size());
+    for (final String broken : List.of("not_json", "half_right", "bad_model")) {
+      assertTrue(problems.stream().anyMatch(problem -> problem.contains("test:" + broken)));
+    }
   }
 }

@@ -443,10 +443,12 @@ A fitted gun mod shows on the gun wherever the gun is drawn: in both hands, on o
 | --- | --- | --- |
 | `model` | none | The part to draw. The middle of its model, `[8, 8, 8]`, lands on the slot's `at` |
 | `moves_muzzle` | none | How far the part moves the end of the barrel, in model pixels. The flash and every `on_muzzle` slot follow it. A mod in an `on_muzzle` slot, such as a suppressor, moves the flash alone |
-| `on_guns` | none | Another `model` and `moves_muzzle` for the guns it names, by gun item id |
+| `on_guns` | none | Another `model`, `moves_muzzle` or both for the guns it names, by gun item id. A field an entry leaves out stays as it is for every other gun |
 | `textures` | none | Textures to swap on the gun and its standard parts, from the old id to the new one. A finish is a mod with only this. The other fitted mods keep their own textures. When two mods swap the same texture, the slot that sorts last by name wins |
 
-The parts are ordinary item models and need no list anywhere. Their `display` settings are not used, since the gun's own apply. Keep textures under `textures/item/` or `textures/block/`, so they are in the block atlas. A broken file is skipped and named in the log.
+The parts are ordinary item models and need no list anywhere. Their `display` settings are not used, since the gun's own apply. In an inventory and in an item frame, a gun its mods make longer or taller is drawn smaller, so it still fits the slot. Keep textures under `textures/item/` or `textures/block/`, so they are in the block atlas. A broken file is skipped and named in the log.
+
+The gun and the parts have to be plain baked models. A gun drawn by code, with `builtin/entity` as its model, shows no mods. Materials a model gets from Fabric's renderer API, such as a glow, are lost on a gun with a `gun_models` file. An effect another mod wraps around the gun's model shows only while nothing is fitted.
 
 ## Hooks
 
@@ -484,9 +486,9 @@ A mob reloads only when it implements `GunHolder`, which gives the module a `Gun
 | `of(world, gun)`, `of(world, id)` | The gun of a stack, or the gun with an id. Nothing when the stack is not a gun or has no data file |
 | `held(holder, hand)` | The gun in a hand, with the changes from its round, its gun mods, a full other hand and `STATS` applied |
 | `parse(id, json)` | Reads a data file with no world, for a mod's unit tests. Unit tests have no item tags, so `fires` and the like only match items the file names one by one |
-| `with(mods)` | The gun with the changes of some gun mods applied, for checking what mods do together |
+| `with(mods)` | The gun with the changes of some gun mods applied, for checking what mods do together. Pass every mod in one call, on a gun from `of` or `parse`: a second call starts from the changed stats, and a `held` gun already counts its own mods |
 
-It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and says whether a stack is a round it `fires`, a speedloader for it (`speedloadedBy`) or an item that mends it (`repairedBy`). `takes(mod, slot)` says whether a slot takes a gun mod.
+It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and says whether a stack is a round it `fires`, a speedloader for it (`speedloadedBy`) or an item that mends it (`repairedBy`). `takes(mod, slot)` says whether a slot lists a gun mod. A mod only goes in the slot its own file names, so ask with `GunModInfo.slot()`.
 
 `GunModInfo` says what a gun mod's data file holds: its `slot`, whether it `describes` a stack and what it is `wornInto`. `of(world, mod)` finds a stack's file, and `parse(json)` reads one with no world.
 
@@ -500,7 +502,8 @@ It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and 
 | `startReload(holder, hand)` | Starts a reload and says whether it did. A jammed gun has to be cleared first: a mob does that by using the hand that holds it, with `setCurrentHand` |
 | `reloading(holder)`, `stopReloading(holder)` | Whether the holder is reloading, and stopping it. The gun keeps the steps already done |
 | `hit(source)` | The hit a gun's damage came from, with everything a `HIT` listener gets. Use it from a damage or death event, such as Fabric's `AFTER_DAMAGE`. It is there only while that damage is dealt, and is nothing for any other damage or when the bullet has no living shooter |
-| `aiming(player)`, `aim(player, aiming)` | Whether the player is aiming, and raising or lowering their gun as the aim key does. The gun moves from the next tick |
+| `aiming(player)` | Whether the player is aiming |
+| `aim(player, aiming)` | Raises or lowers a player's gun on the server from the next tick, for a gametest whose player has no client. It does not reach a real player's screen, and their aim key overrides it |
 | `round(projectile)` | The round a projectile was fired with, or nothing when it is not a gun's bullet |
 
 `fire` is one pull of the trigger for one shot. The caller decides when a mob fires next, using the gun's `fire_interval` and burst stats from `GunInfo`.

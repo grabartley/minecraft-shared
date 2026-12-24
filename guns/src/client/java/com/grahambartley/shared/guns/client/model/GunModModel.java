@@ -24,7 +24,7 @@ record GunModModel(
                   .apply(instance, GunModModel::new));
 
   PartModel on(final Identifier gun) {
-    return onGuns.getOrDefault(gun, part);
+    return onGuns.getOrDefault(gun, part).orElse(part);
   }
 
   Stream<Identifier> models() {

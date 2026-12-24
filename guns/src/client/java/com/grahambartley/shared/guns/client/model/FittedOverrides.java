@@ -25,7 +25,7 @@ final class FittedOverrides extends ModelOverrideList {
   private final GunModelFiles files;
   private final Function<Identifier, BakedModel> parts;
   private final Map<Identifier, Sprite> sprites;
-  private final Map<Look, BakedModel> looks = new ConcurrentHashMap<>();
+  private final Map<Look, AssembledGunModel> looks = new ConcurrentHashMap<>();
 
   FittedOverrides(
       final Identifier id,
@@ -50,23 +50,40 @@ final class FittedOverrides extends ModelOverrideList {
       @Nullable final LivingEntity holder,
       final int seed) {
     final BakedModel chosen = gun.getOverrides().apply(gun, stack, world, holder, seed);
-    return chosen == null ? null : fitted(chosen, mods(stack));
+    if (chosen == null) {
+      return null;
+    }
+    final Map<String, Identifier> mods = mods(stack);
+    return chosen == gun && mods.isEmpty() ? model : fitted(chosen, mods);
   }
 
   BakedModel bare() {
-    return assembled(new Look(gun, Map.of()), this);
+    return assembled(new Look(gun, Map.of()), this, null);
   }
 
   private BakedModel fitted(final BakedModel chosen, final Map<String, Identifier> mods) {
-    return looks.computeIfAbsent(
-        new Look(chosen, mods), look -> assembled(look, ModelOverrideList.EMPTY));
+    final AssembledGunModel standard =
+        looks.computeIfAbsent(
+            new Look(chosen, Map.of()), look -> assembled(look, ModelOverrideList.EMPTY, null));
+    return mods.isEmpty()
+        ? standard
+        : looks.computeIfAbsent(
+            new Look(chosen, mods), look -> assembled(look, ModelOverrideList.EMPTY, standard));
   }
 
-  private BakedModel assembled(final Look look, final ModelOverrideList overrides) {
+  private AssembledGunModel assembled(
+      final Look look,
+      final ModelOverrideList overrides,
+      @Nullable final AssembledGunModel standard) {
     final Map<String, GunModModel> fitted = new HashMap<>();
     look.mods().forEach((slot, mod) -> fitted.put(slot, files.mods().get(mod)));
     return new AssembledGunModel(
-        look.gun(), GunAssembly.of(id, files.guns().get(id), fitted), parts, sprites, overrides);
+        look.gun(),
+        GunAssembly.of(id, files.guns().get(id), fitted),
+        parts,
+        sprites,
+        overrides,
+        standard);
   }
 
   private Map<String, Identifier> mods(final ItemStack stack) {
