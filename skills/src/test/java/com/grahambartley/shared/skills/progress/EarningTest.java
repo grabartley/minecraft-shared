@@ -40,38 +40,62 @@ class EarningTest {
     final PoolProgress before = PoolProgress.EMPTY.withEarned(earned).withExperience(experience);
     assertEquals(
         PoolProgress.EMPTY.withEarned(earnedAfter).withExperience(experienceAfter),
-        Earning.add(before, amount, DOUBLING, Earning.NO_CAP));
+        Earning.add(before, amount, DOUBLING, Earning.NO_CAP).after());
   }
 
   @Test
   @DisplayName("Given points do not raise the cost of the next earned point")
   void givenPoints() {
     final PoolProgress after =
-        Earning.add(PoolProgress.EMPTY.withGiven(50), 100.0, DOUBLING, Earning.NO_CAP);
+        Earning.add(PoolProgress.EMPTY.withGiven(50), 100.0, DOUBLING, Earning.NO_CAP).after();
     assertEquals(PoolProgress.EMPTY.withGiven(50).withEarned(1), after);
   }
 
   @Test
   @DisplayName("Earning stops at the cap and what is over is not kept")
   void cap() {
-    final PoolProgress after = Earning.add(PoolProgress.EMPTY, 10_000.0, DOUBLING, 2);
+    final PoolProgress after = Earning.add(PoolProgress.EMPTY, 10_000.0, DOUBLING, 2).after();
     assertEquals(PoolProgress.EMPTY.withEarned(2), after);
-    assertSame(after, Earning.add(after, 10_000.0, DOUBLING, 2));
+    assertSame(after, Earning.add(after, 10_000.0, DOUBLING, 2).after());
   }
 
   @Test
   @DisplayName("Given points count toward the cap, and a full player keeps the experience they had")
   void givenPointsFill() {
     final PoolProgress full = PoolProgress.EMPTY.withGiven(2).withExperience(30.0);
-    assertSame(full, Earning.add(full, 500.0, DOUBLING, 2));
+    assertSame(full, Earning.add(full, 500.0, DOUBLING, 2).after());
   }
 
   @Test
   @DisplayName("No award goes past the most points a player can hold")
   void mostPoints() {
     final PoolProgress after =
-        Earning.add(PoolProgress.EMPTY, 1.0e9, new PointCurve(1, 0.0), Earning.NO_CAP);
+        Earning.add(PoolProgress.EMPTY, 1.0e9, new PointCurve(1, 0.0), Earning.NO_CAP).after();
     assertEquals(PoolProgress.EMPTY.withEarned(PoolProgress.MAX_POINTS), after);
+  }
+
+  @DisplayName("What is kept is the whole award, or only what fitted under the cap")
+  @ParameterizedTest(name = "{0} earned with {1}, plus {2} and room for {3} points: {4} kept")
+  @CsvSource({
+    "0, 0, 50, 10, 50",
+    "0, 50, 50, 10, 50",
+    "0, 60, 60, 10, 60",
+    "0, 0, 750, 10, 750",
+    "0, 0, 10000, 2, 300",
+    "1, 150, 10000, 2, 50",
+    "2, 30, 500, 2, 0",
+    "0, 0.1, 4, 10, 4",
+    "0, 350, 10, 1, 0",
+    "0, 95, 10, 1, 5",
+  })
+  void kept(
+      final int earned,
+      final double experience,
+      final double amount,
+      final int wanted,
+      final double kept) {
+    final PoolProgress before = PoolProgress.EMPTY.withEarned(earned).withExperience(experience);
+    assertEquals(kept, Earning.add(before, amount, DOUBLING, wanted).kept());
   }
 
   @Test

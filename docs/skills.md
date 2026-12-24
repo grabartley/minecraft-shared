@@ -187,7 +187,7 @@ Its type in code is `ExtraData`: `ids()` and `has(key)` say what is there, and `
 
 ### Reading And Checking The Data
 
-`SkillData.of(world)` returns everything that is loaded: `trees()`, `branches()` and `skills()` in the order to show them, `tree(id)`, `branch(id)` and `skill(id)` for one, and `branchOf(skill)` and `treeOf(skill)`. `SkillData.of(trees, branches, skills)` builds the same from three maps, for a unit test. `tree.isOpenTo(player)` says whether the player meets the tree's condition, and `SkillConditions.test(id, player)` asks any condition. A condition nobody registered is never met, and `SkillConditions.isRegistered(id)` says if it was.
+`SkillData.of(world)` returns everything that is loaded: `trees()`, `branches()` and `skills()` in the order to show them, `tree(id)`, `branch(id)` and `skill(id)` for one, and `branchOf(skill)` and `treeOf(skill)`. `isTreeComplete(tree, progress)` says whether the player has every skill of a tree at its last rank, where `progress` is theirs in the tree's pool. Skills in a branch that is not learnable do not count, and a tree with nothing to learn is never complete. `SkillData.of(trees, branches, skills)` builds the same from three maps, for a unit test. `tree.isOpenTo(player)` says whether the player meets the tree's condition, and `SkillConditions.test(id, player)` asks any condition. A condition nobody registered is never met, and `SkillConditions.isRegistered(id)` says if it was.
 
 When the server starts and on `/reload`, the module logs an error for each of these:
 
@@ -205,6 +205,7 @@ The skills are still loaded. `SkillData.of(world).problems()` returns the same l
 | Method | What it does |
 | --- | --- |
 | `addExperience(player, pool, amount)` | Pays experience and returns how many points it earned. What is left over counts towards the next point |
+| `gainExperience(player, pool, amount)` | Does the same and returns an `ExperienceGain`: `points()` earned and the experience `kept()`. A player who fills a capped pool keeps less than was paid, so a message about the pay should show `kept()` |
 | `givePoints(player, pool, points)` | Gives points without making the next earned point cost more |
 | `takePoints(player, pool, points)` | Takes points away, free ones first. If there are not enough, the newest skills are forgotten until there are. A player who is halfway to the next point stays halfway. Returns the ranks that were forgotten |
 | `forgetAll(player, pool)` | Forgets every skill and gives back the points paid for them |
@@ -723,7 +724,7 @@ The client asks `enabledWhen`, `freeWhen`, tree conditions and learning checks a
 
 | Event | What it gives |
 | --- | --- |
-| `EXPERIENCE_GAINED` | The player, the pool and the amount that was paid. A capped pool can keep less of it when the player fills up |
+| `EXPERIENCE_GAINED` | The player, the pool and the amount that was paid. A capped pool can keep less of it when the player fills up. `gainExperience` returns the amount that was kept |
 | `POINTS_EARNED` | The player, the pool and how many points |
 | `SKILL_LEARNED` | The player and the `LearnAttempt`, whose branch names the tree. Its `progress()` is from before the skill was learned, and `PlayerSkills.progress` returns the new one |
 | `SKILLS_FORGOTTEN` | The player, the pool and each forgotten rank with what it cost, newest first |
