@@ -93,6 +93,14 @@ class ViewFitTest {
   }
 
   @Test
+  @DisplayName("a shorter gun that is moved back is never drawn bigger")
+  void neverBigger() {
+    final Transformation fitted =
+        ViewFit.fitted(Transformation.IDENTITY, box(0, 0, 1, 0.25F), box(-0.5F, 0, 0, 0.25F));
+    assertEquals(new Vector3f(1.0F), fitted.scale);
+  }
+
+  @Test
   @DisplayName("only the longest side counts towards how far a gun shrinks")
   void longestSide() {
     final Transformation fitted =

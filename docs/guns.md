@@ -446,7 +446,7 @@ A fitted gun mod shows on the gun wherever the gun is drawn: in both hands, on o
 | `on_guns` | none | Another `model`, `moves_muzzle` or both for the guns it names, by gun item id. A field an entry leaves out stays as it is for every other gun |
 | `textures` | none | Textures to swap on the gun and its standard parts, from the old id to the new one. A finish is a mod with only this. The other fitted mods keep their own textures. When two mods swap the same texture, the slot that sorts last by name wins |
 
-The parts are ordinary item models and need no list anywhere. Their `display` settings are not used, since the gun's own apply. In an inventory and in an item frame, a gun whose mods reach outside the square around the bare gun is moved, and drawn smaller when it has to be, until it fits that square again. Keep textures under `textures/item/` or `textures/block/`, so they are in the block atlas. A broken file is skipped and named in the log.
+The parts are ordinary item models and need no list anywhere. Their `display` settings are not used, since the gun's own apply. In an inventory and in an item frame, a gun whose mods reach outside the square around the bare gun is centred where the bare gun was, and drawn smaller if it is still too big for that square. Keep textures under `textures/item/` or `textures/block/`, so they are in the block atlas. A broken file is skipped and named in the log.
 
 The gun and the parts have to be plain baked models. A gun drawn by code, with `builtin/entity` as its model, shows no mods. Materials a model gets from Fabric's renderer API, such as a glow, are lost on a gun with a `gun_models` file. An effect another mod wraps around the gun's model shows only while nothing is fitted.
 
