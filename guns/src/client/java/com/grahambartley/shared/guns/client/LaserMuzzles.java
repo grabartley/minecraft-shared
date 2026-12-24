@@ -37,10 +37,10 @@ public final class LaserMuzzles {
                     gun.holder().getId(),
                     gun.hand(),
                     gun.mode().isFirstPerson(),
-                    fromCamera(gun, barrel)));
+                    seenWith(gun, barrel)));
   }
 
-  private static Supplier<Vector3f> fromCamera(final HeldGun gun, final Vector3f barrel) {
+  private static Supplier<Vector3f> seenWith(final HeldGun gun, final Vector3f barrel) {
     if (!gun.mode().isFirstPerson()) {
       return () -> barrel;
     }

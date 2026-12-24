@@ -58,18 +58,24 @@ public record Beam(
 
   public Vec3d leaving(final LivingEntity holder, final Vec3d barrel) {
     final Vec3d start = shortOfTheTarget(barrel);
-    return sightline(holder, start, eye).isInsideBlock() ? wayIn(holder, start) : start;
+    return clear(holder, start, to) ? start : wayIn(holder, start);
   }
 
   private Vec3d shortOfTheTarget(final Vec3d barrel) {
     final Vec3d aim = to.subtract(eye);
-    final double ahead = barrel.subtract(eye).dotProduct(aim);
-    return ahead > aim.lengthSquared() ? eye.lerp(barrel, aim.lengthSquared() / ahead) : barrel;
+    final double furthest = aim.length() - OFF_THE_SURFACE;
+    if (furthest <= 0.0) {
+      return eye;
+    }
+    final double ahead = barrel.subtract(eye).dotProduct(aim.normalize());
+    return ahead > furthest ? eye.lerp(barrel, furthest / ahead) : barrel;
   }
 
-  private Vec3d wayIn(final LivingEntity holder, final Vec3d buried) {
-    final BlockHitResult hit = sightline(holder, eye, buried);
-    return hit.getPos().add(Vec3d.of(hit.getSide().getVector()).multiply(OFF_THE_SURFACE));
+  private Vec3d wayIn(final LivingEntity holder, final Vec3d start) {
+    final BlockHitResult hit = sightline(holder, eye, start);
+    return hit.getType() == HitResult.Type.MISS
+        ? start
+        : hit.getPos().add(Vec3d.of(hit.getSide().getVector()).multiply(OFF_THE_SURFACE));
   }
 
   static boolean clear(final LivingEntity viewer, final Vec3d eye, final Vec3d point) {
