@@ -522,6 +522,12 @@ They are registered through [`controls`](controls.md) with `inWorld()`, so a key
 Controls.alsoWhen(SkillKeys.power(0), Conditions.inWorld(), GunConditions.nothingToReload());
 ```
 
+`SkillKeys` is for client code. `SkillKeyNames` holds the id of each key and works on the server too, for a message that names the player's own key. It has `power(slot)`, `PAGE` and `SCREEN`. Slots count from 0 here as well, while the ids count from 1, so `power(0)` is `key.gb_skills.power_1`:
+
+```java
+Text.translatable("my_mod.new_point", Text.keybind(SkillKeyNames.SCREEN));
+```
+
 ### Drawing The Bar
 
 The module draws the page the player is on: each slot with its icon, its key, and a shade with the seconds left while the power cools down. It draws up to the last slot with a power on it, and nothing when the page has none. It hides with the HUD and for spectators.
