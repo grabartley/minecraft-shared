@@ -50,6 +50,7 @@ class TestPlayerSpecTest {
     assertEquals(List.of(), base.channels());
     assertTrue(base.hasJoinProtection());
     assertTrue(base.runsPlayerTick());
+    assertFalse(base.movesLikeItsClient());
   }
 
   @Test
@@ -79,6 +80,16 @@ class TestPlayerSpecTest {
     assertEquals(GameMode.SURVIVAL, base.gameMode());
     assertFalse(base.isOperator());
     assertTrue(base.hasJoinProtection());
+    assertTrue(base.runsPlayerTick());
+  }
+
+  @Test
+  @DisplayName("a player moved by its client keeps that through later options, and ticks only once")
+  void movingLikeItsClient() {
+    TestPlayerSpec moving = base.movingLikeItsClient().withoutJoinProtection();
+    assertTrue(moving.movesLikeItsClient());
+    assertFalse(moving.runsPlayerTick());
+    assertFalse(base.movesLikeItsClient());
     assertTrue(base.runsPlayerTick());
   }
 

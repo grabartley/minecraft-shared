@@ -57,6 +57,11 @@ public final class TestPlayers {
             new EmbeddedChannel(connection),
             spec.channels(),
             spec.runsPlayerTick());
+    if (spec.movesLikeItsClient()) {
+      ClientMovement movement = new ClientMovement();
+      joined.channel().pipeline().addLast(movement);
+      joined.beforeEachTick(() -> joined.current().ifPresent(movement::tick));
+    }
     JoinedPlayers.add(joined);
     LeaveWhenTestEnds.attachFirst(
         ((GameTestStateAccessor) ((TestContextAccessor) context).getRunningGametest())

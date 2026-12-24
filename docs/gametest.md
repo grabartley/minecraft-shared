@@ -80,12 +80,15 @@ ServerPlayerEntity player =
 | `declaring(Identifier...)` | Declares the client's networking channels as it joins, before any join event runs |
 | `withoutJoinProtection()` | Lets the player take damage from the first tick |
 | `withoutPlayerTick()` | Stops the player tick described below. Actions added with `beforeEachTick` still run |
+| `movingLikeItsClient()` | Moves the player as its client would, described below |
 
 A player that joins:
 
 - has the same 60 ticks of join protection as a real player. `TestPlayers.READY` is 60: the player can take damage from 60 ticks after it joins.
 - runs the player tick each game tick, as a connected client does. It runs at the start of the server tick, before the world ticks and before the test's own tasks, so a test always sees the same order. `TestPlayers.beforeEachTick` adds work that runs just before it.
 - leaves when its test passes, fails or is retried, before the next batch starts, even if it respawned. Leaving is a real disconnect: Fabric's disconnect event fires and the other players see the left message.
+
+In a game the client moves the player and the server only checks it. A test player has no client, so a push the server sends does nothing to it. `movingLikeItsClient()` adds the missing half for tests about pulls, knockback and falls. Each tick the player takes the last velocity the server sent it, moves by it, falls, stops at blocks, lands, and reports where it is. It confirms teleports and answers chunks too. It never walks, jumps, swims or climbs by itself, it moves through water as through air, and it stays put while it rides something. The player tick still runs once, as part of the connection's own tick, and the move comes before the actions added with `beforeEachTick`.
 
 `TestPlayers.leave` disconnects players early, `TestPlayers.finish` disconnects them and completes the test, and `TestPlayers.leaveAll` disconnects every player this module joined, including players from other tests in the same batch, so it belongs in batch hooks rather than in a test that shares its batch. `TestPlayers.setOperator` adds or removes a player from the operator list after it joined. Leaving removes the player from the operator list.
 

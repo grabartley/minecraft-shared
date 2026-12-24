@@ -24,6 +24,7 @@ public final class TestPlayerSpec {
   private List<Identifier> channels = List.of();
   private boolean joinProtection = true;
   private boolean playerTick = true;
+  private boolean clientMovement;
 
   private TestPlayerSpec(Vec3d position) {
     this.position = position;
@@ -99,6 +100,12 @@ public final class TestPlayerSpec {
     return copy;
   }
 
+  public TestPlayerSpec movingLikeItsClient() {
+    TestPlayerSpec copy = copy();
+    copy.clientMovement = true;
+    return copy;
+  }
+
   private TestPlayerSpec copy() {
     TestPlayerSpec copy = new TestPlayerSpec(position);
     copy.yaw = yaw;
@@ -110,6 +117,7 @@ public final class TestPlayerSpec {
     copy.channels = channels;
     copy.joinProtection = joinProtection;
     copy.playerTick = playerTick;
+    copy.clientMovement = clientMovement;
     return copy;
   }
 
@@ -150,6 +158,10 @@ public final class TestPlayerSpec {
   }
 
   boolean runsPlayerTick() {
-    return playerTick;
+    return playerTick && !clientMovement;
+  }
+
+  boolean movesLikeItsClient() {
+    return clientMovement;
   }
 }
