@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,12 +21,13 @@ import org.junit.jupiter.params.provider.CsvSource;
 class LedgeRouteTest {
 
   private static final Vec3d STANDING = new Vec3d(0.5, 70.0, 0.5);
-  private static final LedgeRoute ROUTE = new LedgeRoute(STANDING);
+  private static final LedgeRoute ROUTE = new LedgeRoute(STANDING, Direction.EAST, 0.6);
   private static final Identifier ID = Identifier.of("test", "pull");
   private static final GrappleLedge LEDGE =
       new GrappleLedge(new BlockPos(0, 69, 0), STANDING, STANDING);
   private static final Surroundings CLEAR = new Surroundings(true, true, false, () -> true);
-  private static final double BODY_REACH = 0.8;
+  private static final double ROOF_EDGE = STANDING.x + 0.8;
+  private static final double UNDER_ROOF = STANDING.y - 1.0 - 1.8;
   private static final double GRAVITY = 0.08;
 
   private static Puller at(final Vec3d feet, final int lag) {
@@ -36,18 +38,19 @@ class LedgeRouteTest {
     return Puller.lagTicks(pingTicks * 50);
   }
 
-  private static boolean inTheBlock(final Vec3d feet) {
-    return Math.abs(feet.x - STANDING.x) < BODY_REACH
-        && Math.abs(feet.z - STANDING.z) < BODY_REACH
-        && feet.y < STANDING.y;
+  private static boolean inTheRoof(final Vec3d feet) {
+    return feet.x < ROOF_EDGE && feet.y > UNDER_ROOF && feet.y < STANDING.y;
   }
 
   private static Vec3d moved(final Vec3d feet, final Vec3d velocity) {
-    final Vec3d raised = feet.add(0.0, velocity.y, 0.0);
-    final Vec3d level =
-        inTheBlock(raised) && !inTheBlock(feet) ? new Vec3d(feet.x, STANDING.y, feet.z) : raised;
-    final Vec3d across = level.add(velocity.x, 0.0, velocity.z);
-    return inTheBlock(across) ? level : across;
+    final double raised = feet.y + velocity.y;
+    final boolean levelWithRoof = feet.x < ROOF_EDGE;
+    final double height =
+        levelWithRoof && feet.y <= UNDER_ROOF
+            ? Math.min(raised, UNDER_ROOF)
+            : levelWithRoof && feet.y >= STANDING.y ? Math.max(raised, STANDING.y) : raised;
+    final Vec3d across = new Vec3d(feet.x + velocity.x, height, feet.z + velocity.z);
+    return inTheRoof(across) ? new Vec3d(ROOF_EDGE, across.y, across.z) : across;
   }
 
   private static List<Vec3d> fly(
@@ -83,13 +86,13 @@ class LedgeRouteTest {
     "8.0, 60.0, 0.5, 0.3, 0.05",
     "3.0, 69.0, 3.0, 3.0, 3.0"
   })
-  @DisplayName("a player below goes up in front of the block, without touching it")
+  @DisplayName("a player below goes up in front of the roof, without touching it")
   void clearsTheEdge(
       final double x, final double y, final double z, final double top, final double pull) {
     Vec3d feet = new Vec3d(x, y, z);
     for (int tick = 0; !ROUTE.reaches(at(feet, 1), PullSpeed.at(tick, top, pull)); tick++) {
       feet = feet.add(ROUTE.velocity(at(feet, 1), PullSpeed.at(tick, top, pull)));
-      assertFalse(inTheBlock(feet), "went into the block at " + feet);
+      assertFalse(inTheRoof(feet), "went into the roof at " + feet);
     }
   }
 
@@ -101,6 +104,9 @@ class LedgeRouteTest {
       fly(new Vec3d(18.0, 55.0, 0.5), speed, speed / 4.0, lag, knownPing);
       fly(new Vec3d(18.0, 70.0, 4.0), speed, speed / 4.0, lag, knownPing);
       fly(new Vec3d(12.0, 85.0, -6.0), speed, speed / 4.0, lag, knownPing);
+      fly(new Vec3d(2.5, 60.0, 5.0), speed, speed / 4.0, lag, knownPing);
+      fly(new Vec3d(1.1, 60.0, 0.5), speed, speed / 4.0, lag, knownPing);
+      fly(new Vec3d(-1.5, 60.0, 3.0), speed, speed / 4.0, lag, knownPing);
     }
   }
 
@@ -146,6 +152,15 @@ class LedgeRouteTest {
   void fastDescent() {
     final Vec3d velocity = ROUTE.velocity(at(STANDING.add(0.0, 20.0, 0.0), 1), 2.0);
     assertEquals(-2.0, velocity.y, 1.0e-6);
+  }
+
+  @Test
+  @DisplayName(
+      "a pull is never faster than Minecraft can send, so it never jumps the rest of the way")
+  void neverFasterThanSent() {
+    final Vec3d far = STANDING.add(0.0, 40.0, 0.0);
+    assertEquals(LedgeRoute.FASTEST, ROUTE.velocity(at(far, 1), 10.0).length(), 1.0e-6);
+    assertFalse(ROUTE.reaches(at(STANDING.add(0.0, 4.0, 0.0), 1), 10.0));
   }
 
   @Test

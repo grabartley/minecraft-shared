@@ -53,6 +53,7 @@ public final class ServerPulls {
   public static boolean start(final ServerPlayerEntity player, final GrapplePull pull) {
     final ServerWorld world = player.getServerWorld();
     if (!player.isAlive()
+        || player.hasVehicle()
         || !Ledges.isWithinRange(player, pull.target(), pull.range())
         || !TargetBlocks.canHold(world, pull.block())) {
       return false;
@@ -63,11 +64,14 @@ public final class ServerPulls {
     }
     final PullSession session =
         PullSession.beginning(pull, route.get(), Puller.of(player), player.isSneaking());
-    PULLS.begin(
-        player.getUuid(),
-        new ActivePull(world, world.getBlockState(pull.block()).getBlock(), session));
-    broadcast(player, started(player, pull));
-    return true;
+    final boolean begun =
+        PULLS.begin(
+            player.getUuid(),
+            new ActivePull(world, world.getBlockState(pull.block()).getBlock(), session));
+    if (begun) {
+      broadcast(player, started(player, pull));
+    }
+    return begun;
   }
 
   public static Optional<GrapplePull> current(final ServerPlayerEntity player) {
@@ -83,7 +87,7 @@ public final class ServerPulls {
       final ServerPlayerEntity player, final GrapplePull pull) {
     return pull.arrival() == GrappleArrival.SHORT_OF_TARGET
         ? Optional.of(new ShortRoute(pull.target()))
-        : Ledges.standingOn(player, pull.block()).map(LedgeRoute::new);
+        : Ledges.routeOnto(player, pull.block()).map(PullRoute.class::cast);
   }
 
   private static void tick(final ServerWorld world) {
@@ -108,7 +112,7 @@ public final class ServerPulls {
       case PullStep.Over over -> PULLS.end(player.getUuid(), over.ending());
       case PullStep.Onward onward -> {
         PULLS.carryOn(player.getUuid(), active.after(onward.session()));
-        if (session.pull().sparesFall()) {
+        if (session.pull().sparesFall() || session.route() instanceof LedgeRoute) {
           player.onLanding();
         }
         PlayerMover.carry(player, onward.velocity());

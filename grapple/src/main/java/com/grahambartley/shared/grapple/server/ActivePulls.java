@@ -17,11 +17,12 @@ final class ActivePulls {
     this.settling = settling;
   }
 
-  void begin(final UUID player, final ActivePull pull) {
+  boolean begin(final UUID player, final ActivePull pull) {
     final ActivePull replaced = byPlayer.put(player, pull);
     if (replaced != null) {
       settling.ended(player, replaced, GrappleEnding.REPLACED);
     }
+    return byPlayer.get(player) == pull;
   }
 
   void carryOn(final UUID player, final ActivePull pull) {

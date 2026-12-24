@@ -18,6 +18,7 @@ final class PlayerMover {
 
   static void standAt(final ServerPlayerEntity player, final Vec3d standing) {
     carry(player, Vec3d.ZERO);
+    player.onLanding();
     player.networkHandler.requestTeleport(
         standing.getX(),
         standing.getY(),

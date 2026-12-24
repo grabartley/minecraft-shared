@@ -79,6 +79,22 @@ class ActivePullsTest {
   }
 
   @Test
+  @DisplayName("a pull stopped by whoever heard it replace another has not begun")
+  void stoppedWhileReplacing() {
+    final List<ActivePulls> own = new ArrayList<>();
+    own.add(
+        new ActivePulls(
+            (player, pull, ending) -> {
+              if (ending == GrappleEnding.REPLACED) {
+                own.getFirst().end(player, GrappleEnding.STOPPED);
+              }
+            }));
+    assertTrue(own.getFirst().begin(PLAYER, pull("first")));
+    assertFalse(own.getFirst().begin(PLAYER, pull("second")));
+    assertEquals(Optional.empty(), own.getFirst().of(PLAYER));
+  }
+
+  @Test
   @DisplayName("a pull that does not match is left alone")
   void onlyMatching() {
     pulls.begin(PLAYER, pull("first"));

@@ -8,6 +8,7 @@ import com.grahambartley.shared.grapple.api.GrappleEnding;
 import com.grahambartley.shared.grapple.api.GrapplePull;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,7 +32,7 @@ class PullSessionTest {
         new GrapplePull(
             Identifier.of("test", "pull"), BLOCK, target, arrival, 1.5, 0.15, 32.0, false),
         arrival == GrappleArrival.ONTO_LEDGE
-            ? new LedgeRoute(Vec3d.ofBottomCenter(BLOCK.up()))
+            ? new LedgeRoute(Vec3d.ofBottomCenter(BLOCK.up()), Direction.EAST, 0.6)
             : new ShortRoute(target),
         at(START),
         sneaking);
