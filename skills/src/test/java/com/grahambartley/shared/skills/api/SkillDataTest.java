@@ -1,8 +1,11 @@
 package com.grahambartley.shared.skills.api;
 
 import static com.grahambartley.shared.skills.TestData.id;
+import static com.grahambartley.shared.skills.TestData.learned;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.skills.MinecraftBootstrapExtension;
 import com.grahambartley.shared.skills.TestData;
@@ -43,6 +46,33 @@ class SkillDataTest {
     assertSame(data.tree(id("tree")).orElseThrow(), data.treeOf(skill).orElseThrow());
     assertEquals(Optional.empty(), data.treeOf(data.skill(id("lost")).orElseThrow()));
     assertEquals(Optional.empty(), data.skill(id("nothing")));
+  }
+
+  @Test
+  @DisplayName("A tree is complete once every skill a player can learn in it is at its last rank")
+  void treeComplete() {
+    final String twoRanks = ",icon:'test:i',column:0,row:0,ranks:[{cost:1},{cost:1}]}";
+    final SkillData data =
+        TestData.oneBranch()
+            .branch("shut", "{tree:'test:tree',learnable:false}")
+            .tree("other", "{pool:'test:pool'}")
+            .branch("elsewhere", "{tree:'test:other'}")
+            .skill("a", "{branch:'test:branch'" + twoRanks)
+            .skill("b", 0, 1)
+            .skillIn("shut", "closed", 0, 0)
+            .skillIn("elsewhere", "c", 0, 0)
+            .build();
+    assertFalse(data.isTreeComplete(id("tree"), learned(PoolProgress.EMPTY, "a", "a")));
+    assertFalse(data.isTreeComplete(id("tree"), learned(PoolProgress.EMPTY, "a", "b", "c")));
+    assertTrue(data.isTreeComplete(id("tree"), learned(PoolProgress.EMPTY, "a", "a", "b")));
+  }
+
+  @Test
+  @DisplayName("A tree with nothing to learn is never complete")
+  void emptyTree() {
+    final SkillData data = TestData.oneBranch().build();
+    assertFalse(data.isTreeComplete(id("tree"), PoolProgress.EMPTY));
+    assertFalse(data.isTreeComplete(id("gone"), PoolProgress.EMPTY));
   }
 
   @Test

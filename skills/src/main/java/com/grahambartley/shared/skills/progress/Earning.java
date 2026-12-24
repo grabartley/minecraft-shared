@@ -1,5 +1,6 @@
 package com.grahambartley.shared.skills.progress;
 
+import com.grahambartley.shared.skills.api.ExperienceGain;
 import com.grahambartley.shared.skills.api.PointCurve;
 import com.grahambartley.shared.skills.api.PoolProgress;
 import com.grahambartley.shared.skills.api.Skill;
@@ -18,20 +19,21 @@ public final class Earning {
 
   private Earning() {}
 
-  public static int award(
+  public static ExperienceGain award(
       final ServerPlayerEntity player, final SkillPool pool, final double amount) {
     if (!Double.isFinite(amount) || amount < 0.0) {
       throw new IllegalArgumentException("Experience must be 0 or more: " + amount);
     }
     if (!pool.isEnabled(player)) {
-      return 0;
+      return ExperienceGain.NONE;
     }
     final PoolProgress before = SkillProgress.get(player, pool);
     final int wanted =
         pool.isCapped() ? pointsWanted(SkillData.of(player.getWorld()), pool.id(), before) : NO_CAP;
-    final PoolProgress after = add(before, amount, pool.curve(player), wanted);
+    final PointCurve curve = pool.curve(player);
+    final PoolProgress after = add(before, amount, curve, wanted);
     if (after.equals(before)) {
-      return 0;
+      return ExperienceGain.NONE;
     }
     SkillProgress.save(player, pool, after);
     SkillEvents.EXPERIENCE_GAINED.invoker().gained(player, pool, amount);
@@ -39,7 +41,7 @@ public final class Earning {
     if (points > 0) {
       SkillEvents.POINTS_EARNED.invoker().earned(player, pool, points);
     }
-    return points;
+    return new ExperienceGain(kept(before, after, amount, curve), points);
   }
 
   static PoolProgress add(
@@ -58,6 +60,18 @@ public final class Earning {
       }
     }
     return progress.withEarned(earned).withExperience(experience);
+  }
+
+  static double kept(
+      final PoolProgress before,
+      final PoolProgress after,
+      final double amount,
+      final PointCurve curve) {
+    double kept = after.experience() - before.experience();
+    for (int earned = before.earned(); earned < after.earned(); earned++) {
+      kept += curve.cost(earned);
+    }
+    return Math.min(amount, kept);
   }
 
   static int pointsWanted(

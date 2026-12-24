@@ -74,6 +74,28 @@ class EarningTest {
     assertEquals(PoolProgress.EMPTY.withEarned(PoolProgress.MAX_POINTS), after);
   }
 
+  @DisplayName("What is kept is the whole award, or only what fitted under the cap")
+  @ParameterizedTest(name = "{0} earned with {1}, plus {2} and room for {3} points: {4} kept")
+  @CsvSource({
+    "0, 0, 50, 10, 50",
+    "0, 50, 50, 10, 50",
+    "0, 60, 60, 10, 60",
+    "0, 0, 750, 10, 750",
+    "0, 0, 10000, 2, 300",
+    "1, 150, 10000, 2, 50",
+    "2, 30, 500, 2, 0",
+  })
+  void kept(
+      final int earned,
+      final double experience,
+      final double amount,
+      final int wanted,
+      final double kept) {
+    final PoolProgress before = PoolProgress.EMPTY.withEarned(earned).withExperience(experience);
+    final PoolProgress after = Earning.add(before, amount, DOUBLING, wanted);
+    assertEquals(kept, Earning.kept(before, after, amount, DOUBLING));
+  }
+
   @Test
   @DisplayName("The cap counts every rank still to learn in the pool, and nothing else")
   void pointsWanted() {
