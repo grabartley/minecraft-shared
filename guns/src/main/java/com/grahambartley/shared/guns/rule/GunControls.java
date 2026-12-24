@@ -1,5 +1,7 @@
 package com.grahambartley.shared.guns.rule;
 
+import com.grahambartley.shared.guns.data.TriggerControls;
+
 public final class GunControls {
 
   public enum MainUse {
@@ -11,6 +13,12 @@ public final class GunControls {
   public enum EmptyPress {
     CLICK,
     RELOAD
+  }
+
+  public enum JamPress {
+    CLICK,
+    CLEAR,
+    IGNORE
   }
 
   private GunControls() {}
@@ -47,5 +55,25 @@ public final class GunControls {
 
   public static EmptyPress emptyPress(final boolean clickedDry, final boolean keyReloads) {
     return clickedDry && keyReloads ? EmptyPress.RELOAD : EmptyPress.CLICK;
+  }
+
+  public static boolean holdClears(final TriggerControls controls, final boolean jammed) {
+    return jammed && controls == TriggerControls.HOLD;
+  }
+
+  public static boolean pressClears(final TriggerControls controls, final boolean jammed) {
+    return jammed && controls == TriggerControls.PRESS;
+  }
+
+  public static boolean usePresses(
+      final TriggerControls controls, final boolean offHand, final boolean fireable) {
+    return controls == TriggerControls.PRESS && offHand && !fireable;
+  }
+
+  public static JamPress jamPress(final boolean mayClear, final boolean clearing) {
+    if (clearing) {
+      return JamPress.IGNORE;
+    }
+    return mayClear ? JamPress.CLEAR : JamPress.CLICK;
   }
 }

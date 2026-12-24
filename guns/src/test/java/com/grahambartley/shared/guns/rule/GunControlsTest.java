@@ -2,6 +2,7 @@ package com.grahambartley.shared.guns.rule;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.shared.guns.data.TriggerControls;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -92,5 +93,51 @@ class GunControlsTest {
   void emptyPress(
       final boolean clickedDry, final boolean keyReloads, final GunControls.EmptyPress press) {
     assertEquals(press, GunControls.emptyPress(clickedDry, keyReloads));
+  }
+
+  @ParameterizedTest(name = "{0}, jammed {1}: hold clears {2}, press clears {3}")
+  @CsvSource({
+    "HOLD, true, true, false",
+    "HOLD, false, false, false",
+    "PRESS, true, false, true",
+    "PRESS, false, false, false"
+  })
+  @DisplayName("a jam is cleared by holding or by one press, as the gun says")
+  void clears(
+      final TriggerControls controls,
+      final boolean jammed,
+      final boolean holdClears,
+      final boolean pressClears) {
+    assertEquals(holdClears, GunControls.holdClears(controls, jammed));
+    assertEquals(pressClears, GunControls.pressClears(controls, jammed));
+  }
+
+  @ParameterizedTest(name = "{0}, off hand {1}, fireable {2}: {3}")
+  @CsvSource({
+    "PRESS, true, false, true",
+    "PRESS, true, true, false",
+    "PRESS, false, false, false",
+    "HOLD, true, false, false",
+    "HOLD, false, false, false"
+  })
+  @DisplayName("only a press gun in the other hand that cannot fire takes use as a single press")
+  void usePresses(
+      final TriggerControls controls,
+      final boolean offHand,
+      final boolean fireable,
+      final boolean presses) {
+    assertEquals(presses, GunControls.usePresses(controls, offHand, fireable));
+  }
+
+  @ParameterizedTest(name = "may clear {0}, clearing {1}: {2}")
+  @CsvSource({
+    "true, false, CLEAR",
+    "false, false, CLICK",
+    "true, true, IGNORE",
+    "false, true, IGNORE"
+  })
+  @DisplayName("a press starts one clear, and only clicks for a holder who may not clear")
+  void jamPress(final boolean mayClear, final boolean clearing, final GunControls.JamPress press) {
+    assertEquals(press, GunControls.jamPress(mayClear, clearing));
   }
 }

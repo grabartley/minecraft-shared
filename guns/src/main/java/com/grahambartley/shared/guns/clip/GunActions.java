@@ -82,13 +82,15 @@ public final class GunActions {
   }
 
   public static void end(final LivingEntity holder, final GunClip action) {
-    if (!(holder instanceof ServerPlayerEntity player)) {
-      return;
-    }
     for (final Hand hand : Hand.values()) {
-      if (running(player, hand).filter(action::equals).isPresent()) {
-        PlayerClips.stop(player, GunChannels.action(hand));
-      }
+      end(holder, hand, action);
+    }
+  }
+
+  public static void end(final LivingEntity holder, final Hand hand, final GunClip action) {
+    if (holder instanceof ServerPlayerEntity player
+        && running(player, hand).filter(action::equals).isPresent()) {
+      PlayerClips.stop(player, GunChannels.action(hand));
     }
   }
 

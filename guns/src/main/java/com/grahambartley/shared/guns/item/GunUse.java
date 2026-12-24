@@ -47,10 +47,20 @@ public final class GunUse {
     }
     final GunSpec spec = resolved.get().spec();
     final GunState state = GunComponents.state(stack);
-    if (state.jammed() && HeldGuns.mayClear(user, stack)) {
+    final boolean fireable = ReloadPlan.fireable(spec, state);
+    if (GunControls.usePresses(spec.controls(), hand == Hand.OFF_HAND, fireable)) {
+      return held(
+          user,
+          hand,
+          stack,
+          world.isClient()
+              ? GunHolds.Hold.TRIGGER
+              : UsePresses.press(user, hand, stack, resolved.get()));
+    }
+    if (GunControls.holdClears(spec.controls(), state.jammed()) && HeldGuns.mayClear(user, stack)) {
       return held(user, hand, stack, GunHolds.Hold.CLEAR);
     }
-    if (!state.jammed() && ReloadPlan.fireable(spec, state)) {
+    if (fireable) {
       return fired(world, user, hand, stack, resolved.get());
     }
     if (Reloader.canStart(user, hand, stack)) {
@@ -82,6 +92,7 @@ public final class GunUse {
       return TypedActionResult.fail(stack);
     }
     if (world instanceof ServerWorld server) {
+      UsePresses.forget(user);
       TriggerPull.pull(server, user, hand, stack, resolved);
     } else {
       TriggerPull.cool(user, stack, resolved);
@@ -136,17 +147,21 @@ public final class GunUse {
       final Hand hand,
       final ItemStack stack,
       final int used) {
-    final int interval =
-        ResolvedGun.of(user, hand, stack)
-            .map(resolved -> resolved.stats().integer(GunStat.FIRE_INTERVAL))
-            .orElse(1);
+    final Optional<ResolvedGun> resolved = ResolvedGun.of(user, hand, stack);
+    if (resolved.isPresent()
+        && GunControls.pressClears(
+            resolved.get().spec().controls(), GunComponents.state(stack).jammed())) {
+      GunHolds.hold(user, GunHolds.Hold.TRIGGER);
+      return true;
+    }
+    final int interval = resolved.map(gun -> gun.stats().integer(GunStat.FIRE_INTERVAL)).orElse(1);
     if (used <= 0 || used % interval != 0) {
       return true;
     }
     return Shooting.fire(world, user, hand, stack, 0.0F, null) == GunShooting.Outcome.FIRED;
   }
 
-  private static boolean clearing(
+  static boolean clearing(
       final LivingEntity user, final Hand hand, final ItemStack stack, final int used) {
     final Optional<ResolvedGun> resolved = ResolvedGun.of(user, hand, stack);
     if (resolved.isEmpty()
@@ -176,7 +191,10 @@ public final class GunUse {
     if (!world.isClient() && GunHolds.is(user, GunHolds.Hold.RELOAD)) {
       Reloader.ended(user);
     }
-    GunActions.end(user, GunClip.CLEAR);
+    final Hand hand = user.getActiveHand();
+    if (!PressedClears.clearing(user, hand, user.getStackInHand(hand))) {
+      GunActions.end(user, hand, GunClip.CLEAR);
+    }
     GunHolds.release(user);
   }
 }

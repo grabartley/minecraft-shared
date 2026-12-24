@@ -55,7 +55,7 @@ class ResolvedGunTest {
     final GunSpec base = TestGuns.servicePistol();
     return new GunSpec(
         hands,
-        base.action(),
+        base.trigger(),
         base.feed(),
         base.ammo(),
         base.charge(),

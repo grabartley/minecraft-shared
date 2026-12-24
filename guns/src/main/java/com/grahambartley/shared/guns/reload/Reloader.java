@@ -13,6 +13,7 @@ import com.grahambartley.shared.guns.data.StepAction;
 import com.grahambartley.shared.guns.fire.Casings;
 import com.grahambartley.shared.guns.fire.GunNoise;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
+import com.grahambartley.shared.guns.item.PressedClears;
 import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.network.ReloadStepPayload;
 import com.grahambartley.shared.guns.rule.ReloadPlan;
@@ -45,7 +46,10 @@ public final class Reloader {
   public static boolean canStart(final LivingEntity holder, final Hand hand, final ItemStack gun) {
     final Optional<ResolvedGun> resolved = ResolvedGun.of(holder, hand, gun);
     final Optional<GunSupply> supply = supply(holder);
-    if (resolved.isEmpty() || supply.isEmpty() || !mayReload(holder, gun)) {
+    if (resolved.isEmpty()
+        || supply.isEmpty()
+        || PressedClears.clearing(holder)
+        || !mayReload(holder, gun)) {
       return false;
     }
     final GunState state = GunComponents.state(gun);

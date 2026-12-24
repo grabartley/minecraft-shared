@@ -9,6 +9,7 @@ import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Ticks;
 import com.grahambartley.shared.guns.fire.TriggerPull;
 import com.grahambartley.shared.guns.item.HeldGuns;
+import com.grahambartley.shared.guns.item.PressedClears;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.reload.Reloading;
 import com.grahambartley.shared.guns.rule.GunControls;
@@ -62,12 +63,17 @@ public final class Triggers {
       final ResolvedGun gun,
       final Trigger trigger,
       final ItemStack stack) {
+    GunComponents.migrate(stack);
+    final GunState state = GunComponents.state(stack);
+    if (GunControls.pressClears(gun.spec().controls(), state.jammed())) {
+      trigger.held = false;
+      PressedClears.press(player, Hand.MAIN_HAND, stack, gun.spec());
+      return;
+    }
     if (player.getItemCooldownManager().isCoolingDown(stack.getItem())) {
       trigger.held = true;
       return;
     }
-    GunComponents.migrate(stack);
-    final GunState state = GunComponents.state(stack);
     if (gun.blocked() || state.jammed()) {
       trigger.held = false;
       GunActions.dryClick(player, Hand.MAIN_HAND, gun.spec());
