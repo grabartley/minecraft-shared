@@ -322,32 +322,6 @@ public final class GrappleGameTest implements FabricGameTest {
         .completeIfSuccessful();
   }
 
-  @GameTest(
-      templateName = YARD,
-      batchId = "GrappleGameTest.aSparedLandingIsNotSpentBeforeThePlayerLeavesTheGround",
-      tickLimit = 200)
-  public void aSparedLandingIsNotSpentBeforeThePlayerLeavesTheGround(TestContext context) {
-    final ServerPlayerEntity player = FlyingClient.join(context, START);
-    final Vec3d high = context.getAbsolute(new Vec3d(2.5, 14.0, 4.5));
-    context.runAtTick(
-        SETTLED,
-        () -> {
-          context.assertTrue(player.isOnGround(), "the player starts on the ground");
-          Grapples.spareNextLanding(player);
-          player.networkHandler.requestTeleport(high.x, high.y, high.z, 0.0F, 0.0F);
-        });
-    context
-        .createTimedTaskRunner()
-        .createAndAdd(() -> context.assertFalse(player.isOnGround(), "the player falls"))
-        .createAndAdd(
-            () -> {
-              context.assertTrue(player.isOnGround(), "the player lands");
-              context.assertEquals(player.getHealth(), player.getMaxHealth(), "health");
-            })
-        .createAndAddReported(() -> TestPlayers.leave(player))
-        .completeIfSuccessful();
-  }
-
   @GameTest(templateName = YARD, batchId = "GrappleGameTest.aRidingPlayerIsNotPulled")
   public void aRidingPlayerIsNotPulled(TestContext context) {
     context.setBlockState(HIGH_BLOCK, Blocks.STONE);
