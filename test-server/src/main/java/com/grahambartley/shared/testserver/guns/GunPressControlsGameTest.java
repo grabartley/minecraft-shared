@@ -361,4 +361,59 @@ public final class GunPressControlsGameTest implements FabricGameTest {
           context.complete();
         });
   }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunPressControlsGameTest.oneHandReloadsWhileTheOtherClears",
+      tickLimit = START + CLEAR_TICKS + 10)
+  public void oneHandReloadsWhileTheOtherClears(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = join(context, FEET);
+    final ItemStack main = jammed();
+    final ItemStack off = GunKit.gun(GunFixtures.REVOLVER, GunState.EMPTY);
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, main);
+          player.setStackInHand(Hand.OFF_HAND, off);
+          player.getInventory().insertStack(GunKit.rounds(1));
+          GunKit.pull(player);
+          context.assertTrue(KeyedReloads.start(player), "the other hand's gun reloads");
+          context.assertTrue(PressedClears.clearing(player), "the clear carries on");
+        });
+    context.runAtTick(
+        START + CLEAR_TICKS + 3,
+        () -> {
+          checkCleared(context, player, Hand.MAIN_HAND, main);
+          context.assertTrue(GunComponents.state(off).chambered(), "the other gun is loaded");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunPressControlsGameTest.takingTheOtherHandsGunAwayLeavesItJammed",
+      tickLimit = START + 2 * CLEAR_TICKS + 5)
+  public void takingTheOtherHandsGunAwayLeavesItJammed(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = join(context, FEET);
+    final ItemStack gun = jammed();
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.REVOLVER, IN_FEED));
+          player.setStackInHand(Hand.OFF_HAND, gun);
+          GunKit.press(player, Hand.OFF_HAND);
+          context.assertTrue(PressedClears.clearing(player), "the clear is running");
+        });
+    context.runAtTick(START + 5, () -> player.setStackInHand(Hand.OFF_HAND, ItemStack.EMPTY));
+    context.runAtTick(START + 8, () -> player.setStackInHand(Hand.OFF_HAND, gun));
+    context.runAtTick(
+        START + 2 * CLEAR_TICKS,
+        () -> {
+          context.assertFalse(PressedClears.clearing(player), "the clear has stopped");
+          context.assertTrue(GunComponents.state(gun).jammed(), "the gun stays jammed");
+          TestPlayers.finish(context, player);
+        });
+  }
 }
