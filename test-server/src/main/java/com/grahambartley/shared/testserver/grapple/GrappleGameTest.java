@@ -50,7 +50,7 @@ public final class GrappleGameTest implements FabricGameTest {
       batchId = "GrappleGameTest.aPlayerIsPulledOntoALedge24BlocksAwayInUnderASecond")
   public void aPlayerIsPulledOntoALedge24BlocksAwayInUnderASecond(TestContext context) {
     context.setBlockState(FAR_LEDGE, Blocks.STONE);
-    final ServerPlayerEntity player = FlyingClient.join(context, START);
+    final ServerPlayerEntity player = joinFlying(context, START);
     context.runAtTick(
         SETTLED,
         () -> {
@@ -78,7 +78,7 @@ public final class GrappleGameTest implements FabricGameTest {
     final BlockPos far = new BlockPos(2, 10, 16);
     context.setBlockState(near, Blocks.STONE);
     context.setBlockState(far, Blocks.STONE);
-    final ServerPlayerEntity player = FlyingClient.join(context, Vec3d.ofBottomCenter(near.up()));
+    final ServerPlayerEntity player = joinFlying(context, Vec3d.ofBottomCenter(near.up()));
     context.runAtTick(
         SETTLED,
         () -> {
@@ -120,7 +120,7 @@ public final class GrappleGameTest implements FabricGameTest {
       tickLimit = 200)
   public void aPullShortOfItsTargetSparesOneLandingAndNoMore(TestContext context) {
     context.setBlockState(HIGH_BLOCK, Blocks.STONE);
-    final ServerPlayerEntity player = FlyingClient.join(context, START);
+    final ServerPlayerEntity player = joinFlying(context, START);
     final Vec3d target = Vec3d.ofCenter(context.getAbsolutePos(HIGH_BLOCK));
     context.runAtTick(
         SETTLED,
@@ -198,7 +198,7 @@ public final class GrappleGameTest implements FabricGameTest {
   public void onlyALedgeWithRoomOnTopCanBeUsed(TestContext context) {
     final BlockPos block = new BlockPos(2, 8, 12);
     context.setBlockState(block, Blocks.STONE);
-    final ServerPlayerEntity player = FlyingClient.join(context, START);
+    final ServerPlayerEntity player = joinFlying(context, START);
     context.runAtTick(
         SETTLED,
         () -> {
@@ -242,7 +242,7 @@ public final class GrappleGameTest implements FabricGameTest {
   public void aLedgeIsNotUsedFromBehind(TestContext context) {
     final BlockPos wall = new BlockPos(2, 2, 8);
     fill(context, 0, 2, 8, 4, 2, 8);
-    final ServerPlayerEntity player = FlyingClient.join(context, START);
+    final ServerPlayerEntity player = joinFlying(context, START);
     context.runAtTick(
         SETTLED,
         () -> {
@@ -263,7 +263,7 @@ public final class GrappleGameTest implements FabricGameTest {
     final BlockPos block = new BlockPos(1, 11, 10);
     context.setBlockState(block, Blocks.STONE);
     fill(context, 3, 2, 10, 3, 14, 11);
-    final ServerPlayerEntity player = FlyingClient.join(context, new Vec3d(4.5, 2.0, 8.5));
+    final ServerPlayerEntity player = joinFlying(context, new Vec3d(4.5, 2.0, 8.5));
     context.runAtTick(
         SETTLED,
         () ->
@@ -285,7 +285,7 @@ public final class GrappleGameTest implements FabricGameTest {
     final BlockPos low = new BlockPos(2, 2, 12);
     context.setBlockState(high, Blocks.STONE);
     context.setBlockState(low, Blocks.STONE);
-    final ServerPlayerEntity player = FlyingClient.join(context, Vec3d.ofBottomCenter(high.up()));
+    final ServerPlayerEntity player = joinFlying(context, Vec3d.ofBottomCenter(high.up()));
     context.runAtTick(
         SETTLED,
         () -> {
@@ -309,7 +309,7 @@ public final class GrappleGameTest implements FabricGameTest {
       tickLimit = 200)
   public void aPullStoppedEarlySparesTheFall(TestContext context) {
     context.setBlockState(HIGH_BLOCK, Blocks.STONE);
-    final ServerPlayerEntity player = FlyingClient.join(context, START);
+    final ServerPlayerEntity player = joinFlying(context, START);
     final double high = context.getAbsolute(new Vec3d(0.0, 9.0, 0.0)).y;
     context.runAtTick(
         SETTLED,
@@ -335,7 +335,7 @@ public final class GrappleGameTest implements FabricGameTest {
             .with(TrapdoorBlock.FACING, Direction.SOUTH)
             .with(TrapdoorBlock.HALF, BlockHalf.TOP);
     context.setBlockState(block, shut);
-    final ServerPlayerEntity player = FlyingClient.join(context, START);
+    final ServerPlayerEntity player = joinFlying(context, START);
     context.runAtTick(
         SETTLED,
         () -> {
@@ -359,7 +359,7 @@ public final class GrappleGameTest implements FabricGameTest {
   @GameTest(templateName = YARD, batchId = "GrappleGameTest.aRidingPlayerIsNotPulled")
   public void aRidingPlayerIsNotPulled(TestContext context) {
     context.setBlockState(HIGH_BLOCK, Blocks.STONE);
-    final ServerPlayerEntity player = FlyingClient.join(context, START);
+    final ServerPlayerEntity player = joinFlying(context, START);
     final BoatEntity boat = context.spawnEntity(EntityType.BOAT, START);
     context.runAtTick(
         SETTLED,
@@ -389,7 +389,7 @@ public final class GrappleGameTest implements FabricGameTest {
   public void everyoneWatchingIsToldWhenAPullStartsAndEnds(TestContext context) {
     context.setBlockState(HIGH_BLOCK, Blocks.STONE);
     final Identifier[] channels = {PullStartedPayload.ID.id(), PullEndedPayload.ID.id()};
-    final ServerPlayerEntity player = FlyingClient.join(context, START, channels);
+    final ServerPlayerEntity player = joinFlying(context, START, channels);
     final ServerPlayerEntity watcher =
         TestPlayers.join(context, TestPlayerSpec.at(new BlockPos(1, 1, 5)).declaring(channels));
     TestPlayers.beforeEachTick(watcher, () -> ClientActions.watchSurroundings(watcher));
@@ -421,6 +421,16 @@ public final class GrappleGameTest implements FabricGameTest {
         .completeIfSuccessful();
   }
 
+  private static ServerPlayerEntity joinFlying(
+      final TestContext context, final Vec3d relative, final Identifier... channels) {
+    return TestPlayers.join(
+        context,
+        TestPlayerSpec.at(relative)
+            .declaring(channels)
+            .withoutJoinProtection()
+            .movingLikeItsClient());
+  }
+
   private static void assertLandedUnhurt(
       final TestContext context, final ServerPlayerEntity player, final GrappleEnding ending) {
     context.assertEquals(GrappleFixtures.endingsOf(player), List.of(ending), "how it ended");
@@ -431,7 +441,7 @@ public final class GrappleGameTest implements FabricGameTest {
   private static void climbsOntoTheRoof(final TestContext context, final Vec3d from) {
     fill(context, 0, 11, 12, 4, 11, 15);
     final BlockPos edge = new BlockPos(4, 11, 12);
-    final ServerPlayerEntity player = FlyingClient.join(context, from);
+    final ServerPlayerEntity player = joinFlying(context, from);
     context.runAtTick(
         SETTLED,
         () -> {
@@ -451,7 +461,7 @@ public final class GrappleGameTest implements FabricGameTest {
       final GrappleEnding ending,
       final BiConsumer<TestContext, ServerPlayerEntity> cause) {
     context.setBlockState(HIGH_BLOCK, Blocks.STONE);
-    final ServerPlayerEntity player = FlyingClient.join(context, START);
+    final ServerPlayerEntity player = joinFlying(context, START);
     context.runAtTick(
         SETTLED,
         () -> context.assertTrue(Grapples.start(player, slow(context)), "the pull starts"));

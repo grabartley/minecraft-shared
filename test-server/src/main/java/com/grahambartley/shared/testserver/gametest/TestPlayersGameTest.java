@@ -14,6 +14,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.HealthUpdateS2CPacket;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -130,6 +131,35 @@ public final class TestPlayersGameTest implements FabricGameTest {
         TestPlayers.join(context, TestPlayerSpec.at(PlayerArena.STAND).withoutJoinProtection());
     context.assertTrue(hurt(context, player), "the player is hurt straight away");
     TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "TestPlayersGameTest.aPlayerMovedByItsClientIsPushedAndLands",
+      tickLimit = 60)
+  public void aPlayerMovedByItsClientIsPushedAndLands(TestContext context) {
+    ServerPlayerEntity player =
+        TestPlayers.join(context, TestPlayerSpec.at(PlayerArena.STAND).movingLikeItsClient());
+    Vec3d start = player.getPos();
+    double[] highest = {start.y};
+    TestPlayers.beforeEachTick(player, () -> highest[0] = Math.max(highest[0], player.getY()));
+    context.runAtTick(
+        5,
+        () -> {
+          context.assertEquals(player.getPos(), start, "a player nobody pushes stays put");
+          player.setVelocity(0.1, 0.4, 0.0);
+          player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
+          ReceivedPackets.forget(player);
+        });
+    context.runAtTick(
+        40,
+        () -> {
+          context.assertTrue(highest[0] > start.y + 0.5, "the push lifts the player");
+          context.assertEquals(player.getY(), start.y, "the player lands on the floor again");
+          context.assertTrue(player.isOnGround(), "the player stands");
+          context.assertTrue(player.getX() > start.x + 0.5, "the player drifts along the push");
+          TestPlayers.finish(context, player);
+        });
   }
 
   @GameTest(

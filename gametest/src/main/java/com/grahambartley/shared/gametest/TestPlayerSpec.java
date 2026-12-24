@@ -24,6 +24,7 @@ public final class TestPlayerSpec {
   private List<Identifier> channels = List.of();
   private boolean joinProtection = true;
   private boolean playerTick = true;
+  private boolean clientMovement;
 
   private TestPlayerSpec(Vec3d position) {
     this.position = position;
@@ -96,7 +97,21 @@ public final class TestPlayerSpec {
   public TestPlayerSpec withoutPlayerTick() {
     TestPlayerSpec copy = copy();
     copy.playerTick = false;
-    return copy;
+    return copy.checked();
+  }
+
+  public TestPlayerSpec movingLikeItsClient() {
+    TestPlayerSpec copy = copy();
+    copy.clientMovement = true;
+    return copy.checked();
+  }
+
+  private TestPlayerSpec checked() {
+    if (clientMovement && !playerTick) {
+      throw new IllegalArgumentException(
+          "A player that moves like its client needs its player tick, so it can't go without it");
+    }
+    return this;
   }
 
   private TestPlayerSpec copy() {
@@ -110,6 +125,7 @@ public final class TestPlayerSpec {
     copy.channels = channels;
     copy.joinProtection = joinProtection;
     copy.playerTick = playerTick;
+    copy.clientMovement = clientMovement;
     return copy;
   }
 
@@ -151,5 +167,9 @@ public final class TestPlayerSpec {
 
   boolean runsPlayerTick() {
     return playerTick;
+  }
+
+  boolean movesLikeItsClient() {
+    return clientMovement;
   }
 }

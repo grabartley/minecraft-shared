@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ChunkDataSenderAccessor",
+    "EntityCollisionInvoker",
     "GameTestStateAccessor",
     "ServerConfigListAccessor",
     "ServerPlayNetworkHandlerAccessor",

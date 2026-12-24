@@ -50,6 +50,7 @@ class TestPlayerSpecTest {
     assertEquals(List.of(), base.channels());
     assertTrue(base.hasJoinProtection());
     assertTrue(base.runsPlayerTick());
+    assertFalse(base.movesLikeItsClient());
   }
 
   @Test
@@ -80,6 +81,24 @@ class TestPlayerSpecTest {
     assertFalse(base.isOperator());
     assertTrue(base.hasJoinProtection());
     assertTrue(base.runsPlayerTick());
+  }
+
+  @Test
+  @DisplayName("a player moved by its client keeps that through later options")
+  void movingLikeItsClient() {
+    TestPlayerSpec moving = base.movingLikeItsClient().withoutJoinProtection();
+    assertTrue(moving.movesLikeItsClient());
+    assertTrue(moving.runsPlayerTick());
+    assertFalse(base.movesLikeItsClient());
+  }
+
+  @Test
+  @DisplayName("a player moved by its client can't go without its player tick, in either order")
+  void movingNeedsThePlayerTick() {
+    TestPlayerSpec still = base.withoutPlayerTick();
+    TestPlayerSpec moving = base.movingLikeItsClient();
+    assertThrows(IllegalArgumentException.class, still::movingLikeItsClient);
+    assertThrows(IllegalArgumentException.class, moving::withoutPlayerTick);
   }
 
   @Test
