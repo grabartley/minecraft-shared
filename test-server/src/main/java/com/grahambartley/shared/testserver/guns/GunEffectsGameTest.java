@@ -10,6 +10,7 @@ import com.grahambartley.shared.guns.control.Interactions;
 import com.grahambartley.shared.guns.effect.Beam;
 import com.grahambartley.shared.guns.effect.GunLights;
 import com.grahambartley.shared.guns.fire.GunBlocks;
+import com.grahambartley.shared.guns.fire.MuzzlePoints;
 import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.network.InteractPayload;
 import com.grahambartley.shared.guns.network.TracerPayload;
@@ -46,6 +47,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
 import net.minecraft.world.border.WorldBorder;
 
 public final class GunEffectsGameTest implements FabricGameTest {
@@ -275,13 +277,64 @@ public final class GunEffectsGameTest implements FabricGameTest {
     final HuskEntity husk = husk(context, SHOOTER, Direction.SOUTH.asRotation());
     final Beam beam = Beam.blocks(husk, Hand.MAIN_HAND, 16.0, 1.0F);
     final Vec3d raised = husk.getPos().add(0.0, 1.0, 0.5);
-    context.assertEquals(beam.outOfBlocks(husk, raised), raised, "the start of a clear barrel");
-    final Vec3d start = beam.outOfBlocks(husk, husk.getPos().add(0.0, -0.3, 0.5));
+    context.assertEquals(beam.leaving(husk, raised), raised, "the start of a clear barrel");
+    final Vec3d start = beam.leaving(husk, husk.getPos().add(0.0, -0.3, 0.5));
     context.assertTrue(
         start.isInRange(new Vec3d(husk.getX(), husk.getY(), start.getZ()), 0.05)
             && start.getZ() > husk.getZ()
             && start.getZ() < husk.getZ() + 0.5,
         "a barrel under the floor starts its beam on the floor, not at " + start);
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.aLaserPassesACornerBesideAClearBarrel",
+      tickLimit = 20)
+  public void aLaserPassesACornerBesideAClearBarrel(final TestContext context) {
+    GunKit.isolate();
+    final HuskEntity husk = husk(context, SHOOTER, Direction.SOUTH.asRotation());
+    final Vec3d eye = husk.getCameraPosVec(1.0F);
+    final BlockPos beside = SHOOTER.up().west();
+    context.setBlockState(beside, Blocks.STONE);
+    final Beam beam = Beam.blocks(husk, Hand.MAIN_HAND, 16.0, 1.0F);
+    final Vec3d barrel = eye.add(-0.9, 0.0, 0.55);
+    final BlockHitResult between =
+        context
+            .getWorld()
+            .raycast(
+                new RaycastContext(
+                    eye,
+                    barrel,
+                    RaycastContext.ShapeType.VISUAL,
+                    RaycastContext.FluidHandling.NONE,
+                    husk));
+    context.assertEquals(
+        between.getBlockPos(),
+        context.getAbsolutePos(beside),
+        "the corner between the eye and the gun");
+    context.assertEquals(beam.leaving(husk, barrel), barrel, "the start past a corner");
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.aLaserNeverStartsPastWhatItLandsOn",
+      tickLimit = 20)
+  public void aLaserNeverStartsPastWhatItLandsOn(final TestContext context) {
+    GunKit.isolate();
+    final HuskEntity husk = husk(context, SHOOTER, Direction.SOUTH.asRotation());
+    final Vec3d eye = husk.getCameraPosVec(1.0F);
+    final Beam beam =
+        new Beam(
+            eye,
+            MuzzlePoints.drawn(husk, Hand.MAIN_HAND, 1.0F),
+            eye.add(0.0, 0.0, 0.4),
+            null,
+            husk);
+    context.assertTrue(
+        beam.leaving(husk, eye.add(-0.4, -0.2, 0.8)).isInRange(eye.add(-0.2, -0.1, 0.4), 1.0E-6),
+        "a barrel past the target starts its beam level with the target");
     context.complete();
   }
 

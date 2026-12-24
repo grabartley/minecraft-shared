@@ -21,9 +21,9 @@ import org.jetbrains.annotations.Nullable;
 public record Beam(
     Vec3d eye, MuzzlePoints muzzle, Vec3d to, @Nullable BlockPos block, @Nullable Entity target) {
 
+  public static final double OFF_THE_SURFACE = 0.02;
   static final double CHUNK_STEP = 8.0;
   static final double ON_THE_SPOT = 0.1;
-  static final double OFF_THE_SURFACE = 0.02;
 
   public static Beam blocks(
       final LivingEntity holder, final Hand hand, final double range, final float tickDelta) {
@@ -56,11 +56,20 @@ public record Beam(
     return Muzzle.towards(eye, muzzle.seen(ownView), to);
   }
 
-  public Vec3d outOfBlocks(final LivingEntity holder, final Vec3d barrel) {
-    final BlockHitResult hit = sightline(holder, eye, barrel);
-    return hit.getType() == HitResult.Type.MISS
-        ? barrel
-        : hit.getPos().add(Vec3d.of(hit.getSide().getVector()).multiply(OFF_THE_SURFACE));
+  public Vec3d leaving(final LivingEntity holder, final Vec3d barrel) {
+    final Vec3d start = shortOfTheTarget(barrel);
+    return sightline(holder, start, eye).isInsideBlock() ? wayIn(holder, start) : start;
+  }
+
+  private Vec3d shortOfTheTarget(final Vec3d barrel) {
+    final Vec3d aim = to.subtract(eye);
+    final double ahead = barrel.subtract(eye).dotProduct(aim);
+    return ahead > aim.lengthSquared() ? eye.lerp(barrel, aim.lengthSquared() / ahead) : barrel;
+  }
+
+  private Vec3d wayIn(final LivingEntity holder, final Vec3d buried) {
+    final BlockHitResult hit = sightline(holder, eye, buried);
+    return hit.getPos().add(Vec3d.of(hit.getSide().getVector()).multiply(OFF_THE_SURFACE));
   }
 
   static boolean clear(final LivingEntity viewer, final Vec3d eye, final Vec3d point) {

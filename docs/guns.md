@@ -121,7 +121,7 @@ An item field takes an item id, or a tag id starting with `#`.
 | `reload_steps` | none | The steps of a reload, in order |
 | `sounds` | none | Sound ids for `shot`, `far_shot`, `suppressed_shot`, `click`, `misfire`, `jam`, `unjam`, `cycle`, `charge`, `clean` and `interrupt`. Players far from a shot hear `far_shot` blended in by distance. A suppressed gun plays `suppressed_shot` and no far sound. The same block holds the [feel sounds](#feel-sounds), which have defaults |
 | `flash_texture` | the module's own | The picture of the muzzle flash, as a full path such as `my_mod:textures/effect/flash.png` |
-| `barrel` | none | Where the barrel ends on the gun's model, as `[x, y, z]` in model pixels, 16 to a block. The flash and the wisp of smoke sit there in first and third person, and move with a fitted mod that [moves the muzzle](#drawing-gun-mods). Without it they sit where the muzzle usually is, ahead of the hand |
+| `barrel` | none | Where the barrel ends on the gun's model, as `[x, y, z]` in model pixels, 16 to a block. The flash, the wisp of smoke and a laser's beam start there in first and third person, and move with a fitted mod that [moves the muzzle](#drawing-gun-mods). Without it the flash and the wisp sit where the muzzle usually is, ahead of the hand, and the beam starts beside the holder's head |
 | `casing` | none | The item drawn as this gun's spent [casing](#casings). A gun with none throws nothing out |
 | `effects` | none | What the gun does besides its stats, before its round and mods add theirs, as [Effects](#effects) says |
 | `clips` | none | The clip for each thing a player does with the gun, as [Clips](#clips) says |
@@ -285,6 +285,8 @@ Changes apply in the order round, then mods, then crowded. Each stat takes every
 
 A `gun_ammo` file has `items`, `changes` and [`effects`](#effects). A `gun_mods` file has `items`, `slot`, `changes`, `effects`, an optional `worn` item and an optional `on_guns`. Each shot costs a damageable mod one point. A worn out mod turns into its `worn` item, or is gone when there is none.
 
+A gun's tooltip names the slot of each fitted mod. `barrel`, `finish`, `magazine`, `muzzle`, `optic`, `stock` and `underbarrel` have translated names. For any other slot, add `item.gb_guns.slot.<slot>` to your language files, or the tooltip shows the slot's own name.
+
 `on_guns` changes a stat by another amount on the guns it names, by gun id. A stat it lists replaces the mod's own change to that stat on that gun, and every other stat keeps the mod's own. This suppressor is heard at 8 blocks, or 12 from a rifle:
 
 ```json
@@ -337,13 +339,13 @@ A gun has its own effects, those of its chambered round and those of every fitte
 - **Non-lethal** shots do their damage as usual, but a blow that would kill a mob or a player leaves it at 1 health instead and calls `SUBDUED`. This comes before a totem of undying, so no totem is used up. Another such blow at 1 health calls `SUBDUED` again. Any other damage still kills, bashes included.
 - **Tracers** draw the path of each shot or pellet. Every player within 128 blocks of the path sees it, and it fades out over the second half of its time.
 - **A gun light** starts off. The interact key switches it when the player looks at nothing that can be used. With a light in each hand, one press switches both off if either is on, and both on otherwise. It lights the free space in front of whatever the holder looks at, through real light in the world, so every player sees it. Water still flows through the lit space, and a fire or a portal can still be lit in it. The gun remembers whether its light is on, but only lights the world while it is held.
-- **A laser** draws a beam from the gun's `barrel`, where each player sees the gun drawn, to the first thing in its way, with a dot where it lands. A `barrel` drawn inside a block, as a crawling player's often is, starts the beam where the gun goes in. A gun with no `barrel` starts its beam beside the holder's head. Every player who has the holder in view sees it. It is hidden while the holder sprints.
+- **A laser** draws a beam from the gun's `barrel`, where each player sees the gun drawn, to the first thing in its way, with a dot where it lands. A `barrel` drawn inside a block, as a crawling player's often is, starts the beam where the gun goes in, and one held past a target at point-blank range starts it level with the target. A gun with no `barrel`, or one that is not drawn, such as while the HUD is hidden, starts its beam beside the holder's head. Every player who has the holder in view sees it. It is hidden while the holder sprints.
 - **An outline optic** outlines creatures through walls while the gun is fully aimed. Only the player who aims sees it. It leaves out armour stands and anything invisible to that player.
 - **A wisp of smoke** starts at the gun's `barrel` in first and third person, rises and is gone in 10 ticks. It is at most a quarter of a block wide and 40% opaque. A gun's holder has at most 3 at once, and the oldest goes first, so automatic fire never builds a cloud. A suppressor or a flash hider does not remove it. It is the particle `gb_guns:muzzle_wisp`, so a resource pack changes it in `assets/gb_guns/particles/muzzle_wisp.json`.
 
 A gun light and a laser work in either hand, for players and for mobs.
 
-A player who crawls or swims holds the gun up in front of their face, so their shots and gun lights start there. Smoke, sparks, tracers and thrown cases do too, and so do the points that `BEAM` and `LIGHT` give. The game draws a gun low and to the side in the first person view, so the shooter, and anyone spectating through their eyes, sees them start at that lower point instead. The server can't tell when a shooter has switched to the third person view, so they still see puffs of smoke, sparks and tracers from the lower point there. A wisp of smoke and a laser's beam start at the gun as each player sees it, in every pose. Mobs always use the standing start point.
+A player who crawls or swims holds the gun up in front of their face, so their shots and gun lights start there. Smoke, sparks, tracers and thrown cases do too, and so do the points that `BEAM` and `LIGHT` give. The game draws a gun low and to the side in the first person view, so the shooter, and anyone spectating through their eyes, sees them start at that lower point instead. The server can't tell when a shooter has switched to the third person view, so they still see puffs of smoke, sparks and tracers from the lower point there. A wisp of smoke and a laser's beam start at the gun as each player sees it, in every pose. For everything else, mobs always use the standing start point.
 
 ## Gun Feel
 
@@ -446,7 +448,7 @@ A fitted gun mod shows on the gun wherever the gun is drawn: in both hands, on o
 | Field | Default | What it does |
 | --- | --- | --- |
 | `model` | none | The part to draw. The middle of its model, `[8, 8, 8]`, lands on the slot's `at` |
-| `moves_muzzle` | none | How far the part moves the end of the barrel, in model pixels. The flash, the wisp of smoke and every `on_muzzle` slot follow it. A mod in an `on_muzzle` slot, such as a suppressor, moves only the flash and the wisp |
+| `moves_muzzle` | none | How far the part moves the end of the barrel, in model pixels. The flash, the wisp of smoke, a laser's beam and every `on_muzzle` slot follow it. A mod in an `on_muzzle` slot, such as a suppressor, moves all but the slots |
 | `on_guns` | none | Another `model`, `moves_muzzle` or both for the guns it names, by gun item id. A field an entry leaves out stays as it is for every other gun |
 | `textures` | none | Textures to swap on the gun and its standard parts, from the old id to the new one. A finish is a mod with only this. The other fitted mods keep their own textures. When two mods swap the same texture, the slot that sorts last by name wins |
 

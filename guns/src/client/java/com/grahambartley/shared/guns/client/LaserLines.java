@@ -17,7 +17,6 @@ final class LaserLines {
 
   static final double WIDTH = 0.006;
   static final double DOT_WIDTH = 0.03;
-  static final double OFF_THE_SURFACE = 0.02;
   static final int BEAM_ALPHA = 150;
   static final int DOT_ALPHA = 255;
 
@@ -50,8 +49,8 @@ final class LaserLines {
     final Beam beam = Beam.first(holder, hand, laser.range(), tickDelta);
     final Vec3d camera = context.camera().getPos();
     final Vec3d from =
-        LaserMuzzles.fromCamera(holder, hand)
-            .map(barrel -> beam.outOfBlocks(holder, barrel.add(camera)))
+        LaserMuzzles.fromCamera(holder.getId(), hand, OwnView.of(holder))
+            .map(barrel -> beam.leaving(holder, barrel.add(camera)))
             .orElseGet(() -> beam.seenFrom(OwnView.of(holder)))
             .subtract(camera);
     final Vec3d to = beam.to().subtract(camera);
@@ -66,7 +65,7 @@ final class LaserLines {
       LineBrush.dot(
           context.matrixStack().peek(),
           buffer,
-          to.subtract(to.normalize().multiply(OFF_THE_SURFACE)),
+          to.subtract(to.normalize().multiply(Beam.OFF_THE_SURFACE)),
           new Vec3d(context.camera().getVerticalPlane()),
           DOT_WIDTH,
           ColorHelper.Argb.withAlpha(DOT_ALPHA, laser.color()));

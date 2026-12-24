@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
@@ -32,22 +31,30 @@ public final class LaserMuzzles {
             .gun(item.gun())
             .flatMap(spec -> spec.looks().barrel());
     gun.barrel(gun.holder().getId(), gun.hand() == Hand.MAIN_HAND, pixels)
-        .ifPresent(barrel -> remember(gun, barrel));
+        .ifPresent(
+            barrel ->
+                remember(
+                    gun.holder().getId(),
+                    gun.hand(),
+                    gun.mode().isFirstPerson(),
+                    fromCamera(gun, barrel)));
   }
 
-  private static void remember(final HeldGun gun, final Vector3f barrel) {
-    final boolean ownView = gun.mode().isFirstPerson();
-    final Held held = new Held(gun.holder().getId(), gun.hand(), ownView);
-    if (ownView) {
-      final Vector4f onScreen = WorldView.onScreen(barrel);
-      DRAWN.put(held, () -> WorldView.inWorld(onScreen));
-    } else {
-      DRAWN.put(held, () -> barrel);
+  private static Supplier<Vector3f> fromCamera(final HeldGun gun, final Vector3f barrel) {
+    if (!gun.mode().isFirstPerson()) {
+      return () -> barrel;
     }
+    final Vector4f onScreen = WorldView.onScreen(barrel);
+    return () -> WorldView.inWorld(onScreen);
   }
 
-  static Optional<Vec3d> fromCamera(final LivingEntity holder, final Hand hand) {
-    return Optional.ofNullable(DRAWN.get(new Held(holder.getId(), hand, OwnView.of(holder))))
+  static void remember(
+      final int holder, final Hand hand, final boolean ownView, final Supplier<Vector3f> barrel) {
+    DRAWN.put(new Held(holder, hand, ownView), barrel);
+  }
+
+  static Optional<Vec3d> fromCamera(final int holder, final Hand hand, final boolean ownView) {
+    return Optional.ofNullable(DRAWN.get(new Held(holder, hand, ownView)))
         .map(Supplier::get)
         .map(Vec3d::new);
   }
