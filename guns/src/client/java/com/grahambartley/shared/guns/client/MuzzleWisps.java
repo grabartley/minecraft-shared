@@ -56,7 +56,7 @@ public final class MuzzleWisps {
   }
 
   public static void inHand(final HeldGun gun) {
-    if (WISPS.isEmpty() || !gun.mode().isFirstPerson() && !worldDrawsEntities) {
+    if (WISPS.isEmpty() || !inView(gun)) {
       return;
     }
     for (final Wisp wisp : WISPS.all()) {
@@ -68,6 +68,10 @@ public final class MuzzleWisps {
           .map(barrel -> gun.mode().isFirstPerson() ? inWorld(barrel) : barrel)
           .ifPresent(barrel -> placeFromCamera(wisp, gun.holder(), new Vec3d(barrel)));
     }
+  }
+
+  private static boolean inView(final HeldGun gun) {
+    return gun.mode().isFirstPerson() || worldDrawsEntities;
   }
 
   private static Vector3f inWorld(final Vector3f inHand) {
