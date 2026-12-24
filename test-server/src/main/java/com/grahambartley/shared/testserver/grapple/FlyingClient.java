@@ -16,7 +16,6 @@ import net.minecraft.util.math.Vec3d;
 
 final class FlyingClient {
 
-  private static final double PACKET_SPEED = 8000.0;
   private static final double AIR_DRAG = 0.91;
   private static final double FALL_DRAG = 0.98;
 
@@ -56,9 +55,7 @@ final class FlyingClient {
     for (final Object packet : packets.subList(packetsRead, packets.size())) {
       if (packet instanceof EntityVelocityUpdateS2CPacket pushed
           && pushed.getEntityId() == player.getId()) {
-        velocity =
-            new Vec3d(pushed.getVelocityX(), pushed.getVelocityY(), pushed.getVelocityZ())
-                .multiply(1.0 / PACKET_SPEED);
+        velocity = new Vec3d(pushed.getVelocityX(), pushed.getVelocityY(), pushed.getVelocityZ());
       } else if (packet instanceof PlayerPositionLookS2CPacket) {
         ClientActions.confirmTeleports(player);
         velocity = Vec3d.ZERO;

@@ -2,7 +2,6 @@ package com.grahambartley.shared.testserver.grapple;
 
 import com.grahambartley.shared.gametest.ClientActions;
 import com.grahambartley.shared.gametest.ReceivedPackets;
-import com.grahambartley.shared.gametest.TestPlayerMoves;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.grapple.api.GrappleEnding;
@@ -122,7 +121,10 @@ public final class GrappleGameTest implements FabricGameTest {
                 context.assertEquals(
                     player.getHealth(), player.getMaxHealth(), "health after the spared landing"))
         .createAndAddReported(
-            () -> TestPlayerMoves.moveTo(context, player, new Vec3d(2.5, 12.0, 4.5)))
+            () -> {
+              final Vec3d high = context.getAbsolute(new Vec3d(2.5, 12.0, 4.5));
+              player.networkHandler.requestTeleport(high.x, high.y, high.z, 0.0F, 0.0F);
+            })
         .createAndAdd(
             () ->
                 context.assertTrue(
@@ -147,9 +149,10 @@ public final class GrappleGameTest implements FabricGameTest {
                   player.teleport(nether, 0.5, 200.0, 0.5, 0.0F, 0.0F);
                 },
             GrappleEnding.BLOCKED,
-                (context, player) ->
-                    BlockPos.iterate(0, 7, 0, 4, 7, 20)
-                        .forEach(pos -> context.setBlockState(pos, Blocks.STONE)));
+                (context, player) -> {
+                  fill(context, 0, 6, 0, 4, 6, 4);
+                  fill(context, 0, 1, 4, 4, 5, 4);
+                });
     return causes.entrySet().stream()
         .map(
             cause ->
@@ -244,14 +247,30 @@ public final class GrappleGameTest implements FabricGameTest {
           context.assertTrue(Grapples.current(player).isPresent(), "the pull is running");
           cause.accept(context, player);
         });
-    context.addFinalTask(
-        () -> {
-          context.assertEquals(GrappleFixtures.endingsOf(player), List.of(ending), "how it ended");
-          context.assertEquals(
-              Grapples.current(player).isPresent(),
-              ending == GrappleEnding.REPLACED,
-              "a pull is running");
-        });
+    context
+        .createTimedTaskRunner()
+        .createAndAdd(
+            () -> {
+              context.assertEquals(
+                  GrappleFixtures.endingsOf(player), List.of(ending), "how it ended");
+              context.assertEquals(
+                  Grapples.current(player).isPresent(),
+                  ending == GrappleEnding.REPLACED,
+                  "a pull is running");
+            })
+        .completeIfSuccessful();
+  }
+
+  private static void fill(
+      final TestContext context,
+      final int fromX,
+      final int fromY,
+      final int fromZ,
+      final int toX,
+      final int toY,
+      final int toZ) {
+    BlockPos.iterate(fromX, fromY, fromZ, toX, toY, toZ)
+        .forEach(pos -> context.setBlockState(pos, Blocks.STONE));
   }
 
   private static GrapplePull slow(final TestContext context) {
