@@ -1,6 +1,7 @@
 {
   "hands": "one",
   "action": "semi",
+  "trigger_controls": "press",
   "feed": "by_hand",
   "ammo": "#gb_test_server:pistol_rounds",
   "barrel": [8, 8.5, -1],
@@ -20,7 +21,9 @@
     "sprint": "gb_test_server:service_pistol#sprint",
     "draw": "gb_test_server:service_pistol#draw",
     "hip_fire": "gb_test_server:service_pistol#hip_fire",
-    "aimed_fire": "gb_test_server:service_pistol#aimed_fire"
+    "aimed_fire": "gb_test_server:service_pistol#aimed_fire",
+    "dry_click": "gb_test_server:service_pistol#dry_click",
+    "clear": "gb_test_server:service_pistol#clear"
   },
   "stats": {
     "damage": 10,

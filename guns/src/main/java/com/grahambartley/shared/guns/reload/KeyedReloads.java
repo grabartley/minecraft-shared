@@ -5,6 +5,7 @@ import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.state.PerHolder;
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
@@ -27,11 +28,18 @@ public final class KeyedReloads {
   private KeyedReloads() {}
 
   public static boolean start(final LivingEntity holder) {
+    return start(holder, Arrays.stream(Hand.values()));
+  }
+
+  public static boolean start(final LivingEntity holder, final Hand hand) {
+    return start(holder, Stream.of(hand));
+  }
+
+  private static boolean start(final LivingEntity holder, final Stream<Hand> hands) {
     if (holder.isUsingItem() || RELOADING.get(holder).isPresent()) {
       return false;
     }
-    final Optional<Keyed> keyed =
-        Arrays.stream(Hand.values()).flatMap(hand -> keyed(holder, hand).stream()).findFirst();
+    final Optional<Keyed> keyed = hands.flatMap(hand -> keyed(holder, hand).stream()).findFirst();
     keyed.ifPresent(started -> RELOADING.put(holder, started));
     return keyed.isPresent();
   }

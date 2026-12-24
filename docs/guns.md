@@ -34,8 +34,11 @@ With a gun in the main hand, attack fires it and use aims down the sights. Neith
 - Each player picks hold or toggle aiming with the `aimToggle` setting, in the config screen or with `/gunsclient`. Hold aims while use is held. Toggle aims on one press and lowers on the next. The setting is kept with the player's other [settings](#settings).
 - A semi automatic gun fires once a press. A held trigger fires an automatic gun every fire interval, and a burst gun fires its whole burst from one press.
 - Pulling the trigger on an empty gun clicks. Pulling it again starts a reload, as the [reload key](#reloading) would. A gun with `key_reloads` at 0 only clicks, and reloads by holding use.
-- While the gun is jammed, blocked by a full other hand, or empty with something to reload, use clears the jam, reloads or clicks as before, in place of aiming.
-- With a one-handed gun in each hand, there is no aiming. Attack fires the main hand gun and use fires the other. Use cannot clear a jam in the main hand gun then, so the player puts the other gun away first.
+- While the gun is jammed, blocked by a full other hand, or empty with something to reload, use clears the jam, reloads or clicks as before, in place of aiming. `trigger_controls` changes how a jam is cleared.
+- With a one-handed gun in each hand, there is no aiming. Attack fires the main hand gun and use fires the other. Use cannot clear a jam in the main hand gun then, so the player puts the other gun away first, unless the gun's `trigger_controls` is `press`.
+- A gun with `trigger_controls` set to `press` clears a jam with one press, with nothing held. Attack clicks and starts clearing the main hand gun, and use does the same for the gun in the other hand. The clear takes `clear_ticks`, and pressing again does not start it over or speed it up. Switching item, dying or dropping the gun stops it and leaves the gun jammed. Each hand clears on its own, so both can clear at once. With one gun, in the main hand, use aims even while it is jammed.
+- A held use counts as one press, so an automatic gun that jams while use is held is not cleared until the player lets go and presses again. Attack clears a jam even while the gun is cooling down or the other hand is full. Use on the gun in the other hand does nothing until the cooldown is over.
+- With `press`, the first use on an empty gun in the other hand clicks and the second starts the reload, as attack does for the main hand. If its `key_reloads` is 0, the second use reloads it for as long as use is held.
 - A gun drawn from the hotbar or swapped into a hand cannot fire for `draw_ticks`. While sprinting, and for `sprint_to_fire_ticks` after, the gun is lowered and cannot fire or aim. In first person it drops into a low ready, turned across the body, and comes back up over that time. Pulling the trigger in that time fires the gun as soon as it is ready, unless the player starts sprinting again first. Pressing attack or use stops a sprint so the gun can come up.
 - Each hip shot adds `bloom` to the spread, up to the moving spread. Aiming holds bloom back by how far the sights are up. Bloom fades by `bloom_recovery` degrees a second.
 - Each shot kicks the view sideways by up to `side_recoil` of the upward kick, either way, and both kicks settle back. Sneaking scales the kick by `sneak_recoil`.
@@ -108,6 +111,7 @@ An item field takes an item id, or a tag id starting with `#`.
 | --- | --- | --- |
 | `hands` | `one` | `one` or `two`. A two-handed gun will not fire while the other hand holds anything |
 | `action` | `semi` | `semi`, `automatic`, `burst`, `pump` or `bolt`. A held trigger fires an automatic gun every fire interval. A burst gun fires `burst_shots` shots `burst_gap` ticks apart. The others fire once a press, and the fire interval sets how fast a pump or bolt is worked |
+| `trigger_controls` | `hold` | `hold` or `press`. `hold` clears a jam while use is held. `press` clears it with one press of attack, or of use for a gun in the other hand, as [Controls](#controls) says |
 | `feed` | none | `muzzle`, `magazine` or `by_hand` |
 | `ammo` | none | The rounds the gun fires |
 | `charge` | none | What fills the charge, such as gunpowder. A gun with a charge spends it as its reload steps say |
@@ -232,7 +236,7 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `failure_start` | 0 | Percent chance of failing on the first choked shot |
 | `failure_step` | 0 | Percent added for each choked shot after that |
 | `failure_max` | 100 | Highest percent chance of failing |
-| `clear_ticks` | 20 | Ticks of held use to clear a jam. Clearing throws away the jammed round and chambers the next |
+| `clear_ticks` | 20 | Ticks it takes to clear a jam, by holding use or after one press, as `trigger_controls` says. Clearing throws away the jammed round and chambers the next |
 | `cleaning_ticks` | 60 | Ticks of held use to clean the gun |
 | `unarmoured_damage` | 1 | Damage multiplier against a target with no armour |
 | `armoured_damage` | 1 | Damage multiplier against a target with armour |

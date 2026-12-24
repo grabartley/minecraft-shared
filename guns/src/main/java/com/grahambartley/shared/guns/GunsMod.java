@@ -15,6 +15,7 @@ import com.grahambartley.shared.guns.fire.Bursts;
 import com.grahambartley.shared.guns.fire.GunBlocks;
 import com.grahambartley.shared.guns.fire.GunEntities;
 import com.grahambartley.shared.guns.fire.Subduing;
+import com.grahambartley.shared.guns.item.PressedClears;
 import com.grahambartley.shared.guns.network.GunNetworking;
 import com.grahambartley.shared.guns.reload.Charging;
 import com.grahambartley.shared.guns.reload.Cleaning;
@@ -65,6 +66,7 @@ public final class GunsMod implements ModInitializer {
           server.getPlayerManager().getPlayerList().forEach(ControlHints::tick);
           Bursts.tick();
           KeyedReloads.tick();
+          PressedClears.tick();
           Aims.tick();
           Triggers.tick();
           server.getPlayerManager().getPlayerList().forEach(Cleaning::watch);

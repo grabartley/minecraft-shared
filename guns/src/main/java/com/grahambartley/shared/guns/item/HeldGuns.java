@@ -46,7 +46,8 @@ public final class HeldGuns {
     return GunControls.mainUse(
         dual(holder),
         main.get().blocked(),
-        state.jammed() && mayClear(holder, stack),
+        GunControls.holdClears(main.get().spec().controls(), state.jammed())
+            && mayClear(holder, stack),
         ReloadPlan.fireable(main.get().spec(), state),
         Reloader.canStart(holder, Hand.MAIN_HAND, stack));
   }

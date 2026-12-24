@@ -16,7 +16,7 @@ import net.minecraft.item.ItemStack;
 
 public record GunSpec(
     Hands hands,
-    FireAction action,
+    GunTrigger trigger,
     Feed feed,
     ItemMatch ammo,
     Optional<ItemMatch> charge,
@@ -38,9 +38,7 @@ public record GunSpec(
               instance
                   .group(
                       Hands.CODEC.optionalFieldOf("hands", Hands.ONE).forGetter(GunSpec::hands),
-                      FireAction.CODEC
-                          .optionalFieldOf("action", FireAction.SEMI)
-                          .forGetter(GunSpec::action),
+                      GunTrigger.CODEC.forGetter(GunSpec::trigger),
                       Feed.CODEC.fieldOf("feed").forGetter(GunSpec::feed),
                       ItemMatch.CODEC.fieldOf("ammo").forGetter(GunSpec::ammo),
                       ItemMatch.CODEC.optionalFieldOf("charge").forGetter(GunSpec::charge),
@@ -86,7 +84,7 @@ public record GunSpec(
   public GunSpec withStats(final GunStats next) {
     return new GunSpec(
         hands,
-        action,
+        trigger,
         feed,
         ammo,
         charge,
@@ -101,6 +99,14 @@ public record GunSpec(
         repair,
         clips,
         looks);
+  }
+
+  public FireAction action() {
+    return trigger.action();
+  }
+
+  public TriggerControls controls() {
+    return trigger.controls();
   }
 
   public boolean repairedBy(final ItemStack ingredient) {
@@ -120,7 +126,7 @@ public record GunSpec(
   }
 
   public boolean racksByHand() {
-    return action == FireAction.PUMP || action == FireAction.BOLT;
+    return action() == FireAction.PUMP || action() == FireAction.BOLT;
   }
 
   public boolean keepsCasings() {
