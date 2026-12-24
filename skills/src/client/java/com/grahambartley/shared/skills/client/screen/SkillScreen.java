@@ -322,7 +322,11 @@ final class SkillScreen extends Screen {
   @Override
   public boolean mouseClicked(final double mouseAtX, final double mouseAtY, final int button) {
     if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-      return false;
+      final boolean closes = SkillKeys.screen().matchesMouse(button);
+      if (closes) {
+        close();
+      }
+      return closes;
     }
     useMouse();
     final double x = layout.unzoom(mouseAtX);
@@ -416,7 +420,9 @@ final class SkillScreen extends Screen {
       return true;
     }
     if (SkillKeys.screen().matchesKey(key, scanCode)) {
-      close();
+      if (OpenTabs.keyTakesEffect()) {
+        close();
+      }
       return true;
     }
     if (key == GLFW.GLFW_KEY_TAB && (modifiers & GLFW.GLFW_MOD_CONTROL) != 0) {

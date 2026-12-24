@@ -41,4 +41,34 @@ class PowerBarPlaceTest {
         new PowerBarSpot(403, 106, false),
         PowerBarPlace.besideHotbar().in(new PowerBarSpace(427, 240, 5, false, true)));
   }
+
+  @Test
+  @DisplayName("a raised place stands 3 pixels above what is taken at the bottom")
+  void raised() {
+    assertEquals(
+        new PowerBarSpot(417, 298, true),
+        PowerBarPlace.besideHotbar()
+            .raisedBy(() -> 37)
+            .in(new PowerBarSpace(640, 360, 5, false, false)));
+  }
+
+  @Test
+  @DisplayName("a raised place stays where it was while nothing is taken")
+  void notRaised() {
+    assertEquals(
+        new PowerBarSpot(417, 338, true),
+        PowerBarPlace.besideHotbar()
+            .raisedBy(() -> 0)
+            .in(new PowerBarSpace(640, 360, 5, false, false)));
+  }
+
+  @Test
+  @DisplayName("a raised place at the edge is the middle of the height that is left")
+  void raisedEdge() {
+    assertEquals(
+        new PowerBarSpot(456, 60, false),
+        PowerBarPlace.rightEdge()
+            .raisedBy(() -> 37)
+            .in(new PowerBarSpace(480, 270, 5, false, false)));
+  }
 }

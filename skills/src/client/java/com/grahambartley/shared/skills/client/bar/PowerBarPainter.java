@@ -43,9 +43,13 @@ record PowerBarPainter(
         look.keyColour());
   }
 
+  static int signY(final PowerBarSpot spot) {
+    return spot.y() - SIGN_HEIGHT - SIGN_GAP;
+  }
+
   void pageSign(final int page, final int pages) {
     final int x = spot.x();
-    final int y = spot.y() - SIGN_HEIGHT - SIGN_GAP;
+    final int y = signY(spot);
     context.drawGuiTexture(look.pageSign(), x, y, SLOT, SIGN_HEIGHT);
     SmallText.draw(
         context,

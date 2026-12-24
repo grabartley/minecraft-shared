@@ -523,6 +523,8 @@ They are registered through [`controls`](controls.md) with `inWorld()`, so a key
 Controls.alsoWhen(SkillKeys.power(0), Conditions.inWorld(), GunConditions.nothingToReload());
 ```
 
+The screen key works on the skill screen too, where it closes it, unless it is set to the left mouse button. Holding it down opens or closes the screen once.
+
 `SkillKeys` is for client code. `SkillKeyNames` holds the id of each key and works on the server too, for a message that names the player's own key. It has `power(slot)`, `PAGE` and `SCREEN`. Slots count from 0 here as well, while the ids count from 1, so `power(0)` is `key.gb_skills.power_1`:
 
 ```java
@@ -553,6 +555,18 @@ PowerBarLook.register(
 | `place(place)` | Where the bar stands: `PowerBarPlace.rightEdge()`, `besideHotbar()`, or a function from a `PowerBarSpace`, which has the size of the screen, to a `PowerBarSpot` |
 | `marks(marks)` | A `PowerMark` for each power: a tint for the icon, a tint for the slot behind it and a short text on it, such as its price and whether the player can pay it |
 | `keyColour(rgb)`, `secondsColour(rgb)` | The colours of the texts |
+
+#### Clear Of Other Huds
+
+`raisedBy(taken)` keeps a place clear of something else that is drawn at the bottom of the screen. `taken` is asked on every frame how many pixels that takes. At 0 the place stays where it is. Otherwise the place is worked out as if the screen ended 3 pixels above what is taken, so `besideHotbar()` stands just above it and `rightEdge()` is the middle of the height that is left. A mod with guns uses it for the [ammo counter](guns.md#the-ammo-counter):
+
+```java
+PowerBarPlace.besideHotbar().raisedBy(GunHud::counterHeightOnRight)
+```
+
+A place function of the mod's own can do the same for a space it is given: `withoutBottom(taken)` on `PowerBarSpace` returns that space with `taken` pixels less at the bottom.
+
+The game's subtitles keep clear of the bar by themselves, however many there are and however long. They sit above a row, and to the left of a column that reaches down to where five of them would be.
 
 ### Clips And Sounds
 

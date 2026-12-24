@@ -7,6 +7,7 @@ import com.grahambartley.shared.guns.network.ReloadStepPayload;
 import com.grahambartley.shared.guns.reload.AmmoCount;
 import com.grahambartley.shared.guns.reload.Reloader;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -98,10 +99,19 @@ final class AmmoCounter {
         .orElse(false);
   }
 
-  static boolean showsOnRight() {
+  static List<CounterPlace> places() {
     final MinecraftClient client = MinecraftClient.getInstance();
     return visible(client)
-        && SHOWN.keySet().stream().anyMatch(hand -> onRight(client.player, hand));
+        ? SHOWN.keySet().stream().map(hand -> place(client, hand)).toList()
+        : List.of();
+  }
+
+  private static CounterPlace place(final MinecraftClient client, final Hand hand) {
+    return CounterPlace.of(
+        client.getWindow().getScaledWidth(),
+        onRight(client.player, hand),
+        hand == Hand.MAIN_HAND,
+        client.options.getAttackIndicator().getValue() == AttackIndicator.HOTBAR);
   }
 
   private static boolean visible(final MinecraftClient client) {
@@ -117,21 +127,11 @@ final class AmmoCounter {
     if (!visible(client)) {
       return;
     }
-    final boolean indicator =
-        client.options.getAttackIndicator().getValue() == AttackIndicator.HOTBAR;
     final float delta = counter.getTickDelta(false);
     SHOWN.forEach(
         (hand, shown) ->
             new CounterPanel(
-                    context,
-                    client.textRenderer,
-                    CounterPlace.of(
-                        context.getScaledWindowWidth(),
-                        onRight(client.player, hand),
-                        hand == Hand.MAIN_HAND,
-                        indicator),
-                    TRACKS.get(hand),
-                    delta)
+                    context, client.textRenderer, place(client, hand), TRACKS.get(hand), delta)
                 .draw(shown.count(), shown.ammo(), prompt(shown, client.options.useKey)));
   }
 
