@@ -31,6 +31,10 @@ public final class ConfigLayout {
     return Math.min(MAX_ROW_WIDTH, screenWidth - 2 * (SIDE_MARGIN + SCROLLBAR_SPACE));
   }
 
+  public static int messageWidth(final int screenWidth) {
+    return screenWidth - 2 * SIDE_MARGIN;
+  }
+
   public static int labelWidth(final int rowWidth) {
     return rowWidth - CONTROL_WIDTH - GAP;
   }

@@ -103,4 +103,11 @@ class ConfigLayoutTest {
     assertEquals(200, ConfigLayout.tooltipWidth(1000));
     assertEquals(150, ConfigLayout.tooltipWidth(300));
   }
+
+  @Test
+  @DisplayName("a refusal has more room than a row and stays inside the screen's margins")
+  void messageWidth() {
+    assertEquals(407, ConfigLayout.messageWidth(427));
+    assertEquals(300, ConfigLayout.messageWidth(320));
+  }
 }

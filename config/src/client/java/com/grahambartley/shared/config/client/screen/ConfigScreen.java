@@ -166,16 +166,16 @@ public final class ConfigScreen extends Screen {
   private void footer() {
     final DirectionalLayoutWidget footer =
         layout.addFooter(DirectionalLayoutWidget.vertical().spacing(2));
+    final int messageWidth = ConfigLayout.messageWidth(width);
     message =
         footer.add(
             new TextWidget(
-                ConfigLayout.rowWidth(width),
-                ConfigLayout.MESSAGE_HEIGHT - 2,
-                Text.empty(),
-                textRenderer),
+                messageWidth, ConfigLayout.MESSAGE_HEIGHT - 2, Text.empty(), textRenderer),
             positioner -> positioner.alignHorizontalCenter());
     final DirectionalLayoutWidget buttons =
-        footer.add(DirectionalLayoutWidget.horizontal().spacing(ConfigLayout.BUTTON_GAP));
+        footer.add(
+            DirectionalLayoutWidget.horizontal().spacing(ConfigLayout.BUTTON_GAP),
+            positioner -> positioner.marginLeft((messageWidth - ConfigLayout.rowWidth(width)) / 2));
     final int buttonWidth = ConfigLayout.buttonWidth(width);
     reset =
         buttons.add(

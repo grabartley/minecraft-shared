@@ -1,5 +1,6 @@
 package com.grahambartley.shared.config.client.screen;
 
+import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.edit.ConfigEdits;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.edit.Problem;
@@ -131,10 +132,17 @@ public final class ConfigDraft {
       final Map<DeclaredSetting<?>, Object> changes = clientChanges(shown);
       if (!changes.isEmpty()
           && save.apply(shown, changes) instanceof EditOutcome.Rejected rejected) {
-        return Optional.of(rejected.reason());
+        return Optional.of(refusal(shown, rejected.reason()));
       }
     }
     return Optional.empty();
+  }
+
+  private Text refusal(final DeclaredSpec shown, final Text reason) {
+    return shown == spec
+        ? reason
+        : Text.translatable(
+            Config.key("reason.setting"), Text.translatable(shown.titleKey()), reason);
   }
 
   public Map<DeclaredSetting<?>, Object> worldChanges() {

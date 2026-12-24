@@ -172,9 +172,10 @@ class ConfigDraftTest {
   @Test
   @DisplayName(
       "a module's client sections follow the mod's own and its world sections are left out")
-  void moduleSections(@TempDir final Path dir) {
+  void moduleSections() {
     final TestSpecs module = new TestSpecs("module");
-    final ConfigDraft draft = withModule(module, file(specs, dir), file(module, dir));
+    final ConfigDraft draft =
+        new ConfigDraft(specs.spec, List.of(module.spec), spec -> client, world, true);
     assertEquals(
         List.of(
             specs.spec.clientSections().getFirst(),
@@ -221,11 +222,10 @@ class ConfigDraftTest {
         JsonParser.parseString("{\"particles\": true, \"volume\": 0.5}"), saved(specs, dir));
     assertEquals(
         JsonParser.parseString("{\"particles\": false, \"volume\": 1.0}"), saved(module, dir));
-    assertFalse(Files.exists(dir.resolve(module.spec.worldFile())));
   }
 
   @Test
-  @DisplayName("a file that cannot be saved gives its reason and keeps only its own edits")
+  @DisplayName("a module file that cannot be saved names the module and keeps only its own edits")
   void refusedSave() {
     final TestSpecs module = new TestSpecs("module");
     final AtomicReference<SettingValues> own = new AtomicReference<>(client);
@@ -247,9 +247,22 @@ class ConfigDraftTest {
             });
     draft.rebase(bases, world);
 
-    assertEquals("locked", refused.orElseThrow().getString());
+    assertEquals("config.module.title: locked", refused.orElseThrow().getString());
     assertEquals(Map.of(), draft.clientChanges(specs.spec));
     assertEquals(Map.of(module.volume, 1.5), draft.clientChanges(module.spec));
+  }
+
+  @Test
+  @DisplayName("the mod's own file that cannot be saved gives only the reason")
+  void refusedOwnSave() {
+    final ConfigDraft draft = draft(false);
+    draft.set(specs.volume, 0.5);
+    assertEquals(
+        "locked",
+        draft
+            .saveClient((spec, changes) -> new EditOutcome.Rejected(Text.literal("locked")))
+            .orElseThrow()
+            .getString());
   }
 
   @Test

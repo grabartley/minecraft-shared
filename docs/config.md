@@ -166,7 +166,7 @@ ConfigScreens.create(MyModConfig.SPEC, parent, GunsConfig.SPEC, AwarenessConfig.
 ```
 
 - Each module's client sections come after the mod's own client sections, in the order given, with names and descriptions from the module's lang keys. Its world sections are never shown.
-- Done saves each value to its own module's file, and it takes effect at once, as it does from the module's client command. If a file cannot be saved, the screen stays open and says why.
+- Done saves each value to its own module's file, and it takes effect at once, as it does from the module's client command. If a file cannot be saved, the screen stays open and says which module and why. Files already saved stay saved, and the edits that were not saved stay on the screen.
 - Reset puts these settings back to their module's defaults too.
 - Each module registers its own spec, so the mod only passes it.
 
