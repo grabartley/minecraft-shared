@@ -8,7 +8,7 @@ record SubtitleCorner(int right, int bottom) {
   static final int VANILLA_BOTTOM = 30;
   static final int GAP = 3;
   static final int WIDEST = 160;
-  static final int TALLEST = 90;
+  static final int TALLEST = 80;
 
   static SubtitleCorner beside(
       final PowerBarSpot spot,

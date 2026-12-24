@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.stream.IntStream;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Element;
@@ -75,7 +76,13 @@ final class SkillScreen extends Screen {
     final long window = game.getWindow().getHandle();
     selection.open(
         !game.getNavigationType().isKeyboard(),
-        KeyAction.KEYS.stream().filter(key -> InputUtil.isKeyPressed(window, key)).toList());
+        IntStream.concat(
+                KeyAction.KEYS.stream()
+                    .mapToInt(Integer::intValue)
+                    .filter(key -> InputUtil.isKeyPressed(window, key)),
+                ScreenKey.codeWhileDown().stream())
+            .boxed()
+            .toList());
   }
 
   @Override
@@ -416,7 +423,10 @@ final class SkillScreen extends Screen {
       return true;
     }
     if (SkillKeys.screen().matchesKey(key, scanCode)) {
-      close();
+      if (selection.press(key)) {
+        close();
+        OpenTabs.closedByKey();
+      }
       return true;
     }
     if (key == GLFW.GLFW_KEY_TAB && (modifiers & GLFW.GLFW_MOD_CONTROL) != 0) {

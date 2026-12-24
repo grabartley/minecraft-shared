@@ -12,6 +12,6 @@ public final class CounterSubtitles {
   }
 
   static int lift(final int counterHeight) {
-    return counterHeight > 0 ? counterHeight + GAP - VANILLA_BOTTOM : 0;
+    return Math.max(0, counterHeight + GAP - VANILLA_BOTTOM);
   }
 }

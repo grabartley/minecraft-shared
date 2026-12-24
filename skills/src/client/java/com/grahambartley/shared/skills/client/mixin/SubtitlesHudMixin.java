@@ -8,7 +8,7 @@ import net.minecraft.client.gui.hud.SubtitlesHud;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(SubtitlesHud.class)
+@Mixin(value = SubtitlesHud.class, priority = 900)
 abstract class SubtitlesHudMixin {
 
   @ModifyExpressionValue(

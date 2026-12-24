@@ -1,14 +1,20 @@
 package com.grahambartley.shared.guns.client;
 
+import java.util.Collection;
+
 public final class CounterRoom {
 
   private CounterRoom() {}
 
   public static int onRight() {
-    return onRight(AmmoCounter.showsOnRight());
+    return onRight(AmmoCounter.places());
   }
 
-  static int onRight(final boolean shown) {
-    return shown ? CounterPanel.HEIGHT : 0;
+  static int onRight(final Collection<CounterPlace> places) {
+    return places.stream()
+        .filter(CounterPlace::right)
+        .mapToInt(CounterPlace::height)
+        .max()
+        .orElse(0);
   }
 }

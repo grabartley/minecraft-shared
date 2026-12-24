@@ -1,5 +1,7 @@
 package com.grahambartley.shared.guns.client;
 
+import net.minecraft.util.math.MathHelper;
+
 record CounterPlace(int edge, int width, boolean right) {
 
   static final int HOTBAR_HALF = 91;
@@ -30,6 +32,10 @@ record CounterPlace(int edge, int width, boolean right) {
 
   float scale(final int wanted) {
     return fit(wanted, width);
+  }
+
+  int height() {
+    return MathHelper.ceil(CounterPanel.HEIGHT * scale(CounterPanel.WIDTH));
   }
 
   static float fit(final int textWidth, final float space) {

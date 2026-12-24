@@ -61,4 +61,14 @@ class PowerBarPlaceTest {
             .raisedBy(() -> 0)
             .in(new PowerBarSpace(640, 360, 5, false, false)));
   }
+
+  @Test
+  @DisplayName("a raised place at the edge is the middle of the height that is left")
+  void raisedEdge() {
+    assertEquals(
+        new PowerBarSpot(456, 60, false),
+        PowerBarPlace.rightEdge()
+            .raisedBy(() -> 37)
+            .in(new PowerBarSpace(480, 270, 5, false, false)));
+  }
 }

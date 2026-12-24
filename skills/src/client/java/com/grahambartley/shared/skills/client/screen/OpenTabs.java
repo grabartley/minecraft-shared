@@ -20,6 +20,7 @@ import net.minecraft.text.Text;
 public record OpenTabs(List<SkillTab> tabs, Optional<Text> refusal) {
 
   private static final PageTurner LAST_USED = new PageTurner();
+  private static final ScreenKey KEY = new ScreenKey();
   private static final Text CLOSED = Text.translatable("gb_skills.screen.closed");
 
   public static void register() {
@@ -30,10 +31,13 @@ public record OpenTabs(List<SkillTab> tabs, Optional<Text> refusal) {
           if (client.player == null) {
             forget();
           }
+          boolean pressed = false;
           while (key.wasPressed()) {
-            if (client.currentScreen == null) {
-              show();
-            }
+            pressed = true;
+          }
+          if (KEY.opens(pressed, ScreenKey.codeWhileDown().isPresent())
+              && client.currentScreen == null) {
+            show();
           }
         });
   }
@@ -89,6 +93,10 @@ public record OpenTabs(List<SkillTab> tabs, Optional<Text> refusal) {
 
   static void use(final SkillTab tab) {
     LAST_USED.used(tab.pool());
+  }
+
+  static void closedByKey() {
+    KEY.closedTheScreen();
   }
 
   static void forget() {
