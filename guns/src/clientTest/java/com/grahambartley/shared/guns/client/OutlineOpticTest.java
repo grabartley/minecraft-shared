@@ -21,7 +21,8 @@ class OutlineOpticTest {
                 Optional.empty(),
                 Optional.empty(),
                 Optional.empty(),
-                Optional.of(new GunEffects.Outline(16.0)))
+                Optional.of(new GunEffects.Outline(16.0)),
+                Optional.empty())
             : GunEffects.NONE;
     assertEquals(range, OutlineOptic.range(effects, aimShare));
   }

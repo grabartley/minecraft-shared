@@ -7,6 +7,7 @@ import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.api.FireAction;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.guns.data.GunEffects;
 import com.grahambartley.shared.guns.data.GunLooks;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.state.GunState;
@@ -28,7 +29,8 @@ class CasingsTest {
         new GunLooks(
             GunLooks.DEFAULTS.flashTexture(),
             Optional.empty(),
-            Optional.of(Identifier.ofVanilla("gold_nugget"))));
+            Optional.of(Identifier.ofVanilla("gold_nugget")),
+            GunEffects.NONE));
   }
 
   @Test

@@ -15,6 +15,7 @@ import com.grahambartley.shared.guns.effect.HeldEffects;
 import com.grahambartley.shared.guns.fire.Bursts;
 import com.grahambartley.shared.guns.fire.GunBlocks;
 import com.grahambartley.shared.guns.fire.GunEntities;
+import com.grahambartley.shared.guns.fire.GunParticles;
 import com.grahambartley.shared.guns.fire.Subduing;
 import com.grahambartley.shared.guns.item.PressedClears;
 import com.grahambartley.shared.guns.network.GunNetworking;
@@ -40,6 +41,7 @@ public final class GunsMod implements ModInitializer {
     GunComponents.register();
     GunBlocks.register();
     GunEntities.register();
+    GunParticles.register();
     GunNetworking.register();
     ControlHints.register();
     Subduing.register();

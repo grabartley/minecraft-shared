@@ -19,7 +19,13 @@ import org.junit.jupiter.params.provider.CsvSource;
 class FlightTest {
 
   private static final GunEffects RUBBER =
-      new GunEffects(true, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+      new GunEffects(
+          true,
+          Optional.empty(),
+          Optional.empty(),
+          Optional.empty(),
+          Optional.empty(),
+          Optional.empty());
 
   private static final Flight PISTOL =
       Flight.of(

@@ -4,7 +4,6 @@ import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
-import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
@@ -255,14 +254,6 @@ public final class WheellockGameTest implements FabricGameTest {
         });
   }
 
-  private static GunOverrides misfiring() {
-    GunOverrides misfiring =
-        GunKit.override(
-            GunOverrides.NONE, GunFixtures.WHEELLOCK_PISTOL, GunStat.FAILURE_START, 100);
-    misfiring = GunKit.override(misfiring, GunFixtures.WHEELLOCK_PISTOL, GunStat.FAILURE_MAX, 100);
-    return misfiring;
-  }
-
   @GameTest(
       templateName = GunKit.LANE,
       batchId = "WheellockGameTest.aBallDeals9To16BlocksThenFallsAwayToNothingAt32",
@@ -439,7 +430,7 @@ public final class WheellockGameTest implements FabricGameTest {
       batchId = "WheellockGameTest.aMisfireKeepsTheBallAndNeverHarmsTheGun",
       tickLimit = START + 5)
   public void aMisfireKeepsTheBallAndNeverHarmsTheGun(final TestContext context) {
-    GunKit.isolate(misfiring());
+    GunKit.isolate(GunKit.misfiring());
     final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
     final IronGolemEntity target = GunKit.golem(context, new BlockPos(4, 2, 6));
     context.runAtTick(

@@ -12,8 +12,10 @@ import com.grahambartley.shared.guns.api.Hands;
 import com.grahambartley.shared.guns.data.AmmoSpec;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunEffects;
+import com.grahambartley.shared.guns.data.GunLooks;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.ModSpec;
+import com.grahambartley.shared.guns.data.MuzzleSmoke;
 import com.grahambartley.shared.guns.data.StatChange;
 import com.grahambartley.shared.guns.data.StatChanges;
 import com.grahambartley.shared.guns.state.GunState;
@@ -46,6 +48,7 @@ class ResolvedGunTest {
           Optional.of(new GunEffects.Tracer(40, 1)),
           Optional.empty(),
           Optional.of(new GunEffects.Laser(8, 8, 1)),
+          Optional.empty(),
           Optional.empty());
   private static final GunEffects LASER =
       new GunEffects(
@@ -53,7 +56,18 @@ class ResolvedGunTest {
           Optional.empty(),
           Optional.empty(),
           Optional.of(new GunEffects.Laser(64, 16, 2)),
+          Optional.empty(),
           Optional.empty());
+
+  private static GunEffects smoking(final MuzzleSmoke smoke) {
+    return new GunEffects(
+        false,
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.of(smoke));
+  }
 
   private static GunSpec crowdable(final Hands hands) {
     final GunSpec base = TestGuns.servicePistol();
@@ -133,13 +147,28 @@ class ResolvedGunTest {
   @Test
   @DisplayName("a gun has its round's effects and its mods' effects, and a mod's come last")
   void effects() {
+    final GunSpec spec = TestGuns.servicePistol();
     final GunState loaded = GunState.EMPTY.withChamber(new ItemStack(Items.IRON_NUGGET));
-    assertEquals(GunEffects.NONE, ResolvedGun.effects(data(), GunState.EMPTY));
-    assertEquals(TRACER, ResolvedGun.effects(data(), loaded));
+    assertEquals(GunEffects.NONE, ResolvedGun.effects(data(), spec, GunState.EMPTY));
+    assertEquals(TRACER, ResolvedGun.effects(data(), spec, loaded));
     assertEquals(
         TRACER.then(LASER),
         ResolvedGun.effects(
-            data(), loaded.withMods(Map.of("muzzle", new ItemStack(TestItems.SUPPRESSOR)))));
+            data(), spec, loaded.withMods(Map.of("muzzle", new ItemStack(TestItems.SUPPRESSOR)))));
+  }
+
+  @Test
+  @DisplayName("a gun starts with its own effects, and its round and mods come after them")
+  void ownEffects() {
+    final GunEffects wisp = smoking(MuzzleSmoke.WISP);
+    final GunSpec spec =
+        TestGuns.looking(
+            TestGuns.servicePistol(),
+            new GunLooks(
+                GunLooks.DEFAULTS.flashTexture(), Optional.empty(), Optional.empty(), wisp));
+    final GunState loaded = GunState.EMPTY.withChamber(new ItemStack(Items.IRON_NUGGET));
+    assertEquals(wisp, ResolvedGun.effects(data(), spec, GunState.EMPTY));
+    assertEquals(wisp.then(TRACER), ResolvedGun.effects(data(), spec, loaded));
   }
 
   @Test

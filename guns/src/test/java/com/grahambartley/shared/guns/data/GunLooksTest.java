@@ -27,20 +27,29 @@ class GunLooksTest {
     assertEquals(
         Identifier.of("gb_guns", "textures/effect/muzzle_flash.png"), looks.flashTexture());
     assertEquals(Optional.empty(), looks.casing());
+    assertEquals(GunEffects.NONE, looks.effects());
   }
 
   @Test
-  @DisplayName("the flash picture, the barrel's end and the casing read from their own keys")
+  @DisplayName(
+      "the flash picture, the barrel's end, the casing and the effects read from their own keys")
   void keys() {
     assertEquals(
         new GunLooks(
             Identifier.of("a", "textures/flash.png"),
             Optional.of(new Vec3d(8.0, 9.5, -2.0)),
-            Optional.of(Identifier.of("a", "casing"))),
+            Optional.of(Identifier.of("a", "casing")),
+            new GunEffects(
+                false,
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.of(MuzzleSmoke.WISP))),
         parse(
             """
             {"flash_texture": "a:textures/flash.png", "barrel": [8, 9.5, -2],
-             "casing": "a:casing"}
+             "casing": "a:casing", "effects": {"muzzle_smoke": "wisp"}}
             """));
   }
 }

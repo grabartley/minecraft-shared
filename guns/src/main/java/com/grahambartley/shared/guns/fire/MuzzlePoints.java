@@ -23,8 +23,7 @@ public record MuzzlePoints(LivingEntity holder, Vec3d onBody, Vec3d inOwnView) {
         outOfBlocks(shooter, eye, points.inOwnView()));
   }
 
-  private static Vec3d outOfBlocks(
-      final LivingEntity shooter, final Vec3d eye, final Vec3d muzzle) {
+  public static Vec3d outOfBlocks(final LivingEntity shooter, final Vec3d eye, final Vec3d muzzle) {
     final BlockHitResult hit =
         shooter
             .getWorld()

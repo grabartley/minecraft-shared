@@ -1,9 +1,7 @@
 package com.grahambartley.shared.guns.client;
 
-import com.grahambartley.shared.guns.client.model.AssembledGunModel;
 import com.grahambartley.shared.guns.fire.MuzzlePoints;
 import com.grahambartley.shared.guns.network.FlashPayload;
-import com.grahambartley.shared.guns.rule.Muzzle;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,12 +12,9 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -27,8 +22,6 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public final class MuzzleFlashes {
-
-  static final double PIXELS = 16.0;
 
   private static final List<Flash> FLASHES = new ArrayList<>();
 
@@ -55,63 +48,16 @@ public final class MuzzleFlashes {
     FLASHES.clear();
   }
 
-  public static void inHand(
-      final LivingEntity holder,
-      final ItemStack stack,
-      final ModelTransformationMode mode,
-      final boolean leftHanded,
-      final MatrixStack matrices,
-      final VertexConsumerProvider consumers) {
-    if (FLASHES.isEmpty() || !hand(mode)) {
-      return;
-    }
-    final boolean mainHand = Muzzle.rightArm(holder.getMainArm(), Hand.MAIN_HAND) != leftHanded;
+  public static void inHand(final HeldGun gun, final VertexConsumerProvider consumers) {
     for (final Flash flash : FLASHES) {
       final FlashPayload payload = flash.payload();
-      if (payload.holder() == holder.getId()
-          && payload.mainHand() == mainHand
-          && payload.barrel().isPresent()) {
-        draw(
-            new MatrixStack().peek(),
-            consumers,
-            flash,
-            onModel(holder, stack, mode, leftHanded, matrices, payload.barrel().get()));
-        flash.drawnInHand();
-      }
+      gun.barrel(payload.holder(), payload.mainHand(), payload.barrel())
+          .ifPresent(
+              barrel -> {
+                draw(new MatrixStack().peek(), consumers, flash, barrel);
+                flash.drawnInHand();
+              });
     }
-  }
-
-  private static boolean hand(final ModelTransformationMode mode) {
-    return mode.isFirstPerson()
-        || mode == ModelTransformationMode.THIRD_PERSON_LEFT_HAND
-        || mode == ModelTransformationMode.THIRD_PERSON_RIGHT_HAND;
-  }
-
-  private static Vector3f onModel(
-      final LivingEntity holder,
-      final ItemStack stack,
-      final ModelTransformationMode mode,
-      final boolean leftHanded,
-      final MatrixStack matrices,
-      final Vec3d pixels) {
-    final BakedModel model =
-        MinecraftClient.getInstance()
-            .getItemRenderer()
-            .getModel(stack, holder.getWorld(), holder, holder.getId() + mode.ordinal());
-    matrices.push();
-    model.getTransformation().getTransformation(mode).apply(leftHanded, matrices);
-    matrices.translate(-0.5F, -0.5F, -0.5F);
-    final Vector3f at =
-        matrices
-            .peek()
-            .getPositionMatrix()
-            .transformPosition(
-                pixels
-                    .add(AssembledGunModel.muzzleMove(model))
-                    .multiply(1.0 / PIXELS)
-                    .toVector3f());
-    matrices.pop();
-    return at;
   }
 
   static void draw(final WorldRenderContext context) {

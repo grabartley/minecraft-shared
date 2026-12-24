@@ -1,0 +1,53 @@
+package com.grahambartley.shared.guns.client;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class HeldGunTest {
+
+  private static final Matrix4fc TURNED = new Matrix4f().rotateX(0.4F).rotateY(2.1F);
+  private static final Matrix4fc STEP = new Matrix4f().translate(0.05F, -0.1F, 0.0F).rotateZ(0.05F);
+  private static final Vector3f DRAWN = new Vector3f(0.4F, -0.3F, -1.1F);
+
+  private static Matrix4f lens(final double degrees) {
+    return new Matrix4f().perspective((float) Math.toRadians(degrees), 1.78F, 0.05F, 768.0F);
+  }
+
+  private static Vector3f screen(final Matrix4f lens, final Vector3f at) {
+    final Vector4f shown = lens.transform(new Vector4f(at, 1.0F));
+    return new Vector3f(shown.x, shown.y, shown.z).div(shown.w);
+  }
+
+  @Test
+  @DisplayName(
+      "a barrel lands where the hand's view draws it, whatever the zoom, the turn and the step")
+  void sameSpot() {
+    final Vector3f stepped = STEP.transformPosition(new Vector3f(DRAWN));
+    final Vector3f inHand = new Matrix4f(TURNED).invert().transformPosition(new Vector3f(stepped));
+    final Vector3f inWorld =
+        HeldGun.inWorld(inHand, lens(70.0).mul(TURNED), lens(110.0).mul(STEP).mul(TURNED));
+    final Vector3f seen = TURNED.transformPosition(new Vector3f(inWorld));
+    assertTrue(screen(lens(70.0), stepped).equals(screen(lens(110.0).mul(STEP), seen), 1.0E-4F));
+  }
+
+  @Test
+  @DisplayName("a barrel keeps its distance from the eye when a shader flattens the hand's depth")
+  void flattenedHand() {
+    final Matrix4f flattened = new Matrix4f().scale(1.0F, 1.0F, 0.125F).mul(lens(70.0));
+    assertTrue(HeldGun.inWorld(DRAWN, flattened, lens(70.0)).equals(DRAWN, 1.0E-5F));
+  }
+
+  @Test
+  @DisplayName("a barrel stays put when both views are the same")
+  void sameView() {
+    final Matrix4f view = lens(70.0).mul(TURNED);
+    final Vector3f inHand = new Matrix4f(TURNED).invert().transformPosition(new Vector3f(DRAWN));
+    assertTrue(HeldGun.inWorld(inHand, view, view).equals(inHand, 1.0E-3F));
+  }
+}

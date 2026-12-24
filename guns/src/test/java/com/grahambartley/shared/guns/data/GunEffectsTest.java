@@ -27,7 +27,8 @@ class GunEffectsTest {
             Optional.of(new GunEffects.Tracer(40, 0xFFB347)),
             Optional.of(new GunEffects.Light(12, 16, 20)),
             Optional.of(new GunEffects.Laser(64, 16, 0xFF2020)),
-            Optional.of(new GunEffects.Outline(16))),
+            Optional.of(new GunEffects.Outline(16)),
+            Optional.empty()),
         parse("{\"tracer\": {}, \"light\": {}, \"laser\": {}, \"outline\": {}}").getOrThrow());
     assertEquals(GunEffects.NONE, parse("{}").getOrThrow());
   }
@@ -42,7 +43,8 @@ class GunEffectsTest {
           "tracer": {"ticks": 10, "color": "#00FF00"},
           "light": {"level": 7, "range": 24, "cone": 35},
           "laser": {"range": 32, "seen_from": 8, "color": "blue"},
-          "outline": {"range": 12}
+          "outline": {"range": 12},
+          "muzzle_smoke": "wisp"
         }
         """;
     assertEquals(
@@ -51,7 +53,8 @@ class GunEffectsTest {
             Optional.of(new GunEffects.Tracer(10, 0x00FF00)),
             Optional.of(new GunEffects.Light(7, 24, 35)),
             Optional.of(new GunEffects.Laser(32, 8, 0x5555FF)),
-            Optional.of(new GunEffects.Outline(12))),
+            Optional.of(new GunEffects.Outline(12)),
+            Optional.of(MuzzleSmoke.WISP)),
         parse(json).getOrThrow());
   }
 
@@ -65,7 +68,8 @@ class GunEffectsTest {
         "{\"light\": {\"cone\": 91}}",
         "{\"laser\": {\"range\": 0}}",
         "{\"laser\": {\"seen_from\": -1}}",
-        "{\"outline\": {\"range\": 129}}"
+        "{\"outline\": {\"range\": 129}}",
+        "{\"muzzle_smoke\": \"cloud\"}"
       })
   @DisplayName("a value outside its limits is refused")
   void refuses(final String json) {
@@ -83,6 +87,15 @@ class GunEffectsTest {
     assertEquals(mod.laser(), both.laser());
     assertEquals(mod.light(), both.light());
     assertEquals(Optional.empty(), both.outline());
+  }
+
+  @Test
+  @DisplayName("a mod can choose the muzzle smoke, and one that says nothing keeps the gun's")
+  void smoke() {
+    final GunEffects wisp = parse("{\"muzzle_smoke\": \"wisp\"}").getOrThrow();
+    final GunEffects puff = parse("{\"muzzle_smoke\": \"puff\"}").getOrThrow();
+    assertEquals(Optional.of(MuzzleSmoke.PUFF), wisp.then(puff).muzzleSmoke());
+    assertEquals(Optional.of(MuzzleSmoke.WISP), wisp.then(GunEffects.NONE).muzzleSmoke());
   }
 
   @ParameterizedTest

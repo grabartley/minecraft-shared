@@ -49,7 +49,7 @@ public record ResolvedGun(
                               spec.stats(),
                               changes(data, item.gun(), spec, GunComponents.state(gun), crowded)));
               return new ResolvedGun(
-                  item.gun(), spec, stats, effects(data, GunComponents.state(gun)), crowded);
+                  item.gun(), spec, stats, effects(data, spec, GunComponents.state(gun)), crowded);
             });
   }
 
@@ -83,9 +83,10 @@ public record ResolvedGun(
     return changes;
   }
 
-  public static GunEffects effects(final GunData data, final GunState state) {
+  public static GunEffects effects(final GunData data, final GunSpec spec, final GunState state) {
     GunEffects effects =
-        data.ammoFor(state.chamber()).map(AmmoSpec::effects).orElse(GunEffects.NONE);
+        spec.effects()
+            .then(data.ammoFor(state.chamber()).map(AmmoSpec::effects).orElse(GunEffects.NONE));
     for (final ItemStack mod : state.mods().values()) {
       effects = effects.then(data.modFor(mod).map(ModSpec::effects).orElse(GunEffects.NONE));
     }

@@ -101,6 +101,10 @@ public record GunSpec(
         looks);
   }
 
+  public GunEffects effects() {
+    return looks.effects();
+  }
+
   public FireAction action() {
     return trigger.action();
   }
