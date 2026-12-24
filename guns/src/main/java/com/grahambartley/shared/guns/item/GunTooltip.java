@@ -34,7 +34,8 @@ public final class GunTooltip {
             spec ->
                 lines(
                     spec,
-                    StatChanges.apply(spec.stats(), ResolvedGun.changes(data, spec, state, false)),
+                    StatChanges.apply(
+                        spec.stats(), ResolvedGun.changes(data, id, spec, state, false)),
                     state))
         .orElse(List.of());
   }

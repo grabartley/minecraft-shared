@@ -3,9 +3,11 @@ package com.grahambartley.shared.guns.api;
 import com.google.gson.JsonElement;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunSpec;
+import com.grahambartley.shared.guns.data.StatChanges;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
+import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -46,6 +48,13 @@ public final class GunInfo {
         .map(spec -> new GunInfo(id, spec, spec.stats()));
   }
 
+  public GunInfo with(final Collection<GunModInfo> mods) {
+    return new GunInfo(
+        id,
+        spec,
+        StatChanges.apply(stats, mods.stream().map(mod -> mod.spec().changesOn(id)).toList()));
+  }
+
   public Identifier id() {
     return id;
   }
@@ -68,6 +77,10 @@ public final class GunInfo {
 
   public Set<String> modSlots() {
     return new TreeSet<>(spec.modSlots().keySet());
+  }
+
+  public boolean takes(final ItemStack mod, final String slot) {
+    return spec.takes(mod, slot);
   }
 
   public boolean fires(final ItemStack round) {

@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.api;
 
+import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.control.GunReadiness;
 import com.grahambartley.shared.guns.fire.BulletEntity;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
@@ -12,6 +13,7 @@ import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
@@ -46,6 +48,14 @@ public final class GunShooting {
         .filter(resolved -> ReloadPlan.fireable(resolved.spec(), GunComponents.state(gun)))
         .filter(resolved -> GunReadiness.ready(holder, hand, resolved.stats()))
         .isPresent();
+  }
+
+  public static boolean aiming(final PlayerEntity player) {
+    return Aims.aiming(player);
+  }
+
+  public static void aim(final PlayerEntity player, final boolean aiming) {
+    Aims.want(player, aiming);
   }
 
   public static boolean canReload(final LivingEntity holder, final Hand hand) {

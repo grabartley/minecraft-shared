@@ -30,6 +30,8 @@ public final class GunModsGameTest implements FabricGameTest {
   static final int SUPPRESSOR_SHOTS = 150;
   static final int FLIGHT_TICKS = GunKit.FLIGHT_TICKS;
   static final double HOLDER_SPEED = 0.9;
+  static final double LONG_BARREL = 1.5;
+  static final double LONG_BARREL_ON_PISTOL = 1.25;
   static final double FLOAT_ROUNDING = 1.0E-4;
   static final float FACING_SHOOTER = 180.0F;
   static final double THROUGH_FULL_ARMOUR = 4.176;
@@ -303,6 +305,34 @@ public final class GunModsGameTest implements FabricGameTest {
               Math.abs(health[1] - health[2] - THROUGH_NATURAL_ARMOUR) < FLOAT_ROUNDING,
               "an armour-piercing round goes through the shield: " + (health[1] - health[2]));
           TestPlayers.finish(context, shooter);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunModsGameTest.aFittedModChangesAGunByItsAmountForThatGun",
+      tickLimit = START + 5)
+  public void aFittedModChangesAGunByItsAmountForThatGun(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    context.runAtTick(
+        START,
+        () -> {
+          final GunStats bare = stats(player, GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0));
+          final GunStats fitted =
+              stats(
+                  player,
+                  GunKit.fitted(
+                      GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0), GunFixtures.LONG_BARREL));
+          context.assertEquals(
+              fitted.get(GunStat.TRUE_RANGE),
+              bare.get(GunStat.TRUE_RANGE) * LONG_BARREL_ON_PISTOL,
+              "the true range with the pistol's own amount");
+          context.assertEquals(
+              fitted.get(GunStat.SPENT_RANGE),
+              bare.get(GunStat.SPENT_RANGE) * LONG_BARREL,
+              "the spent range with the amount for every gun");
+          TestPlayers.finish(context, player);
         });
   }
 }

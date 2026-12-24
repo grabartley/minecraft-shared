@@ -30,6 +30,7 @@ class GunDataTest {
           ItemMatch.item(Identifier.ofVanilla("spyglass")),
           "sight",
           StatChanges.of(GunStat.ZOOM, StatChange.set(2)),
+          Map.of(),
           Optional.empty(),
           GunEffects.NONE);
 

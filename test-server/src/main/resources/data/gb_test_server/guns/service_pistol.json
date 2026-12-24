@@ -69,6 +69,8 @@
     "cleaning_ticks": 60
   },
   "mod_slots": {
+    "barrel": ["gb_test_server:long_barrel"],
+    "finish": ["gb_test_server:gold_finish"],
     "muzzle": ["gb_test_server:suppressor", "gb_test_server:bayonet", "gb_test_server:flash_hider"],
     "magazine": ["gb_test_server:extended_magazine"],
     "sight": ["gb_test_server:outline_scope"],

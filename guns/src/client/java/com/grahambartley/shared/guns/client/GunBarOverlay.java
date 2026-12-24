@@ -38,7 +38,8 @@ public final class GunBarOverlay {
     }
     final GunState state = GunComponents.state(stack);
     final GunStats stats =
-        StatChanges.apply(spec.get().stats(), ResolvedGun.changes(data, spec.get(), state, false));
+        StatChanges.apply(
+            spec.get().stats(), ResolvedGun.changes(data, gun.gun(), spec.get(), state, false));
     context.getMatrices().push();
     context.getMatrices().translate(0.0F, 0.0F, Z);
     if (spec.get().charge().isPresent()) {

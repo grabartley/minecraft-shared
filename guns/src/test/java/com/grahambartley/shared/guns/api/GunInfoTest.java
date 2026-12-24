@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestItems;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -53,5 +54,44 @@ class GunInfoTest {
   @DisplayName("a file that is not a gun says so")
   void refusesBadFile() {
     assertTrue(GunInfo.parse(TestItems.PISTOL_ID, JsonParser.parseString("{}")).isError());
+  }
+
+  @Test
+  @DisplayName("mods fitted to a gun change its stats together, each by its amount for that gun")
+  void withMods() {
+    final GunInfo gun =
+        GunInfo.parse(TestItems.PISTOL_ID, JsonParser.parseString(REVOLVER)).getOrThrow();
+    final GunModInfo sight = mod("sight", "{\"damage\": {\"multiply\": 0.5}}", "{}");
+    final GunModInfo barrel =
+        mod(
+            "barrel",
+            "{\"damage\": {\"multiply\": 3}}",
+            "{\"" + TestItems.PISTOL_ID + "\": {\"damage\": {\"multiply\": 2}}}");
+    assertEquals(3.5, gun.with(List.of(sight)).stats().get(GunStat.DAMAGE));
+    assertEquals(7.0, gun.with(List.of(sight, barrel)).stats().get(GunStat.DAMAGE));
+    assertEquals(7.0, gun.stats().get(GunStat.DAMAGE));
+  }
+
+  private static GunModInfo mod(final String slot, final String changes, final String onGuns) {
+    return GunModInfo.parse(
+            JsonParser.parseString(
+                "{\"items\": \"minecraft:flint\", \"slot\": \""
+                    + slot
+                    + "\", \"changes\": "
+                    + changes
+                    + ", \"on_guns\": "
+                    + onGuns
+                    + "}"))
+        .getOrThrow();
+  }
+
+  @Test
+  @DisplayName("a gun takes a mod only in the slot that lists it")
+  void takes() {
+    final GunInfo gun =
+        GunInfo.parse(TestItems.PISTOL_ID, JsonParser.parseString(REVOLVER)).getOrThrow();
+    assertTrue(gun.takes(new ItemStack(Items.SPYGLASS), "sight"));
+    assertFalse(gun.takes(new ItemStack(Items.SPYGLASS), "barrel"));
+    assertFalse(gun.takes(new ItemStack(Items.SPYGLASS), "stock"));
   }
 }
