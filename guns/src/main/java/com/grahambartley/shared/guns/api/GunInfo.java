@@ -38,7 +38,12 @@ public final class GunInfo {
   }
 
   public static Optional<GunInfo> held(final LivingEntity holder, final Hand hand) {
-    return ResolvedGun.of(holder, hand, holder.getStackInHand(hand))
+    return held(holder, hand, holder.getStackInHand(hand));
+  }
+
+  public static Optional<GunInfo> held(
+      final LivingEntity holder, final Hand hand, final ItemStack gun) {
+    return ResolvedGun.of(holder, hand, gun)
         .map(resolved -> new GunInfo(resolved.id(), resolved.spec(), resolved.stats()));
   }
 

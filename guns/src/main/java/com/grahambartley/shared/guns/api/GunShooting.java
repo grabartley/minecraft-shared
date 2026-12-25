@@ -41,7 +41,10 @@ public final class GunShooting {
   }
 
   public static boolean ready(final LivingEntity holder, final Hand hand) {
-    final ItemStack gun = holder.getStackInHand(hand);
+    return ready(holder, hand, holder.getStackInHand(hand));
+  }
+
+  public static boolean ready(final LivingEntity holder, final Hand hand, final ItemStack gun) {
     return ResolvedGun.of(holder, hand, gun)
         .filter(resolved -> !resolved.blocked())
         .filter(resolved -> !GunComponents.state(gun).jammed())
