@@ -76,6 +76,7 @@ RuntimeOptions.register(MyModConfig.MICROPHONE, Microphones::names);
 - The default reads as the lang key `<setting>.default`. Every other name reads as itself.
 - A held name that is not one of the names is kept and stays on the button, so a device that is unplugged for a while is not forgotten.
 - A command takes any name, spaces included, or `default` for the default. A client command suggests `default` and the names. A world setting's command suggests only `default`, because the server does not know a player's names.
+- Chat turns several spaces in a row into one, so typed text that differs from a known name only in its spaces picks that name. Chat also limits the whole command to 256 characters, so a longer name can only be picked on the screen.
 
 ### Options On A Setting
 
@@ -109,7 +110,7 @@ World settings live in `<world>/<modid>/server-config.json`. Client settings liv
 - Saves are atomic: the module writes a temporary file and moves it over the real one.
 - A missing file is written with the defaults.
 - A file that does not parse, or whose root is not an object, is kept as `<name>.broken.<timestamp>.json`, and the defaults load with a warning.
-- A key with the wrong JSON type loads that setting's default, with a warning that names it and the default. An `identifierAllowList` is the one exception, as the next point says. A boolean must be a JSON boolean. For a whole number setting, a number with an exponent too extreme to read, such as `1e2147483649`, counts as the wrong type.
+- A key with the wrong JSON type loads that setting's default, with a warning that names it and the default. An `identifierAllowList` is the one exception, as the next point says. A boolean must be a JSON boolean. For a whole number setting, a number with an exponent too extreme to read, such as `1e2147483649`, counts as the wrong type. So does a `runtimeChoice` name over 256 characters.
 - An `identifierList` or `identifierAllowList` is a JSON array of ids, and an `identifierFlags` is a JSON object of ids to `true` or `false`. An entry of the object that cannot be read is dropped with a warning that names it, and the rest is kept. An `identifierAllowList` does the same with its entries, so one bad entry never lifts the restriction. The words `all` and `none` are not ids, so they count as unreadable in the file. If nothing in it can be read, it holds only `gb_config:nothing`, an id that matches nothing, so it allows nothing until someone changes it, and a warning shows what the file held. An empty array allows everything. When the whole file does not parse, or the setting is missing from it, the default loads as for any other setting, so give the setting a default that is not empty if it must stay restricted then too. An `identifierList` with an entry that cannot be read loads its default. When the object gives one id both `true` and `false`, the first one counts and the warning names the other. An id with nothing after its colon is dropped from any of them, with a warning.
 - A number out of range is clamped on load, and a decimal off its step is snapped to the nearest step, with a warning. A bad file never stops a world from loading.
 - A file that breaks a rule with a repair is repaired on load, after every value is in its own range. A warning names each setting that changed, with both values. A repair counts only if its rule then holds, every value is in its range and on its step, and no other rule that held is broken. If not, or if the repair fails with an error, a warning says so and the values load as they are. A broken rule with no repair also loads as it is, and only edits are checked against it.
@@ -163,7 +164,7 @@ Set and reset are hidden from players who cannot run them. A number suggests its
 | `/<root> <key> <new_value>` | Operators | Sets a setting |
 | `/<root> reset [key]` | Operators | Resets every world setting, or one, to the defaults |
 
-In both of these layouts two world settings cannot share a key, and one key cannot start another (`mode` and `mode.gold`). No key can have `all` as its first word in `VERBS`, or `status`, `reset` or `help` in `KEYS`. A mod with no commands to keep uses the standard layout, `CommandLayout.SECTIONS`.
+In both of these layouts two settings of one command tree cannot share a key. A world setting and a client setting can, because each has its own tree. In one tree, one key also cannot start another (`mode` and `mode.gold`). No key can have `all` as its first word in `VERBS`, or `status`, `reset` or `help` in `KEYS`. A mod with no commands to keep uses the standard layout, `CommandLayout.SECTIONS`.
 
 `WorldSettings.showStatus(source, SPEC)` sends the list that `status` shows, for a mod that has a command of its own for it. It returns the number of settings listed.
 

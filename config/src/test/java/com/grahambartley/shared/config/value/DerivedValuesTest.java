@@ -32,4 +32,15 @@ class DerivedValuesTest {
     values.set(values.get().with(delay, 80));
     assertEquals(new Timing(80), timing.get());
   }
+
+  @Test
+  @DisplayName("equal values handed over as another object keep the built result")
+  void keepsTheResultForEqualValues() {
+    final DeclaredSetting<Integer> delay = DeclaredSetting.integer("delay", 40, 1, 600);
+    DeclaredSpec.builder("derived_test").section("general", delay).build();
+    final DerivedValues<Timing> timing =
+        new DerivedValues<>(
+            () -> SettingValues.defaults(List.of(delay)), now -> new Timing(now.get(delay)));
+    assertSame(timing.get(), timing.get());
+  }
 }

@@ -143,14 +143,18 @@ final class ValueArguments {
     return lastPart(typed) == 0 ? Stream.concat(Stream.of(whenEmpty.word()), ids) : ids;
   }
 
-  static <S, T> Value<T> read(final CommandContext<S> context, final DeclaredSetting<T> setting) {
+  static <S, T> Value<T> read(
+      final CommandTarget<S> target,
+      final CommandContext<S> context,
+      final DeclaredSetting<T> setting) {
     final Object raw =
         switch (setting.kind()) {
           case BoolKind bool -> BoolArgumentType.getBool(context, VALUE);
           case IntegerKind integer -> IntegerArgumentType.getInteger(context, VALUE);
           case DecimalKind decimal -> DoubleArgumentType.getDouble(context, VALUE);
           case ChoiceKind<?> choice -> StringArgumentType.getString(context, VALUE);
-          case RuntimeChoiceKind names -> StringArgumentType.getString(context, VALUE);
+          case RuntimeChoiceKind names ->
+              names.typed(StringArgumentType.getString(context, VALUE), target.names(setting));
           case IdentifierListKind list -> StringArgumentType.getString(context, VALUE);
           case IdentifierFlagsKind flags -> StringArgumentType.getString(context, VALUE);
         };

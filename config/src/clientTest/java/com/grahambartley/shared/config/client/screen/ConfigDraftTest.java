@@ -56,6 +56,21 @@ class ConfigDraftTest {
   }
 
   @Test
+  @DisplayName("the saved value stays readable after an edit and a reset")
+  void savedValue() {
+    final SettingValues saved = client.with(specs.volume, 0.5);
+    final ConfigDraft draft =
+        new ConfigDraft(specs.spec, List.of(), spec -> saved, world.with(specs.delay, 60), true);
+    draft.set(specs.volume, 2.0);
+    draft.set(specs.delay, 80);
+    assertEquals(0.5, draft.saved(specs.volume));
+    assertEquals(60, draft.saved(specs.delay));
+    draft.reset();
+    assertEquals(0.5, draft.saved(specs.volume));
+    assertEquals(60, draft.saved(specs.delay));
+  }
+
+  @Test
   @DisplayName("a player who cannot edit can still change their own client settings")
   void readOnlyWorld() {
     final ConfigDraft draft = draft(false);

@@ -53,8 +53,6 @@ public final class WorldConfigs {
   }
 
   public static SettingValues values(final DeclaredSpec spec) {
-    return store(spec)
-        .map(StoredConfig::values)
-        .orElseGet(() -> SettingValues.defaults(spec.worldSettings()));
+    return store(spec).map(StoredConfig::values).orElseGet(spec::worldDefaults);
   }
 }

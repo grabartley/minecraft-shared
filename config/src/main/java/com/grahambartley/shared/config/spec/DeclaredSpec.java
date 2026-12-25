@@ -6,6 +6,7 @@ import com.grahambartley.shared.config.api.ConfigSection;
 import com.grahambartley.shared.config.api.ConfigSpec;
 import com.grahambartley.shared.config.api.LegacyReader;
 import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.value.SettingValues;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -42,6 +43,8 @@ public final class DeclaredSpec implements ConfigSpec {
   private final Optional<LegacyReader> legacyReader;
   private final List<LegacyFile> legacyWorldFiles;
   private final List<LegacyFile> legacyClientFiles;
+  private final SettingValues worldDefaults;
+  private final SettingValues clientDefaults;
 
   private DeclaredSpec(final Builder builder) {
     this.modId = builder.modId;
@@ -72,6 +75,8 @@ public final class DeclaredSpec implements ConfigSpec {
       }
     }
     this.settings = byId;
+    this.worldDefaults = SettingValues.defaults(worldSettings());
+    this.clientDefaults = SettingValues.defaults(clientSettings());
   }
 
   public static Builder builder(final String modId) {
@@ -136,6 +141,14 @@ public final class DeclaredSpec implements ConfigSpec {
 
   public List<DeclaredSetting<?>> clientSettings() {
     return settings.values().stream().filter(DeclaredSetting::client).toList();
+  }
+
+  public SettingValues worldDefaults() {
+    return worldDefaults;
+  }
+
+  public SettingValues clientDefaults() {
+    return clientDefaults;
   }
 
   public Optional<DeclaredSetting<?>> setting(final String id) {

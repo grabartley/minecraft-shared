@@ -24,8 +24,7 @@ public final class SyncedConfigs {
   }
 
   public static SettingValues values(final DeclaredSpec spec) {
-    return Optional.ofNullable(VALUES.get(spec.modId()))
-        .orElseGet(() -> SettingValues.defaults(spec.worldSettings()));
+    return Optional.ofNullable(VALUES.get(spec.modId())).orElseGet(spec::worldDefaults);
   }
 
   public static void accept(final WireBatch batch) {

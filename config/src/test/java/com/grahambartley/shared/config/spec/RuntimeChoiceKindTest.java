@@ -69,6 +69,26 @@ class RuntimeChoiceKindTest {
     assertEquals(text, kind.text(value));
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"Default", "DEFAULT", " default "})
+  @DisplayName("the word default is read in any case, with spaces around it")
+  void typedDefault(final String text) {
+    assertEquals(Optional.of(""), kind.parse(text));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "USB Audio,'USB  Audio '",
+    "'USB  Audio ','USB  Audio '",
+    "Webcam,Webcam",
+    "webcam,webcam",
+    "default,default"
+  })
+  @DisplayName("typed text that differs from a known name only in its spaces is that name")
+  void typedName(final String text, final String value) {
+    assertEquals(value, kind.typed(text, List.of("USB  Audio ", "Webcam", " default")));
+  }
+
   @Test
   @DisplayName("no name reads as its lang line and any other name as itself")
   void shown() {
@@ -78,13 +98,18 @@ class RuntimeChoiceKindTest {
   }
 
   @Test
-  @DisplayName("the options are the default, the names, and a held name that is gone")
+  @DisplayName(
+      "the options are the default, the names, and a saved name that is gone, edited or not")
   void options() {
     final List<String> names = List.of("Webcam", "Headset");
-    assertEquals(List.of("", "Webcam", "Headset"), RuntimeChoiceKind.options(names, ""));
-    assertEquals(List.of("", "Webcam", "Headset"), RuntimeChoiceKind.options(names, "Headset"));
+    assertEquals(List.of("", "Webcam", "Headset"), RuntimeChoiceKind.options(names, "", ""));
+    assertEquals(
+        List.of("", "Webcam", "Headset"), RuntimeChoiceKind.options(names, "Headset", "Webcam"));
     assertEquals(
         List.of("", "Webcam", "Headset", "Unplugged"),
-        RuntimeChoiceKind.options(names, "Unplugged"));
+        RuntimeChoiceKind.options(names, "Unplugged", "Unplugged"));
+    assertEquals(
+        List.of("", "Webcam", "Headset", "Unplugged"),
+        RuntimeChoiceKind.options(names, "Unplugged", "Webcam"));
   }
 }

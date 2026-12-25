@@ -168,7 +168,7 @@ public final class ConfigCommandTree<S> {
   }
 
   private <T> int set(final CommandContext<S> context, final DeclaredSetting<T> setting) {
-    final ValueArguments.Value<T> value = ValueArguments.read(context, setting);
+    final ValueArguments.Value<T> value = ValueArguments.read(target, context, setting);
     if (value.refusal().isPresent()) {
       target.error(context.getSource(), value.refusal().get());
       return 0;
@@ -228,14 +228,14 @@ public final class ConfigCommandTree<S> {
   private int help(final CommandContext<S> context) {
     final List<Text> lines = new ArrayList<>();
     final String root = target.path();
-    final boolean named = target.layout() == CommandLayout.KEYS;
-    final String setting = root + (named ? " <key>" : " <section> <key>");
+    final boolean keysOnly = target.layout() == CommandLayout.KEYS;
+    final String setting = root + (keysOnly ? " <key>" : " <section> <key>");
     lines.add(usage(root + " status", "command.help.status"));
     lines.add(usage(setting, "command.help.show"));
     if (target.canEdit(context.getSource())) {
       lines.add(usage(setting + " <" + ValueArguments.VALUE + ">", "command.help.set"));
       lines.add(
-          named
+          keysOnly
               ? usage(root + " reset [key]", "command.help.reset_keys")
               : usage(root + " reset <section> [key]", "command.help.reset"));
     }

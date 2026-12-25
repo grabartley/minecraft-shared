@@ -60,7 +60,10 @@ public final class SettingControls {
               List.copyOf(((ChoiceKind<?>) setting.kind()).values()));
       case NAMES -> {
         final DeclaredSetting<String> named = (DeclaredSetting<String>) setting;
-        yield cycle(named, RuntimeChoiceKind.options(RuntimeNames.of(named), draft.get(named)));
+        yield cycle(
+            named,
+            RuntimeChoiceKind.options(
+                RuntimeNames.of(named), draft.saved(named), draft.get(named)));
       }
       case SLIDER -> slider(setting);
       case FIELD -> field(setting);

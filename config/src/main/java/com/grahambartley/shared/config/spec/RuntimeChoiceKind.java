@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.text.Text;
+import org.apache.commons.lang3.StringUtils;
 
 public record RuntimeChoiceKind() implements SettingKind<String> {
 
@@ -21,8 +22,9 @@ public record RuntimeChoiceKind() implements SettingKind<String> {
     return langStem + "." + UNSET_WORD;
   }
 
-  public static List<String> options(final List<String> names, final String held) {
-    return Stream.of(Stream.of(UNSET), names.stream(), Stream.of(held))
+  public static List<String> options(
+      final List<String> names, final String saved, final String current) {
+    return Stream.of(Stream.of(UNSET), names.stream(), Stream.of(saved, current))
         .flatMap(part -> part)
         .distinct()
         .toList();
@@ -58,7 +60,16 @@ public record RuntimeChoiceKind() implements SettingKind<String> {
 
   @Override
   public Optional<String> parse(final String text) {
-    return Optional.of(text.equals(UNSET_WORD) ? UNSET : text);
+    return Optional.of(text.strip().equalsIgnoreCase(UNSET_WORD) ? UNSET : text);
+  }
+
+  public String typed(final String text, final List<String> names) {
+    final String spaced = StringUtils.normalizeSpace(text);
+    return names.stream()
+        .filter(name -> !spaced.equals(UNSET_WORD))
+        .filter(name -> StringUtils.normalizeSpace(name).equals(spaced))
+        .findFirst()
+        .orElse(text);
   }
 
   @Override

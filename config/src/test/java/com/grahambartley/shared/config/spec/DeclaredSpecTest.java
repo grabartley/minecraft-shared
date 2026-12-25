@@ -29,6 +29,8 @@ class DeclaredSpecTest {
     assertEquals(DeclaredSpec.DEFAULT_SCHEMA_VERSION, spec.schemaVersion());
     assertEquals(Optional.empty(), spec.commandGroup());
     assertEquals(CommandLayout.SECTIONS, spec.commandLayout());
+    assertEquals(Optional.empty(), spec.clientCommandGroup());
+    assertEquals(CommandLayout.SECTIONS, spec.clientCommandLayout());
   }
 
   @Test
@@ -131,6 +133,7 @@ class DeclaredSpecTest {
   void refusesABadCommandGroup(final String name) {
     final DeclaredSpec.Builder builder = DeclaredSpec.builder("m");
     assertThrows(IllegalArgumentException.class, () -> builder.commandGroup(name));
+    assertThrows(IllegalArgumentException.class, () -> builder.clientCommandGroup(name));
   }
 
   @Test
@@ -138,6 +141,7 @@ class DeclaredSpecTest {
   void refusesNoCommandLayout() {
     final DeclaredSpec.Builder builder = DeclaredSpec.builder("m");
     assertThrows(NullPointerException.class, () -> builder.commandLayout(null));
+    assertThrows(NullPointerException.class, () -> builder.clientCommandLayout(null));
   }
 
   @Test
