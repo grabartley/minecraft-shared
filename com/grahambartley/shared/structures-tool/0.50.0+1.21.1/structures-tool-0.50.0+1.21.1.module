@@ -1,0 +1,98 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.grahambartley.shared",
+    "module": "structures-tool",
+    "version": "0.50.0+1.21.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.code.gson",
+          "module": "gson",
+          "version": {
+            "requires": "2.11.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "structures-tool-0.50.0+1.21.1.jar",
+          "url": "structures-tool-0.50.0+1.21.1.jar",
+          "size": 52814,
+          "sha512": "7f3d1a270897d28883fbbf6c38fc10cc867d981dceb37aef6a3da91cb3138969726b0d03caf8ccc6680de394efc4d31ccee53957bc3d70d04d8b5997513e769d",
+          "sha256": "65c64add660cff3934060c2a392720579f7fc387cd158346e3cf0de26d1e9e47",
+          "sha1": "f683aab7b2d0e075c48f6f7a39baaaecb2243bc0",
+          "md5": "6b0c41cd5c21cb2b2338513176b449f1"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.code.gson",
+          "module": "gson",
+          "version": {
+            "requires": "2.11.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "structures-tool-0.50.0+1.21.1.jar",
+          "url": "structures-tool-0.50.0+1.21.1.jar",
+          "size": 52814,
+          "sha512": "7f3d1a270897d28883fbbf6c38fc10cc867d981dceb37aef6a3da91cb3138969726b0d03caf8ccc6680de394efc4d31ccee53957bc3d70d04d8b5997513e769d",
+          "sha256": "65c64add660cff3934060c2a392720579f7fc387cd158346e3cf0de26d1e9e47",
+          "sha1": "f683aab7b2d0e075c48f6f7a39baaaecb2243bc0",
+          "md5": "6b0c41cd5c21cb2b2338513176b449f1"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "structures-tool-0.50.0+1.21.1-sources.jar",
+          "url": "structures-tool-0.50.0+1.21.1-sources.jar",
+          "size": 20291,
+          "sha512": "b2262e7e0be2dd6af3e94a41f545279fd1ea5fc6d42210233343eea7ba2b6a927a335a221cd2c10847c8c256ddbdbca927c8edc3566f9395102d6a88cfe2c313",
+          "sha256": "c01fd457047020b878dc213c58a6cd125a726197ea25f327864cf8374c0738ff",
+          "sha1": "e63edc5f622ee6e5565a839761a9f9ffdacc517f",
+          "md5": "e3be22cbd0e428415c4eff924f89db36"
+        }
+      ]
+    }
+  ]
+}
