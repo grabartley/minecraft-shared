@@ -118,4 +118,16 @@ class ConfigWireTest {
     }
     assertEquals(Optional.empty(), ConfigWire.decode(bytes(twice)));
   }
+
+  @Test
+  @DisplayName("a word of the longest length goes over the wire and back")
+  void longestWord() {
+    final WireBatch batch =
+        new WireBatch(
+            "test_mod",
+            1,
+            false,
+            Map.of("a.word", new WireValue.Word("ж".repeat(ConfigWire.MAX_WORD))));
+    assertEquals(Optional.of(batch), ConfigWire.decode(ConfigWire.encode(batch)));
+  }
 }

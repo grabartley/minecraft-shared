@@ -13,7 +13,7 @@ public final class ConfigWire {
 
   public static final int MAX_MOD_ID = 64;
   public static final int MAX_SETTING_ID = 128;
-  public static final int MAX_WORD = 64;
+  public static final int MAX_WORD = 256;
   public static final int MAX_IDENTIFIER = 256;
   public static final int MAX_SETTINGS = 512;
   public static final int MAX_IDS = 4096;

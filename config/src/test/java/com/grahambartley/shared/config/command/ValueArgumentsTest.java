@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.config.TestSpecs;
+import com.grahambartley.shared.config.spec.RuntimeChoiceKind;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -34,6 +35,9 @@ class ValueArgumentsTest {
     assertEquals(
         StringArgumentType.StringType.GREEDY_PHRASE,
         ((StringArgumentType) ValueArguments.type(specs.blocks.kind())).getType());
+    assertEquals(
+        StringArgumentType.StringType.GREEDY_PHRASE,
+        ((StringArgumentType) ValueArguments.type(new RuntimeChoiceKind())).getType());
   }
 
   @Test

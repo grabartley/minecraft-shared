@@ -1,6 +1,7 @@
 package com.grahambartley.shared.config.api;
 
 import com.grahambartley.shared.config.ConfigRegistry;
+import com.grahambartley.shared.config.command.ServerConfigCommands;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.spec.Declared;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
@@ -25,6 +26,10 @@ public final class WorldSettings {
 
   public static ConfigValues values(final ConfigSpec spec) {
     return WorldConfigs.values(Declared.spec(spec));
+  }
+
+  public static int showStatus(final ServerCommandSource source, final ConfigSpec spec) {
+    return ServerConfigCommands.showStatus(source, Declared.spec(spec));
   }
 
   public static <T> Optional<Text> set(

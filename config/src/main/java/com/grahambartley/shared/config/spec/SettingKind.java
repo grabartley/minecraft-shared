@@ -13,6 +13,7 @@ public sealed interface SettingKind<T>
         IntegerKind,
         DecimalKind,
         ChoiceKind,
+        RuntimeChoiceKind,
         IdentifierListKind,
         IdentifierFlagsKind {
 

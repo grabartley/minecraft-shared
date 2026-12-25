@@ -1,5 +1,6 @@
 package com.grahambartley.shared.testserver.config;
 
+import com.grahambartley.shared.config.api.CommandLayout;
 import com.grahambartley.shared.config.api.ConfigSpec;
 import com.grahambartley.shared.config.api.Setting;
 import com.grahambartley.shared.config.api.SettingUnit;
@@ -53,9 +54,25 @@ public final class ConfigFixtures implements ModInitializer {
           .clientSection("visuals", PARTICLES)
           .build();
 
+  public static final Setting<Integer> PACE =
+      Setting.integer("pace", 20, 2, 40).unit(SettingUnit.TICKS);
+  public static final Setting<String> STATION = Setting.runtimeChoice("station");
+  public static final Setting<String> SPEAKER = Setting.runtimeChoice("speaker");
+
+  public static final ConfigSpec KEYS_SPEC =
+      ConfigSpec.builder("gb_test_keys")
+          .section("radio", PACE, STATION)
+          .clientSection("sound", SPEAKER)
+          .commandGroup("config")
+          .commandLayout(CommandLayout.KEYS)
+          .clientCommandGroup("config")
+          .clientCommandLayout(CommandLayout.KEYS)
+          .build();
+
   @Override
   public void onInitialize() {
     SPEC.register();
+    KEYS_SPEC.register();
     BiomeSettingsCheck.register();
   }
 }

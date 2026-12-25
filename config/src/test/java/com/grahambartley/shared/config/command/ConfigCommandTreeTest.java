@@ -130,6 +130,10 @@ class ConfigCommandTreeTest {
     assertEquals(9, target.run(player, "test_mod status"));
     assertEquals("config.test_mod.title settings", player.feedback().getFirst());
     assertTrue(player.feedback().stream().noneMatch(line -> line.contains("secret")));
+
+    final TestTarget.Source elsewhere = TestTarget.Source.of(false);
+    assertEquals(9, target.showStatus(elsewhere));
+    assertEquals(player.feedback(), elsewhere.feedback());
   }
 
   @Test
@@ -436,5 +440,77 @@ class ConfigCommandTreeTest {
     locks.run(operator, reset);
     assertEquals(40, locks.current().get(gold));
     assertEquals(5000, locks.current().get(iron));
+  }
+
+  private static TestSpecs keySpecs() {
+    return new TestSpecs(
+        "test_mod", builder -> builder.commandGroup("config").commandLayout(CommandLayout.KEYS));
+  }
+
+  @Test
+  @DisplayName("the keys layout shows, sets and resets a setting straight after the group")
+  void keysLayout() throws CommandSyntaxException {
+    final TestSpecs keySpecs = keySpecs();
+    final TestTarget keys = new TestTarget(keySpecs.spec);
+    keys.run(operator, "test_mod config delay 80");
+    keys.run(operator, "test_mod config radius 500");
+    assertEquals(80, keys.current().get(keySpecs.delay));
+    keys.run(player, "test_mod config delay");
+    assertEquals(
+        List.of("config.test_mod.general.delay (delay): 80 ticks", "1 to 600 ticks, default 40"),
+        player.feedback());
+    keys.run(operator, "test_mod config reset delay");
+    assertEquals(40, keys.current().get(keySpecs.delay));
+    assertEquals(500, keys.current().get(keySpecs.radius));
+    keys.run(operator, "test_mod config delay 80");
+    keys.run(operator, "test_mod config reset");
+    assertEquals(40, keys.current().get(keySpecs.delay));
+    assertEquals(16, keys.current().get(keySpecs.radius));
+    assertEquals(9, keys.run(player, "test_mod config status"));
+  }
+
+  @Test
+  @DisplayName("players can show settings in the keys layout but cannot set or reset them")
+  void keysReadOnly() {
+    final TestTarget keys = new TestTarget(keySpecs().spec);
+    assertThrows(CommandSyntaxException.class, () -> keys.run(player, "test_mod config delay 80"));
+    assertThrows(CommandSyntaxException.class, () -> keys.run(player, "test_mod config reset"));
+    assertThrows(
+        CommandSyntaxException.class, () -> keys.run(player, "test_mod config reset delay"));
+  }
+
+  @Test
+  @DisplayName("help in the keys layout names no section")
+  void keysHelp() throws CommandSyntaxException {
+    final TestTarget keys = new TestTarget(keySpecs().spec);
+    assertEquals(2, keys.run(player, "test_mod config"));
+    assertEquals(4, keys.run(operator, "test_mod config help"));
+    assertTrue(operator.feedback().get(1).startsWith("/test_mod config <key> "));
+    assertTrue(operator.feedback().get(2).startsWith("/test_mod config <key> <new_value> "));
+    assertTrue(operator.feedback().get(3).startsWith("/test_mod config reset [key] "));
+    assertTrue(operator.feedback().stream().noneMatch(line -> line.contains("section")));
+  }
+
+  @Test
+  @DisplayName("a runtime choice takes any name, spaces included, and default to unset it")
+  void runtimeChoice() throws CommandSyntaxException {
+    final DeclaredSetting<String> microphone = DeclaredSetting.runtimeChoice("microphone");
+    final TestTarget radio =
+        new TestTarget(DeclaredSpec.builder("radio").section("voice", microphone).build());
+    assertEquals(
+        List.of("default", "Studio Microphone", "Webcam"),
+        radio.suggestions(operator, "radio voice microphone "));
+    assertEquals(
+        List.of("Studio Microphone"),
+        radio.suggestions(operator, "radio voice microphone studio m"));
+    radio.run(operator, "radio voice microphone Studio Microphone");
+    assertEquals("Studio Microphone", radio.current().get(microphone));
+    radio.run(operator, "radio voice microphone default");
+    assertEquals("", radio.current().get(microphone));
+    assertEquals(0, radio.run(operator, "radio voice microphone " + "a".repeat(257)));
+    assertEquals(
+        List.of("config.radio.voice.microphone: Must be at most 256 characters long"),
+        operator.errors());
+    assertEquals("", radio.current().get(microphone));
   }
 }

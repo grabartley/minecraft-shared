@@ -31,6 +31,7 @@ final class TestTarget implements CommandTarget<TestTarget.Source> {
 
   private final DeclaredSpec spec;
   private SettingValues values;
+  private final ConfigCommandTree<Source> tree;
   final CommandDispatcher<Source> dispatcher;
 
   TestTarget(final DeclaredSpec spec) {
@@ -41,7 +42,8 @@ final class TestTarget implements CommandTarget<TestTarget.Source> {
     this.spec = spec;
     this.dispatcher = dispatcher;
     this.values = SettingValues.defaults(spec.worldSettings());
-    new ConfigCommandTree<>(this).register(dispatcher, spec.commandAliases());
+    this.tree = new ConfigCommandTree<>(this);
+    tree.register(dispatcher, spec.commandAliases());
   }
 
   int run(final Source source, final String command) throws CommandSyntaxException {
@@ -120,5 +122,14 @@ final class TestTarget implements CommandTarget<TestTarget.Source> {
   public Stream<Identifier> registryIds(
       final Source source, final RegistryKey<? extends Registry<?>> registry) {
     return Stream.of(Identifier.ofVanilla("torch"), Identifier.ofVanilla("stone"));
+  }
+
+  int showStatus(final Source source) {
+    return tree.showStatus(source);
+  }
+
+  @Override
+  public List<String> names(final DeclaredSetting<?> setting) {
+    return List.of("Studio Microphone", "Webcam");
   }
 }
