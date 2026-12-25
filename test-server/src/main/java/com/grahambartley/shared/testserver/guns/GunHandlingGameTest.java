@@ -162,8 +162,8 @@ public final class GunHandlingGameTest implements FabricGameTest {
           context.assertTrue(dealt[0] > 0.0F, "the open shot lands: " + dealt[0]);
           context.assertEquals(
               dealt[1],
-              (float) Math.ceil(dealt[0] * HALF_LOSS * HALF_LOSS),
-              "a shot through glass and a door, halved at each and rounded up, of " + dealt[0]);
+              (float) (dealt[0] * HALF_LOSS * HALF_LOSS),
+              "a shot through glass and a door, halved at each, of " + dealt[0]);
           context.assertEquals(
               context.getBlockState(new BlockPos(2, 3, 3)).getBlock(),
               Blocks.GLASS,

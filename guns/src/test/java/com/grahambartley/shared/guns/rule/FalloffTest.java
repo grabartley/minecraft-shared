@@ -46,14 +46,15 @@ class FalloffTest {
   }
 
   @ParameterizedTest(name = "{0} at speed {1}")
-  @CsvSource({"9, 5", "4.5, 5", "1, 5", "9, 3.2", "20, 8"})
-  @DisplayName("the damage per speed rounds back up to the round's damage, never over it")
-  void perSpeed(final double damage, final double speed) {
-    assertEquals((int) Math.ceil(damage), (int) Math.ceil(speed * Falloff.perSpeed(damage, speed)));
+  @CsvSource({"9, 5", "6, 4.9", "2.4, 5", "2.375, 3.2", "0.25, 7.3", "20, 8"})
+  @DisplayName("a blow lands with exactly the round's damage, whatever its speed")
+  void landed(final double damage, final double speed) {
+    final double reached = (float) speed * Falloff.perSpeed(damage, speed);
+    assertEquals((float) damage, Falloff.landed(reached));
   }
 
   @ParameterizedTest(name = "{0} at speed {1}: {2}")
-  @CsvSource({"0, 5, 0", "-1, 5, 0", "4, 0, 3.9999"})
+  @CsvSource({"0, 5, 0", "-1, 5, 0", "4, 0, 4"})
   @DisplayName("no damage stays none, and a still round keeps its damage")
   void perSpeedEdges(final double damage, final double speed, final double per) {
     assertEquals(per, Falloff.perSpeed(damage, speed), 1.0E-9);

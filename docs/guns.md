@@ -262,7 +262,7 @@ Out of range values are clamped to each stat's bounds.
 
 Older gun files still load. The old `steady_spread` stat sets both `hip_spread` and `aimed_spread`, unless the file also sets the new stat itself. The old `aims` field is ignored, since every gun can now aim. The old `magazines` field and `magazine_scale` stat are ignored, since a gun now holds its own rounds, and the log names each file that still has them. A `magazine` gun with no `capacity` is skipped with an error in the log: set `capacity` on the gun, and multiply it in the file of each magazine gun mod. `zoom` used to default to 1 and now defaults to 1.25, so a gun that sets no zoom now zooms a little when aimed.
 
-Every hit lands even when the target was just hurt, so pellets and fast shots are never lost to hurt immunity. Like an arrow's, each blow is rounded up to a whole point before armour.
+Every hit lands even when the target was just hurt, so pellets and fast shots are never lost to hurt immunity. A blow deals its exact damage, to a thousandth of a point, where an arrow's is rounded up to a whole one. So 80% of 3 damage is 2.4.
 
 Shots and pellets pass through up to `penetration` blocks in the `gb_guns:penetrable` tag, losing `penetration_loss` of their damage at each, and stop at the next. The tag holds glass, glass panes, leaves, wooden doors and trapdoors, wooden fences and fence gates, and fills from `c:glass_blocks` and `c:glass_panes`. Passed blocks are not broken. Any other block stops the shot.
 
