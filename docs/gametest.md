@@ -135,6 +135,12 @@ A player made with Minecraft's own mock player methods is not connected through 
 
 `TestAdvancements.hasEarned` says whether the player has an advancement, and `criteriaEarned` counts its criteria the player has earned. Both fail on an advancement id that is not loaded, so a typo cannot pass as "not earned".
 
+## Scheduled Tasks
+
+With the module loaded, every task a test schedules with `runAtTick`, `waitAndRun` or `runAtEveryTick` runs on the tick it asked for, and tasks due on the same tick run in the order the test scheduled them. There is nothing to call.
+
+Minecraft keeps the tasks in a hash map and walks it while they run. When a task schedules another one, as a polling loop does, the walk can end before it reaches a task that is due, and that task runs ticks late. The module keeps the tasks in a list in order, so none is skipped. A task must not schedule itself again with a wait of 0, since the walk would never end.
+
 ## What Stays In A Mod
 
 Helpers about a mod's own content stay in that mod: its payload readers, its mobs and items, and anything named after one of its features. This module only does what every mod's test players need.

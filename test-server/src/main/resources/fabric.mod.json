@@ -38,6 +38,7 @@
       "com.grahambartley.shared.testserver.gametest.ReceivedPacketsGameTest",
       "com.grahambartley.shared.testserver.gametest.ClientActionsGameTest",
       "com.grahambartley.shared.testserver.gametest.TestAdvancementsGameTest",
+      "com.grahambartley.shared.testserver.gametest.ScheduledTasksGameTest",
       "com.grahambartley.shared.testserver.config.ConfigGameTest",
       "com.grahambartley.shared.testserver.guns.WheellockGameTest",
       "com.grahambartley.shared.testserver.guns.MusketoonGameTest",
