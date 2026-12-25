@@ -241,6 +241,8 @@ The shared wording, such as hint lines, footer buttons, reasons and the no-world
 | `ConfigFiles.loadWorld(SPEC, worldRoot)`, `ConfigFiles.loadClient(SPEC, configDir)` | Loads the spec's file from a folder exactly as the game does and returns its `ConfigValues`. The file is written if it is missing, and saved again if loading had to change it. A unit test puts an old settings file in a temporary folder and checks that every value is kept. |
 | `SPEC.worldFile()`, `clientFile()`, `commandRoot()`, `clientCommandRoot()` | The names the mod's players rely on |
 | `WorldSettings.set(server, SETTING, value)` | Sets a world setting that a gametest needs |
+| `SettingsSync.CHANNEL` | The payload id that carries world settings. A test player declares it to be sent them. |
+| `SettingsSync.received(SPEC, payloads)` | Gives the `ConfigValues` a client holds after the payloads a player was sent, in order, or nothing if none of them was for the spec. The client uses the same code. A gametest changes every setting and checks that a joining player and a connected player both hold the new values. |
 
 ## Keeping An Old Mod's Names
 

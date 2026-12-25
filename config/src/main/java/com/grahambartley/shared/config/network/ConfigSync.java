@@ -1,11 +1,16 @@
 package com.grahambartley.shared.config.network;
 
+import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.ConfigRegistry;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.value.SettingValues;
 import com.grahambartley.shared.config.world.WorldConfigs;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -26,6 +31,36 @@ public final class ConfigSync {
       final DeclaredSpec spec, final List<DeclaredSetting<?>> changed, final SettingValues values) {
     return new WireBatch(
         spec.modId(), ConfigReplyPayload.UNKNOWN_REQUEST, false, WireValues.of(changed, values));
+  }
+
+  public static Optional<SettingValues> apply(
+      final DeclaredSpec spec, final SettingValues held, final WireBatch batch) {
+    final List<DeclaredSetting<?>> scope = spec.worldSettings();
+    final Map<String, WireValue> known =
+        batch.values().entrySet().stream()
+            .filter(entry -> spec.setting(entry.getKey()).filter(scope::contains).isPresent())
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    final WireValues.Resolved resolved = WireValues.resolve(scope, known);
+    if (resolved.refusal().isPresent()) {
+      Config.LOGGER.warn(
+          "Ignored settings from the server for {}: {}",
+          batch.modId(),
+          resolved.refusal().get().getString());
+      return Optional.empty();
+    }
+    final SettingValues base = batch.full() ? SettingValues.defaults(scope) : held;
+    return Optional.of(base.withRaw(normalised(resolved.values())));
+  }
+
+  private static Map<DeclaredSetting<?>, Object> normalised(
+      final Map<DeclaredSetting<?>, Object> values) {
+    final Map<DeclaredSetting<?>, Object> result = new LinkedHashMap<>();
+    values.forEach((setting, value) -> result.put(setting, normalise(setting, value)));
+    return result;
+  }
+
+  private static <T> T normalise(final DeclaredSetting<T> setting, final Object value) {
+    return setting.kind().normalise(setting.cast(value));
   }
 
   public static void sendAll(final ServerPlayerEntity player) {
