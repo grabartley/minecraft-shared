@@ -19,6 +19,7 @@
   "gb_config.reason.step": "必须是 %s 的倍数",
   "gb_config.reason.not_a_number": "必须是数字",
   "gb_config.reason.too_many": "最多只能有 %s 项",
+  "gb_config.reason.no_name": "ID %s 的冒号后缺少名称",
   "gb_config.reason.read_only": "只有管理员可以更改世界设置",
   "gb_config.reason.no_world": "只能在世界中更改世界设置",
   "gb_config.reason.newer_file": "设置文件由更新的版本保存，现为只读",

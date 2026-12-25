@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -88,6 +89,17 @@ class IdentifierListKindTest {
     assertEquals(Optional.empty(), kind.parse("Bad Id"));
     assertEquals("none", kind.text(List.of()));
     assertEquals("minecraft:stone,minecraft:torch", kind.text(List.of(STONE, TORCH)));
+  }
+
+  @Test
+  @DisplayName("an id with nothing after its colon is refused on edit and dropped on load")
+  void namelessId() {
+    final List<Identifier> ids = List.of(STONE, Identifier.ofVanilla(""), TORCH);
+    assertEquals(
+        Optional.of("The id minecraft: has no name after the colon"),
+        kind.problem(ids, SettingUnit.NONE).map(Text::getString));
+    assertEquals(List.of(STONE, TORCH), kind.normalise(ids));
+    assertEquals(Optional.empty(), kind.problem(List.of(STONE, TORCH), SettingUnit.NONE));
   }
 
   @Test

@@ -19,6 +19,7 @@
   "gb_config.reason.step": "Должно быть кратно %s",
   "gb_config.reason.not_a_number": "Должно быть числом",
   "gb_config.reason.too_many": "Должно быть не больше %s записей",
+  "gb_config.reason.no_name": "У идентификатора %s нет имени после двоеточия",
   "gb_config.reason.read_only": "Только операторы могут менять настройки мира",
   "gb_config.reason.no_world": "Настройки мира можно менять только в мире",
   "gb_config.reason.newer_file": "Файл настроек сохранён более новой версией и доступен только для чтения",

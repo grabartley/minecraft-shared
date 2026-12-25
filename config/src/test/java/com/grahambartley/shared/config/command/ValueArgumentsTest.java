@@ -37,11 +37,13 @@ class ValueArgumentsTest {
   }
 
   @Test
-  @DisplayName("only choices, id lists and id flags offer suggestions")
+  @DisplayName("every kind but a bool, which suggests by itself, offers suggestions")
   void suggestions() {
     assertTrue(ValueArguments.suggestions(target, specs.mode).isPresent());
     assertTrue(ValueArguments.suggestions(target, specs.items).isPresent());
     assertTrue(ValueArguments.suggestions(target, specs.blocks).isPresent());
-    assertTrue(ValueArguments.suggestions(target, specs.delay).isEmpty());
+    assertTrue(ValueArguments.suggestions(target, specs.delay).isPresent());
+    assertTrue(ValueArguments.suggestions(target, specs.chance).isPresent());
+    assertTrue(ValueArguments.suggestions(target, specs.enabled).isEmpty());
   }
 }

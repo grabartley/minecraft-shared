@@ -19,6 +19,7 @@
   "gb_config.reason.step": "Must be a multiple of %s",
   "gb_config.reason.not_a_number": "Must be a number",
   "gb_config.reason.too_many": "Must have at most %s entries",
+  "gb_config.reason.no_name": "The id %s has no name after the colon",
   "gb_config.reason.read_only": "Only operators can change world settings",
   "gb_config.reason.no_world": "World settings can only be changed in a world",
   "gb_config.reason.newer_file": "The settings file was saved by a newer version and is read only",

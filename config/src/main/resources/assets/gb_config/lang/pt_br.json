@@ -19,6 +19,7 @@
   "gb_config.reason.step": "Deve ser um múltiplo de %s",
   "gb_config.reason.not_a_number": "Deve ser um número",
   "gb_config.reason.too_many": "Deve ter no máximo %s entradas",
+  "gb_config.reason.no_name": "O ID %s não tem um nome depois dos dois-pontos",
   "gb_config.reason.read_only": "Só operadores podem mudar as configurações do mundo",
   "gb_config.reason.no_world": "As configurações do mundo só podem ser mudadas dentro de um mundo",
   "gb_config.reason.newer_file": "O arquivo de configurações foi salvo por uma versão mais nova e é somente leitura",

@@ -71,18 +71,26 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry)
 
   @Override
   public List<Identifier> normalise(final List<Identifier> value) {
-    return of(value).stream().limit(ConfigWire.MAX_IDS).toList();
+    return of(value).stream().filter(IdentifierListKind::named).limit(ConfigWire.MAX_IDS).toList();
   }
 
   @Override
   public Optional<Text> problem(final List<Identifier> value, final SettingUnit unit) {
-    return tooMany(value.size());
+    return problem(value);
   }
 
-  static Optional<Text> tooMany(final int count) {
-    return count > ConfigWire.MAX_IDS
-        ? Optional.of(Text.translatable(Config.key("reason.too_many"), ConfigWire.MAX_IDS))
-        : Optional.empty();
+  static Optional<Text> problem(final Collection<Identifier> ids) {
+    if (ids.size() > ConfigWire.MAX_IDS) {
+      return Optional.of(Text.translatable(Config.key("reason.too_many"), ConfigWire.MAX_IDS));
+    }
+    return ids.stream()
+        .filter(id -> !named(id))
+        .findFirst()
+        .map(id -> Text.translatable(Config.key("reason.no_name"), id.toString()));
+  }
+
+  static boolean named(final Identifier id) {
+    return !id.getPath().isEmpty();
   }
 
   @Override

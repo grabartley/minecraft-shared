@@ -151,6 +151,13 @@ class ConfigCommandTreeTest {
 
   static Stream<Arguments> typed() {
     return Stream.of(
+        Arguments.of("general enabled ", List.of("false", "true")),
+        Arguments.of("general delay ", List.of("1", "40", "600")),
+        Arguments.of("general delay 4", List.of("40")),
+        Arguments.of("general delay 40", List.of()),
+        Arguments.of("general low ", List.of("0", "2", "10")),
+        Arguments.of("general chance ", List.of("0", "90", "100")),
+        Arguments.of("general chance 1", List.of("100")),
         Arguments.of("general mode ev", List.of("everyone")),
         Arguments.of("general items torch,minecraft:st", List.of("minecraft:stone")),
         Arguments.of("general blocks minecraft:st", List.of("minecraft:stone")),
@@ -164,7 +171,7 @@ class ConfigCommandTreeTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("typed")
-  @DisplayName("option, id and flag suggestions match what has been typed")
+  @DisplayName("each kind suggests values that match what has been typed")
   void suggestions(final String typed, final List<String> expected) {
     assertEquals(expected, target.suggestions(operator, "test_mod " + typed));
   }
@@ -191,6 +198,14 @@ class ConfigCommandTreeTest {
     assertEquals(500, verbs.current().get(verbSpecs.radius));
     verbs.run(operator, "test_mod config reset all");
     assertEquals(16, verbs.current().get(verbSpecs.radius));
+  }
+
+  @Test
+  @DisplayName("the verb layout suggests the lowest, default and highest number")
+  void verbNumbers() {
+    final TestTarget verbs = new TestTarget(verbSpecs().spec);
+    assertEquals(
+        List.of("1", "16", "10000"), verbs.suggestions(operator, "test_mod config set radius "));
   }
 
   @ParameterizedTest
