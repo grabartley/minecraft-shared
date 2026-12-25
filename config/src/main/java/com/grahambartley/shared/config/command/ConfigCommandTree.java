@@ -206,7 +206,8 @@ public final class ConfigCommandTree<S> {
     lines.add(usage(root + " status", "command.help.status"));
     lines.add(usage(root + " <section> <key>", "command.help.show"));
     if (target.canEdit(context.getSource())) {
-      lines.add(usage(root + " <section> <key> <value>", "command.help.set"));
+      lines.add(
+          usage(root + " <section> <key> <" + ValueArguments.VALUE + ">", "command.help.set"));
       lines.add(usage(root + " reset <section> [key]", "command.help.reset"));
     }
     lines.forEach(line -> target.feedback(context.getSource(), line));

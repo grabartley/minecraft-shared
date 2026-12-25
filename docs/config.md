@@ -117,10 +117,10 @@ Each spec with world settings gets a command tree under its command root, which 
 | `/<root>` or `/<root> help` | Anyone | Lists the commands the caller can run |
 | `/<root> status` | Anyone | Lists every visible world setting and its value |
 | `/<root> <section> <key>` | Anyone | Shows one setting, its range and its default |
-| `/<root> <section> <key> <value>` | Operators | Sets a setting |
+| `/<root> <section> <key> <new_value>` | Operators | Sets a setting |
 | `/<root> reset <section> [key]` | Operators | Resets a section, or one setting, to the defaults |
 
-Set and reset are hidden from players who cannot run them. A number suggests its lowest, default and highest value, or only the first two when it has no upper limit. A choice takes the option's name, and suggests them. An id list takes ids separated by commas or spaces, or `none` for an empty list. An id map takes `id=true` or `id=false`, separated the same way, such as `minecraft:chest=true,minecraft:barrel=false`. It replaces the whole map, and an id given both `true` and `false` is refused. So is an id with nothing after its colon, such as `minecraft:`, in a list or a map.
+Set and reset are hidden from players who cannot run them. A number suggests its lowest, default and highest value, or only the first two when it has no upper limit. The argument is called `new_value` because Minecraft sends a player only one of two arguments with the same name, the same type and the same arguments after them. `/gamerule` already has a whole number called `value` that suggests nothing, and `/attribute` has a decimal. A choice takes the option's name, and suggests them. An id list takes ids separated by commas or spaces, or `none` for an empty list. An id map takes `id=true` or `id=false`, separated the same way, such as `minecraft:chest=true,minecraft:barrel=false`. It replaces the whole map, and an id given both `true` and `false` is refused. So is an id with nothing after its colon, such as `minecraft:`, in a list or a map.
 
 `commandGroup(name)` puts the whole tree under a word of its own, such as `/<root> config status`, so the root is free for the mod's other commands. The mod registers those on the same root as usual, in `CommandRegistrationCallback`. The module adds its commands after every mod's, so a `requires` on the mod's root stays in force and covers the settings commands too. An alias reaches every command on the root, the mod's own included, for the players the root is open to.
 
@@ -130,7 +130,7 @@ Set and reset are hidden from players who cannot run them. A number suggests its
 | --- | --- | --- |
 | `/<root>` or `/<root> list` | Anyone | Lists every visible world setting and its value |
 | `/<root> get <key>` | Anyone | Shows one setting, its range and its default |
-| `/<root> set <key> <value>` | Operators | Sets a setting |
+| `/<root> set <key> <new_value>` | Operators | Sets a setting |
 | `/<root> reset <key>` | Operators | Resets one setting to its default |
 | `/<root> reset all` | Operators | Resets every world setting to its default |
 

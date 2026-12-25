@@ -31,7 +31,7 @@ import net.minecraft.text.Text;
 
 final class ValueArguments {
 
-  static final String VALUE = "value";
+  static final String VALUE = "new_value";
 
   private ValueArguments() {}
 
