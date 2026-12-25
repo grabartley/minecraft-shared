@@ -27,6 +27,7 @@ import org.gradle.api.Project;
 import org.gradle.api.Task;
 import org.gradle.api.internal.project.ProjectInternal;
 import org.gradle.api.plugins.quality.CheckstyleExtension;
+import org.gradle.api.tasks.SourceSetContainer;
 import org.gradle.api.tasks.testing.Test;
 import org.gradle.testing.jacoco.plugins.JacocoPluginExtension;
 import org.gradle.testing.jacoco.plugins.JacocoTaskExtension;
@@ -164,6 +165,18 @@ class QualityConventionsTest {
     assertTrue(
         report.getSourceDirectories().getAsFileTree().getFiles().stream()
             .anyMatch(file -> file.toPath().endsWith(folder.relativize(source))));
+    assertTrue(
+        report
+            .getClassDirectories()
+            .getFiles()
+            .containsAll(
+                project
+                    .getExtensions()
+                    .getByType(SourceSetContainer.class)
+                    .getByName(sourceSet)
+                    .getOutput()
+                    .getClassesDirs()
+                    .getFiles()));
   }
 
   @org.junit.jupiter.api.Test
