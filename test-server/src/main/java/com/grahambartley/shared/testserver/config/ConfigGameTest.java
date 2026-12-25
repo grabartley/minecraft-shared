@@ -3,6 +3,7 @@ package com.grahambartley.shared.testserver.config;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.grahambartley.shared.config.access.ConfigAccess;
 import com.grahambartley.shared.config.api.Setting;
 import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.shared.config.network.ConfigEditPayload;
@@ -98,6 +99,16 @@ public final class ConfigGameTest implements FabricGameTest {
         chat(ReceivedPackets.take(bystander)),
         List.of(),
         "a player who is not an operator is not told");
+
+    WorldSettings.set(editor.getCommandSource(), ConfigFixtures.RADIUS, 16);
+
+    context.assertEquals(WorldSettings.value(ConfigFixtures.RADIUS), 16, "the radius a mod set");
+    context.assertEquals(
+        chat(ReceivedPackets.take(watcher)).size(), 1, "another operator is told what a mod set");
+    context.assertEquals(
+        chat(ReceivedPackets.take(editor)),
+        List.of(),
+        "the player who ran the mod's command gets no announcement");
     TestPlayers.finish(context, editor, watcher, bystander);
   }
 
@@ -161,7 +172,8 @@ public final class ConfigGameTest implements FabricGameTest {
         root.canUse(server.getCommandSource().withLevel(TestPlayers.OPERATOR_LEVEL)),
         "an operator can use the root");
     context.assertFalse(
-        root.canUse(server.getCommandSource().withLevel(0)), "a player cannot use the root");
+        root.canUse(server.getCommandSource().withLevel(ConfigAccess.OPERATOR_LEVEL)),
+        "the level that settings need is not enough for the root");
     context.complete();
   }
 

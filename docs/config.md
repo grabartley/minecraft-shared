@@ -158,7 +158,7 @@ Before the client has heard from a server, `SyncedSettings` gives the defaults. 
 
 `WorldSettings.values(SPEC)` and `SyncedSettings.values(SPEC)` give every world setting at once as `ConfigValues`, for a mod that builds its own settings records from them. `values.get(SETTING)` reads one, `values.with(SETTING, value)` makes a changed copy, and `ConfigValues.defaults(SPEC)` gives the defaults.
 
-`WorldSettings.set(server, SETTING, value)` changes a world setting from the mod's own code. It checks, saves, syncs and announces the change as a command does. It returns the reason when the value is refused, and nothing when it is accepted.
+`WorldSettings.set(server, SETTING, value)` changes a world setting from the mod's own code. It checks, saves, syncs and announces the change as a command does. It returns the reason when the value is refused, and nothing when it is accepted. A command of the mod's own passes its `ServerCommandSource` in place of the server, so the player who ran it gets the command's reply and not the announcement as well. The command checks permission itself.
 
 `WorldSettings.onChange(SETTING, (server, value) -> ...)` runs after an edit changes a world setting, once the change is saved and synced. The mod adds it once, when it initialises and after the spec is registered. It stays for as long as the game runs and hears every world, so it uses the server it is given rather than keeping one.
 
