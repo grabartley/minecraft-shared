@@ -9,6 +9,7 @@ import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 public final class RopeDrawing {
@@ -26,7 +27,7 @@ public final class RopeDrawing {
     if (context.consumers() == null || context.matrixStack() == null) {
       return;
     }
-    final RopeStrip strip = new RopeStrip(RopeStart.of(context, player, rope), target);
+    final Strip strip = new Strip(RopeStart.of(context, player, rope), target);
     final VertexConsumer buffer =
         context.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(rope.texture()));
     final int[] light = new int[strip.segments() + 1];
@@ -43,7 +44,7 @@ public final class RopeDrawing {
   private static void ribbon(
       final MatrixStack.Entry entry,
       final VertexConsumer buffer,
-      final RopeStrip strip,
+      final Strip strip,
       final Vec3d sideways,
       final Vec3d eye,
       final int[] light) {
@@ -75,5 +76,41 @@ public final class RopeDrawing {
         .overlay(OverlayTexture.DEFAULT_UV)
         .light(light)
         .normal(entry, 0.0F, 1.0F, 0.0F);
+  }
+
+  record Strip(Vec3d from, Vec3d to) {
+
+    private static final double NEARLY_VERTICAL = 0.99;
+
+    double length() {
+      return from.distanceTo(to);
+    }
+
+    int segments() {
+      return Math.max(1, MathHelper.ceil(length()));
+    }
+
+    Vec3d point(final int segment) {
+      return from.lerp(to, share(segment));
+    }
+
+    float alongTexture(final int segment) {
+      return (float) (length() * share(segment));
+    }
+
+    Vec3d across() {
+      final Vec3d along = to.subtract(from).normalize();
+      final Vec3d reference =
+          Math.abs(along.y) > NEARLY_VERTICAL ? new Vec3d(1.0, 0.0, 0.0) : new Vec3d(0.0, 1.0, 0.0);
+      return along.crossProduct(reference).normalize();
+    }
+
+    Vec3d upright() {
+      return across().crossProduct(to.subtract(from).normalize());
+    }
+
+    private double share(final int segment) {
+      return (double) segment / segments();
+    }
   }
 }

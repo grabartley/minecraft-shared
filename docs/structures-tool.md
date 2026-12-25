@@ -38,9 +38,9 @@ The JSON and NBT classes use no Minecraft classes, but they live here rather tha
 | Package | Classes | What they do |
 | --- | --- | --- |
 | `nbt` | `Nbt`, `NbtList`, `NbtReader`, `NbtWriter`, `NbtFiles` | Read and write gzipped NBT. `NbtList` keeps a list's element type when the list is empty. |
-| `json` | `JsonReader`, `JsonWriter`, `JsonCopy`, `ShortestFloat` | Read and write JSON the way the game's data files are written, with floats in their shortest form. |
+| `json` | `JsonReader`, `JsonWriter`, `JsonCopy` | Read and write JSON the way the game's data files are written, with floats in their shortest form. |
 | `template` | `Template`, `TemplateSaver`, `Connections`, `BlockState`, `Jigsaw`, `Fixture`, `Exemption`, `Facing`, `Pos` | Build a structure template block by block and save it. |
-| `files` | `OutputTree`, `GeneratedFiles`, `GeneratedSync`, `ShippedDiff`, `SameContent`, `OwnedFiles` | Collect what a run writes, sync it into the mod's resources, or check it against what ships. |
+| `files` | `OutputTree`, `GeneratedFiles` | Collect what a run writes, sync it into the mod's resources, or check it against what ships. |
 
 ## Templates
 

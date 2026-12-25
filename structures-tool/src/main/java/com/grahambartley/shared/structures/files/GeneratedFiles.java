@@ -33,8 +33,8 @@ public final class GeneratedFiles {
     if (!problems.isEmpty()) {
       return List.copyOf(problems);
     }
-    final GeneratedSync.Result result =
-        GeneratedSync.apply(scratch, out.written(), root, ownedFolders);
+    final ShippedFiles.Synced result =
+        ShippedFiles.sync(scratch, out.written(), root, ownedFolders);
     report.accept(summary(out.written().size(), result));
     return List.of();
   }
@@ -49,7 +49,7 @@ public final class GeneratedFiles {
     final OutputTree out = fresh(scratch);
     final List<String> generatorProblems = generator.generate(out, shipped);
     final List<String> problems =
-        new ArrayList<>(ShippedDiff.differences(scratch, out.written(), shipped, ownedFolders));
+        new ArrayList<>(ShippedFiles.differences(scratch, out.written(), shipped, ownedFolders));
     problems.addAll(generatorProblems);
     if (problems.isEmpty()) {
       report.accept(MATCHES);
@@ -57,7 +57,7 @@ public final class GeneratedFiles {
     return problems;
   }
 
-  public static String summary(final int generated, final GeneratedSync.Result result) {
+  static String summary(final int generated, final ShippedFiles.Synced result) {
     return "Generated "
         + generated
         + " files, rewrote "

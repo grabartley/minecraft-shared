@@ -117,7 +117,7 @@ class GeneratedFilesTest {
   void summarySaysWhatChanged(
       final int generated, final int rewritten, final int deleted, final String summary) {
     assertEquals(
-        summary, GeneratedFiles.summary(generated, new GeneratedSync.Result(rewritten, deleted)));
+        summary, GeneratedFiles.summary(generated, new ShippedFiles.Synced(rewritten, deleted)));
   }
 
   @ParameterizedTest(name = "scratch {0}")

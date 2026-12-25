@@ -7,18 +7,18 @@ import net.minecraft.text.Text;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class TextKeysTest {
+class ReceivedPacketsTest {
 
   @Test
   @DisplayName("a plain text has no keys")
   void literal() {
-    assertEquals(List.of(), TextKeys.of(List.of(Text.literal("hello"))));
+    assertEquals(List.of(), ReceivedPackets.keys(List.of(Text.literal("hello"))));
   }
 
   @Test
   @DisplayName("a translated text gives its key")
   void translatable() {
-    assertEquals(List.of("chat.a"), TextKeys.of(List.of(Text.translatable("chat.a"))));
+    assertEquals(List.of("chat.a"), ReceivedPackets.keys(List.of(Text.translatable("chat.a"))));
   }
 
   @Test
@@ -28,7 +28,8 @@ class TextKeysTest {
         Text.translatable("chat.outer", Text.translatable("chat.arg"), "plain")
             .append(Text.literal(" and ").append(Text.translatable("chat.sibling")));
 
-    assertEquals(List.of("chat.outer", "chat.arg", "chat.sibling"), TextKeys.of(List.of(text)));
+    assertEquals(
+        List.of("chat.outer", "chat.arg", "chat.sibling"), ReceivedPackets.keys(List.of(text)));
   }
 
   @Test
@@ -36,7 +37,7 @@ class TextKeysTest {
   void several() {
     assertEquals(
         List.of("chat.a", "chat.b", "chat.a"),
-        TextKeys.of(
+        ReceivedPackets.keys(
             List.of(
                 Text.translatable("chat.a"),
                 Text.translatable("chat.b"),

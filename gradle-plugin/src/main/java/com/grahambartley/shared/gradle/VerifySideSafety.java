@@ -5,9 +5,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import org.gradle.api.DefaultTask;
 import org.gradle.api.GradleException;
 import org.gradle.api.file.ConfigurableFileCollection;
@@ -39,10 +42,25 @@ public abstract class VerifySideSafety extends DefaultTask {
         throw new UncheckedIOException("Could not read " + file, e);
       }
     }
-    List<String> violations = SideSafety.violations(sources, getClientOnlyReferences().get());
+    List<String> violations = violations(sources, getClientOnlyReferences().get());
     if (!violations.isEmpty()) {
       throw new GradleException(
           "Main source set side-safety violations found:\n" + String.join("\n", violations));
     }
+  }
+
+  static List<String> violations(
+      Map<String, String> sourcesByPath, List<String> clientOnlyReferences) {
+    SortedMap<String, String> sorted = new TreeMap<>(sourcesByPath);
+    List<String> violations = new ArrayList<>();
+    sorted.forEach(
+        (path, source) -> {
+          for (String reference : clientOnlyReferences) {
+            if (source.contains(reference)) {
+              violations.add(path + ": contains '" + reference + "'");
+            }
+          }
+        });
+    return violations;
   }
 }
