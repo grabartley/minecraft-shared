@@ -10,7 +10,10 @@ import java.util.regex.Pattern;
 public final class DeclaredSection implements ConfigSection {
 
   static final Pattern ID = Pattern.compile("[a-z][a-zA-Z0-9_]*");
-  static final Set<String> RESERVED = Set.of("status", "reset", "help");
+  public static final String STATUS = "status";
+  public static final String RESET = "reset";
+  public static final String HELP = "help";
+  static final Set<String> RESERVED = Set.of(STATUS, RESET, HELP);
 
   private final String id;
   private final boolean client;

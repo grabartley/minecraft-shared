@@ -7,6 +7,7 @@ import com.grahambartley.shared.config.TestSpecs;
 import com.grahambartley.shared.config.spec.DecimalKind;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.IntegerKind;
+import com.grahambartley.shared.config.spec.RuntimeChoiceKind;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -61,10 +62,11 @@ class SettingControlsTest {
   }
 
   @Test
-  @DisplayName("bool toggles, choice cycles and ids open their own screen")
+  @DisplayName("bool toggles, choices cycle and ids open their own screen")
   void kinds() {
     assertEquals(SettingControls.Choice.TOGGLE, SettingControls.Choice.of(specs.enabled.kind()));
     assertEquals(SettingControls.Choice.CYCLE, SettingControls.Choice.of(specs.mode.kind()));
+    assertEquals(SettingControls.Choice.NAMES, SettingControls.Choice.of(new RuntimeChoiceKind()));
     assertEquals(SettingControls.Choice.LIST, SettingControls.Choice.of(specs.items.kind()));
     assertEquals(SettingControls.Choice.LIST, SettingControls.Choice.of(specs.blocks.kind()));
   }

@@ -45,6 +45,10 @@ public interface CommandTarget<S> {
 
   void error(S source, Text message);
 
+  default List<String> names(final DeclaredSetting<?> setting) {
+    return List.of();
+  }
+
   Stream<Identifier> registryIds(S source, RegistryKey<? extends Registry<?>> registry);
 
   default List<DeclaredSetting<?>> settings() {

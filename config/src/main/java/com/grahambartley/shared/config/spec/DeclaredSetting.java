@@ -79,6 +79,10 @@ public final class DeclaredSetting<T> implements Setting<T> {
         key, new ChoiceKind<>(defaultValue.getDeclaringClass()), defaultValue);
   }
 
+  public static DeclaredSetting<String> runtimeChoice(final String key) {
+    return new DeclaredSetting<>(key, new RuntimeChoiceKind(), RuntimeChoiceKind.UNSET);
+  }
+
   public static DeclaredSetting<List<Identifier>> identifierList(
       final String key,
       final RegistryKey<? extends Registry<?>> registry,

@@ -22,8 +22,7 @@ public final class SettingsSync {
     final DeclaredSpec declared = Declared.spec(spec);
     SettingValues held = null;
     for (final WireBatch batch : batches(declared, payloads)) {
-      final SettingValues before =
-          held == null ? SettingValues.defaults(declared.worldSettings()) : held;
+      final SettingValues before = held == null ? declared.worldDefaults() : held;
       held = ConfigSync.apply(declared, before, batch).orElse(held);
     }
     return Optional.ofNullable(held);

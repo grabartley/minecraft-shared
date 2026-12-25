@@ -1,5 +1,6 @@
 package com.grahambartley.shared.config.client.screen;
 
+import com.grahambartley.shared.config.client.RuntimeNames;
 import com.grahambartley.shared.config.spec.BoolKind;
 import com.grahambartley.shared.config.spec.ChoiceKind;
 import com.grahambartley.shared.config.spec.DecimalKind;
@@ -7,6 +8,7 @@ import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.IdentifierFlagsKind;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
 import com.grahambartley.shared.config.spec.IntegerKind;
+import com.grahambartley.shared.config.spec.RuntimeChoiceKind;
 import com.grahambartley.shared.config.spec.SettingKind;
 import java.util.List;
 import java.util.function.Consumer;
@@ -52,7 +54,17 @@ public final class SettingControls {
   private ClickableWidget build(final DeclaredSetting<?> setting) {
     return switch (Choice.of(setting.kind())) {
       case TOGGLE -> toggle((DeclaredSetting<Boolean>) setting);
-      case CYCLE -> cycle((DeclaredSetting<Enum<?>>) setting);
+      case CYCLE ->
+          cycle(
+              (DeclaredSetting<Enum<?>>) setting,
+              List.copyOf(((ChoiceKind<?>) setting.kind()).values()));
+      case NAMES -> {
+        final DeclaredSetting<String> named = (DeclaredSetting<String>) setting;
+        yield cycle(
+            named,
+            RuntimeChoiceKind.options(
+                RuntimeNames.of(named), draft.saved(named), draft.get(named)));
+      }
       case SLIDER -> slider(setting);
       case FIELD -> field(setting);
       case LIST -> list(setting);
@@ -71,10 +83,8 @@ public final class SettingControls {
             (button, value) -> change(setting, value));
   }
 
-  private ClickableWidget cycle(final DeclaredSetting<Enum<?>> setting) {
-    final ChoiceKind<?> kind = (ChoiceKind<?>) setting.kind();
-    final List<Enum<?>> values = List.copyOf(kind.values());
-    return CyclingButtonWidget.<Enum<?>>builder(setting::shown)
+  private <T> ClickableWidget cycle(final DeclaredSetting<T> setting, final List<T> values) {
+    return CyclingButtonWidget.<T>builder(setting::shown)
         .values(values)
         .initially(draft.get(setting))
         .omitKeyText()
@@ -155,6 +165,7 @@ public final class SettingControls {
   enum Choice {
     TOGGLE,
     CYCLE,
+    NAMES,
     SLIDER,
     FIELD,
     LIST;
@@ -165,6 +176,7 @@ public final class SettingControls {
       return switch (kind) {
         case BoolKind bool -> TOGGLE;
         case ChoiceKind<?> choice -> CYCLE;
+        case RuntimeChoiceKind names -> NAMES;
         case IntegerKind integer -> sliderOrField(integer.steps());
         case DecimalKind decimal -> sliderOrField(decimal.steps());
         case IdentifierListKind list -> LIST;

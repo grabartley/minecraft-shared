@@ -1,6 +1,8 @@
 package com.grahambartley.shared.config.client.command;
 
+import com.grahambartley.shared.config.api.CommandLayout;
 import com.grahambartley.shared.config.client.ClientConfigs;
+import com.grahambartley.shared.config.client.RuntimeNames;
 import com.grahambartley.shared.config.command.CommandTarget;
 import com.grahambartley.shared.config.command.ConfigCommandTree;
 import com.grahambartley.shared.config.edit.EditOutcome;
@@ -12,6 +14,7 @@ import com.grahambartley.shared.config.value.SettingValues;
 import com.mojang.brigadier.CommandDispatcher;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.registry.Registry;
@@ -33,6 +36,21 @@ public record ClientConfigCommands(DeclaredSpec spec)
   @Override
   public String root() {
     return spec.clientCommandRoot();
+  }
+
+  @Override
+  public Optional<String> group() {
+    return spec.clientCommandGroup();
+  }
+
+  @Override
+  public CommandLayout layout() {
+    return spec.clientCommandLayout();
+  }
+
+  @Override
+  public List<String> names(final DeclaredSetting<?> setting) {
+    return RuntimeNames.of(setting);
   }
 
   @Override

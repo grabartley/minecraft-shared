@@ -34,6 +34,10 @@ public interface Setting<T> {
     return DeclaredSetting.choice(key, defaultValue);
   }
 
+  static Setting<String> runtimeChoice(final String key) {
+    return DeclaredSetting.runtimeChoice(key);
+  }
+
   static Setting<List<Identifier>> identifierList(
       final String key,
       final RegistryKey<? extends Registry<?>> registry,

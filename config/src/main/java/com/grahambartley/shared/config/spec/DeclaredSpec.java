@@ -6,6 +6,7 @@ import com.grahambartley.shared.config.api.ConfigSection;
 import com.grahambartley.shared.config.api.ConfigSpec;
 import com.grahambartley.shared.config.api.LegacyReader;
 import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.value.SettingValues;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -35,11 +36,15 @@ public final class DeclaredSpec implements ConfigSpec {
   private final Optional<String> commandGroup;
   private final CommandLayout commandLayout;
   private final String clientCommandRoot;
+  private final Optional<String> clientCommandGroup;
+  private final CommandLayout clientCommandLayout;
   private final String langPrefix;
   private final int schemaVersion;
   private final Optional<LegacyReader> legacyReader;
   private final List<LegacyFile> legacyWorldFiles;
   private final List<LegacyFile> legacyClientFiles;
+  private final SettingValues worldDefaults;
+  private final SettingValues clientDefaults;
 
   private DeclaredSpec(final Builder builder) {
     this.modId = builder.modId;
@@ -52,6 +57,8 @@ public final class DeclaredSpec implements ConfigSpec {
     this.commandLayout = builder.commandLayout;
     this.clientCommandRoot =
         builder.clientCommandRoot != null ? builder.clientCommandRoot : commandRoot + "client";
+    this.clientCommandGroup = Optional.ofNullable(builder.clientCommandGroup);
+    this.clientCommandLayout = builder.clientCommandLayout;
     this.schemaVersion = builder.schemaVersion;
     this.legacyReader = Optional.ofNullable(builder.legacyReader);
     this.legacyWorldFiles = List.copyOf(builder.legacyWorldFiles);
@@ -68,6 +75,8 @@ public final class DeclaredSpec implements ConfigSpec {
       }
     }
     this.settings = byId;
+    this.worldDefaults = SettingValues.defaults(worldSettings());
+    this.clientDefaults = SettingValues.defaults(clientSettings());
   }
 
   public static Builder builder(final String modId) {
@@ -96,6 +105,9 @@ public final class DeclaredSpec implements ConfigSpec {
         keys.add(setting.descriptionKey());
         if (setting.kind() instanceof ChoiceKind<?> choice) {
           choice.values().forEach(value -> keys.add(ChoiceKind.langKey(setting.langStem(), value)));
+        }
+        if (setting.kind() instanceof RuntimeChoiceKind) {
+          keys.add(RuntimeChoiceKind.unsetLangKey(setting.langStem()));
         }
       }
     }
@@ -129,6 +141,14 @@ public final class DeclaredSpec implements ConfigSpec {
 
   public List<DeclaredSetting<?>> clientSettings() {
     return settings.values().stream().filter(DeclaredSetting::client).toList();
+  }
+
+  public SettingValues worldDefaults() {
+    return worldDefaults;
+  }
+
+  public SettingValues clientDefaults() {
+    return clientDefaults;
   }
 
   public Optional<DeclaredSetting<?>> setting(final String id) {
@@ -165,6 +185,14 @@ public final class DeclaredSpec implements ConfigSpec {
   @Override
   public String clientCommandRoot() {
     return clientCommandRoot;
+  }
+
+  public Optional<String> clientCommandGroup() {
+    return clientCommandGroup;
+  }
+
+  public CommandLayout clientCommandLayout() {
+    return clientCommandLayout;
   }
 
   public String langPrefix() {
@@ -204,6 +232,8 @@ public final class DeclaredSpec implements ConfigSpec {
     private String commandGroup;
     private CommandLayout commandLayout = CommandLayout.SECTIONS;
     private String clientCommandRoot;
+    private String clientCommandGroup;
+    private CommandLayout clientCommandLayout = CommandLayout.SECTIONS;
     private String langPrefix;
     private int schemaVersion = DEFAULT_SCHEMA_VERSION;
     private LegacyReader legacyReader;
@@ -252,12 +282,16 @@ public final class DeclaredSpec implements ConfigSpec {
 
     @Override
     public Builder commandGroup(final String name) {
+      this.commandGroup = group(name);
+      return this;
+    }
+
+    private static String group(final String name) {
       if (!DeclaredSection.ID.matcher(name).matches()) {
         throw new IllegalArgumentException(
             "Command group '" + name + "' must match " + DeclaredSection.ID);
       }
-      this.commandGroup = name;
-      return this;
+      return name;
     }
 
     @Override
@@ -269,6 +303,18 @@ public final class DeclaredSpec implements ConfigSpec {
     @Override
     public Builder clientCommandRoot(final String root) {
       this.clientCommandRoot = root;
+      return this;
+    }
+
+    @Override
+    public Builder clientCommandGroup(final String name) {
+      this.clientCommandGroup = group(name);
+      return this;
+    }
+
+    @Override
+    public Builder clientCommandLayout(final CommandLayout layout) {
+      this.clientCommandLayout = Objects.requireNonNull(layout, "layout");
       return this;
     }
 
@@ -333,18 +379,25 @@ public final class DeclaredSpec implements ConfigSpec {
               .ifPresent(moved -> claim(section.client() ? clientPaths : worldPaths, moved.path()));
         }
       }
-      if (commandLayout == CommandLayout.VERBS) {
-        checkCommandWords(
-            sections.stream().filter(section -> !section.client()).toList(),
-            List.of(EVERY_SETTING));
-      }
+      checkCommandWords(commandLayout, false);
+      checkCommandWords(clientCommandLayout, true);
       if (sections.isEmpty()) {
         throw new IllegalArgumentException("A config spec needs at least one section");
       }
     }
 
+    private void checkCommandWords(final CommandLayout layout, final boolean client) {
+      final List<DeclaredSection> tree =
+          sections.stream().filter(section -> section.client() == client).toList();
+      switch (layout) {
+        case SECTIONS -> {}
+        case VERBS -> checkCommandWords(tree, List.of(EVERY_SETTING));
+        case KEYS -> checkCommandWords(tree, DeclaredSection.RESERVED);
+      }
+    }
+
     private static void checkCommandWords(
-        final List<DeclaredSection> sections, final List<String> kept) {
+        final List<DeclaredSection> sections, final Collection<String> kept) {
       final Map<JsonPath, String> taken = new LinkedHashMap<>();
       kept.forEach(word -> taken.put(new JsonPath(List.of(word)), word));
       for (final DeclaredSection section : sections) {

@@ -29,6 +29,8 @@ class DeclaredSpecTest {
     assertEquals(DeclaredSpec.DEFAULT_SCHEMA_VERSION, spec.schemaVersion());
     assertEquals(Optional.empty(), spec.commandGroup());
     assertEquals(CommandLayout.SECTIONS, spec.commandLayout());
+    assertEquals(Optional.empty(), spec.clientCommandGroup());
+    assertEquals(CommandLayout.SECTIONS, spec.clientCommandLayout());
   }
 
   @Test
@@ -55,6 +57,8 @@ class DeclaredSpecTest {
             .commandGroup("config")
             .commandLayout(CommandLayout.VERBS)
             .clientCommandRoot("duc")
+            .clientCommandGroup("mine")
+            .clientCommandLayout(CommandLayout.KEYS)
             .langPrefix("dogs.config")
             .schemaVersion(3)
             .build();
@@ -65,6 +69,8 @@ class DeclaredSpecTest {
     assertEquals(Optional.of("config"), spec.commandGroup());
     assertEquals(CommandLayout.VERBS, spec.commandLayout());
     assertEquals("duc", spec.clientCommandRoot());
+    assertEquals(Optional.of("mine"), spec.clientCommandGroup());
+    assertEquals(CommandLayout.KEYS, spec.clientCommandLayout());
     assertEquals("dogs.config.a.x", spec.setting("a.x").orElseThrow().langStem());
     assertEquals(3, spec.schemaVersion());
   }
@@ -127,6 +133,7 @@ class DeclaredSpecTest {
   void refusesABadCommandGroup(final String name) {
     final DeclaredSpec.Builder builder = DeclaredSpec.builder("m");
     assertThrows(IllegalArgumentException.class, () -> builder.commandGroup(name));
+    assertThrows(IllegalArgumentException.class, () -> builder.clientCommandGroup(name));
   }
 
   @Test
@@ -134,6 +141,7 @@ class DeclaredSpecTest {
   void refusesNoCommandLayout() {
     final DeclaredSpec.Builder builder = DeclaredSpec.builder("m");
     assertThrows(NullPointerException.class, () -> builder.commandLayout(null));
+    assertThrows(NullPointerException.class, () -> builder.clientCommandLayout(null));
   }
 
   @Test
@@ -269,6 +277,51 @@ class DeclaredSpecTest {
         DeclaredSpec.builder("m")
             .section("a", DeclaredSetting.bool("all.x", true))
             .commandLayout(CommandLayout.VERBS));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"status", "reset", "help", "reset.all"})
+  @DisplayName("the keys layout refuses a key that starts with one of its own words")
+  void reservedKeys(final String key) {
+    final Supplier<DeclaredSpec.Builder> world =
+        () -> DeclaredSpec.builder("m").section("a", DeclaredSetting.bool(key, true));
+    final Supplier<DeclaredSpec.Builder> client =
+        () -> DeclaredSpec.builder("m").clientSection("a", DeclaredSetting.bool(key, true));
+    world.get().clientCommandLayout(CommandLayout.KEYS).build();
+    client.get().commandLayout(CommandLayout.KEYS).build();
+    final String message =
+        "Commands cannot tell setting 'a." + key + "' from '" + key.split("\\.")[0] + "'";
+    assertOverlap(message, world.get().commandLayout(CommandLayout.KEYS));
+    assertOverlap(message, client.get().clientCommandLayout(CommandLayout.KEYS));
+  }
+
+  @Test
+  @DisplayName("the keys layout needs each key once in the world tree and once in the client tree")
+  void repeatedKeys() {
+    final Supplier<DeclaredSpec.Builder> apart =
+        () ->
+            DeclaredSpec.builder("m")
+                .section("a", DeclaredSetting.bool("x", true))
+                .clientSection("b", DeclaredSetting.bool("x", true))
+                .commandLayout(CommandLayout.KEYS)
+                .clientCommandLayout(CommandLayout.KEYS);
+    apart.get().build();
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> apart.get().section("c", DeclaredSetting.bool("x", true)).build());
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> apart.get().clientSection("c", DeclaredSetting.bool("x", true)).build());
+  }
+
+  @Test
+  @DisplayName("a runtime choice needs a line for its default")
+  void runtimeChoiceLangKey() {
+    final DeclaredSpec spec =
+        DeclaredSpec.builder("radio")
+            .clientSection("voice", DeclaredSetting.runtimeChoice("microphone"))
+            .build();
+    assertTrue(spec.missingLangKeys(List.of()).contains("config.radio.voice.microphone.default"));
   }
 
   private static void assertOverlap(final String message, final DeclaredSpec.Builder builder) {

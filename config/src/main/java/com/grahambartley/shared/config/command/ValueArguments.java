@@ -8,6 +8,7 @@ import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.IdentifierFlagsKind;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
 import com.grahambartley.shared.config.spec.IntegerKind;
+import com.grahambartley.shared.config.spec.RuntimeChoiceKind;
 import com.grahambartley.shared.config.spec.SettingKind;
 import com.grahambartley.shared.config.spec.WhenEmpty;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -42,6 +43,7 @@ final class ValueArguments {
       case IntegerKind integer -> IntegerArgumentType.integer();
       case DecimalKind decimal -> DoubleArgumentType.doubleArg();
       case ChoiceKind<?> choice -> StringArgumentType.word();
+      case RuntimeChoiceKind names -> StringArgumentType.greedyString();
       case IdentifierListKind list -> StringArgumentType.greedyString();
       case IdentifierFlagsKind flags -> StringArgumentType.greedyString();
     };
@@ -62,6 +64,13 @@ final class ValueArguments {
           Optional.of(
               (context, builder) ->
                   suggest(builder, choice.suggestions().stream(), builder.getRemaining()));
+      case RuntimeChoiceKind names ->
+          Optional.of(
+              (context, builder) ->
+                  suggest(
+                      builder,
+                      Stream.concat(names.suggestions().stream(), target.names(setting).stream()),
+                      builder.getRemaining()));
       case IdentifierListKind list ->
           Optional.of(
               (context, builder) ->
@@ -134,13 +143,18 @@ final class ValueArguments {
     return lastPart(typed) == 0 ? Stream.concat(Stream.of(whenEmpty.word()), ids) : ids;
   }
 
-  static <S, T> Value<T> read(final CommandContext<S> context, final DeclaredSetting<T> setting) {
+  static <S, T> Value<T> read(
+      final CommandTarget<S> target,
+      final CommandContext<S> context,
+      final DeclaredSetting<T> setting) {
     final Object raw =
         switch (setting.kind()) {
           case BoolKind bool -> BoolArgumentType.getBool(context, VALUE);
           case IntegerKind integer -> IntegerArgumentType.getInteger(context, VALUE);
           case DecimalKind decimal -> DoubleArgumentType.getDouble(context, VALUE);
           case ChoiceKind<?> choice -> StringArgumentType.getString(context, VALUE);
+          case RuntimeChoiceKind names ->
+              names.typed(StringArgumentType.getString(context, VALUE), target.names(setting));
           case IdentifierListKind list -> StringArgumentType.getString(context, VALUE);
           case IdentifierFlagsKind flags -> StringArgumentType.getString(context, VALUE);
         };
@@ -173,7 +187,9 @@ final class ValueArguments {
   private static CompletableFuture<Suggestions> suggest(
       final SuggestionsBuilder builder, final Stream<String> options, final String typed) {
     final String lower = typed.toLowerCase(Locale.ROOT);
-    options.filter(option -> option.startsWith(lower)).forEach(builder::suggest);
+    options
+        .filter(option -> option.toLowerCase(Locale.ROOT).startsWith(lower))
+        .forEach(builder::suggest);
     return builder.buildFuture();
   }
 

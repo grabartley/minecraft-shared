@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.access.ConfigAccess;
+import com.grahambartley.shared.config.api.ConfigSpec;
 import com.grahambartley.shared.config.api.Setting;
 import com.grahambartley.shared.config.api.SettingsSync;
 import com.grahambartley.shared.config.api.WorldSettings;
@@ -61,6 +62,7 @@ public final class ConfigGameTest implements FabricGameTest {
   private static final String OWN_ROOT = "ConfigGameTest.aModsOwnRootKeepsItsRequirement";
   private static final String DOTTED_KEY = "ConfigGameTest.aDottedKeyIsSetShownAndResetByCommand";
   private static final String RECEIVED = "ConfigGameTest.aModReadsTheSettingsItsPlayersHold";
+  private static final String KEYS = "ConfigGameTest.aSettingNamedByItsKeyAloneSavesAndSyncs";
   private static final String ALLOW_LIST =
       "ConfigGameTest.anAllowListChangedByCommandSavesAndSyncs";
   private static final BlockPos STAND = new BlockPos(0, 1, 0);
@@ -220,6 +222,52 @@ public final class ConfigGameTest implements FabricGameTest {
 
     ClientActions.command(editor, "gb_test_server reset general respawnDays night");
     context.assertEquals(WorldSettings.value(ConfigFixtures.NIGHT_DELAY), 3, "the days reset");
+    TestPlayers.finish(context, editor, watcher);
+  }
+
+  @GameTest(templateName = EMPTY_STRUCTURE, batchId = KEYS)
+  public void aSettingNamedByItsKeyAloneSavesAndSyncs(final TestContext context) {
+    final MinecraftServer server = context.getWorld().getServer();
+    setToDefault(server, ConfigFixtures.PACE);
+    setToDefault(server, ConfigFixtures.STATION);
+    final ServerPlayerEntity editor = operator(context);
+    final ServerPlayerEntity watcher = watcher(context);
+    ReceivedPackets.take(editor);
+    ReceivedPackets.take(watcher);
+
+    ClientActions.command(editor, "gb_test_keys config pace 10");
+    ClientActions.command(editor, "gb_test_keys config station Night Owl FM");
+
+    context.assertEquals(WorldSettings.value(ConfigFixtures.PACE), 10, "the pace in memory");
+    context.assertEquals(
+        WorldSettings.value(ConfigFixtures.STATION), "Night Owl FM", "the station in memory");
+    context.assertEquals(
+        savedSection(server, ConfigFixtures.KEYS_SPEC, ConfigFixtures.STATION),
+        JsonParser.parseString("{\"pace\": 10, \"station\": \"Night Owl FM\"}"),
+        "both in the file");
+    context.assertEquals(
+        synced(ReceivedPackets.take(watcher), ConfigFixtures.KEYS_SPEC),
+        Map.of(
+            ConfigFixtures.PACE.id(),
+            new WireValue.Whole(10),
+            ConfigFixtures.STATION.id(),
+            new WireValue.Word("Night Owl FM")),
+        "both synced to a player");
+    context.assertEquals(
+        chat(ReceivedPackets.take(editor)).stream().map(Text::getString).toList(),
+        List.of("Set Pace to 10 ticks", "Set Station to Night Owl FM"),
+        "the replies the editor reads");
+
+    WorldSettings.showStatus(watcher.getCommandSource(), ConfigFixtures.KEYS_SPEC);
+    context.assertEquals(
+        chat(ReceivedPackets.take(watcher)).stream().map(Text::getString).toList(),
+        List.of(
+            "GB Test Keys settings", "Pace (pace): 10 ticks", "Station (station): Night Owl FM"),
+        "the list a mod shows on a command of its own");
+
+    ClientActions.command(editor, "gb_test_keys config reset");
+    context.assertEquals(WorldSettings.value(ConfigFixtures.PACE), 20, "the pace reset");
+    context.assertEquals(WorldSettings.value(ConfigFixtures.STATION), "", "the station reset");
     TestPlayers.finish(context, editor, watcher);
   }
 
@@ -428,9 +476,13 @@ public final class ConfigGameTest implements FabricGameTest {
   }
 
   private static JsonObject savedSection(final MinecraftServer server, final Setting<?> declared) {
+    return savedSection(server, ConfigFixtures.SPEC, declared);
+  }
+
+  private static JsonObject savedSection(
+      final MinecraftServer server, final ConfigSpec spec, final Setting<?> declared) {
     final DeclaredSetting<?> setting = Declared.setting(declared);
-    final Path file =
-        server.getSavePath(WorldSavePath.ROOT).resolve(ConfigFixtures.SPEC.worldFile());
+    final Path file = server.getSavePath(WorldSavePath.ROOT).resolve(spec.worldFile());
     try {
       final JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
       return root.getAsJsonObject(setting.section().jsonKey());
@@ -454,12 +506,16 @@ public final class ConfigGameTest implements FabricGameTest {
   }
 
   private static Map<String, WireValue> synced(final List<Object> packets) {
+    return synced(packets, ConfigFixtures.SPEC);
+  }
+
+  private static Map<String, WireValue> synced(final List<Object> packets, final ConfigSpec spec) {
     return packets.stream()
         .filter(CustomPayloadS2CPacket.class::isInstance)
         .map(packet -> ((CustomPayloadS2CPacket) packet).payload())
         .filter(ConfigSyncPayload.class::isInstance)
         .map(payload -> ConfigWire.decode(((ConfigSyncPayload) payload).body()).orElseThrow())
-        .filter(batch -> batch.modId().equals(ConfigFixtures.MOD_ID) && !batch.full())
+        .filter(batch -> batch.modId().equals(Declared.spec(spec).modId()) && !batch.full())
         .flatMap(batch -> batch.values().entrySet().stream())
         .collect(
             Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (earlier, later) -> later));

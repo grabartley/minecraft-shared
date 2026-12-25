@@ -66,6 +66,10 @@ public final class ConfigDraft {
     return setting.cast(value(setting));
   }
 
+  <T> T saved(final DeclaredSetting<T> setting) {
+    return setting.cast(base(setting).raw(setting));
+  }
+
   public Optional<String> typed(final DeclaredSetting<?> setting) {
     return Optional.ofNullable(typed.get(setting));
   }

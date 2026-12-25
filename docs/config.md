@@ -4,7 +4,7 @@ The `config` module (mod id `gb_config`) gives every mod the same settings syste
 
 Mods import only from `com.grahambartley.shared.config.api` and, in client code, `com.grahambartley.shared.config.client.api`. Every other package is internal and can change in any release.
 
-The test server's `ConfigFixtures` is a worked example. It declares a world section with every kind of setting and a client section, and `ConfigGameTest` proves its commands, screen edits and sync on a running server. `/testsettings` opens its screen, which also shows the settings of `guns`, `awareness` and `gore`.
+The test server's `ConfigFixtures` is a worked example. One spec has a world section with most kinds of setting and a client section. A second, smaller one uses the `KEYS` command layout and a runtime choice. `ConfigGameTest` proves their commands, screen edits and sync on a running server. `/testsettings` opens the first spec's screen, which also shows the client settings of the second and those of `guns`, `awareness` and `gore`.
 
 ## Adding Config To A Mod
 
@@ -55,11 +55,28 @@ A section's name is one word that starts with a lower case letter, such as `gene
 | `integer` | Whole numbers from `min` to `max`. With `Integer.MAX_VALUE` as the `max` there is no upper limit, and the hint and the refusal read "1 or more blocks". Only a typed number too big to store names 2147483647. | A slider when the range has at most 100 steps, otherwise a digits-only text field |
 | `decimal` | Numbers from `min` to `max` in multiples of `step` | The same as `integer`, counting steps |
 | `choice` | The constants of an enum | A button that cycles through the options in player words |
+| `runtimeChoice` | One name, up to 256 characters, that is only known while the game runs, such as a microphone. It is empty by default, which leaves the pick to the mod. See [Names Known While The Game Runs](#names-known-while-the-game-runs). | A button that cycles through the default, the names the mod gives and the held name |
 | `identifierList` | Up to 4096 ids from one registry. Ids the registry does not have, such as those from a mod that is not loaded, are kept. | A button that shows how many are chosen and opens a [list](#lists-of-ids) with one ON/OFF row per id |
 | `identifierAllowList` | An `identifierList` that says what is allowed, where an empty list allows every id. It reads "All" when it is empty. | The same button and list, with an Allow all row on top |
 | `identifierFlags` | Up to 4096 ids from one registry, each `true` or `false`, for a mod that decides by itself and lets a server overrule it for one id. An id that is not in the map keeps the mod's own answer. Ids the registry does not have are kept. | The same button and list, with Default, ON and OFF on each row |
 
 A default outside its range, off its step, or holding an id with nothing after its colon is refused when the setting is declared.
+
+### Names Known While The Game Runs
+
+A `runtimeChoice` holds a name the mod cannot list when it declares the setting. The mod's client code gives the names:
+
+```java
+public static final Setting<String> MICROPHONE = Setting.runtimeChoice("microphone");
+
+RuntimeOptions.register(MyModConfig.MICROPHONE, Microphones::names);
+```
+
+- Register the names once, in the client entrypoint. They are read each time the screen is built or a client command is completed, so a device plugged in later shows up.
+- The default reads as the lang key `<setting>.default`. Every other name reads as itself.
+- A held name that is not one of the names is kept and stays on the button, so a device that is unplugged for a while is not forgotten.
+- A command takes any name, spaces included, or `default` for the default. A client command suggests `default` and the names. A world setting's command suggests only `default`, because the server does not know a player's names.
+- Chat turns several spaces in a row into one, so typed text that differs from a known name only in its spaces picks that name. Chat also limits the whole command to 256 characters, so a longer name can only be picked on the screen.
 
 ### Options On A Setting
 
@@ -93,7 +110,7 @@ World settings live in `<world>/<modid>/server-config.json`. Client settings liv
 - Saves are atomic: the module writes a temporary file and moves it over the real one.
 - A missing file is written with the defaults.
 - A file that does not parse, or whose root is not an object, is kept as `<name>.broken.<timestamp>.json`, and the defaults load with a warning.
-- A key with the wrong JSON type loads that setting's default, with a warning that names it and the default. An `identifierAllowList` is the one exception, as the next point says. A boolean must be a JSON boolean. For a whole number setting, a number with an exponent too extreme to read, such as `1e2147483649`, counts as the wrong type.
+- A key with the wrong JSON type loads that setting's default, with a warning that names it and the default. An `identifierAllowList` is the one exception, as the next point says. A boolean must be a JSON boolean. For a whole number setting, a number with an exponent too extreme to read, such as `1e2147483649`, counts as the wrong type. So does a `runtimeChoice` name over 256 characters.
 - An `identifierList` or `identifierAllowList` is a JSON array of ids, and an `identifierFlags` is a JSON object of ids to `true` or `false`. An entry of the object that cannot be read is dropped with a warning that names it, and the rest is kept. An `identifierAllowList` does the same with its entries, so one bad entry never lifts the restriction. The words `all` and `none` are not ids, so they count as unreadable in the file. If nothing in it can be read, it holds only `gb_config:nothing`, an id that matches nothing, so it allows nothing until someone changes it, and a warning shows what the file held. An empty array allows everything. When the whole file does not parse, or the setting is missing from it, the default loads as for any other setting, so give the setting a default that is not empty if it must stay restricted then too. An `identifierList` with an entry that cannot be read loads its default. When the object gives one id both `true` and `false`, the first one counts and the warning names the other. An id with nothing after its colon is dropped from any of them, with a warning.
 - A number out of range is clamped on load, and a decimal off its step is snapped to the nearest step, with a warning. A bad file never stops a world from loading.
 - A file that breaks a rule with a repair is repaired on load, after every value is in its own range. A warning names each setting that changed, with both values. A repair counts only if its rule then holds, every value is in its range and on its step, and no other rule that held is broken. If not, or if the repair fails with an error, a warning says so and the values load as they are. A broken rule with no repair also loads as it is, and only edits are checked against it.
@@ -137,11 +154,23 @@ Set and reset are hidden from players who cannot run them. A number suggests its
 | `/<root> reset <key>` | Operators | Resets one setting to its default |
 | `/<root> reset all` | Operators | Resets every world setting to its default |
 
-In this layout two world settings cannot share a key, one key cannot start another (`mode` and `mode.gold`), and none can have `all` as its first word. A mod with no commands to keep uses the standard layout, `CommandLayout.SECTIONS`. Client commands always use the standard layout, with no group.
+`commandLayout(CommandLayout.KEYS)` puts the key straight after the root or the group:
+
+| Command | Who | What it does |
+| --- | --- | --- |
+| `/<root>` or `/<root> help` | Anyone | Lists the commands the caller can run |
+| `/<root> status` | Anyone | Lists every visible world setting and its value |
+| `/<root> <key>` | Anyone | Shows one setting, its range and its default |
+| `/<root> <key> <new_value>` | Operators | Sets a setting |
+| `/<root> reset [key]` | Operators | Resets every world setting, or one, to the defaults |
+
+In both of these layouts two settings of one command tree cannot share a key. A world setting and a client setting can, because each has its own tree. In one tree, one key also cannot start another (`mode` and `mode.gold`). No key can have `all` as its first word in `VERBS`, or `status`, `reset` or `help` in `KEYS`. A mod with no commands to keep uses the standard layout, `CommandLayout.SECTIONS`.
+
+`WorldSettings.showStatus(source, SPEC)` sends the list that `status` shows, for a mod that has a command of its own for it. It returns the number of settings listed.
 
 A value out of range, off its step or against a rule is refused with the same reason the screen shows. It is never clamped. Every change is announced to the other operators online as "Changed <mod> settings: <setting> to <value>".
 
-Client settings get their own command root, `/<root>client` by default, that runs on the client and never touches the server. A spec can name it with `clientCommandRoot(root)`. A shared module that only has client settings uses this to give players a short command, as `awareness` does with `/awareness`.
+Client settings get their own command root, `/<root>client` by default, that runs on the client and never touches the server. A spec can name it with `clientCommandRoot(root)`, and `clientCommandGroup(name)` and `clientCommandLayout(layout)` do for these commands what `commandGroup` and `commandLayout` do for the world ones. A shared module that only has client settings uses this to give players a short command, as `awareness` does with `/awareness`.
 
 ## Sync
 
@@ -161,7 +190,12 @@ Client settings get their own command root, `/<root>client` by default, that run
 
 Before the client has heard from a server, `SyncedSettings` gives the defaults. `SyncedSettings.received(SPEC)` says whether the server has sent the spec's settings, for a client that must know that the server has the mod.
 
-`WorldSettings.values(SPEC)` and `SyncedSettings.values(SPEC)` give every world setting at once as `ConfigValues`, for a mod that builds its own settings records from them. `values.get(SETTING)` reads one, `values.with(SETTING, value)` makes a changed copy, and `ConfigValues.defaults(SPEC)` gives the defaults.
+`WorldSettings.values(SPEC)` and `SyncedSettings.values(SPEC)` give every world setting at once as `ConfigValues`, for a mod that builds its own settings records from them. `values.get(SETTING)` reads one, `values.with(SETTING, value)` makes a changed copy, and `ConfigValues.defaults(SPEC)` gives the defaults. `ConfigValues.derived` keeps such a record and builds it again only after a setting changes, so it is cheap to read every tick:
+
+```java
+private static final Supplier<MyModSettings> SETTINGS =
+	ConfigValues.derived(() -> WorldSettings.values(SPEC), MyModSettings::from);
+```
 
 `WorldSettings.set(server, SETTING, value)` changes a world setting from the mod's own code. It checks, saves, syncs and announces the change as a command does. It returns the reason when the value is refused, and nothing when it is accepted. A command of the mod's own passes its `ServerCommandSource` in place of the server, so the player who ran it gets the command's reply and not the announcement as well. The command checks permission itself.
 
@@ -249,6 +283,7 @@ Each spec needs these keys, under `config.<modid>` unless the mod sets another p
 | `config.<modid>.<section>.<key>` | A setting's label |
 | `config.<modid>.<section>.<key>.description` | A setting's description |
 | `config.<modid>.<section>.<key>.<option>` | Each option of a choice, in lower case |
+| `config.<modid>.<section>.<key>.default` | The default of a runtime choice |
 
 A [link to another screen](#links-to-other-screens) needs its own three keys on top.
 
@@ -275,7 +310,7 @@ A mod that already has settings keeps its file, keys and commands, so players lo
 | --- | --- |
 | `worldFile(path)`, `clientFile(path)` | The old file paths, relative to the world folder and the config folder |
 | `commandRoot(root, aliases...)`, `clientCommandRoot(root)` | The old command names |
-| `commandGroup(name)`, `commandLayout(layout)` | The old command paths under the root (see [Commands](#commands)) |
+| `commandGroup(name)`, `commandLayout(layout)`, `clientCommandGroup(name)`, `clientCommandLayout(layout)` | The old command paths under the root (see [Commands](#commands)) |
 | `langPrefix(prefix)`, and `langKey` on a section or setting | The old lang keys |
 | `jsonKey` on a section or setting | The old JSON layout, including settings at the top of the file or nested deeper (see [Files](#files)) |
 | `legacyReader(reader)` | Turns a file at the same path with no `schemaVersion`, or an older one, into the current layout. It gets the whole old file, version included. |

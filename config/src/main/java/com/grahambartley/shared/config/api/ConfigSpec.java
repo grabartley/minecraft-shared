@@ -44,6 +44,10 @@ public interface ConfigSpec {
 
     Builder clientCommandRoot(String root);
 
+    Builder clientCommandGroup(String name);
+
+    Builder clientCommandLayout(CommandLayout layout);
+
     Builder langPrefix(String prefix);
 
     Builder schemaVersion(int version);

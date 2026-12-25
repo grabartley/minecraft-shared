@@ -2,10 +2,12 @@ package com.grahambartley.shared.testserver.client;
 
 import com.grahambartley.shared.awareness.api.AwarenessConfig;
 import com.grahambartley.shared.config.client.api.ConfigScreens;
+import com.grahambartley.shared.config.client.api.RuntimeOptions;
 import com.grahambartley.shared.config.client.api.ScreenLink;
 import com.grahambartley.shared.gore.client.api.GoreConfig;
 import com.grahambartley.shared.guns.api.GunsConfig;
 import com.grahambartley.shared.testserver.config.ConfigFixtures;
+import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -25,6 +27,7 @@ public final class ConfigClientFixtures implements ClientModInitializer {
           final MinecraftClient client = MinecraftClient.getInstance();
           return new LanguageOptionsScreen(parent, client.options, client.getLanguageManager());
         });
+    RuntimeOptions.register(ConfigFixtures.SPEAKER, () -> List.of("Desk Speakers", "Headphones"));
     ClientCommandRegistrationCallback.EVENT.register(
         (dispatcher, registries) ->
             dispatcher.register(
@@ -43,6 +46,7 @@ public final class ConfigClientFixtures implements ClientModInitializer {
                 ConfigScreens.create(
                     ConfigFixtures.SPEC,
                     null,
+                    ConfigFixtures.KEYS_SPEC,
                     GunsConfig.SPEC,
                     AwarenessConfig.SPEC,
                     GoreConfig.SPEC)));

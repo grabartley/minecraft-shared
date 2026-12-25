@@ -26,7 +26,7 @@ public final class ClientConfigs {
   }
 
   public static SettingValues values(final DeclaredSpec spec) {
-    return stored(spec) ? store(spec).values() : SettingValues.defaults(spec.clientSettings());
+    return stored(spec) ? store(spec).values() : spec.clientDefaults();
   }
 
   public static <T> T value(final Setting<T> setting) {

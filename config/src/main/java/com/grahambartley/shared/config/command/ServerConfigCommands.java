@@ -33,6 +33,10 @@ public record ServerConfigCommands(DeclaredSpec spec)
         .register(dispatcher, spec.commandAliases());
   }
 
+  public static int showStatus(final ServerCommandSource source, final DeclaredSpec spec) {
+    return new ConfigCommandTree<>(new ServerConfigCommands(spec)).showStatus(source);
+  }
+
   @Override
   public String root() {
     return spec.commandRoot();

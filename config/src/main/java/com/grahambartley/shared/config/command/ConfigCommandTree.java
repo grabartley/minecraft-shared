@@ -1,6 +1,7 @@
 package com.grahambartley.shared.config.command;
 
 import com.grahambartley.shared.config.Config;
+import com.grahambartley.shared.config.api.CommandLayout;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.spec.DeclaredSection;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
@@ -61,25 +62,20 @@ public final class ConfigCommandTree<S> {
     return switch (target.layout()) {
       case SECTIONS -> sections(node);
       case VERBS -> verbs(node);
+      case KEYS -> keys(node);
     };
   }
 
   private LiteralArgumentBuilder<S> sections(final LiteralArgumentBuilder<S> node) {
-    node.executes(this::help)
-        .then(LiteralArgumentBuilder.<S>literal("status").executes(this::status))
-        .then(LiteralArgumentBuilder.<S>literal("help").executes(this::help));
-    final LiteralArgumentBuilder<S> reset =
-        LiteralArgumentBuilder.<S>literal("reset").requires(target::canEdit);
+    helpAndStatus(node);
+    final LiteralArgumentBuilder<S> reset = resetWord();
     for (final DeclaredSection section : target.sections()) {
       final LiteralArgumentBuilder<S> sectionNode = LiteralArgumentBuilder.literal(section.id());
       final LiteralArgumentBuilder<S> resetSection =
           LiteralArgumentBuilder.<S>literal(section.id())
               .executes(context -> reset(context, section.settings()));
       for (final DeclaredSetting<?> setting : section.settings()) {
-        sectionNode.then(
-            words(
-                setting,
-                last -> last.executes(context -> show(context, setting)).then(valueNode(setting))));
+        sectionNode.then(settingNode(setting));
         resetSection.then(resetNode(setting));
       }
       node.then(sectionNode);
@@ -88,13 +84,38 @@ public final class ConfigCommandTree<S> {
     return node.then(reset);
   }
 
+  private LiteralArgumentBuilder<S> keys(final LiteralArgumentBuilder<S> node) {
+    helpAndStatus(node);
+    final LiteralArgumentBuilder<S> reset =
+        resetWord().executes(context -> reset(context, target.settings()));
+    for (final DeclaredSetting<?> setting : target.settings()) {
+      node.then(settingNode(setting));
+      reset.then(resetNode(setting));
+    }
+    return node.then(reset);
+  }
+
+  private void helpAndStatus(final LiteralArgumentBuilder<S> node) {
+    node.executes(this::help)
+        .then(LiteralArgumentBuilder.<S>literal(DeclaredSection.STATUS).executes(this::status))
+        .then(LiteralArgumentBuilder.<S>literal(DeclaredSection.HELP).executes(this::help));
+  }
+
+  private LiteralArgumentBuilder<S> resetWord() {
+    return LiteralArgumentBuilder.<S>literal(DeclaredSection.RESET).requires(target::canEdit);
+  }
+
+  private LiteralArgumentBuilder<S> settingNode(final DeclaredSetting<?> setting) {
+    return words(
+        setting, last -> last.executes(context -> show(context, setting)).then(valueNode(setting)));
+  }
+
   private LiteralArgumentBuilder<S> verbs(final LiteralArgumentBuilder<S> node) {
     final LiteralArgumentBuilder<S> get = LiteralArgumentBuilder.literal("get");
     final LiteralArgumentBuilder<S> set =
         LiteralArgumentBuilder.<S>literal("set").requires(target::canEdit);
     final LiteralArgumentBuilder<S> reset =
-        LiteralArgumentBuilder.<S>literal("reset")
-            .requires(target::canEdit)
+        resetWord()
             .then(
                 LiteralArgumentBuilder.<S>literal(DeclaredSpec.EVERY_SETTING)
                     .executes(context -> reset(context, target.settings())));
@@ -147,7 +168,7 @@ public final class ConfigCommandTree<S> {
   }
 
   private <T> int set(final CommandContext<S> context, final DeclaredSetting<T> setting) {
-    final ValueArguments.Value<T> value = ValueArguments.read(context, setting);
+    final ValueArguments.Value<T> value = ValueArguments.read(target, context, setting);
     if (value.refusal().isPresent()) {
       target.error(context.getSource(), value.refusal().get());
       return 0;
@@ -185,15 +206,19 @@ public final class ConfigCommandTree<S> {
   }
 
   private int status(final CommandContext<S> context) {
-    final SettingValues values = target.values(context.getSource());
+    return showStatus(context.getSource());
+  }
+
+  int showStatus(final S source) {
+    final SettingValues values = target.values(source);
     target.feedback(
-        context.getSource(),
+        source,
         Text.translatable(Config.key("command.status"), Text.translatable(target.spec().titleKey()))
             .formatted(Formatting.YELLOW));
     int shown = 0;
     for (final DeclaredSetting<?> setting : target.settings()) {
       if (!setting.isHidden()) {
-        target.feedback(context.getSource(), line(setting, values));
+        target.feedback(source, line(setting, values));
         shown++;
       }
     }
@@ -203,12 +228,17 @@ public final class ConfigCommandTree<S> {
   private int help(final CommandContext<S> context) {
     final List<Text> lines = new ArrayList<>();
     final String root = target.path();
-    lines.add(usage(root + " status", "command.help.status"));
-    lines.add(usage(root + " <section> <key>", "command.help.show"));
+    final boolean keysOnly = target.layout() == CommandLayout.KEYS;
+    final String setting = root + (keysOnly ? " <key>" : " <section> <key>");
+    lines.add(usage(root + " " + DeclaredSection.STATUS, "command.help.status"));
+    lines.add(usage(setting, "command.help.show"));
     if (target.canEdit(context.getSource())) {
+      lines.add(usage(setting + " <" + ValueArguments.VALUE + ">", "command.help.set"));
       lines.add(
-          usage(root + " <section> <key> <" + ValueArguments.VALUE + ">", "command.help.set"));
-      lines.add(usage(root + " reset <section> [key]", "command.help.reset"));
+          keysOnly
+              ? usage(root + " " + DeclaredSection.RESET + " [key]", "command.help.reset_keys")
+              : usage(
+                  root + " " + DeclaredSection.RESET + " <section> [key]", "command.help.reset"));
     }
     lines.forEach(line -> target.feedback(context.getSource(), line));
     return lines.size();
@@ -233,7 +263,7 @@ public final class ConfigCommandTree<S> {
     final String words = String.join(" ", setting.words());
     return switch (target.layout()) {
       case SECTIONS -> setting.section().id() + " " + words;
-      case VERBS -> words;
+      case VERBS, KEYS -> words;
     };
   }
 
