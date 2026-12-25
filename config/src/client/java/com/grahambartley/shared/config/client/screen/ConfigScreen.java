@@ -107,6 +107,20 @@ public final class ConfigScreen extends Screen {
     final int tooltipWidth = ConfigLayout.tooltipWidth(width);
     final SettingControls controls =
         new SettingControls(textRenderer, draft, this::edited, this::openList);
+    for (final ScreenLinks.Link link : ScreenLinks.of(spec)) {
+      list.add(
+          new SettingRow(
+              textRenderer,
+              new SettingRow.Parts(
+                  link.label(), Text.empty(), link.description(), List.of(link.description())),
+              ButtonWidget.builder(link.button(), button -> client.setScreen(link.open(this)))
+                  .size(ConfigLayout.CONTROL_WIDTH, ConfigLayout.CONTROL_HEIGHT)
+                  .build(),
+              () -> false,
+              labelWidth,
+              tooltipWidth,
+              this::setTooltip));
+    }
     boolean noWorldShown = false;
     for (final DeclaredSection section : draft.sections()) {
       if (!section.client() && access == Access.NO_WORLD) {

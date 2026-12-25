@@ -1,16 +1,21 @@
 package com.grahambartley.shared.config.client.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.config.client.screen.IdentifierChoices.Choice;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,6 +30,8 @@ class IdentifierChoicesTest {
 
   private final DeclaredSetting<List<Identifier>> list =
       DeclaredSetting.identifierList("items", RegistryKeys.ITEM, List.of());
+  private final DeclaredSetting<List<Identifier>> allowList =
+      DeclaredSetting.identifierAllowList("allowed", RegistryKeys.ITEM, List.of());
   private final DeclaredSetting<Map<Identifier, Boolean>> flags =
       DeclaredSetting.identifierFlags("blocks", RegistryKeys.BLOCK, Map.of());
 
@@ -52,7 +59,6 @@ class IdentifierChoicesTest {
     choices.set(CHEST, Choice.DEFAULT);
     choices.set(STONE, Choice.OFF);
     assertEquals(Map.of(BARREL, false, STONE, false), choices.value());
-    assertEquals(2, choices.count());
   }
 
   @Test
@@ -98,5 +104,90 @@ class IdentifierChoicesTest {
     final DeclaredSetting<Boolean> plain = DeclaredSetting.bool("plain", true);
     DeclaredSpec.builder("m").section("a", plain).build();
     assertThrows(IllegalArgumentException.class, () -> IdentifierChoices.of(plain, true));
+  }
+
+  @Test
+  @DisplayName("an empty allow list shows every id on")
+  void allowsAll() {
+    final IdentifierChoices<List<Identifier>> choices = IdentifierChoices.of(allowList, List.of());
+    assertTrue(choices.allowsAll());
+    assertEquals(Choice.ON, choices.get(STONE));
+    assertEquals("gb_config.list.all", key(choices.summary()));
+    assertEquals(Optional.empty(), choices.problem());
+    assertEquals(List.of(), choices.value());
+  }
+
+  @Test
+  @DisplayName("a restricted allow list needs at least one id on")
+  void restricts() {
+    final IdentifierChoices<List<Identifier>> choices = IdentifierChoices.of(allowList, List.of());
+    choices.allowAll(false);
+    assertEquals(Choice.OFF, choices.get(STONE));
+    assertEquals(
+        Optional.of("gb_config.reason.nothing_allowed"),
+        choices.problem().map(IdentifierChoicesTest::key));
+    choices.set(STONE, Choice.ON);
+    assertEquals(Optional.empty(), choices.problem());
+    assertEquals(List.of(STONE), choices.value());
+  }
+
+  @Test
+  @DisplayName("allowing everything and going back keeps the ids that were on")
+  void allowAllKeepsChoices() {
+    final IdentifierChoices<List<Identifier>> choices =
+        IdentifierChoices.of(allowList, List.of(CHEST));
+    assertFalse(choices.allowsAll());
+    choices.allowAll(true);
+    assertEquals(List.of(), choices.value());
+    choices.allowAll(false);
+    assertEquals(List.of(CHEST), choices.value());
+  }
+
+  @Test
+  @DisplayName("a plain list and a map can be empty and never allow everything")
+  void onlyAllowListsAllowAll() {
+    for (final IdentifierChoices<?> choices :
+        List.of(IdentifierChoices.of(list, List.of()), IdentifierChoices.of(flags, Map.of()))) {
+      assertFalse(choices.canAllowAll());
+      assertFalse(choices.allowsAll());
+      assertEquals(Optional.empty(), choices.problem());
+      assertEquals("gb_config.list.none", key(choices.summary()));
+      assertThrows(IllegalStateException.class, () -> choices.allowAll(true));
+    }
+  }
+
+  @Test
+  @DisplayName("the button counts the chosen ids, or says all once everything is allowed")
+  void summaryCounts() {
+    final IdentifierChoices<List<Identifier>> allowed =
+        IdentifierChoices.of(allowList, List.of(CHEST));
+    assertEquals(Text.translatable("gb_config.list.chosen", 1), allowed.summary());
+    allowed.allowAll(true);
+    assertEquals(Text.translatable("gb_config.list.all"), allowed.summary());
+    assertEquals(
+        Text.translatable("gb_config.list.chosen", 2),
+        IdentifierChoices.of(list, List.of(CHEST, STONE)).summary());
+    assertEquals(
+        Text.translatable("gb_config.list.chosen", 3),
+        IdentifierChoices.of(flags, Map.of(CHEST, true, STONE, false, BARREL, true)).summary());
+  }
+
+  @ParameterizedTest(name = "{1} in {0} uses {2}")
+  @CsvSource({
+    "minecraft:enchantment, minecraft:sharpness, enchantment.minecraft.sharpness",
+    "minecraft:worldgen/biome, minecraft:plains, biome.minecraft.plains",
+    "a_mod:trick, a_mod:cards/shuffle, trick.a_mod.cards.shuffle"
+  })
+  @DisplayName("an entry is named by its registry's translation key, or its id without one")
+  void names(final String registry, final String id, final String key) {
+    final Text name =
+        IdentifierChoices.name(RegistryKey.ofRegistry(Identifier.of(registry)), Identifier.of(id));
+    final TranslatableTextContent content = (TranslatableTextContent) name.getContent();
+    assertEquals(key, content.getKey());
+    assertEquals(id, content.getFallback());
+  }
+
+  private static String key(final Text text) {
+    return ((TranslatableTextContent) text.getContent()).getKey();
   }
 }

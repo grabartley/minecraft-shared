@@ -4,9 +4,11 @@ import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.IdentifierFlagsKind;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
+import com.grahambartley.shared.config.spec.WhenEmpty;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -16,6 +18,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 
 final class IdentifierChoices<T> {
 
@@ -24,26 +27,29 @@ final class IdentifierChoices<T> {
   private final Choice unset;
   private final Function<Map<Identifier, Choice>, T> value;
   private final List<Identifier> pinned;
+  private final WhenEmpty whenEmpty;
   private final Map<Identifier, Choice> chosen = new TreeMap<>();
+  private boolean allowsAll;
 
   private IdentifierChoices(
       final RegistryKey<? extends Registry<?>> registry,
       final List<Choice> options,
       final Choice unset,
       final Function<Map<Identifier, Choice>, T> value,
-      final List<Identifier> pinned) {
+      final List<Identifier> pinned,
+      final WhenEmpty whenEmpty) {
     this.registry = registry;
     this.options = options;
     this.unset = unset;
     this.value = value;
     this.pinned = pinned;
+    this.whenEmpty = whenEmpty;
   }
 
   @SuppressWarnings("unchecked")
   static <T> IdentifierChoices<T> of(final DeclaredSetting<T> setting, final T value) {
     return switch (setting.kind()) {
-      case IdentifierListKind list ->
-          (IdentifierChoices<T>) list(list.registry(), (List<Identifier>) value);
+      case IdentifierListKind list -> (IdentifierChoices<T>) list(list, (List<Identifier>) value);
       case IdentifierFlagsKind flags ->
           (IdentifierChoices<T>) flags(flags.registry(), (Map<Identifier, Boolean>) value);
       default -> throw new IllegalArgumentException("No list of ids for " + setting.id());
@@ -51,15 +57,17 @@ final class IdentifierChoices<T> {
   }
 
   private static IdentifierChoices<List<Identifier>> list(
-      final RegistryKey<? extends Registry<?>> registry, final List<Identifier> ids) {
+      final IdentifierListKind kind, final List<Identifier> ids) {
     final IdentifierChoices<List<Identifier>> choices =
         new IdentifierChoices<>(
-            registry,
+            kind.registry(),
             List.of(Choice.ON, Choice.OFF),
             Choice.OFF,
             chosen -> IdentifierListKind.of(chosen.keySet()),
-            List.of());
+            List.of(),
+            kind.whenEmpty());
     ids.forEach(id -> choices.set(id, Choice.ON));
+    choices.allowsAll = choices.canAllowAll() && ids.isEmpty();
     return choices;
   }
 
@@ -76,7 +84,8 @@ final class IdentifierChoices<T> {
                         .collect(
                             Collectors.toMap(
                                 Map.Entry::getKey, entry -> entry.getValue() == Choice.ON))),
-            flags.keySet().stream().sorted().toList());
+            flags.keySet().stream().sorted().toList(),
+            WhenEmpty.HOLDS_NONE);
     flags.forEach((id, on) -> choices.set(id, on ? Choice.ON : Choice.OFF));
     return choices;
   }
@@ -87,6 +96,12 @@ final class IdentifierChoices<T> {
         || name.getString().toLowerCase(Locale.ROOT).contains(wanted);
   }
 
+  static Text name(final RegistryKey<? extends Registry<?>> registry, final Identifier id) {
+    final String path = registry.getValue().getPath();
+    return Text.translatableWithFallback(
+        Util.createTranslationKey(path.substring(path.lastIndexOf('/') + 1), id), id.toString());
+  }
+
   RegistryKey<? extends Registry<?>> registry() {
     return registry;
   }
@@ -95,8 +110,29 @@ final class IdentifierChoices<T> {
     return options;
   }
 
-  int count() {
-    return chosen.size();
+  Text summary() {
+    return whenEmpty.chosen(allowsAll ? 0 : chosen.size());
+  }
+
+  boolean canAllowAll() {
+    return whenEmpty == WhenEmpty.ALLOWS_ALL;
+  }
+
+  boolean allowsAll() {
+    return allowsAll;
+  }
+
+  void allowAll(final boolean all) {
+    if (!canAllowAll()) {
+      throw new IllegalStateException("This list cannot allow every id");
+    }
+    allowsAll = all;
+  }
+
+  Optional<Text> problem() {
+    return canAllowAll() && !allowsAll && chosen.isEmpty()
+        ? Optional.of(Text.translatable(Config.key("reason.nothing_allowed")))
+        : Optional.empty();
   }
 
   List<Identifier> rows(final Stream<Identifier> known) {
@@ -106,7 +142,7 @@ final class IdentifierChoices<T> {
   }
 
   Choice get(final Identifier id) {
-    return chosen.getOrDefault(id, unset);
+    return allowsAll ? Choice.ON : chosen.getOrDefault(id, unset);
   }
 
   void set(final Identifier id, final Choice choice) {
@@ -118,7 +154,7 @@ final class IdentifierChoices<T> {
   }
 
   T value() {
-    return value.apply(chosen);
+    return value.apply(allowsAll ? Map.of() : chosen);
   }
 
   enum Choice {

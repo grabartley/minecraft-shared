@@ -24,12 +24,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -196,6 +198,22 @@ class ConfigCommandTreeTest {
   @DisplayName("each kind suggests values that match what has been typed")
   void suggestions(final String typed, final List<String> expected) {
     assertEquals(expected, target.suggestions(operator, "test_mod " + typed));
+  }
+
+  @ParameterizedTest(name = "\"{0}\" suggests {1}")
+  @CsvSource({"al, all", "non, ''", "'torch,al', ''"})
+  @DisplayName("an allow list suggests all, only as the whole value, and never none")
+  void allowListSuggestions(final String typed, final String expected) {
+    final TestTarget allowing =
+        new TestTarget(
+            DeclaredSpec.builder("test_mod")
+                .section(
+                    "general",
+                    DeclaredSetting.identifierAllowList("allowed", RegistryKeys.ITEM, List.of()))
+                .build());
+    assertEquals(
+        expected.isEmpty() ? List.of() : List.of(expected),
+        allowing.suggestions(operator, "test_mod general allowed " + typed));
   }
 
   static Stream<Arguments> numbers() {
