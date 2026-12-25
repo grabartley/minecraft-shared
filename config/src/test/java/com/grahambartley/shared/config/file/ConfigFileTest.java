@@ -239,6 +239,31 @@ class ConfigFileTest {
   }
 
   @Test
+  @DisplayName("a legacy file that breaks a rule is repaired too")
+  void repairsLegacyFiles() throws IOException {
+    final DeclaredSetting<Integer> min = DeclaredSetting.integer("min", 1, 0, 10);
+    final DeclaredSetting<Integer> max = DeclaredSetting.integer("max", 9, 0, 10);
+    min.rule(
+        values -> values.get(min) <= values.get(max),
+        "reason.order",
+        values -> values.with(min, values.get(max)));
+    final DeclaredSpec spec = DeclaredSpec.builder("m").section("size", min, max).build();
+    Files.writeString(dir.resolve("old.json"), "{\"size\": {\"min\": 8, \"max\": 5}}");
+    final ConfigFile.LoadResult result =
+        new ConfigFile(
+                dir.resolve(spec.worldFile()),
+                spec.worldSections(),
+                1,
+                Optional.empty(),
+                List.of(new LegacyFile("old.json", Optional::of)),
+                dir,
+                CLOCK)
+            .load();
+    assertEquals(5, result.values().get(min));
+    assertTrue(result.warnings().stream().anyMatch(w -> w.contains("'size.min' was 8")));
+  }
+
+  @Test
   @DisplayName(
       "an older schema version runs through the legacy reader and the current one does not")
   void legacyReaderByVersion() throws IOException {
