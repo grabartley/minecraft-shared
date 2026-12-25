@@ -8,6 +8,7 @@ import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.network.TracerPayload;
 import com.grahambartley.shared.guns.state.GunComponents;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -15,6 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.IronGolemEntity;
@@ -44,7 +46,12 @@ public final class GunEffectsGameTest implements FabricGameTest {
   private static final Map<UUID, List<GunEvents.Shot>> SHOTS = new ConcurrentHashMap<>();
   private static final Map<UUID, List<Entity>> SUBDUED = new ConcurrentHashMap<>();
 
+  private static final Map<UUID, List<GunEvents.BlockHit>> BLOCK_HITS = new ConcurrentHashMap<>();
+  private static final Map<UUID, List<GunEvents.Tracer>> TRACERS = new ConcurrentHashMap<>();
+
   static {
+    GunEvents.BLOCK_HIT.register(hit -> GunKit.heard(BLOCK_HITS, hit.shooter(), hit));
+    GunEvents.TRACER.register(tracer -> GunKit.heard(TRACERS, tracer.shooter(), tracer));
     GunEvents.FIRED.register(shot -> GunKit.heard(SHOTS, shot.shooter(), shot));
     GunEvents.SUBDUED.register(
         (target, source) -> GunKit.heard(SUBDUED, target, source.getAttacker()));
@@ -297,6 +304,97 @@ public final class GunEffectsGameTest implements FabricGameTest {
               shown.ends().stream().allMatch(end -> end.z > shown.from().z),
               "every line runs from the gun to the wall: " + shown);
           TestPlayers.finish(context, shooter, watcher);
+        });
+  }
+
+  private static void glassBeforeStone(final TestContext context) {
+    for (final BlockPos wall : List.of(WALL, WALL.down())) {
+      for (int side = -1; side <= 1; side++) {
+        context.setBlockState(wall.north(2).east(side), Blocks.GLASS);
+        context.setBlockState(wall.east(side), Blocks.STONE);
+      }
+    }
+  }
+
+  private static void lookAtWall(final TestContext context, final ServerPlayerEntity shooter) {
+    shooter.lookAt(
+        EntityAnchorArgumentType.EntityAnchor.EYES, context.getAbsolutePos(WALL).toCenterPos());
+  }
+
+  private static List<Block> stoppedOn(
+      final TestContext context, final List<GunEvents.BlockHit> stopped) {
+    return stopped.stream()
+        .map(hit -> context.getWorld().getBlockState(hit.hit().getBlockPos()).getBlock())
+        .toList();
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.aTracerTellsItsPathAndTheBlockItStopsOn",
+      tickLimit = START + GunKit.FLIGHT_TICKS + 5)
+  public void aTracerTellsItsPathAndTheBlockItStopsOn(final TestContext context) {
+    GunKit.isolate(GunKit.straight(GunFixtures.SERVICE_PISTOL));
+    glassBeforeStone(context);
+    final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
+    final List<GunEvents.BlockHit> stopped = GunKit.listen(BLOCK_HITS, shooter);
+    final List<GunEvents.Tracer> flown = GunKit.listen(TRACERS, shooter);
+    context.runAtTick(
+        START,
+        () -> {
+          lookAtWall(context, shooter);
+          GunKit.fire(context, shooter, GunKit.pistolWith(GunFixtures.TRACER_ROUND));
+        });
+    context.runAtTick(
+        START + GunKit.FLIGHT_TICKS,
+        () -> {
+          context.assertEquals(
+              stoppedOn(context, stopped), List.of(Blocks.STONE), "what the bullet stopped on");
+          context.assertTrue(
+              stopped.getFirst().round().isOf(GunFixtures.TRACER_ROUND), "the round it was");
+          context.assertFalse(flown.isEmpty(), "the tracer tells its path");
+          context.assertEquals(
+              flown.getFirst().from(), stopped.getFirst().from(), "where the path starts");
+          for (int stretch = 1; stretch < flown.size(); stretch++) {
+            context.assertEquals(
+                flown.get(stretch).from(),
+                flown.get(stretch - 1).to(),
+                "each stretch starts where the last one ended");
+          }
+          context.assertEquals(
+              flown.getLast().to(), stopped.getFirst().hit().getPos(), "where the path ends");
+          TestPlayers.finish(context, shooter);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.everyPelletOfAVolleyTellsItsPathAndItsBlock",
+      tickLimit = START + 5)
+  public void everyPelletOfAVolleyTellsItsPathAndItsBlock(final TestContext context) {
+    GunKit.isolate(
+        GunKit.override(
+            GunKit.straight(GunFixtures.MUSKETOON), GunFixtures.MUSKETOON, GunStat.CONE, 0.0));
+    glassBeforeStone(context);
+    final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
+    final List<GunEvents.BlockHit> stopped = GunKit.listen(BLOCK_HITS, shooter);
+    final List<GunEvents.Tracer> flown = GunKit.listen(TRACERS, shooter);
+    context.runAtTick(
+        START,
+        () -> {
+          lookAtWall(context, shooter);
+          GunKit.fire(
+              context,
+              shooter,
+              GunKit.muzzleLoaded(GunFixtures.MUSKETOON, 9, GunFixtures.TRACER_ROUND));
+          context.assertEquals(
+              stoppedOn(context, stopped),
+              Collections.nCopies(MUSKETOON_PELLETS, Blocks.STONE),
+              "what each pellet stopped on");
+          context.assertEquals(
+              flown.stream().map(GunEvents.Tracer::to).toList(),
+              stopped.stream().map(hit -> hit.hit().getPos()).toList(),
+              "where each path ends");
+          TestPlayers.finish(context, shooter);
         });
   }
 }

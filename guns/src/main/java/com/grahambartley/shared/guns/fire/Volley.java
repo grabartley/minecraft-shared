@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.fire;
 
+import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.FeelSounds;
@@ -48,6 +49,7 @@ public final class Volley {
     final GunStats stats = resolved.stats();
     final Flight flight = Flight.of(stats, resolved.effects());
     final List<Vec3d> ends = new ArrayList<>();
+    final List<BlockHitResult> stopped = new ArrayList<>();
     final VolleyHits<Entity> hits = new VolleyHits<>();
     final FeelSounds sounds = resolved.spec().sounds().feel();
     final Impacts impacts = new Impacts(world, sounds, CHIPS);
@@ -58,7 +60,7 @@ public final class Volley {
               PelletCone.halfAngle(stats.get(GunStat.CONE), spread),
               shooter.getRandom().nextDouble(),
               shooter.getRandom().nextDouble());
-      ends.add(fly(world, shooter, eye, heading, flight, hits, impacts));
+      ends.add(fly(world, shooter, eye, heading, flight, hits, stopped, impacts));
     }
     resolved
         .effects()
@@ -95,6 +97,16 @@ public final class Volley {
       }
     }
     mark.ifPresent(strongest -> HitMarks.show(shooter, strongest, sounds));
+    if (resolved.effects().tracer().isPresent()) {
+      ends.forEach(
+          end ->
+              GunEvents.TRACER.invoker().flew(new GunEvents.Tracer(shooter, gun, round, eye, end)));
+    }
+    stopped.forEach(
+        hit ->
+            GunEvents.BLOCK_HIT
+                .invoker()
+                .stopped(new GunEvents.BlockHit(shooter, hit, eye, gun, round)));
     return first;
   }
 
@@ -109,6 +121,7 @@ public final class Volley {
       final Vec3d heading,
       final Flight flight,
       final VolleyHits<Entity> hits,
+      final List<BlockHitResult> stopped,
       final Impacts impacts) {
     final Vec3d end = eye.add(heading.multiply(flight.spentRange()));
     final Penetrating.Cast cast =
@@ -143,6 +156,7 @@ public final class Volley {
     }
     if (block.getType() != HitResult.Type.MISS) {
       impacts.block(block.getBlockPos(), block.getPos(), eye);
+      stopped.add(block);
     }
     impacts.water(eye, Rays.stop(block, end));
     return Rays.stop(block, end);

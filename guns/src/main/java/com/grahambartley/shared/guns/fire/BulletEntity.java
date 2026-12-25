@@ -181,9 +181,9 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     super.tick();
     landOnBlock();
     if (getWorld() instanceof ServerWorld world) {
+      trace(world, before);
       feel(world, before);
     }
-    trace(before);
     if (!getWorld().isClient() && outOfRange()) {
       discard();
     }
@@ -215,18 +215,25 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     }
     unchipped.clear();
     stoppedAt = Double.POSITIVE_INFINITY;
-    if (landed != null) {
-      impacts.block(landed.getBlockPos(), landed.getPos(), before);
-      landed = null;
+    final BlockHitResult stopped = landed;
+    landed = null;
+    if (stopped != null) {
+      impacts.block(stopped.getBlockPos(), stopped.getPos(), before);
     }
     impacts.water(before, reached());
     misses.leaveOut(getOwner());
     misses.passed(
         world, sounds.nearMiss(), before, List.of(reached()), !isRemoved() && !outOfRange());
+    if (stopped != null && getOwner() instanceof LivingEntity shooter) {
+      GunEvents.BLOCK_HIT
+          .invoker()
+          .stopped(
+              new GunEvents.BlockHit(shooter, stopped, origin, weaponOrEmpty(), getItemStack()));
+    }
   }
 
-  private void trace(final Vec3d before) {
-    if (flight.effects().tracer().isEmpty() || !(getWorld() instanceof ServerWorld world)) {
+  private void trace(final ServerWorld world, final Vec3d before) {
+    if (flight.effects().tracer().isEmpty()) {
       return;
     }
     final Vec3d end = reached();
@@ -237,6 +244,11 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
         viewer -> from == null ? before : Muzzle.towards(before, from.seenBy(viewer), end),
         List.of(end),
         flight.effects().tracer().get());
+    if (getOwner() instanceof LivingEntity shooter) {
+      GunEvents.TRACER
+          .invoker()
+          .flew(new GunEvents.Tracer(shooter, weaponOrEmpty(), getItemStack(), before, end));
+    }
   }
 
   void tookLastHealth() {

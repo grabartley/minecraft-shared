@@ -65,7 +65,7 @@ public final class Shooting {
     }
     Reloading.stopReloading(shooter);
     final MuzzlePoints muzzle = MuzzlePoints.ofShot(shooter, hand);
-    if (state.soaked() && spec.water() == WaterRule.JAM) {
+    if (state.soaked() && spec.water() == WaterRule.JAM && stats.flag(GunStat.FAILURES)) {
       return jam(shooter, hand, gun, spec, state.withSoaked(false));
     }
     if (shooter.getRandom().nextDouble() < Wear.of(stats).failureChance(state.wear() + 1)) {
@@ -88,7 +88,12 @@ public final class Shooting {
         Feeds.chamberNext(
             spec,
             Casings.spent(
-                spec, state.withChamber(ItemStack.EMPTY).withWear(state.wear() + 1).sparked()));
+                spec,
+                state
+                    .withChamber(ItemStack.EMPTY)
+                    .withWear(state.wear() + 1)
+                    .withSoaked(false)
+                    .sparked()));
     GunComponents.set(gun, fired);
     if (spec.cycles() && fired.chambered()) {
       GunNoise.play(shooter, spec.sounds().cycle());

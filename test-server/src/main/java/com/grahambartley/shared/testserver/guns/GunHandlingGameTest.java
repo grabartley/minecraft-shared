@@ -104,11 +104,7 @@ public final class GunHandlingGameTest implements FabricGameTest {
       final LivingEntity target,
       final ItemStack gun) {
     shooter.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, target.getBoundingBox().getCenter());
-    shooter.setStackInHand(Hand.MAIN_HAND, gun);
-    context.assertEquals(
-        Shooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, gun, 0.0F, null),
-        GunShooting.Outcome.FIRED,
-        "the outcome of a clean loaded shot");
+    GunKit.fire(context, shooter, gun);
   }
 
   private static float[] openThenBlocked(

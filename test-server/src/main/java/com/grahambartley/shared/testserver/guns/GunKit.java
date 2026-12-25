@@ -165,6 +165,15 @@ final class GunKit {
     return before - target.getHealth();
   }
 
+  static void fire(
+      final TestContext context, final ServerPlayerEntity shooter, final ItemStack gun) {
+    shooter.setStackInHand(Hand.MAIN_HAND, gun);
+    context.assertEquals(
+        Shooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, gun, 0.0F, null),
+        GunShooting.Outcome.FIRED,
+        "the outcome of a clean loaded shot");
+  }
+
   static List<Long> shotTicks(
       final TestContext context,
       final ServerPlayerEntity player,
