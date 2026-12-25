@@ -35,7 +35,7 @@ public final class ConfigRegistry {
   public static DeclaredSpec require(final Setting<?> declared) {
     final DeclaredSetting<?> setting = Declared.setting(declared);
     if (setting.section() == null) {
-      throw new IllegalStateException("DeclaredSetting '" + setting.id() + "' belongs to no spec");
+      throw new IllegalStateException("Setting '" + setting.id() + "' belongs to no spec");
     }
     return spec(setting.section().modId())
         .orElseThrow(

@@ -36,7 +36,7 @@ public final class ConfigEdits {
     for (final Map.Entry<DeclaredSetting<?>, Object> edit : edits.entrySet()) {
       if (!scope.contains(edit.getKey())) {
         throw new IllegalArgumentException(
-            "DeclaredSetting '" + edit.getKey().id() + "' is not in this scope");
+            "Setting '" + edit.getKey().id() + "' is not in this scope");
       }
       problem(edit.getKey(), edit.getValue())
           .ifPresent(reason -> problems.add(new Problem(edit.getKey(), reason)));
