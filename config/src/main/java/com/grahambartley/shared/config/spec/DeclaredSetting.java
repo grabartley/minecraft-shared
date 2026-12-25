@@ -12,6 +12,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -108,8 +109,20 @@ public final class DeclaredSetting<T> implements Setting<T> {
 
   @Override
   public DeclaredSetting<T> rule(final Predicate<ConfigValues> holds, final String reasonKey) {
+    return rule(new Rule(holds, reasonKey, Optional.empty()));
+  }
+
+  @Override
+  public DeclaredSetting<T> rule(
+      final Predicate<ConfigValues> holds,
+      final String reasonKey,
+      final UnaryOperator<ConfigValues> repair) {
+    return rule(new Rule(holds, reasonKey, Optional.of(repair)));
+  }
+
+  private DeclaredSetting<T> rule(final Rule rule) {
     open();
-    this.rules.add(new Rule(holds, reasonKey));
+    this.rules.add(rule);
     return this;
   }
 
@@ -298,7 +311,10 @@ public final class DeclaredSetting<T> implements Setting<T> {
     return id();
   }
 
-  public record Rule(Predicate<ConfigValues> holds, String reasonKey) {}
+  public record Rule(
+      Predicate<ConfigValues> holds,
+      String reasonKey,
+      Optional<UnaryOperator<ConfigValues>> repair) {}
 
   public record MovedFrom(String section, String key) {
 

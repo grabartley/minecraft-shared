@@ -2,14 +2,17 @@ package com.grahambartley.shared.config.file;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.grahambartley.shared.config.api.ConfigValues;
 import com.grahambartley.shared.config.spec.DeclaredSection;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSetting.MovedFrom;
+import com.grahambartley.shared.config.spec.DeclaredSetting.Rule;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.spec.JsonPath;
 import com.grahambartley.shared.config.value.SettingValues;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -32,7 +35,7 @@ final class ConfigReader {
       values.put(setting, value(root, setting));
     }
     dropUnknown(root);
-    return SettingValues.defaults(settings).withRaw(values);
+    return repaired(settings, SettingValues.defaults(settings).withRaw(values));
   }
 
   List<String> warnings() {
@@ -80,6 +83,73 @@ final class ConfigReader {
               + setting.kind().text(normalised));
     }
     return normalised;
+  }
+
+  private SettingValues repaired(
+      final List<DeclaredSetting<?>> settings, final SettingValues read) {
+    SettingValues values = read;
+    for (final DeclaredSetting<?> setting : settings) {
+      for (final Rule rule : setting.rules()) {
+        if (rule.repair().isPresent() && !rule.holds().test(values)) {
+          final ConfigValues repair = rule.repair().get().apply(values);
+          if (usable(settings, rule, values, repair)) {
+            values = changedTo(settings, values, repair);
+          } else {
+            warnings.add(
+                "The values of '"
+                    + setting.id()
+                    + "' and the settings it depends on do not fit together and could not be"
+                    + " repaired, so they load as they are");
+          }
+        }
+      }
+    }
+    return values;
+  }
+
+  private static boolean usable(
+      final List<DeclaredSetting<?>> settings,
+      final Rule repaired,
+      final ConfigValues before,
+      final ConfigValues after) {
+    return repaired.holds().test(after)
+        && settings.stream().allMatch(setting -> inRange(setting, after))
+        && settings.stream()
+            .flatMap(setting -> setting.rules().stream())
+            .allMatch(rule -> rule.holds().test(after) || !rule.holds().test(before));
+  }
+
+  private static <T> boolean inRange(final DeclaredSetting<T> setting, final ConfigValues values) {
+    return setting.problem(values.get(setting)).isEmpty();
+  }
+
+  private SettingValues changedTo(
+      final List<DeclaredSetting<?>> settings,
+      final SettingValues before,
+      final ConfigValues after) {
+    final Map<DeclaredSetting<?>, Object> changes = new LinkedHashMap<>();
+    for (final DeclaredSetting<?> setting : settings) {
+      if (!after.get(setting).equals(before.get(setting))) {
+        changes.put(setting, normalised(setting, after));
+        warnings.add(
+            "'"
+                + setting.id()
+                + "' was "
+                + text(setting, before)
+                + ", which does not fit the settings around it, so it was brought to "
+                + text(setting, after));
+      }
+    }
+    changed = true;
+    return before.withRaw(changes);
+  }
+
+  private static <T> T normalised(final DeclaredSetting<T> setting, final ConfigValues values) {
+    return setting.kind().normalise(values.get(setting));
+  }
+
+  private static <T> String text(final DeclaredSetting<T> setting, final ConfigValues values) {
+    return setting.kind().text(values.get(setting));
   }
 
   private void dropUnknown(final JsonObject root) {

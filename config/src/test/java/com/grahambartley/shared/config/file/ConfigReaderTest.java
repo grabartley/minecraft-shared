@@ -8,15 +8,22 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.TestSpecs;
 import com.grahambartley.shared.config.TestSpecs.Mode;
+import com.grahambartley.shared.config.api.ConfigValues;
 import com.grahambartley.shared.config.spec.DeclaredSection;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.value.SettingValues;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class ConfigReaderTest {
 
@@ -135,5 +142,93 @@ class ConfigReaderTest {
     assertTrue(reader.changed());
     assertEquals(
         List.of("Dropped unusable entries of 'general.blocks': barrel"), reader.warnings());
+  }
+
+  private static final String ORDER = "reason.order";
+
+  private final DeclaredSetting<Integer> min = DeclaredSetting.integer("min", 1, 0, 10);
+  private final DeclaredSetting<Integer> max = DeclaredSetting.integer("max", 9, 0, 10);
+  private final Predicate<ConfigValues> ordered = values -> values.get(min) <= values.get(max);
+  private final UnaryOperator<ConfigValues> lowerMin =
+      values -> values.with(min, Math.min(values.get(min), values.get(max)));
+
+  private ConfigReader pair() {
+    return new ConfigReader(
+        DeclaredSpec.builder("m").section("size", min, max).build().worldSections());
+  }
+
+  private static JsonObject size(final int min, final int max) {
+    return json("{\"size\": {\"min\": " + min + ", \"max\": " + max + "}}");
+  }
+
+  @Test
+  @DisplayName("a file that breaks a rule is repaired once, with a warning naming both values")
+  void repairsABrokenRule() {
+    min.rule(ordered, ORDER, lowerMin);
+    max.rule(ordered, ORDER, lowerMin);
+    final ConfigReader reader = pair();
+    final SettingValues values = reader.read(size(8, 5));
+    assertEquals(5, values.get(min));
+    assertEquals(5, values.get(max));
+    assertTrue(reader.changed());
+    assertEquals(
+        List.of(
+            "'size.min' was 8, which does not fit the settings around it, so it was brought to 5"),
+        reader.warnings());
+  }
+
+  @Test
+  @DisplayName("a file that keeps its rules is never handed to a repair")
+  void leavesAGoodFileAlone() {
+    max.rule(ordered, ORDER, values -> values.with(min, 0));
+    final ConfigReader reader = pair();
+    assertEquals(4, reader.read(size(4, 5)).get(min));
+    assertFalse(reader.changed());
+    assertTrue(reader.warnings().isEmpty());
+  }
+
+  @Test
+  @DisplayName("a broken rule with no repair loads the values as they are, without a warning")
+  void noRepair() {
+    max.rule(ordered, ORDER);
+    final ConfigReader reader = pair();
+    assertEquals(8, reader.read(size(8, 5)).get(min));
+    assertFalse(reader.changed());
+    assertTrue(reader.warnings().isEmpty());
+  }
+
+  @Test
+  @DisplayName("two broken rules on one setting are each repaired")
+  void repairsTwoRules() {
+    final Predicate<ConfigValues> even = values -> values.get(max) % 2 == 0;
+    max.rule(ordered, ORDER, lowerMin)
+        .rule(even, "reason.even", values -> values.with(max, values.get(max) + 1));
+    final ConfigReader reader = pair();
+    final SettingValues values = reader.read(size(8, 5));
+    assertEquals(5, values.get(min));
+    assertEquals(6, values.get(max));
+    assertEquals(2, reader.warnings().size());
+  }
+
+  static Stream<Arguments> unusableRepairs() {
+    return Stream.of(
+        Arguments.of("changes nothing", 8, 5),
+        Arguments.of("leaves the rule broken", 7, 5),
+        Arguments.of("goes out of range", 8, 11),
+        Arguments.of("breaks a rule that held", 0, 5));
+  }
+
+  @ParameterizedTest(name = "a repair that {0} is logged and not used")
+  @MethodSource("unusableRepairs")
+  void refusesAnUnusableRepair(final String fault, final int newMin, final int newMax) {
+    min.rule(values -> values.get(min) > 0, "reason.positive");
+    max.rule(ordered, ORDER, values -> values.with(min, newMin).with(max, newMax));
+    final ConfigReader reader = pair();
+    final SettingValues values = reader.read(size(8, 5));
+    assertEquals(8, values.get(min));
+    assertEquals(5, values.get(max));
+    assertFalse(reader.changed());
+    assertEquals(1, reader.warnings().size());
+    assertTrue(reader.warnings().getFirst().contains("'size.max'"));
   }
 }
