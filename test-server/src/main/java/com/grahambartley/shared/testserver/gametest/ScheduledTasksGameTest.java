@@ -59,8 +59,12 @@ public final class ScheduledTasksGameTest implements FabricGameTest {
     context.runAtTick(
         CHECKED,
         () -> {
+          List<Long> expected =
+              LongStream.concat(LongStream.of(start), LongStream.range(start, CHECKED))
+                  .boxed()
+                  .toList();
           context.assertTrue(
-              ticks.stream().distinct().count() >= CHECKED - start - 1,
+              ticks.equals(expected),
               "A loop with no wait should run once a tick, ran on " + ticks);
           context.complete();
         });

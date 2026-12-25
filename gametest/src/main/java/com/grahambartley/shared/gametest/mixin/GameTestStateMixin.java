@@ -1,10 +1,11 @@
 package com.grahambartley.shared.gametest.mixin;
 
-import com.grahambartley.shared.gametest.impl.BoundedWalk;
+import com.google.common.collect.Iterators;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import it.unimi.dsi.fastutil.objects.Object2LongArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import it.unimi.dsi.fastutil.objects.ObjectIterators;
 import net.minecraft.test.GameTestState;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,6 +34,6 @@ abstract class GameTestStateMixin {
                   "Lit/unimi/dsi/fastutil/objects/ObjectSet;iterator()Lit/unimi/dsi/fastutil/objects/ObjectIterator;"))
   private ObjectIterator<Object2LongMap.Entry<Runnable>> gbGametest$leaveAddedTasksForTheNextTick(
       ObjectIterator<Object2LongMap.Entry<Runnable>> walk) {
-    return new BoundedWalk<>(walk, ticksByRunnables.size());
+    return ObjectIterators.asObjectIterator(Iterators.limit(walk, ticksByRunnables.size()));
   }
 }

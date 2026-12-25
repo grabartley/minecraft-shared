@@ -141,7 +141,7 @@ With the module loaded, a task scheduled for a later tick with `runAtTick`, `wai
 
 Minecraft keeps the tasks in a hash map and walks it while they run. When a task schedules another one, as a polling loop does, the walk can end before it reaches a task that is due, and that task runs ticks late. The module keeps the tasks in order and puts added ones at the end, so a walk reaches every task it started with.
 
-A task that another task schedules for the current tick, or an earlier one, runs on the next tick. Give each task its own `Runnable`, since Minecraft holds one tick for each: scheduling the same object again replaces its first tick.
+A task that another task schedules for the current tick, or an earlier one, runs on the next tick. Give each task its own `Runnable`, since Minecraft holds one tick for each. Scheduling an object that is still waiting replaces its tick, and a task that schedules its own object again does not run again.
 
 ## What Stays In A Mod
 
