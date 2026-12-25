@@ -242,8 +242,8 @@ The shared wording, such as hint lines, footer buttons, reasons and the no-world
 | `SPEC.worldFile()`, `clientFile()`, `commandRoot()`, `clientCommandRoot()` | The names the mod's players rely on |
 | `SPEC.worldSettings()` | Lists every world setting of the spec, so a test can go through them all and a setting added later is covered too |
 | `WorldSettings.set(server, SETTING, value)` | Sets a world setting that a gametest needs |
-| `SettingsSync.CHANNEL` | The payload id that carries world settings. A test player declares it to be sent them. |
-| `SettingsSync.received(SPEC, payloads)` | Gives the `ConfigValues` a client holds after the payloads a player was sent, in order, or nothing if none of them was for the spec. The client uses the same code. A gametest changes every setting and checks that a joining player and a connected player both hold the new values. |
+| `SettingsSync.CHANNEL` | The payload id that carries world settings. A test player declares it to be sent them, as `declaring(SettingsSync.CHANNEL.id())` on the `gametest` module's `TestPlayerSpec`. |
+| `SettingsSync.received(SPEC, payloads)` | Gives the `ConfigValues` a client holds after the payloads a player was sent, in order, or nothing if the client would take none of them for the spec. The client uses the same code. A gametest changes every setting and checks that a joining player and a connected player both hold the new values. |
 
 ## Keeping An Old Mod's Names
 

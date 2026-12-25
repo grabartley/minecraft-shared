@@ -153,8 +153,7 @@ public final class ConfigGameTest implements FabricGameTest {
   public void aDottedKeyIsSetShownAndResetByCommand(final TestContext context) {
     final MinecraftServer server = reset(context);
     final ServerPlayerEntity editor = operator(context);
-    final ServerPlayerEntity watcher =
-        TestPlayers.join(context, TestPlayerSpec.at(STAND).declaring(ConfigSyncPayload.ID.id()));
+    final ServerPlayerEntity watcher = watcher(context);
     ReceivedPackets.take(watcher);
 
     ClientActions.command(editor, "gb_test_server general respawnDays night 9");
@@ -232,8 +231,7 @@ public final class ConfigGameTest implements FabricGameTest {
   public void aScreenEditSavesSyncsAndReplies(final TestContext context) {
     final MinecraftServer server = reset(context);
     final ServerPlayerEntity editor = operator(context);
-    final ServerPlayerEntity watcher =
-        TestPlayers.join(context, TestPlayerSpec.at(STAND).declaring(ConfigSyncPayload.ID.id()));
+    final ServerPlayerEntity watcher = watcher(context);
     ReceivedPackets.take(watcher);
 
     final ConfigReplyPayload reply = screenEdit(editor, ConfigFixtures.DELAY, 80);
@@ -353,7 +351,7 @@ public final class ConfigGameTest implements FabricGameTest {
 
   private static ServerPlayerEntity operator(final TestContext context) {
     return TestPlayers.join(
-        context, TestPlayerSpec.at(STAND).operator().declaring(ConfigSyncPayload.ID.id()));
+        context, TestPlayerSpec.at(STAND).operator().declaring(SettingsSync.CHANNEL.id()));
   }
 
   private static ConfigReplyPayload screenEdit(
@@ -402,12 +400,8 @@ public final class ConfigGameTest implements FabricGameTest {
   }
 
   private static Optional<Integer> held(final ServerPlayerEntity player) {
-    final List<CustomPayload> payloads =
-        ReceivedPackets.take(player).stream()
-            .filter(CustomPayloadS2CPacket.class::isInstance)
-            .map(packet -> ((CustomPayloadS2CPacket) packet).payload())
-            .toList();
-    return SettingsSync.received(ConfigFixtures.SPEC, payloads)
+    return SettingsSync.received(
+            ConfigFixtures.SPEC, ReceivedPackets.payloads(player, CustomPayload.class))
         .map(values -> values.get(ConfigFixtures.DELAY));
   }
 

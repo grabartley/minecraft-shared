@@ -40,7 +40,7 @@ class SettingsSyncTest {
         Arguments.of("a change after a full sync", List.of(FULL, CHANGE), 80, 5),
         Arguments.of("a full sync after a change", List.of(CHANGE, FULL), 80, 16),
         Arguments.of("a change on its own", List.of(CHANGE), 40, 5),
-        Arguments.of("a refused change", List.of(FULL, REFUSED), 80, 16),
+        Arguments.of("a refused change", List.of(REFUSED, FULL, REFUSED), 80, 16),
         Arguments.of("payloads for others", List.of(FULL, OTHER_MOD, OTHER_KIND, BROKEN), 80, 16));
   }
 
@@ -56,11 +56,11 @@ class SettingsSyncTest {
   }
 
   @Test
-  @DisplayName("a player who was sent nothing for the spec holds nothing")
+  @DisplayName("a player with no accepted settings for the spec holds nothing, as the client does")
   void nothingForTheSpec() {
     assertEquals(
         Optional.empty(),
-        SettingsSync.received(SPECS.spec, List.of(OTHER_MOD, OTHER_KIND, BROKEN)));
+        SettingsSync.received(SPECS.spec, List.of(OTHER_MOD, OTHER_KIND, BROKEN, REFUSED)));
   }
 
   private static CustomPayload settings(

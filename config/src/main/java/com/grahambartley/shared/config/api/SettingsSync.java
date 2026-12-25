@@ -2,7 +2,6 @@ package com.grahambartley.shared.config.api;
 
 import com.grahambartley.shared.config.network.ConfigSync;
 import com.grahambartley.shared.config.network.ConfigSyncPayload;
-import com.grahambartley.shared.config.network.ConfigWire;
 import com.grahambartley.shared.config.network.WireBatch;
 import com.grahambartley.shared.config.spec.Declared;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
@@ -21,21 +20,20 @@ public final class SettingsSync {
   public static Optional<ConfigValues> received(
       final ConfigSpec spec, final Collection<? extends CustomPayload> payloads) {
     final DeclaredSpec declared = Declared.spec(spec);
-    Optional<SettingValues> held = Optional.empty();
+    SettingValues held = null;
     for (final WireBatch batch : batches(declared, payloads)) {
       final SettingValues before =
-          held.orElseGet(() -> SettingValues.defaults(declared.worldSettings()));
-      held = ConfigSync.apply(declared, before, batch).or(() -> Optional.of(before));
+          held == null ? SettingValues.defaults(declared.worldSettings()) : held;
+      held = ConfigSync.apply(declared, before, batch).orElse(held);
     }
-    return held.map(ConfigValues.class::cast);
+    return Optional.ofNullable(held);
   }
 
   private static List<WireBatch> batches(
       final DeclaredSpec spec, final Collection<? extends CustomPayload> payloads) {
     return payloads.stream()
         .filter(ConfigSyncPayload.class::isInstance)
-        .map(payload -> ConfigWire.decode(((ConfigSyncPayload) payload).body()))
-        .flatMap(Optional::stream)
+        .flatMap(payload -> ((ConfigSyncPayload) payload).batch().stream())
         .filter(batch -> batch.modId().equals(spec.modId()))
         .toList();
   }
