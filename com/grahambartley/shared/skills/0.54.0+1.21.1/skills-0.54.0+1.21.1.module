@@ -1,0 +1,110 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.grahambartley.shared",
+    "module": "skills",
+    "version": "0.54.0+1.21.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "skills-0.54.0+1.21.1.jar",
+          "url": "skills-0.54.0+1.21.1.jar",
+          "size": 353521,
+          "sha512": "c72274d91d5aaa0fde40146e08e224e9500344f08d34f485a000ae2bb8f1eafedd713d46e841f3e73b39daaef9111c2336633e8ce3cf919e84cb20fc251ba2ef",
+          "sha256": "c3119d153d199dfb057f39523b51c2eca9ae1af3705420293cbd0fa4c0ae1001",
+          "sha1": "6c7079769ac3037250a5cfafe4d566501a29f4fa",
+          "md5": "4f34aa4a0ac8640d73913e9075a8eee8"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.grahambartley.shared",
+          "module": "controls",
+          "version": {
+            "requires": "0.54.0+1.21.1"
+          }
+        },
+        {
+          "group": "com.grahambartley.shared",
+          "module": "animation",
+          "version": {
+            "requires": "0.54.0+1.21.1"
+          }
+        },
+        {
+          "group": "net.fabricmc",
+          "module": "fabric-loader",
+          "version": {
+            "requires": "0.20.1"
+          }
+        },
+        {
+          "group": "net.fabricmc.fabric-api",
+          "module": "fabric-api",
+          "version": {
+            "requires": "0.116.19+1.21.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "skills-0.54.0+1.21.1.jar",
+          "url": "skills-0.54.0+1.21.1.jar",
+          "size": 353521,
+          "sha512": "c72274d91d5aaa0fde40146e08e224e9500344f08d34f485a000ae2bb8f1eafedd713d46e841f3e73b39daaef9111c2336633e8ce3cf919e84cb20fc251ba2ef",
+          "sha256": "c3119d153d199dfb057f39523b51c2eca9ae1af3705420293cbd0fa4c0ae1001",
+          "sha1": "6c7079769ac3037250a5cfafe4d566501a29f4fa",
+          "md5": "4f34aa4a0ac8640d73913e9075a8eee8"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "skills-0.54.0+1.21.1-sources.jar",
+          "url": "skills-0.54.0+1.21.1-sources.jar",
+          "size": 129601,
+          "sha512": "c66d1858d3f201e8d8f225802e3b1e07367a8011c3e0efe0dbdaea218207be8c0e83a95e40bb08625f5be328a4f3d08dbcb072fd0b108f0a9cba9f9a7ec31291",
+          "sha256": "c75854fe724fb5b553ef77a549ef04bc3ea666262b894c921823841914e68c70",
+          "sha1": "7a548251336e5be6b3af7cd3d9ef76d6788735c9",
+          "md5": "fa76392fbf347fea38c3ac1fdd23ece1"
+        }
+      ]
+    }
+  ]
+}
