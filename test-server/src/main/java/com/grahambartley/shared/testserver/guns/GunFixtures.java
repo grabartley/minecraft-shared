@@ -2,9 +2,7 @@ package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunItem;
-import com.grahambartley.shared.guns.api.GunMigration;
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.item.Item;
@@ -16,8 +14,6 @@ public final class GunFixtures implements ModInitializer {
 
   public static final String MOD_ID = "gb_test_server";
   public static final String FIRES_ONLY = MOD_ID + ".fires_only";
-
-  public static final ComponentType<?> LEGACY_GUN = adopted("legacy_gun");
 
   public static final Item WHEELLOCK_PISTOL = gun("wheellock_pistol", 200);
   public static final Item MUSKETOON = gun("musketoon", 160);
@@ -70,11 +66,6 @@ public final class GunFixtures implements ModInitializer {
 
   public static Identifier id(final String path) {
     return Identifier.of(MOD_ID, path);
-  }
-
-  private static ComponentType<?> adopted(final String name) {
-    GunMigration.adoptComponent(id(name));
-    return Registries.DATA_COMPONENT_TYPE.get(id(name));
   }
 
   private static Item gun(final String name, final int durability) {

@@ -49,7 +49,6 @@
       "com.grahambartley.shared.testserver.guns.RevolverGameTest",
       "com.grahambartley.shared.testserver.guns.GunSettingsGameTest",
       "com.grahambartley.shared.testserver.guns.GunSmokeGameTest",
-      "com.grahambartley.shared.testserver.guns.GunMigrationGameTest",
       "com.grahambartley.shared.testserver.guns.GunTargetsGameTest",
       "com.grahambartley.shared.testserver.guns.GunApiGameTest",
       "com.grahambartley.shared.testserver.guns.GunControlsGameTest",

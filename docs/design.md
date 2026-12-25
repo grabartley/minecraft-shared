@@ -167,7 +167,7 @@ The rules that follow from that:
 - Each mod states the range it accepts in its `fabric.mod.json`, for example `>=1.4.0 <2.0.0`. A mismatch is then a clear error at launch.
 - A breaking change means a new major version. Every mod that uses that module is rebuilt against it and released at the same time.
 - No mod lists a module's mod id under `provides`, since a provided id takes part in the same choice and could replace the real module.
-- When a mod moves onto a module, its old saved data is moved too, never dropped. What Nightborn already saves is listed in [Nightborn Saved Data That Gore And Guns Would Rename](research/nightborn-saved-data.md).
+- Migration code is a last resort: only for a breaking change with no other option, in a mod with actual users. A mod moving onto a module otherwise starts with the module's own data. What Nightborn already saves is listed in [Nightborn Saved Data That Gore And Guns Would Rename](research/nightborn-saved-data.md).
 
 ## Releases
 

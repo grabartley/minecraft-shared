@@ -1,32 +1,18 @@
 package com.grahambartley.shared.guns.state;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
-import net.minecraft.component.ComponentType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class GunComponentsTest {
-
-  private static ComponentType<LegacyGunState> legacy;
-
-  private static ComponentType<LegacyGunState> legacy() {
-    if (legacy == null) {
-      Adoptions.component(Identifier.of("old_mod", "components_test_gun"));
-      legacy = Adoptions.components().getLast();
-    }
-    return legacy;
-  }
 
   @Test
   @DisplayName("the gun state is registered under the module's id")
@@ -47,36 +33,5 @@ class GunComponentsTest {
     final GunState state = GunState.EMPTY.withCharge(5).withWear(2);
     GunComponents.set(gun, state);
     assertEquals(state, GunComponents.state(gun));
-  }
-
-  @Test
-  @DisplayName("an old component reads as the moved state before it is migrated")
-  void readsLegacy() {
-    final ItemStack gun = new ItemStack(Items.CROSSBOW);
-    final LegacyGunState old = new LegacyGunState(12, new ItemStack(Items.IRON_NUGGET), 3, 4, 2);
-    gun.set(legacy(), old);
-    assertEquals(old.moved(), GunComponents.state(gun));
-  }
-
-  @Test
-  @DisplayName("migrating moves the old component into the new one and removes it")
-  void migrates() {
-    final ItemStack gun = new ItemStack(Items.CROSSBOW);
-    final LegacyGunState old = new LegacyGunState(12, new ItemStack(Items.IRON_NUGGET), 3, 4, 2);
-    gun.set(legacy(), old);
-    assertTrue(GunComponents.migrate(gun));
-    assertFalse(gun.contains(legacy()));
-    assertEquals(old.moved(), gun.get(GunComponents.STATE));
-    assertFalse(GunComponents.migrate(gun));
-  }
-
-  @Test
-  @DisplayName("setting a state drops any old component so it cannot win later")
-  void setDropsLegacy() {
-    final ItemStack gun = new ItemStack(Items.CROSSBOW);
-    gun.set(legacy(), new LegacyGunState(12, ItemStack.EMPTY, 0, 0, 0));
-    GunComponents.set(gun, GunState.EMPTY.withCharge(1));
-    assertFalse(gun.contains(legacy()));
-    assertEquals(1, GunComponents.state(gun).charge());
   }
 }

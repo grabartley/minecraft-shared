@@ -33,6 +33,7 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.resource.ResourceType;
+import net.minecraft.util.WorldSavePath;
 
 public final class GunsMod implements ModInitializer {
 
@@ -51,7 +52,8 @@ public final class GunsMod implements ModInitializer {
         (dispatcher, registries, environment) -> GunSettingsCommand.register(dispatcher));
     GunsConfig.SPEC.register();
     ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new GunDataLoader());
-    ServerLifecycleEvents.SERVER_STARTING.register(GunSettingsStore::load);
+    ServerLifecycleEvents.SERVER_STARTING.register(
+        server -> GunSettingsStore.create(server.getSavePath(WorldSavePath.ROOT)));
     ServerLifecycleEvents.END_DATA_PACK_RELOAD.register(
         (server, resources, success) -> GunNetworking.syncAll(server));
     ServerLifecycleEvents.SERVER_STOPPING.register(server -> GunLights.clear());
