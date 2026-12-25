@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd" xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <!-- This module was also published with a richer model, Gradle metadata,  -->
+  <!-- which should be used instead. Do not delete the following line which  -->
+  <!-- is to indicate to Gradle or any Gradle module metadata file consumer  -->
+  <!-- that they should prefer consuming it instead. -->
+  <!-- do_not_remove: published-with-gradle-metadata -->
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.grahambartley.shared</groupId>
+  <artifactId>gradle-plugin</artifactId>
+  <version>0.51.0+1.21.1</version>
+  <name>gradle-plugin</name>
+  <description>The Gradle convention plugin every mod builds with, and the no-comments check.</description>
+  <url>https://github.com/grabartley/minecraft-shared</url>
+  <licenses>
+    <license>
+      <name>MIT</name>
+      <url>https://github.com/grabartley/minecraft-shared/blob/main/LICENSE</url>
+    </license>
+  </licenses>
+  <scm>
+    <connection>scm:git:https://github.com/grabartley/minecraft-shared.git</connection>
+    <url>https://github.com/grabartley/minecraft-shared</url>
+  </scm>
+  <properties>
+    <git.commit>1ef370a2c1d407f098e6b10e8d4af6c59520c8a2</git.commit>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>net.fabricmc</groupId>
+      <artifactId>fabric-loom</artifactId>
+      <version>1.17.21</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.diffplug.spotless</groupId>
+      <artifactId>spotless-plugin-gradle</artifactId>
+      <version>8.12.0</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.modrinth.minotaur</groupId>
+      <artifactId>Minotaur</artifactId>
+      <version>2.9.0</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>net.darkhax.curseforgegradle</groupId>
+      <artifactId>CurseForgeGradle</artifactId>
+      <version>1.1.26</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.google.code.gson</groupId>
+      <artifactId>gson</artifactId>
+      <version>2.11.0</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.ow2.asm</groupId>
+      <artifactId>asm</artifactId>
+      <version>9.10.1</version>
+      <scope>runtime</scope>
+    </dependency>
+  </dependencies>
+</project>
