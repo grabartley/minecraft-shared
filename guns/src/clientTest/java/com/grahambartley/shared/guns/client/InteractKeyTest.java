@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.controls.client.Conditions;
-import com.grahambartley.shared.controls.impl.Specificity;
+import com.grahambartley.shared.controls.impl.KeyChoice;
 import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.api.GunItem;
 import java.util.Set;
@@ -19,18 +19,18 @@ class InteractKeyTest {
   @Test
   @DisplayName("the interact key beats a binding that needs a gun in either hand")
   void beatsEitherHand() {
-    assertTrue(Specificity.moreSpecific(InteractKey.CONDITIONS, GunKeys.CONDITIONS));
+    assertTrue(KeyChoice.moreSpecific(InteractKey.CONDITIONS, GunKeys.CONDITIONS));
   }
 
   @Test
   @DisplayName("a mod's binding for its own gun in the main hand beats the interact key")
   void losesToAModsOwnGun() {
     assertTrue(
-        Specificity.moreSpecific(
+        KeyChoice.moreSpecific(
             Set.of(Conditions.inWorld(), Conditions.holdingInMainHand(ModGun.class)),
             InteractKey.CONDITIONS));
     assertFalse(
-        Specificity.tie(
+        KeyChoice.tie(
             Set.of(Conditions.inWorld(), Conditions.holdingInMainHand(ModGun.class)),
             InteractKey.CONDITIONS));
   }

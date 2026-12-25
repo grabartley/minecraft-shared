@@ -6,7 +6,6 @@ import com.grahambartley.shared.controls.client.mixin.KeyBindingAccessor;
 import com.grahambartley.shared.controls.impl.Candidate;
 import com.grahambartley.shared.controls.impl.HeldKeys;
 import com.grahambartley.shared.controls.impl.KeyChoice;
-import com.grahambartley.shared.controls.impl.Specificity;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -74,8 +73,7 @@ public final class KeyDispatch {
   public boolean ties(final KeyBinding first, final KeyBinding second) {
     return conditions.apply(first).stream()
         .anyMatch(
-            one ->
-                conditions.apply(second).stream().anyMatch(other -> Specificity.tie(one, other)));
+            one -> conditions.apply(second).stream().anyMatch(other -> KeyChoice.tie(one, other)));
   }
 
   public boolean refreshedState(final KeyBinding binding, final boolean keyDown) {

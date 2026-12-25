@@ -6,11 +6,11 @@ import java.util.Map;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-final class TestPoses {
+public final class TestPoses {
 
   private TestPoses() {}
 
-  static BonePose bone(final Vector3f angles, final Vector3f position, final float weight) {
+  public static BonePose bone(final Vector3f angles, final Vector3f position, final float weight) {
     return new BonePose(
         new Quaternionf().rotationZYX(angles.z, angles.y, angles.x),
         position,
@@ -21,7 +21,7 @@ final class TestPoses {
         0.0F);
   }
 
-  static BonePose raised(final double degrees) {
+  public static BonePose raised(final double degrees) {
     return bone(new Vector3f((float) Math.toRadians(degrees), 0.0F, 0.0F), new Vector3f(), 1.0F);
   }
 

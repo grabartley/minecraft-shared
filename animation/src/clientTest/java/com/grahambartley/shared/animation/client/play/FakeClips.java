@@ -11,13 +11,17 @@ import net.minecraft.util.Identifier;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-record FakeClips(boolean loops) implements ClipSource {
+record FakeClips(boolean loops, float length) implements ClipSource {
 
   static final float LENGTH = 10.0F;
   static final Clip RISE = new Clip(Identifier.of("test", "player"), "rise");
   static final Clip SINK = new Clip(Identifier.of("test", "player"), "sink");
   static final Clip MISSING = new Clip(Identifier.of("test", "player"), "missing");
   static final Clip NOD = new Clip(Identifier.of("test", "player"), "nod");
+
+  FakeClips(final boolean loops) {
+    this(loops, LENGTH);
+  }
 
   static ClipPlay once(final Clip clip) {
     return ClipPlay.once(clip, ClipChannel.ACTION).blending(4, 4);
@@ -39,7 +43,7 @@ record FakeClips(boolean loops) implements ClipSource {
 
   @Override
   public float ticks(final Clip clip) {
-    return has(clip) ? LENGTH : 0.0F;
+    return has(clip) ? length : 0.0F;
   }
 
   @Override
