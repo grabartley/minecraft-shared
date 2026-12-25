@@ -40,12 +40,12 @@ abstract class PersistentProjectileEntityMixin {
               value = "INVOKE",
               target =
                   "Lnet/minecraft/block/BlockState;getCollisionShape(Lnet/minecraft/world/BlockView;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/shape/VoxelShape;"))
-  private VoxelShape gbGuns$notStuckInPassedBlock(
+  private VoxelShape gbGuns$neverStuck(
       final BlockState state,
       final BlockView world,
       final BlockPos pos,
       final Operation<VoxelShape> original) {
-    if ((Object) this instanceof BulletEntity bullet && bullet.passedThrough(pos)) {
+    if ((Object) this instanceof BulletEntity) {
       return VoxelShapes.empty();
     }
     return original.call(state, world, pos);

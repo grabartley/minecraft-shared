@@ -17,6 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.TripwireBlock;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
@@ -43,6 +44,7 @@ public final class GunEffectsGameTest implements FabricGameTest {
   static final BlockPos WATCHER = new BlockPos(6, 2, 1);
   static final BlockPos TARGET = new BlockPos(2, 2, 6);
   static final BlockPos WALL = new BlockPos(2, 3, 7);
+  static final int SLOW_FLIGHT_TICKS = 20;
   static final int MUSKETOON_PELLETS = 10;
 
   private static final Map<UUID, List<GunEvents.Shot>> SHOTS = new ConcurrentHashMap<>();
@@ -405,7 +407,11 @@ public final class GunEffectsGameTest implements FabricGameTest {
 
   private static GunOverrides slow(final double speed) {
     return GunKit.override(
-        GunKit.straight(GunFixtures.SERVICE_PISTOL),
+        GunKit.override(
+            GunKit.straight(GunFixtures.SERVICE_PISTOL),
+            GunFixtures.SERVICE_PISTOL,
+            GunStat.GRAVITY,
+            0.0),
         GunFixtures.SERVICE_PISTOL,
         GunStat.SPEED,
         speed);
@@ -435,8 +441,11 @@ public final class GunEffectsGameTest implements FabricGameTest {
             range - 1.0);
     shortRange =
         GunKit.override(shortRange, GunFixtures.SERVICE_PISTOL, GunStat.SPENT_RANGE, range);
+    shortRange =
+        GunKit.override(shortRange, GunFixtures.SERVICE_PISTOL, GunStat.SPEED, range + 2.0);
     GunKit.isolate(shortRange);
     glassBeforeStone(context);
+    context.setBlockState(WALL.south(), Blocks.TRIPWIRE);
     final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
     final List<GunEvents.BlockHit> stopped = GunKit.listen(BLOCK_HITS, shooter);
     final List<GunEvents.Tracer> flown = GunKit.listen(TRACERS, shooter);
@@ -450,6 +459,7 @@ public final class GunEffectsGameTest implements FabricGameTest {
         START + GunKit.FLIGHT_TICKS,
         () -> {
           context.assertEquals(stopped, List.of(), "the blocks hit past the range");
+          context.expectBlockProperty(WALL.south(), TripwireBlock.POWERED, false);
           context.assertTrue(
               Math.abs(flown.getLast().to().distanceTo(muzzle(shooter)) - range) < 1.0E-6,
               "the path ends where the bullet is spent");
@@ -460,9 +470,23 @@ public final class GunEffectsGameTest implements FabricGameTest {
   @GameTest(
       templateName = GunKit.ARENA,
       batchId = "GunEffectsGameTest.aBlockPlacedOverABulletStopsIt",
-      tickLimit = START + GunKit.FLIGHT_TICKS + 5)
+      tickLimit = START + SLOW_FLIGHT_TICKS + 5)
   public void aBlockPlacedOverABulletStopsIt(final TestContext context) {
+    placedOverABullet(context, Blocks.IRON_BLOCK, Blocks.IRON_BLOCK);
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.aBulletFliesOnThroughGlassPlacedOverIt",
+      tickLimit = START + SLOW_FLIGHT_TICKS + 5)
+  public void aBulletFliesOnThroughGlassPlacedOverIt(final TestContext context) {
+    placedOverABullet(context, Blocks.GLASS, Blocks.STONE);
+  }
+
+  private static void placedOverABullet(
+      final TestContext context, final Block placed, final Block stopsOn) {
     GunKit.isolate(slow(0.5));
+    context.setBlockState(WALL, Blocks.STONE);
     final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
     final List<GunEvents.BlockHit> stopped = GunKit.listen(BLOCK_HITS, shooter);
     final List<GunEvents.Tracer> flown = GunKit.listen(TRACERS, shooter);
@@ -477,13 +501,12 @@ public final class GunEffectsGameTest implements FabricGameTest {
         () ->
             context
                 .getWorld()
-                .setBlockState(
-                    BlockPos.ofFloored(flown.getLast().to()), Blocks.STONE.getDefaultState()));
+                .setBlockState(BlockPos.ofFloored(flown.getLast().to()), placed.getDefaultState()));
     context.runAtTick(
-        START + GunKit.FLIGHT_TICKS,
+        START + SLOW_FLIGHT_TICKS,
         () -> {
           context.assertEquals(
-              stoppedOn(context, stopped), List.of(Blocks.STONE), "what the bullet stopped on");
+              stoppedOn(context, stopped), List.of(stopsOn), "what the bullet stopped on");
           context.assertEquals(GunKit.bullets(context), 0, "the bullets still in the air");
           context.assertTrue(
               flown.stream().noneMatch(tracer -> tracer.from().equals(tracer.to())),

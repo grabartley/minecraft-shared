@@ -41,7 +41,6 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
@@ -68,6 +67,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   private boolean knocked;
   private boolean onHead;
   private boolean tookLastHealth;
+  private boolean spent;
   @Nullable private HitMark mark;
   private final NearMisses misses = new NearMisses();
   @Nullable private GunEvents.Hit landing;
@@ -179,28 +179,23 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     final Vec3d before = getPos();
     struck = null;
     block = null;
+    endAtRange(before);
     super.tick();
-    stopInside();
     landOnBlock();
     if (getWorld() instanceof ServerWorld world) {
       trace(world, before);
       feel(world, before);
     }
-    if (!getWorld().isClient() && outOfRange()) {
+    if (spent) {
       discard();
     }
   }
 
-  private boolean outOfRange() {
-    return flight.spent(getPos().distanceTo(origin));
-  }
-
-  private void stopInside() {
-    if (!getWorld().isClient() && !isRemoved() && inGround && block == null && !outOfRange()) {
-      final Vec3d back = getVelocity().negate();
-      block =
-          new BlockHitResult(
-              getPos(), Direction.getFacing(back.x, back.y, back.z), getBlockPos(), true);
+  private void endAtRange(final Vec3d before) {
+    final Vec3d end = before.add(getVelocity());
+    spent = !getWorld().isClient() && flight.spent(end.distanceTo(origin));
+    if (spent) {
+      setVelocity(flight.reach(origin, before, end).subtract(before));
     }
   }
 
@@ -214,8 +209,8 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     }
   }
 
-  private Vec3d reached(final Vec3d before) {
-    return flight.reach(origin, before, isRemoved() && struck != null ? struck : getPos());
+  private Vec3d reached() {
+    return isRemoved() && struck != null ? struck : getPos();
   }
 
   private void feel(final ServerWorld world, final Vec3d before) {
@@ -231,10 +226,9 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     if (stopped != null) {
       impacts.block(stopped.getBlockPos(), stopped.getPos(), before);
     }
-    impacts.water(before, reached(before));
+    impacts.water(before, reached());
     misses.leaveOut(getOwner());
-    misses.passed(
-        world, sounds.nearMiss(), before, List.of(reached(before)), !isRemoved() && !outOfRange());
+    misses.passed(world, sounds.nearMiss(), before, List.of(reached()), !isRemoved() && !spent);
     if (stopped != null && getOwner() instanceof LivingEntity shooter) {
       GunEvents.BLOCK_HIT
           .invoker()
@@ -247,7 +241,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     if (flight.effects().tracer().isEmpty()) {
       return;
     }
-    final Vec3d end = reached(before);
+    final Vec3d end = reached();
     if (end.equals(before)) {
       return;
     }
@@ -390,23 +384,12 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     final Penetrating.Cast cast =
         Penetrating.cast(getWorld(), context, dataTracker.get(PENETRATION), passed);
     for (final Penetrating.Pass pass : cast.passes()) {
-      if (beyondRange(pass.at())) {
-        break;
-      }
       passed.add(pass.pos());
       passes.add(pass);
       unchipped.add(pass);
     }
-    block = beyondRange(cast.hit().getPos()) ? Penetrating.missed(context) : cast.hit();
+    block = cast.hit();
     return block;
-  }
-
-  private boolean beyondRange(final Vec3d at) {
-    return !getWorld().isClient() && flight.spent(at.distanceTo(origin));
-  }
-
-  public boolean passedThrough(final BlockPos pos) {
-    return passed.contains(pos);
   }
 
   int passedBefore(final double travelled) {
