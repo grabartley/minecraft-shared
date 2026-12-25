@@ -12,10 +12,9 @@ Everything a mod may use from its code is in `com.grahambartley.shared.guns.api`
 2. Register the mod's gun, round and gun mod items under its own namespace, as [Items](#items) says.
 3. Add a data file for each gun in `data/<namespace>/guns/`, and add each gun item to `c:tools/guns`, so other mods can tell it is a gun.
 4. Nest the [`controls`](controls.md), [`config`](config.md) and [`animation`](animation.md) modules too, at the same version, and depend on GeckoLib, which `animation` needs. Guns registers its keys through `controls`, keeps the player's aim and camera shake settings in `config` and plays its clips through `animation`.
-5. Set `key_reloads` to 0 on any gun that should only reload by holding use, such as Nightborn's black-powder guns. The module registers the [reload key](#reloading) itself, so a mod registers no key of its own.
+5. Set `key_reloads` to 0 on any gun that should only reload by holding use. The module registers the [reload key](#reloading) itself, so a mod registers no key of its own.
 6. Add any [hooks](#hooks) the mod needs, such as `GunHolder` on mobs that carry guns.
-7. A mod that already had guns adds the steps in [Moving A Mod Onto The Module](#moving-a-mod-onto-the-module).
-8. The module ships its own lines in 7 languages. A mod rewords any of them by adding the same keys to its own `assets/gb_guns/lang/` files.
+7. The module ships its own lines in 7 languages. A mod rewords any of them by adding the same keys to its own `assets/gb_guns/lang/` files.
 
 ## Items
 
@@ -530,34 +529,6 @@ It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and 
 
 `FittedMods` reads the server's gun mod data, so test fitting mods in a gametest rather than a unit test. To unit test what a mod does to a gun, read both files with `parse` and use `with` and `takes`.
 
-## Moving A Mod Onto The Module
-
-A mod that already saved guns in its own item component names that component once at start up:
-
-```java
-GunMigration.adoptComponent(Identifier.of("nightborn", "gun"));
-```
-
-The mod stops registering that component itself in the same change, since adopting an id that is already registered fails at start up.
-
-The module registers it with the old codec for good, so stacks in chests and unvisited chunks still load. A gun reads either component, and the old one moves into the module's component the first time the gun is used or ticks in an inventory.
-
-A gun saved with a magazine item in it keeps the rounds that magazine held. Loose magazine items go when their mod removes them, and the rounds in them are lost. No released mod had magazine items.
-
-The migration gametest loads stacks saved with Nightborn v0.5.0's component fields (`powder`, `round`, `steps`, `fouling` and `sparks`). It uses a test server component in place of `nightborn:gun`, since Nightborn's items are not in the test server.
-
-A mod that had gun settings in its own config file names the file, relative to the world folder, the JSON object that held them, and each old key with the gun stats it fills. A scale turns an old unit into the new one, such as seconds into ticks:
-
-```java
-GunMigration.adoptSettings(
-	new LegacySettings(
-		"nightborn/server-config.json",
-		"gear",
-		Map.of(
-			"pistolDamage", List.of(Target.of(WHEELLOCK, GunStat.DAMAGE)),
-			"pistolReloadSeconds", List.of(new Target(WHEELLOCK, GunStat.RELOAD_TICKS, 20)))));
-```
-
 ## Settings
 
 Each player has two settings of their own, in the config screen or with `/gunsclient`, such as `/gunsclient controls cameraShake 50`. They are kept in `config/gb_guns/client.json` and never sent to the server:
@@ -579,4 +550,4 @@ Each world keeps its gun settings in `<world>/gb_guns/gun-settings.json`, as sta
 
 The file is read when the world opens. Operators (permission level 2) change it in game with `/guns settings list <gun>`, `get <gun> <stat>`, `set <gun> <stat> <value>` and `reset <gun> [stat]`, which apply at once and save the file.
 
-When the file does not exist, the module reads every adopted settings file once, writes what it found, and uses that from then on. A file that cannot be read is kept as it is, and no overrides apply.
+When the file does not exist, the module writes one with no overrides. A file that cannot be read is kept as it is, and no overrides apply.

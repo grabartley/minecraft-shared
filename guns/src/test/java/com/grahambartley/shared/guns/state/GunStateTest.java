@@ -150,24 +150,6 @@ class GunStateTest {
   }
 
   @Test
-  @DisplayName("a gun saved with a magazine item keeps the rounds that were in it")
-  void oldMagazine() {
-    final GunState state =
-        GunState.CODEC
-            .parse(
-                JsonOps.INSTANCE,
-                JsonParser.parseString(
-                    """
-                    {"chamber": {"id": "minecraft:iron_nugget", "count": 1},
-                     "magazine": {"id": "old_mod:gone_magazine", "count": 1, "components": {
-                       "gb_guns:magazine": [{"id": "minecraft:iron_nugget", "count": 9}]}}}
-                    """))
-            .getOrThrow();
-    assertTrue(state.chambered());
-    assertEquals(9, Stacks.count(state.feed()));
-  }
-
-  @Test
   @DisplayName("a large feed is saved in stacks the game can write")
   void largeFeed() {
     GunState state = GunState.EMPTY;

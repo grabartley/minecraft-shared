@@ -19,11 +19,10 @@ public final class Carried {
 
   public static void tick(final LivingEntity holder, final ItemStack stack) {
     final World world = holder.getWorld();
-    if (!world.isClient()) {
-      GunComponents.migrate(stack);
-      if (holder.isSubmergedInWater() && stack.getItem() instanceof GunItem item) {
-        GunDefinitions.gun(world, item.gun()).ifPresent(spec -> soak(stack, spec));
-      }
+    if (!world.isClient()
+        && holder.isSubmergedInWater()
+        && stack.getItem() instanceof GunItem item) {
+      GunDefinitions.gun(world, item.gun()).ifPresent(spec -> soak(stack, spec));
     }
     for (final Hand hand : Hand.values()) {
       if (holder.getStackInHand(hand) == stack) {

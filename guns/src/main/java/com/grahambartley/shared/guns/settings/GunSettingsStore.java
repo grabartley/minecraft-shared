@@ -4,19 +4,15 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.guns.Guns;
-import com.grahambartley.shared.guns.api.LegacySettings;
-import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.network.GunNetworking;
-import com.grahambartley.shared.guns.state.Adoptions;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Optional;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.WorldSavePath;
@@ -32,15 +28,13 @@ public final class GunSettingsStore {
   private GunSettingsStore() {}
 
   public static void open(final Path world) {
-    final Path file = file(world);
-    GunDefinitions.overrides(
-        Files.exists(file) ? read(file).orElse(GunOverrides.NONE) : GunOverrides.NONE);
+    GunDefinitions.overrides(load(world));
   }
 
-  public static void load(final MinecraftServer server) {
-    final Path world = server.getSavePath(WorldSavePath.ROOT);
-    if (!Files.exists(file(world))) {
-      GunDefinitions.overrides(load(world, GunDefinitions.loaded(), Adoptions.settings()));
+  public static void create(final Path world) {
+    final Path file = file(world);
+    if (!Files.exists(file)) {
+      write(file, GunOverrides.NONE);
     }
   }
 
@@ -54,22 +48,9 @@ public final class GunSettingsStore {
     return world.resolve(Guns.MOD_ID).resolve(FILE);
   }
 
-  public static GunOverrides load(
-      final Path world, final GunData data, final List<LegacySettings> legacy) {
+  public static GunOverrides load(final Path world) {
     final Path file = file(world);
-    if (Files.exists(file)) {
-      return read(file).orElse(GunOverrides.NONE);
-    }
-    GunOverrides moved = GunOverrides.NONE;
-    for (final LegacySettings settings : legacy) {
-      final Path old = world.resolve(settings.file());
-      final Optional<JsonElement> json = Files.exists(old) ? json(old) : Optional.empty();
-      if (json.isPresent() && json.get().isJsonObject()) {
-        moved = LegacyReading.read(settings, json.get().getAsJsonObject(), data, moved);
-      }
-    }
-    write(file, moved);
-    return moved;
+    return Files.exists(file) ? read(file).orElse(GunOverrides.NONE) : GunOverrides.NONE;
   }
 
   public static void write(final Path file, final GunOverrides overrides) {

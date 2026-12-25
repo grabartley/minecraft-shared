@@ -63,7 +63,6 @@ public final class Triggers {
       final ResolvedGun gun,
       final Trigger trigger,
       final ItemStack stack) {
-    GunComponents.migrate(stack);
     final GunState state = GunComponents.state(stack);
     if (GunControls.pressClears(gun.spec().controls(), state.jammed())) {
       trigger.held = false;
