@@ -456,10 +456,11 @@ public final class GunEffectsGameTest implements FabricGameTest {
           GunKit.fire(context, shooter, GunKit.pistolWith(GunFixtures.TRACER_ROUND));
         });
     context.runAtTick(
+        START + 3, () -> context.expectBlockProperty(WALL.south(), TripwireBlock.POWERED, false));
+    context.runAtTick(
         START + GunKit.FLIGHT_TICKS,
         () -> {
           context.assertEquals(stopped, List.of(), "the blocks hit past the range");
-          context.expectBlockProperty(WALL.south(), TripwireBlock.POWERED, false);
           context.assertTrue(
               Math.abs(flown.getLast().to().distanceTo(muzzle(shooter)) - range) < 1.0E-6,
               "the path ends where the bullet is spent");
