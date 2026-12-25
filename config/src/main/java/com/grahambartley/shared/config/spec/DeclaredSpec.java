@@ -122,6 +122,7 @@ public final class DeclaredSpec implements ConfigSpec {
     return List.copyOf(settings.values());
   }
 
+  @Override
   public List<DeclaredSetting<?>> worldSettings() {
     return settings.values().stream().filter(setting -> !setting.client()).toList();
   }

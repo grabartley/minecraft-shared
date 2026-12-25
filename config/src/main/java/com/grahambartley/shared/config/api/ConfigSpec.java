@@ -12,6 +12,8 @@ public interface ConfigSpec {
 
   void register();
 
+  List<? extends Setting<?>> worldSettings();
+
   String worldFile();
 
   String clientFile();
