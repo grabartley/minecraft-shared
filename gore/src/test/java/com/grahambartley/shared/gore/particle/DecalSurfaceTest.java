@@ -2,7 +2,7 @@ package com.grahambartley.shared.gore.particle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.gore.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;

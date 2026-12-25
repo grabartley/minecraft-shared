@@ -4,7 +4,7 @@ import static com.grahambartley.shared.menus.TestRecipes.described;
 import static com.grahambartley.shared.menus.TestRecipes.stacks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.menus.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;

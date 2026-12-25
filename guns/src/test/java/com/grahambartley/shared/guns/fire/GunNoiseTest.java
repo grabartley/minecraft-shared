@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.data.FeelSounds;
 import com.grahambartley.shared.guns.data.GunSounds;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.Optional;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;

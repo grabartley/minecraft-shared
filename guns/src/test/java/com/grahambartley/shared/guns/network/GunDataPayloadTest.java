@@ -3,9 +3,9 @@ package com.grahambartley.shared.guns.network;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.shared.guns.Guns;
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.data.GunData;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import io.netty.buffer.Unpooled;
 import java.util.Map;
 import net.minecraft.network.RegistryByteBuf;

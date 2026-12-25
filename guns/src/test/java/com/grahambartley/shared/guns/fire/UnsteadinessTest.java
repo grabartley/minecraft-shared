@@ -2,9 +2,9 @@ package com.grahambartley.shared.guns.fire;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import org.junit.jupiter.api.DisplayName;

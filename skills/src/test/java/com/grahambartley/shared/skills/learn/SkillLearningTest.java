@@ -4,7 +4,6 @@ import static com.grahambartley.shared.skills.TestData.id;
 import static com.grahambartley.shared.skills.TestData.learned;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.skills.MinecraftBootstrapExtension;
 import com.grahambartley.shared.skills.TestData;
 import com.grahambartley.shared.skills.api.LearnAttempt;
 import com.grahambartley.shared.skills.api.LearnRefusal;
@@ -14,6 +13,7 @@ import com.grahambartley.shared.skills.api.PoolProgress;
 import com.grahambartley.shared.skills.api.SkillConditions;
 import com.grahambartley.shared.skills.api.SkillData;
 import com.grahambartley.shared.skills.api.SkillPool;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;

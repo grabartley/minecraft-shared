@@ -4,8 +4,8 @@ import static com.grahambartley.shared.skills.TestData.id;
 import static com.grahambartley.shared.skills.TestData.parse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.skills.MinecraftBootstrapExtension;
 import com.grahambartley.shared.skills.api.Skill;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import net.minecraft.text.Text;
 import org.junit.jupiter.api.DisplayName;

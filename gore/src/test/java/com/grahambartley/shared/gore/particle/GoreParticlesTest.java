@@ -2,7 +2,7 @@ package com.grahambartley.shared.gore.particle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.gore.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.stream.Stream;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.registry.Registries;

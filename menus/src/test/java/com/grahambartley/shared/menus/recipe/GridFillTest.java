@@ -6,8 +6,8 @@ import static com.grahambartley.shared.menus.TestRecipes.stacks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.menus.MinecraftBootstrapExtension;
 import com.grahambartley.shared.menus.api.StationIngredient;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

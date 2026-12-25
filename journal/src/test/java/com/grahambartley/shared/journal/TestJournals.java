@@ -11,8 +11,6 @@ public final class TestJournals {
 
   private TestJournals() {}
 
-  static void register() {}
-
   private static Journal journal(final String name) {
     return Journals.register(Identifier.of("journal_test", name));
   }

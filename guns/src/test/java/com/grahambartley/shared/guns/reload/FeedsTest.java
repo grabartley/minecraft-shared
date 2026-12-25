@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.TestItems;
 import com.grahambartley.shared.guns.api.GunStat;
@@ -15,6 +14,7 @@ import com.grahambartley.shared.guns.data.StatChange;
 import com.grahambartley.shared.guns.data.StatChanges;
 import com.grahambartley.shared.guns.state.GunState;
 import com.grahambartley.shared.guns.state.Stacks;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;

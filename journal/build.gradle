@@ -24,3 +24,5 @@ dependencies {
 		exclude group: 'net.fabricmc.fabric-api'
 	}
 }
+
+sourceSets.test.java.srcDir project(':test-support').file('src/minecraft/java')

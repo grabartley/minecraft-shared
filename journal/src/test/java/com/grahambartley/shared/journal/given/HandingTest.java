@@ -2,7 +2,7 @@ package com.grahambartley.shared.journal.given;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.journal.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

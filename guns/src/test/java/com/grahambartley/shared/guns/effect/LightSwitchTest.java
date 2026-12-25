@@ -2,7 +2,7 @@ package com.grahambartley.shared.guns.effect;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;

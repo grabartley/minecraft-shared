@@ -25,8 +25,6 @@ public final class TestItems {
 
   private TestItems() {}
 
-  public static void register() {}
-
   public static ItemMatch match(final Item item) {
     return ItemMatch.item(Registries.ITEM.getId(item));
   }

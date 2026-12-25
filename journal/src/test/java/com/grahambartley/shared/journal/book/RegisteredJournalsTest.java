@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.journal.MinecraftBootstrapExtension;
 import com.grahambartley.shared.journal.TestJournals;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import net.minecraft.registry.Registries;
 import org.junit.jupiter.api.DisplayName;
