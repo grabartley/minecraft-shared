@@ -153,7 +153,7 @@ public final class IdentifierListScreen<T> extends Screen {
                   filter();
                   refresh();
                 });
-    control.active = editable;
+    control.active = editable && !ids.isEmpty();
     return settingRow(
         new SettingRow.Parts(label, Text.empty(), description, List.of(description)), control);
   }

@@ -26,6 +26,7 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry, Wh
     implements SettingKind<List<Identifier>> {
 
   static final String BETWEEN_IDS = "[,\\s]+";
+  private static final Identifier NOTHING = Config.id("nothing");
 
   public static List<Identifier> of(final Collection<Identifier> ids) {
     return ids.stream().distinct().sorted().toList();
@@ -57,6 +58,11 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry, Wh
   }
 
   @Override
+  public Optional<List<Identifier>> whenUnreadable() {
+    return whenEmpty == WhenEmpty.ALLOWS_ALL ? Optional.of(List.of(NOTHING)) : Optional.empty();
+  }
+
+  @Override
   public List<String> unusable(final JsonElement json) {
     return read(json).unusable();
   }
@@ -65,7 +71,9 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry, Wh
     final Entries entries = new Entries(new ArrayList<>(), new ArrayList<>());
     for (final JsonElement entry : json.getAsJsonArray()) {
       final Identifier id =
-          entry.isJsonPrimitive() && entry.getAsJsonPrimitive().isString()
+          entry.isJsonPrimitive()
+                  && entry.getAsJsonPrimitive().isString()
+                  && !wordOfAnAllowList(entry.getAsString())
               ? Identifier.tryParse(entry.getAsString())
               : null;
       if (id == null || (whenEmpty == WhenEmpty.ALLOWS_ALL && !named(id))) {
@@ -123,7 +131,7 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry, Wh
       }
       ids.add(id);
     }
-    return Optional.of(of(ids));
+    return ids.isEmpty() ? Optional.empty() : Optional.of(of(ids));
   }
 
   private boolean wordOfAnAllowList(final String part) {

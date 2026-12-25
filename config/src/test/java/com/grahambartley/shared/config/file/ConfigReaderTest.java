@@ -127,23 +127,32 @@ class ConfigReaderTest {
             "[\"torch\", \"Not Valid\"]",
             "torch",
             "Dropped unusable entries of 'general.allowed': \"Not Valid\""),
-        Arguments.of(
-            "[\"minecraft:\"]",
-            "stone",
-            "Setting 'general.allowed' cannot be read, so it uses its default, minecraft:stone"));
+        unreadable("[\"minecraft:\"]"),
+        unreadable("[\"Not Valid\", 1]"),
+        unreadable("[\"all\"]"),
+        unreadable("\"minecraft:torch\""),
+        unreadable("null"));
+  }
+
+  private static Arguments unreadable(final String json) {
+    return Arguments.of(
+        json,
+        "gb_config:nothing",
+        "Setting 'general.allowed' was "
+            + JsonParser.parseString(json)
+            + ", which cannot be read, so it was brought to gb_config:nothing");
   }
 
   @ParameterizedTest
   @MethodSource("allowLists")
-  @DisplayName("an allow list keeps what it can read, or its default when it can read nothing")
+  @DisplayName("an allow list keeps what it can read, and allows nothing when it can read nothing")
   void allowListEntries(final String json, final String allowed, final String warning) {
     final DeclaredSetting<List<Identifier>> setting =
-        DeclaredSetting.identifierAllowList(
-            "allowed", RegistryKeys.ITEM, List.of(Identifier.ofVanilla("stone")));
+        DeclaredSetting.identifierAllowList("allowed", RegistryKeys.ITEM, List.of());
     final DeclaredSpec spec = DeclaredSpec.builder("m").section("general", setting).build();
     final ConfigReader reader = new ConfigReader(spec.worldSections());
     final SettingValues values = reader.read(json("{\"general\": {\"allowed\": " + json + "}}"));
-    assertEquals(List.of(Identifier.ofVanilla(allowed)), values.get(setting));
+    assertEquals(List.of(Identifier.of(allowed)), values.get(setting));
     assertTrue(reader.changed());
     assertEquals(List.of(warning), reader.warnings());
   }

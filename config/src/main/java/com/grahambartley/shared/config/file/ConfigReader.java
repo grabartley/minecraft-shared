@@ -61,6 +61,17 @@ final class ConfigReader {
     final Optional<T> read = setting.kind().fromJson(json.get());
     if (read.isEmpty()) {
       changed = true;
+      final Optional<T> unreadable = setting.kind().whenUnreadable();
+      if (unreadable.isPresent()) {
+        warnings.add(
+            "Setting '"
+                + setting.id()
+                + "' was "
+                + json.get()
+                + ", which cannot be read, so it was brought to "
+                + setting.kind().text(unreadable.get()));
+        return unreadable.get();
+      }
       warnings.add(
           "Setting '"
               + setting.id()

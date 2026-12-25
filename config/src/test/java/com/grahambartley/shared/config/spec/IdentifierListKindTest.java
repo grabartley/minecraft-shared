@@ -141,6 +141,8 @@ class IdentifierListKindTest {
         Arguments.of("none", Optional.empty()),
         Arguments.of("none,", Optional.empty()),
         Arguments.of("all,", Optional.empty()),
+        Arguments.of(",", Optional.empty()),
+        Arguments.of(" , ,", Optional.empty()),
         Arguments.of("all torch", Optional.empty()),
         Arguments.of("torch,none", Optional.empty()),
         Arguments.of("minecraft:all", Optional.of(List.of(Identifier.ofVanilla("all")))),
@@ -164,6 +166,8 @@ class IdentifierListKindTest {
             "[\"Not Valid\", \"torch\", 1, \"minecraft:\"]",
             Optional.of(List.of(TORCH)),
             List.of("\"Not Valid\"", "1", "\"minecraft:\"")),
+        Arguments.of("[\"all\"]", Optional.empty(), List.of("\"all\"")),
+        Arguments.of("[\"none\", \"torch\"]", Optional.of(List.of(TORCH)), List.of("\"none\"")),
         Arguments.of("[\"minecraft:\"]", Optional.empty(), List.of("\"minecraft:\"")),
         Arguments.of("[\"Not Valid\"]", Optional.empty(), List.of("\"Not Valid\"")));
   }

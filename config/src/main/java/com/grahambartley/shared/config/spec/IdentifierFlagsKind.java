@@ -102,7 +102,7 @@ public record IdentifierFlagsKind(RegistryKey<? extends Registry<?>> registry)
         return Optional.empty();
       }
     }
-    return Optional.of(of(flags));
+    return flags.isEmpty() ? Optional.empty() : Optional.of(of(flags));
   }
 
   @Override
