@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
@@ -26,6 +27,7 @@ import net.minecraft.client.gui.widget.EmptyWidget;
 import net.minecraft.client.gui.widget.MultilineTextWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -35,7 +37,7 @@ public final class ConfigScreen extends Screen {
   private final Screen parent;
   private final DeclaredSpec spec;
   private final ConfigDraft draft;
-  private ScreenAccess access = ScreenAccess.NO_WORLD;
+  private Access access = Access.NO_WORLD;
   private List<Problem> problems = List.of();
   private Text failure;
   private int pending = ConfigReplyPayload.UNKNOWN_REQUEST;
@@ -70,8 +72,8 @@ public final class ConfigScreen extends Screen {
   @Override
   protected void init() {
     draft.rebase(ClientConfigs::values, SyncedConfigs.values(spec));
-    access = ScreenAccess.of(client, spec);
-    draft.worldEditable(access == ScreenAccess.EDITABLE);
+    access = Access.of(client, spec);
+    draft.worldEditable(access == Access.EDITABLE);
     if (list != null) {
       scroll = list.getScrollAmount();
     }
@@ -108,7 +110,7 @@ public final class ConfigScreen extends Screen {
         new SettingControls(textRenderer, draft, this::edited, this::openList);
     boolean noWorldShown = false;
     for (final DeclaredSection section : draft.sections()) {
-      if (!section.client() && access == ScreenAccess.NO_WORLD) {
+      if (!section.client() && access == Access.NO_WORLD) {
         if (!noWorldShown) {
           list.add(
               new TextRows.Note(
@@ -130,7 +132,7 @@ public final class ConfigScreen extends Screen {
               rowWidth,
               tooltipWidth,
               this::setTooltip));
-      if (!section.client() && access == ScreenAccess.READ_ONLY) {
+      if (!section.client() && access == Access.READ_ONLY) {
         list.add(new TextRows.Note(textRenderer, ConfigAccess.readOnlyReason(), rowWidth));
       }
       for (final DeclaredSetting<?> setting : visible) {
@@ -252,7 +254,7 @@ public final class ConfigScreen extends Screen {
       return;
     }
     final Map<DeclaredSetting<?>, Object> worldChanges = draft.worldChanges();
-    if (worldChanges.isEmpty() || access != ScreenAccess.EDITABLE) {
+    if (worldChanges.isEmpty() || access != Access.EDITABLE) {
       close();
       return;
     }
@@ -289,6 +291,31 @@ public final class ConfigScreen extends Screen {
     if (waiting()) {
       PendingEdits.forget(pending);
       pending = ConfigReplyPayload.UNKNOWN_REQUEST;
+    }
+  }
+
+  enum Access {
+    NO_WORLD,
+    READ_ONLY,
+    EDITABLE;
+
+    static Access of(final boolean inSyncedWorld, final boolean canEdit) {
+      if (!inSyncedWorld) {
+        return NO_WORLD;
+      }
+      return canEdit ? EDITABLE : READ_ONLY;
+    }
+
+    static Access of(final MinecraftClient client, final DeclaredSpec spec) {
+      final IntegratedServer server = client.getServer();
+      final boolean inWorld =
+          client.player != null && client.world != null && SyncedConfigs.synced(spec);
+      return of(
+          inWorld,
+          inWorld
+              && ConfigAccess.canEdit(
+                  client.player.hasPermissionLevel(ConfigAccess.OPERATOR_LEVEL),
+                  server != null && server.isHost(client.player.getGameProfile())));
     }
   }
 }

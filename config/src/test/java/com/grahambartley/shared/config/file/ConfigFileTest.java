@@ -11,7 +11,7 @@ import com.grahambartley.shared.config.api.LegacyReader;
 import com.grahambartley.shared.config.spec.DeclaredSection;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
-import com.grahambartley.shared.config.spec.LegacyFile;
+import com.grahambartley.shared.config.spec.DeclaredSpec.LegacyFile;
 import com.grahambartley.shared.config.value.SettingValues;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -70,7 +70,7 @@ class ConfigFileTest {
   @Test
   @DisplayName("a missing file loads defaults and asks to be written")
   void missing() {
-    final LoadResult result = file().load();
+    final ConfigFile.LoadResult result = file().load();
     assertEquals(defaults(), result.values());
     assertTrue(result.needsWrite());
     assertFalse(result.locked());
@@ -80,7 +80,7 @@ class ConfigFileTest {
   @DisplayName("a file that does not parse is kept aside with a timestamp and defaults load")
   void broken() throws IOException {
     write("{ not json");
-    final LoadResult result = file().load();
+    final ConfigFile.LoadResult result = file().load();
     assertEquals(defaults(), result.values());
     assertTrue(result.needsWrite());
     assertTrue(
@@ -103,7 +103,7 @@ class ConfigFileTest {
   @DisplayName("a root that is not an object loads defaults the same way")
   void notAnObject() throws IOException {
     write("[1, 2]");
-    final LoadResult result = file().load();
+    final ConfigFile.LoadResult result = file().load();
     assertEquals(defaults(), result.values());
     assertTrue(result.warnings().getFirst().contains("is not a JSON object"));
   }
@@ -112,7 +112,7 @@ class ConfigFileTest {
   @DisplayName("a wrong type loads that key's default with a warning naming the key")
   void wrongType() throws IOException {
     write("{\"schemaVersion\": 2, \"general\": {\"enabled\": \"false\", \"delay\": 80}}");
-    final LoadResult result = file().load();
+    final ConfigFile.LoadResult result = file().load();
     assertEquals(true, result.values().get(specs.enabled));
     assertEquals(80, result.values().get(specs.delay));
     assertTrue(result.warnings().stream().anyMatch(w -> w.contains("general.enabled")));
@@ -123,7 +123,7 @@ class ConfigFileTest {
   @DisplayName("an out of range number is clamped on load and logged")
   void outOfRange() throws IOException {
     write("{\"schemaVersion\": 2, \"general\": {\"delay\": 9000}}");
-    final LoadResult result = file().load();
+    final ConfigFile.LoadResult result = file().load();
     assertEquals(600, result.values().get(specs.delay));
     assertTrue(result.warnings().stream().anyMatch(w -> w.contains("brought to 600")));
   }
@@ -132,7 +132,7 @@ class ConfigFileTest {
   @DisplayName("a newer schema loads defaults, is locked and is never rewritten")
   void newerSchema() throws IOException {
     write("{\"schemaVersion\": 3, \"general\": {\"delay\": 80}}");
-    final LoadResult result = file().load();
+    final ConfigFile.LoadResult result = file().load();
     assertEquals(defaults(), result.values());
     assertTrue(result.locked());
     assertFalse(result.needsWrite());
@@ -155,7 +155,7 @@ class ConfigFileTest {
     final ConfigFile moved =
         new ConfigFile(path, spec.worldSections(), 1, Optional.empty(), List.of(), dir, CLOCK);
     Files.writeString(path, "{\"schemaVersion\": 1, \"old\": {\"range\": 30}}");
-    final LoadResult fromOld = moved.load();
+    final ConfigFile.LoadResult fromOld = moved.load();
     assertEquals(30, fromOld.values().get(radius));
     assertTrue(fromOld.needsWrite());
     assertTrue(fromOld.warnings().isEmpty());
@@ -171,7 +171,7 @@ class ConfigFileTest {
   @DisplayName("unknown keys are logged once, dropped on save and trigger a rewrite")
   void unknownKeys() throws IOException {
     write("{\"schemaVersion\": 2, \"general\": {\"delay\": 80, \"extra\": 1}, \"gone\": {}}");
-    final LoadResult result = file().load();
+    final ConfigFile.LoadResult result = file().load();
     assertEquals(
         2, result.warnings().stream().filter(w -> w.startsWith("Dropped unknown key")).count());
     assertTrue(result.needsWrite());
@@ -184,7 +184,7 @@ class ConfigFileTest {
   @DisplayName("a clean current file loads as it is and needs no write")
   void clean() throws IOException {
     file().save(defaults().with(specs.delay, 120));
-    final LoadResult result = file().load();
+    final ConfigFile.LoadResult result = file().load();
     assertEquals(120, result.values().get(specs.delay));
     assertFalse(result.needsWrite());
     assertTrue(result.warnings().isEmpty());
@@ -215,7 +215,7 @@ class ConfigFileTest {
           root.add("general", general);
           return Optional.of(root);
         };
-    final LoadResult result = file(Optional.of(reader), List.of()).load();
+    final ConfigFile.LoadResult result = file(Optional.of(reader), List.of()).load();
     assertEquals(99, result.values().get(specs.delay));
     assertTrue(result.needsWrite());
   }
@@ -225,7 +225,7 @@ class ConfigFileTest {
   void legacyFiles() throws IOException {
     Files.writeString(dir.resolve("broken-old.json"), "{");
     Files.writeString(dir.resolve("old.json"), "{\"general\": {\"delay\": 77}}");
-    final LoadResult result =
+    final ConfigFile.LoadResult result =
         file(
                 Optional.empty(),
                 List.of(
@@ -251,7 +251,7 @@ class ConfigFileTest {
           return Optional.of(root);
         };
     write("{\"schemaVersion\": 1, \"general\": {\"delay\": 3}}");
-    final LoadResult older = file(Optional.of(reader), List.of()).load();
+    final ConfigFile.LoadResult older = file(Optional.of(reader), List.of()).load();
     assertEquals(55, older.values().get(specs.delay));
     assertTrue(older.needsWrite());
 
@@ -280,7 +280,7 @@ class ConfigFileTest {
             "{\"schemaVersion\": 1, \"enabled\": true,"
                 + " \"explosive\": {\"gunpowder\": {\"delayTicks\": 20}}}"),
         JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8)));
-    final LoadResult loaded = nested.load();
+    final ConfigFile.LoadResult loaded = nested.load();
     assertEquals(20, loaded.values().get(deep));
     assertFalse(loaded.needsWrite());
     assertTrue(loaded.warnings().isEmpty());

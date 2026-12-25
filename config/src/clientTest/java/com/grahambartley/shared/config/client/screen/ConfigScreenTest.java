@@ -5,13 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class ScreenAccessTest {
+class ConfigScreenTest {
 
   @Test
   @DisplayName("world rows hide with no world and are read only for players who cannot edit")
   void access() {
-    assertEquals(ScreenAccess.NO_WORLD, ScreenAccess.of(false, true));
-    assertEquals(ScreenAccess.READ_ONLY, ScreenAccess.of(true, false));
-    assertEquals(ScreenAccess.EDITABLE, ScreenAccess.of(true, true));
+    assertEquals(ConfigScreen.Access.NO_WORLD, ConfigScreen.Access.of(false, true));
+    assertEquals(ConfigScreen.Access.READ_ONLY, ConfigScreen.Access.of(true, false));
+    assertEquals(ConfigScreen.Access.EDITABLE, ConfigScreen.Access.of(true, true));
   }
 }

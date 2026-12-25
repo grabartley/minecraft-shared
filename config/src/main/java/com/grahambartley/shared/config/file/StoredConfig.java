@@ -23,7 +23,7 @@ public final class StoredConfig {
   }
 
   public static StoredConfig load(final ConfigFile file) {
-    final LoadResult result = file.load();
+    final ConfigFile.LoadResult result = file.load();
     result.warnings().forEach(warning -> Config.LOGGER.warn("{}", warning));
     if (result.needsWrite()) {
       try {

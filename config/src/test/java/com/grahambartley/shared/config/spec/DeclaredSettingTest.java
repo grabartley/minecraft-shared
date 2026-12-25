@@ -73,7 +73,7 @@ class DeclaredSettingTest {
     DeclaredSpec.builder("m").section("look", setting).build();
     assertEquals("Glow", setting.jsonKey());
     assertEquals("legacy.glow", setting.langStem());
-    assertEquals(Optional.of(new MovedFrom("old", "glowing")), setting.movedFrom());
+    assertEquals(Optional.of(new DeclaredSetting.MovedFrom("old", "glowing")), setting.movedFrom());
     assertTrue(setting.needsRestart());
     assertTrue(setting.usesCustomRow());
     assertFalse(setting.isHidden());

@@ -3,7 +3,10 @@ package com.grahambartley.shared.config.client.screen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.grahambartley.shared.config.TestSpecs;
+import com.grahambartley.shared.config.spec.DecimalKind;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.IntegerKind;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,6 +15,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class SettingControlsTest {
+
+  private final TestSpecs specs = new TestSpecs();
 
   private static final DeclaredSetting<Integer> POSITIVE =
       DeclaredSetting.integer("positive", 5, 0, 99999);
@@ -53,5 +58,28 @@ class SettingControlsTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> SettingControls.allowed(DeclaredSetting.bool("flag", true)));
+  }
+
+  @Test
+  @DisplayName("bool toggles, choice cycles and a list opens its own screen")
+  void kinds() {
+    assertEquals(SettingControls.Choice.TOGGLE, SettingControls.Choice.of(specs.enabled.kind()));
+    assertEquals(SettingControls.Choice.CYCLE, SettingControls.Choice.of(specs.mode.kind()));
+    assertEquals(SettingControls.Choice.LIST, SettingControls.Choice.of(specs.items.kind()));
+  }
+
+  @Test
+  @DisplayName("a range of at most 100 steps is a slider, more is a text field")
+  void sliderOrField() {
+    assertEquals(SettingControls.Choice.SLIDER, SettingControls.Choice.of(new IntegerKind(0, 100)));
+    assertEquals(SettingControls.Choice.FIELD, SettingControls.Choice.of(new IntegerKind(0, 101)));
+    assertEquals(
+        SettingControls.Choice.SLIDER, SettingControls.Choice.of(new DecimalKind(0, 10, 0.1)));
+    assertEquals(
+        SettingControls.Choice.FIELD, SettingControls.Choice.of(new DecimalKind(0, 10, 0.05)));
+    assertEquals(
+        SettingControls.Choice.FIELD,
+        SettingControls.Choice.of(new IntegerKind(Integer.MIN_VALUE, Integer.MAX_VALUE)));
+    assertEquals(SettingControls.Choice.FIELD, SettingControls.Choice.of(specs.delay.kind()));
   }
 }
