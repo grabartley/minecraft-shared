@@ -7,6 +7,7 @@ import com.grahambartley.shared.config.spec.DeclaredSection;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
+import com.grahambartley.shared.config.text.EnglishFallback;
 import com.grahambartley.shared.config.value.SettingValues;
 import com.grahambartley.shared.config.world.WorldConfigs;
 import com.grahambartley.shared.config.world.WorldEditor;
@@ -75,12 +76,13 @@ public record ServerConfigCommands(DeclaredSpec spec)
 
   @Override
   public void feedback(final ServerCommandSource source, final Text message) {
-    source.sendFeedback(() -> message, false);
+    final Text readable = EnglishFallback.on(message);
+    source.sendFeedback(() -> readable, false);
   }
 
   @Override
   public void error(final ServerCommandSource source, final Text message) {
-    source.sendError(message);
+    source.sendError(EnglishFallback.on(message));
   }
 
   @Override

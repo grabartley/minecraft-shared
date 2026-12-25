@@ -4,6 +4,7 @@ import com.grahambartley.shared.config.ConfigRegistry;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.spec.Declared;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.text.EnglishFallback;
 import com.grahambartley.shared.config.world.WorldConfigs;
 import com.grahambartley.shared.config.world.WorldEditor;
 import java.util.Map;
@@ -50,7 +51,7 @@ public final class WorldSettings {
             Map.of(Declared.setting(setting), value),
             editor);
     return outcome instanceof EditOutcome.Rejected rejected
-        ? Optional.of(rejected.reason())
+        ? Optional.of(EnglishFallback.on(rejected.reason()))
         : Optional.empty();
   }
 

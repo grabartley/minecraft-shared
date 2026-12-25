@@ -141,6 +141,8 @@ In this layout two world settings cannot share a key, one key cannot start anoth
 
 A value out of range, off its step or against a rule is refused with the same reason the screen shows. It is never clamped. Every change is announced to the other operators online as "Changed <mod> settings: <setting> to <value>".
 
+A player whose client does not have the mod reads all of this in English, whatever language the host of a LAN world plays in. The server sends each line with the English from the lang file of the mod that owns it, and a client that has the mod shows its own language instead. The reason `WorldSettings.set` returns carries its English too, so a mod can send it on as it is.
+
 Client settings get their own command root, `/<root>client` by default, that runs on the client and never touches the server. A spec can name it with `clientCommandRoot(root)`. A shared module that only has client settings uses this to give players a short command, as `awareness` does with `/awareness`.
 
 ## Sync

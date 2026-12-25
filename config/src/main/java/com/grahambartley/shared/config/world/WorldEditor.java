@@ -7,6 +7,7 @@ import com.grahambartley.shared.config.file.StoredConfig;
 import com.grahambartley.shared.config.network.ConfigSync;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
+import com.grahambartley.shared.config.text.EnglishFallback;
 import com.grahambartley.shared.config.value.SettingValues;
 import java.util.Map;
 import java.util.Optional;
@@ -60,7 +61,8 @@ public final class WorldEditor {
     for (final DeclaredSetting<?> setting : accepted.changed()) {
       final Text message = changeMessage(spec, setting, accepted.values());
       Config.LOGGER.info("{}", message.getString());
-      final Text shown = message.copy().formatted(Formatting.GRAY, Formatting.ITALIC);
+      final Text shown =
+          EnglishFallback.on(message).copy().formatted(Formatting.GRAY, Formatting.ITALIC);
       for (final ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
         if (editor.map(player::equals).orElse(false)
             || !player.hasPermissionLevel(ConfigAccess.OPERATOR_LEVEL)) {

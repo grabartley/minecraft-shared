@@ -63,6 +63,7 @@ public final class ConfigGameTest implements FabricGameTest {
   private static final String RECEIVED = "ConfigGameTest.aModReadsTheSettingsItsPlayersHold";
   private static final String ALLOW_LIST =
       "ConfigGameTest.anAllowListChangedByCommandSavesAndSyncs";
+  private static final String NO_MOD = "ConfigGameTest.aPlayerWithoutTheModReadsEnglish";
   private static final BlockPos STAND = new BlockPos(0, 1, 0);
   private static final int REQUEST = 7;
   private static final String ANNOUNCEMENT = "Changed GB Test Server settings: Radius to 32 blocks";
@@ -116,6 +117,34 @@ public final class ConfigGameTest implements FabricGameTest {
         List.of(),
         "the player who ran the mod's command gets no announcement");
     TestPlayers.finish(context, editor, watcher, bystander);
+  }
+
+  @GameTest(templateName = EMPTY_STRUCTURE, batchId = NO_MOD)
+  public void aPlayerWithoutTheModReadsEnglish(final TestContext context) {
+    reset(context);
+    final ServerPlayerEntity editor = operator(context);
+    final ServerPlayerEntity watcher = operator(context);
+    ReceivedPackets.take(editor);
+    ReceivedPackets.take(watcher);
+
+    ClientActions.command(editor, "gb_test_server general radius 32");
+    ClientActions.command(editor, "gb_test_server general radius 900");
+    final Optional<Text> refusal =
+        WorldSettings.set(editor.getCommandSource(), ConfigFixtures.RADIUS, 900);
+
+    context.assertEquals(
+        ClientWithoutMods.read(chat(ReceivedPackets.take(editor))),
+        List.of("Set Radius to 32 blocks", "Radius: Must be 1 to 64 blocks"),
+        "the reply and the error the editor reads");
+    context.assertEquals(
+        ClientWithoutMods.read(chat(ReceivedPackets.take(watcher))),
+        List.of(ANNOUNCEMENT),
+        "the announcement another operator reads");
+    context.assertEquals(
+        ClientWithoutMods.read(refusal.stream().toList()),
+        List.of("Radius: Must be 1 to 64 blocks"),
+        "the reason a mod is given");
+    TestPlayers.finish(context, editor, watcher);
   }
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = ID_MAP)
