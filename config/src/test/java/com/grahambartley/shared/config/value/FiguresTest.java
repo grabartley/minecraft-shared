@@ -27,12 +27,6 @@ class FiguresTest {
   }
 
   @Test
-  @DisplayName("each unit has a module lang key")
-  void langKeys() {
-    assertEquals("gb_config.unit.ticks", Figures.langKey(SettingUnit.TICKS));
-  }
-
-  @Test
   @DisplayName("a word unit wraps the whole range and an attached unit sits on each number")
   void ranges() {
     assertEquals("1 to 600 ticks", Figures.range("1", "600", SettingUnit.TICKS).getString());

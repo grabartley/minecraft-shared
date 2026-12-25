@@ -10,14 +10,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class BlockStateTest {
 
-  @Test
-  void addsTheMinecraftNamespaceToABareName() {
-    assertEquals("minecraft:stone", BlockState.of("stone"));
-  }
-
-  @Test
-  void keepsAnExplicitNamespace() {
-    assertEquals("heistcraft:vault_lamp", BlockState.of("heistcraft:vault_lamp"));
+  @ParameterizedTest
+  @CsvSource({"stone, minecraft:stone", "heistcraft:vault_lamp, heistcraft:vault_lamp"})
+  void ofAddsTheMinecraftNamespaceOnlyWhenMissing(final String name, final String state) {
+    assertEquals(state, BlockState.of(name));
   }
 
   @Test

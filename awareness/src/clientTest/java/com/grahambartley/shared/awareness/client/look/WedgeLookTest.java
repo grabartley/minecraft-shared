@@ -1,8 +1,6 @@
 package com.grahambartley.shared.awareness.client.look;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.awareness.api.AwarenessState;
 import java.util.List;
@@ -15,22 +13,12 @@ class WedgeLookTest {
 
   private record Seen(String name, int value, double distance) {}
 
-  @Test
-  void suspiciousIsSolidWithAnOutline() {
-    assertEquals(1.0F, WedgeLook.fillAlpha(AwarenessState.SUSPICIOUS));
-    assertTrue(WedgeLook.outlined(AwarenessState.SUSPICIOUS));
-  }
-
-  @Test
-  void searchingIsFortyPercentWithAnOutline() {
-    assertEquals(0.4F, WedgeLook.fillAlpha(AwarenessState.SEARCHING));
-    assertTrue(WedgeLook.outlined(AwarenessState.SEARCHING));
-  }
-
-  @Test
-  void alertedIsSolidWithNoOutline() {
-    assertEquals(1.0F, WedgeLook.fillAlpha(AwarenessState.ALERTED));
-    assertFalse(WedgeLook.outlined(AwarenessState.ALERTED));
+  @ParameterizedTest
+  @CsvSource({"SUSPICIOUS, 1.0, true", "SEARCHING, 0.4, true", "ALERTED, 1.0, false"})
+  void onlySearchingIsSeeThroughAndOnlyAlertedHasNoOutline(
+      final AwarenessState state, final float alpha, final boolean outlined) {
+    assertEquals(alpha, WedgeLook.fillAlpha(state));
+    assertEquals(outlined, WedgeLook.outlined(state));
   }
 
   @ParameterizedTest

@@ -22,7 +22,6 @@ final class BakedRigs {
 
   static final Path ENTITY_GEO = Path.of("src/client/resources/assets/gb_gore/geo/entity");
   static final Path RIG_BODIES = Path.of("src/client/resources/assets/gb_gore/gb_gore/rig_body");
-  static final List<String> MAIMABLE = List.of("player_wide", "player_slim");
 
   private BakedRigs() {}
 

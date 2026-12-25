@@ -1,8 +1,6 @@
 package com.grahambartley.shared.controls.impl;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Set;
@@ -47,15 +45,8 @@ class HoldingInMainHandTest {
   }
 
   @Test
-  @DisplayName("two conditions on the same class are the same condition")
-  void sameClass() {
-    assertEquals(SWORD, new HoldingInMainHand(SwordItem.class));
+  @DisplayName("excludes nothing")
+  void excludes() {
     assertFalse(SWORD.excludes(TOOL));
-  }
-
-  @Test
-  @DisplayName("a missing item class is refused")
-  void refusesNull() {
-    assertThrows(NullPointerException.class, () -> new HoldingInMainHand(null));
   }
 }

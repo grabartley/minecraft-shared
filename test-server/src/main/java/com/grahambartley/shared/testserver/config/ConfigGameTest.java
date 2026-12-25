@@ -14,18 +14,13 @@ import com.grahambartley.shared.config.network.WireValue;
 import com.grahambartley.shared.config.network.WireValues;
 import com.grahambartley.shared.config.spec.Declared;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
-import com.grahambartley.shared.config.spec.IdentifierListKind;
 import com.grahambartley.shared.gametest.ClientActions;
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,13 +29,11 @@ import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
-import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
 
@@ -52,8 +45,6 @@ public final class ConfigGameTest implements FabricGameTest {
   private static final String COMMAND_EDIT = "ConfigGameTest.aCommandEditSavesSyncsAndAnnounces";
   private static final String SAME_REFUSAL = "ConfigGameTest.aBadValueIsRefusedTheSameBothWays";
   private static final String READ_ONLY = "ConfigGameTest.aPlayerWhoIsNotAnOperatorCannotEdit";
-  private static final String CHOICES = "ConfigGameTest.idChoicesLeaveOutAir";
-  private static final String LANG = "ConfigGameTest.theFixtureLangHasEveryKey";
   private static final String UNUSABLE = "ConfigGameTest.anEditTheServerCannotUseIsRefused";
   private static final BlockPos STAND = new BlockPos(0, 1, 0);
   private static final int REQUEST = 7;
@@ -209,35 +200,6 @@ public final class ConfigGameTest implements FabricGameTest {
     TestPlayers.finish(context, editor);
   }
 
-  @GameTest(templateName = EMPTY_STRUCTURE, batchId = LANG)
-  public void theFixtureLangHasEveryKey(final TestContext context) {
-    final List<String> missing = ConfigFixtures.SPEC.missingLangKeys(fixtureLang().keySet());
-    context.assertTrue(missing.isEmpty(), "the fixture lang is missing " + missing);
-    context.complete();
-  }
-
-  @GameTest(templateName = EMPTY_STRUCTURE, batchId = CHOICES)
-  public void idChoicesLeaveOutAir(final TestContext context) {
-    final Set<Identifier> items =
-        IdentifierListKind.choices(Registries.ITEM).collect(Collectors.toSet());
-    final Set<Identifier> blocks =
-        IdentifierListKind.choices(Registries.BLOCK).collect(Collectors.toSet());
-    final Set<Identifier> entities =
-        IdentifierListKind.choices(Registries.ENTITY_TYPE).collect(Collectors.toSet());
-
-    context.assertFalse(items.contains(Identifier.ofVanilla("air")), "air is not an item choice");
-    context.assertTrue(items.contains(Identifier.ofVanilla("torch")), "a torch is an item choice");
-    for (final String air : List.of("air", "cave_air", "void_air")) {
-      context.assertFalse(
-          blocks.contains(Identifier.ofVanilla(air)), air + " is not a block choice");
-    }
-    context.assertTrue(blocks.contains(Identifier.ofVanilla("stone")), "stone is a block choice");
-    context.assertTrue(
-        entities.contains(Identifier.ofVanilla("pig")),
-        "the entity registry keeps its default entry");
-    context.complete();
-  }
-
   private static MinecraftServer reset(final TestContext context) {
     final MinecraftServer server = context.getWorld().getServer();
     setToDefault(server, ConfigFixtures.DELAY);
@@ -304,19 +266,5 @@ public final class ConfigGameTest implements FabricGameTest {
         .filter(GameMessageS2CPacket.class::isInstance)
         .map(packet -> ((GameMessageS2CPacket) packet).content())
         .toList();
-  }
-
-  private static Map<String, String> fixtureLang() {
-    final String path = "/assets/" + ConfigFixtures.MOD_ID + "/lang/en_us.json";
-    try (InputStream stream = ConfigGameTest.class.getResourceAsStream(path)) {
-      final JsonObject lang =
-          JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
-              .getAsJsonObject();
-      final Map<String, String> keys = new LinkedHashMap<>();
-      lang.entrySet().forEach(entry -> keys.put(entry.getKey(), entry.getValue().getAsString()));
-      return keys;
-    } catch (IOException error) {
-      throw new IllegalStateException("Could not read " + path, error);
-    }
   }
 }

@@ -35,6 +35,7 @@ public final class GoreLimbCostGameTest implements FabricGameTest {
   static final float CERTAIN_DROP = 2.0F;
   static final int HUNGRY = 17;
   static final BlockPos TARGET = new BlockPos(4, 2, 6);
+  static final BlockPos BESIDE_FIGHTER = GoreKit.FIGHTER.west();
 
   static final class MeleeProbe extends MeleeAttackGoal {
 
@@ -236,6 +237,7 @@ public final class GoreLimbCostGameTest implements FabricGameTest {
     GoreKit.settings(context, GoreKit.CERTAIN);
     final HuskEntity husk = GoreKit.husk(context, 20.0F);
     final ServerPlayerEntity player = GoreKit.fighter(context, Items.BREAD);
+    final ServerPlayerEntity whole = TestPlayers.join(context, BESIDE_FIGHTER);
     player.getHungerManager().setFoodLevel(HUNGRY);
     context.runAtTick(START - 1, () -> armless(context, player));
     context.runAtTick(
@@ -248,25 +250,10 @@ public final class GoreLimbCostGameTest implements FabricGameTest {
               player, context.getWorld(), player.getMainHandStack(), Hand.MAIN_HAND);
           context.assertEquals(husk.getHealth(), husk.getMaxHealth(), "no blow lands");
           context.assertTrue(player.isUsingItem(), "an armless player still eats");
-          GoreKit.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = GoreKit.ARENA,
-      batchId = "GoreLimbCostGameTest.aWholePlayerStrikesThroughTheSamePacket",
-      tickLimit = START + 5)
-  public void aWholePlayerStrikesThroughTheSamePacket(final TestContext context) {
-    GoreKit.settings(context, GoreKit.NEVER);
-    final HuskEntity husk = GoreKit.husk(context, 20.0F);
-    final ServerPlayerEntity player = GoreKit.fighter(context, Items.BREAD);
-    context.runAtTick(
-        START,
-        () -> {
-          player.networkHandler.onPlayerInteractEntity(
+          whole.networkHandler.onPlayerInteractEntity(
               PlayerInteractEntityC2SPacket.attack(husk, false));
-          context.assertTrue(husk.getHealth() < husk.getMaxHealth(), "the blow lands");
-          GoreKit.finish(context, player);
+          context.assertTrue(husk.getHealth() < husk.getMaxHealth(), "a whole player's blow lands");
+          GoreKit.finish(context, player, whole);
         });
   }
 

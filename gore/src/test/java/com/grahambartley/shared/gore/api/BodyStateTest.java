@@ -163,7 +163,7 @@ class BodyStateTest {
   void secondCutRestartsThePulse(final long second) {
     final BodyState body =
         BodyState.WHOLE.cut(BodyPart.LEFT_ARM, 100L, 1200).cut(BodyPart.RIGHT_LEG, second, 1200);
-    assertEquals(second, body.lastCutAt());
+    assertEquals(second, body.pulseFrom());
   }
 
   private static BodyState twoWounds() {

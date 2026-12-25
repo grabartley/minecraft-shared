@@ -47,7 +47,7 @@ public final class TestLanguage {
     installed = true;
   }
 
-  public static Map<String, String> load(final String namespace, final String language) {
+  private static Map<String, String> load(final String namespace, final String language) {
     final String path = "/assets/" + namespace + "/lang/" + language + ".json";
     final Map<String, String> keys = new HashMap<>();
     try (InputStream stream = TestLanguage.class.getResourceAsStream(path)) {

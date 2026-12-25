@@ -8,6 +8,8 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class SkillDataCheckTest {
@@ -51,16 +53,11 @@ class SkillDataCheckTest {
         TestData.oneBranch().skillIn("nope", "a", 0, 0), "test:a is in unknown branch test:nope");
   }
 
-  @Test
-  @DisplayName("A skill that needs an unknown skill")
-  void unknownNeed() {
-    expect(TestData.oneBranch().skill("a", 1, 0, "nope"), "test:a needs unknown skill test:nope");
-  }
-
-  @Test
-  @DisplayName("A skill that needs itself")
-  void needsItself() {
-    expect(TestData.oneBranch().skill("a", 0, 0, "a"), "test:a needs itself");
+  @ParameterizedTest
+  @CsvSource({"nope, test:a needs unknown skill test:nope", "a, test:a needs itself"})
+  @DisplayName("A skill that needs an unknown skill or itself")
+  void badNeed(final String need, final String problem) {
+    expect(TestData.oneBranch().skill("a", 1, 0, need), problem);
   }
 
   @Test

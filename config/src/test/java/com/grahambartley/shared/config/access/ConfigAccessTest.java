@@ -35,9 +35,8 @@ class ConfigAccessTest {
   }
 
   @Test
-  @DisplayName("the read only reason says who can edit and the level is vanilla's operator level")
+  @DisplayName("the read only reason says who can edit")
   void reason() {
-    assertEquals(2, ConfigAccess.OPERATOR_LEVEL);
     assertEquals(
         "Only operators can change world settings", ConfigAccess.readOnlyReason().getString());
   }

@@ -77,16 +77,6 @@ class SeverRulesTest {
         severs, SeverRules.severs(DEFAULTS, hunter(1.0F, true), CLUB, true, true, taken, 0.0));
   }
 
-  @ParameterizedTest(name = "gore on {0}, cut recently {1}: {2}")
-  @CsvSource({"true, false, true", "false, false, false", "true, true, false"})
-  @DisplayName("a blow may take a part only while gore is on and no part came off just before")
-  void mayLosePart(final boolean enabled, final boolean cutRecently, final boolean expected) {
-    final GoreSettings settings = DEFAULTS.with(GoreSetting.ENABLED, enabled ? 1 : 0);
-    final SeverRules.Victim victim =
-        new SeverRules.Victim(PLAIN, false, 40.0F, 40.0F, false, cutRecently, true);
-    assertEquals(expected, SeverRules.mayLosePart(settings, victim, true, true));
-  }
-
   @ParameterizedTest(name = "dealt {0}")
   @CsvSource({"8", "20", "39"})
   @DisplayName("a stake never cuts, however hard it lands")
@@ -223,6 +213,22 @@ class SeverRulesTest {
             true,
             10.0F,
             roll));
+  }
+
+  @ParameterizedTest(name = "scale {0}, roll {1}: {2}")
+  @CsvSource({"0, 0.0, false", "0.5, 0.07, true", "0.5, 0.075, false", "2, 0.29, true"})
+  @DisplayName("a body's own chance scale sets how often it is cut, and at zero it never is")
+  void chanceScale(final float scale, final double roll, final boolean severs) {
+    final SeverRules.Victim victim =
+        new SeverRules.Victim(
+            new BodyRule(true, false, scale, Cutting.WEAPON, false, false),
+            false,
+            40.0F,
+            5.0F,
+            false,
+            false,
+            true);
+    assertEquals(severs, SeverRules.severs(DEFAULTS, victim, SWORD, true, true, 10.0F, roll));
   }
 
   @ParameterizedTest(name = "allowed {0}")

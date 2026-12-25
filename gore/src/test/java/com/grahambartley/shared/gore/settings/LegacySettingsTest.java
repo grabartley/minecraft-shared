@@ -8,6 +8,8 @@ import com.google.gson.JsonParser;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class LegacySettingsTest {
 
@@ -41,14 +43,16 @@ class LegacySettingsTest {
         read);
   }
 
-  @Test
-  @DisplayName("an old value of the wrong kind is skipped")
-  void wrongKind() {
-    assertEquals(
-        GoreSettings.DEFAULT,
-        OLD.read(
-            json("{\"dismemberment\": {\"enabled\": 1, \"humanBleedSeconds\": \"long\"}}"),
-            GoreSettings.DEFAULT));
+  @ParameterizedTest(name = "{0}")
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "values of the wrong kind | {\"dismemberment\": {\"enabled\": 1, \"humanBleedSeconds\": \"long\"}}",
+        "no old section | {\"other\": {}}"
+      })
+  @DisplayName("an old file with nothing usable in it changes nothing")
+  void nothingUsable(final String holds, final String file) {
+    assertEquals(GoreSettings.DEFAULT, OLD.read(json(file), GoreSettings.DEFAULT));
   }
 
   @Test
@@ -58,12 +62,6 @@ class LegacySettingsTest {
         600,
         OLD.read(json("{\"dismemberment\": {\"humanBleedSeconds\": 9000}}"), GoreSettings.DEFAULT)
             .bleedSeconds());
-  }
-
-  @Test
-  @DisplayName("a file without the old section changes nothing")
-  void missingSection() {
-    assertEquals(GoreSettings.DEFAULT, OLD.read(json("{\"other\": {}}"), GoreSettings.DEFAULT));
   }
 
   @Test

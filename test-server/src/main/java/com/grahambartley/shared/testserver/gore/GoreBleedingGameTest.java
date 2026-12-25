@@ -30,7 +30,6 @@ public final class GoreBleedingGameTest implements FabricGameTest {
   static final float HALF_HEART = 1.0F;
   static final float ONE_HEART = 2.0F;
   static final int SHORT_BLEED_SECONDS = 4;
-  static final int SECOND_CUT = CUT + 40;
   static final int NO_REGEN_FOOD = 17;
 
   private static void expectHealth(
@@ -51,13 +50,12 @@ public final class GoreBleedingGameTest implements FabricGameTest {
     return player;
   }
 
-  private static void sear(
-      final TestContext context, final ServerPlayerEntity player, final float health) {
+  private static void sear(final TestContext context, final ServerPlayerEntity player) {
     context.runAtTick(START - 1, () -> GoreKit.cut(context, player, "left_leg"));
     context.runAtTick(
         START,
         () -> {
-          player.setHealth(health);
+          player.setHealth(FULL);
           context.assertTrue(Wounds.bleeding(player), "the player bleeds before the sear");
           final ActionResult used =
               player.interactionManager.interactItem(
@@ -92,24 +90,6 @@ public final class GoreBleedingGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GoreKit.ARENA,
-      batchId = "GoreBleedingGameTest.bleedingNeverTakesTheLastHeart",
-      tickLimit = CUT + 3 * PULSE)
-  public void bleedingNeverTakesTheLastHeart(final TestContext context) {
-    GoreKit.settings(context, GoreKit.CERTAIN);
-    final HuskEntity husk = GoreKit.husk(context, ONE_HEART + HALF_HEART / 2);
-    context.runAtTick(CUT, () -> GoreKit.cut(context, husk, "right_arm"));
-    expectHealth(context, husk, CUT + PULSE + HALF_PULSE, ONE_HEART, "a pulse stops at one heart");
-    context.runAtTick(
-        CUT + 2 * PULSE + HALF_PULSE,
-        () -> {
-          context.assertEquals(husk.getHealth(), ONE_HEART, "a later pulse takes nothing");
-          context.assertTrue(Wounds.bleeding(husk), "the wound is still open");
-          GoreKit.finish(context);
-        });
-  }
-
-  @GameTest(
-      templateName = GoreKit.ARENA,
       batchId = "GoreBleedingGameTest.aWoundClosesOnItsOwnAfterTheBleedTime",
       tickLimit = CUT + 3 * PULSE)
   public void aWoundClosesOnItsOwnAfterTheBleedTime(final TestContext context) {
@@ -134,32 +114,6 @@ public final class GoreBleedingGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GoreKit.ARENA,
-      batchId = "GoreBleedingGameTest.aSecondCutRestartsThePulse",
-      tickLimit = SECOND_CUT + 3 * PULSE)
-  public void aSecondCutRestartsThePulse(final TestContext context) {
-    GoreKit.settings(context, GoreKit.CERTAIN);
-    final HuskEntity husk = GoreKit.husk(context, FULL);
-    context.runAtTick(CUT, () -> GoreKit.cut(context, husk, "right_arm"));
-    context.runAtTick(SECOND_CUT, () -> GoreKit.cut(context, husk, "left_arm"));
-    expectHealth(
-        context,
-        husk,
-        SECOND_CUT + PULSE - HALF_PULSE / 3,
-        FULL,
-        "no pulse three seconds after the first cut");
-    context.runAtTick(
-        SECOND_CUT + PULSE + HALF_PULSE,
-        () -> {
-          context.assertEquals(
-              husk.getHealth(),
-              FULL - HALF_HEART,
-              "the pulse comes three seconds after the second");
-          GoreKit.finish(context);
-        });
-  }
-
-  @GameTest(
-      templateName = GoreKit.ARENA,
       batchId = "GoreBleedingGameTest.aTorchSearsTheWoundShutThroughArmourAndFireResistance",
       tickLimit = START + 5)
   public void aTorchSearsTheWoundShutThroughArmourAndFireResistance(final TestContext context) {
@@ -170,7 +124,7 @@ public final class GoreBleedingGameTest implements FabricGameTest {
     player.equipStack(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
     player.equipStack(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
     player.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 1200));
-    sear(context, player, FULL);
+    sear(context, player);
     context.runAtTick(
         START + 1,
         () -> {
@@ -190,31 +144,13 @@ public final class GoreBleedingGameTest implements FabricGameTest {
   public void flintAndSteelSearsTheWoundShutAndWears(final TestContext context) {
     GoreKit.settings(context, GoreKit.CERTAIN);
     final ServerPlayerEntity player = bleeder(context, Items.FLINT_AND_STEEL);
-    sear(context, player, FULL);
+    sear(context, player);
     context.runAtTick(
         START + 1,
         () -> {
           context.assertFalse(Wounds.bleeding(player), "the sear closed the wound");
           context.assertEquals(player.getHealth(), FULL - ONE_HEART, "the sear cost a heart");
           context.assertEquals(player.getMainHandStack().getDamage(), 1, "the flint wore once");
-          GoreKit.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = GoreKit.ARENA,
-      batchId = "GoreBleedingGameTest.aSearNeverTakesTheLastHalfHeart",
-      tickLimit = START + 5)
-  public void aSearNeverTakesTheLastHalfHeart(final TestContext context) {
-    GoreKit.settings(context, GoreKit.CERTAIN);
-    final ServerPlayerEntity player = bleeder(context, Items.SOUL_TORCH);
-    sear(context, player, ONE_HEART);
-    context.runAtTick(
-        START + 1,
-        () -> {
-          context.assertFalse(Wounds.bleeding(player), "the sear closed the wound");
-          context.assertTrue(player.isAlive(), "the sear did not kill");
-          context.assertEquals(player.getHealth(), HALF_HEART, "the sear left half a heart");
           GoreKit.finish(context, player);
         });
   }

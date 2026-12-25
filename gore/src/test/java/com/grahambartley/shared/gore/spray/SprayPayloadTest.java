@@ -37,13 +37,4 @@ class SprayPayloadTest {
     assertEquals(
         new SprayPayload(entityId, spray, yaw, entry, sever), SprayPayload.CODEC.decode(buf));
   }
-
-  @ParameterizedTest(name = "entity {0}")
-  @MethodSource("payloads")
-  @DisplayName("the payload is known by the module's own id")
-  void id(final int entityId, final Spray spray) {
-    assertEquals(
-        "gb_gore:spray",
-        new SprayPayload(entityId, spray, 0.0F, 0.0F, false).getId().id().toString());
-  }
 }

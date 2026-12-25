@@ -32,20 +32,15 @@ class AwarenessChannelTest {
   }
 
   @Test
-  void keepsWhatItWasBuiltWith() {
-    final AwarenessChannel channel =
-        AwarenessChannel.builder(Identifier.of("channel_test", "built"), FALL)
+  void indicatorsAreOnUnlessTheChannelTurnsThemOff() {
+    final AwarenessChannel untouched =
+        AwarenessChannel.builder(Identifier.of("channel_test", "defaults"), FALL).register();
+    final AwarenessChannel turnedOff =
+        AwarenessChannel.builder(Identifier.of("channel_test", "turned_off"), FALL)
             .indicators(server -> false)
             .register();
-    assertEquals(Identifier.of("channel_test", "built"), channel.id());
-    assertFalse(channel.indicatorsOn(null));
-  }
-
-  @Test
-  void byDefaultIndicatorsAreOn() {
-    final AwarenessChannel channel =
-        AwarenessChannel.builder(Identifier.of("channel_test", "defaults"), FALL).register();
-    assertTrue(channel.indicatorsOn(null));
+    assertTrue(untouched.indicatorsOn(null));
+    assertFalse(turnedOff.indicatorsOn(null));
   }
 
   @Test

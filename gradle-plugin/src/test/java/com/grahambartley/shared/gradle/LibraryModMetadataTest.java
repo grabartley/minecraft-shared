@@ -17,6 +17,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class LibraryModMetadataTest {
 
@@ -25,29 +27,16 @@ class LibraryModMetadataTest {
       "{\"id\": \"gb_library\", \"name\": \"GB Library\", \"description\": \"Shared"
           + " code used by Graham Bartley's mods.\", \"badges\": [\"library\"]}";
 
-  @Test
-  void aOneWordFolderIsNamedInTitleCase() {
-    assertEquals("GB Guns", LibraryModMetadata.nameOf("guns"));
+  @ParameterizedTest(name = "{0} is named {1}")
+  @CsvSource({"guns, GB Guns", "test-server, GB Test Server"})
+  void theNameIsGbAndTheFolderInTitleCase(String folder, String name) {
+    assertEquals(name, LibraryModMetadata.nameOf(folder));
   }
 
-  @Test
-  void dashesInAFolderBecomeSpaces() {
-    assertEquals("GB Test Server", LibraryModMetadata.nameOf("test-server"));
-  }
-
-  @Test
-  void theIdIsGbAndTheFolderName() {
-    assertEquals("gb_guns", LibraryModMetadata.idOf("guns"));
-  }
-
-  @Test
-  void dashesInAFolderBecomeUnderscoresInTheId() {
-    assertEquals("gb_test_server", LibraryModMetadata.idOf("test-server"));
-  }
-
-  @Test
-  void theParentIsTheGbLibraryGroup() {
-    assertEquals(json(PARENT), LibraryModMetadata.parent());
+  @ParameterizedTest(name = "{0} has the id {1}")
+  @CsvSource({"guns, gb_guns", "test-server, gb_test_server"})
+  void theIdIsGbAndTheFolderWithUnderscores(String folder, String id) {
+    assertEquals(id, LibraryModMetadata.idOf(folder));
   }
 
   @Test
@@ -55,28 +44,19 @@ class LibraryModMetadataTest {
     assertEquals(List.of(), LibraryModMetadata.sourceProblems("guns", json(SOURCE)));
   }
 
-  @Test
-  void aSourceThatSetsNameFailsNamingTheModule() {
+  @ParameterizedTest(name = "{0} sets {1}")
+  @CsvSource({"guns, name", "gore, custom"})
+  void aSourceThatSetsWhatTheBuildSetsFailsNamingTheModule(String module, String key) {
     JsonObject source = json(SOURCE);
-    source.addProperty("name", "x");
+    source.add(key, new JsonObject());
 
     assertEquals(
         List.of(
-            "guns: fabric.mod.json sets \"name\". The build sets it for every module, so"
-                + " remove it."),
-        LibraryModMetadata.sourceProblems("guns", source));
-  }
-
-  @Test
-  void aSourceThatSetsCustomFailsNamingTheModule() {
-    JsonObject source = json(SOURCE);
-    source.add("custom", new JsonObject());
-
-    assertEquals(
-        List.of(
-            "gore: fabric.mod.json sets \"custom\". The build sets it for every module, so"
-                + " remove it."),
-        LibraryModMetadata.sourceProblems("gore", source));
+            module
+                + ": fabric.mod.json sets \""
+                + key
+                + "\". The build sets it for every module, so remove it."),
+        LibraryModMetadata.sourceProblems(module, source));
   }
 
   @Test
@@ -129,23 +109,14 @@ class LibraryModMetadataTest {
         LibraryModMetadata.builtProblems("guns", built));
   }
 
-  @Test
-  void aBuiltFileMissingTheBadgeFails() {
+  @ParameterizedTest(name = "no {0}")
+  @CsvSource({"badges, library, badge", "parent, GB Library, parent"})
+  void aBuiltFileMissingAModMenuEntryFails(String entry, String lacking, String kind) {
     JsonObject built = built("guns");
-    modMenu(built).remove("badges");
+    modMenu(built).remove(entry);
 
     assertEquals(
-        List.of("guns: the built fabric.mod.json lacks the Mod Menu \"library\" badge"),
-        LibraryModMetadata.builtProblems("guns", built));
-  }
-
-  @Test
-  void aBuiltFileMissingTheParentFails() {
-    JsonObject built = built("guns");
-    modMenu(built).remove("parent");
-
-    assertEquals(
-        List.of("guns: the built fabric.mod.json lacks the Mod Menu \"GB Library\" parent"),
+        List.of("guns: the built fabric.mod.json lacks the Mod Menu \"" + lacking + "\" " + kind),
         LibraryModMetadata.builtProblems("guns", built));
   }
 

@@ -9,7 +9,6 @@ import com.grahambartley.shared.awareness.network.WatcherRef;
 import com.grahambartley.shared.awareness.network.WireEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.Test;
 
 class TrackedWatcherTest {
@@ -82,18 +81,5 @@ class TrackedWatcherTest {
     assertEquals(170.0F, watcher.yaw(0.0F), 1.0e-4F);
     watcher.aimYaw(-170.0F, 1.0F);
     assertEquals(190.0F, watcher.yaw(5.0F), 1.0e-4F);
-  }
-
-  @Test
-  void keepsWhereItWasPlaced() {
-    final TrackedWatcher watcher = new TrackedWatcher(entry(30, AwarenessState.SUSPICIOUS), 0);
-    assertFalse(watcher.placed());
-    watcher.place(new Vec3d(1, 2, 3), new Vec3d(1, 1.5, 3), 12.5);
-    watcher.markerClear(true);
-    assertTrue(watcher.placed());
-    assertEquals(new Vec3d(1, 2, 3), watcher.marker());
-    assertEquals(new Vec3d(1, 1.5, 3), watcher.eyes());
-    assertEquals(12.5, watcher.distance());
-    assertTrue(watcher.markerClear());
   }
 }

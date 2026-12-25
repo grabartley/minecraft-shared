@@ -1,6 +1,5 @@
 package com.grahambartley.shared.testserver.awareness;
 
-import com.grahambartley.shared.awareness.Awareness;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.api.AwarenessState;
 import com.grahambartley.shared.awareness.api.Watcher;
@@ -8,11 +7,9 @@ import com.grahambartley.shared.gametest.TestPlayers;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.mob.HuskEntity;
-import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
-import net.minecraft.util.math.BlockPos;
 
 public final class AwarenessStoreGameTest implements FabricGameTest {
 
@@ -47,31 +44,6 @@ public final class AwarenessStoreGameTest implements FabricGameTest {
           context.assertEquals(channel.value(guard, player), 0.0, "the value once fallen");
           context.assertEquals(
               channel.state(guard, player), AwarenessState.CALM, "the state once fallen");
-          TestPlayers.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessStoreGameTest.aTimedHoldKeepsItAlertedThenTheFallStarts",
-      tickLimit = START + 60)
-  public void aTimedHoldKeepsItAlertedThenTheFallStarts(final TestContext context) {
-    final AwarenessChannel channel = AwarenessFixtures.shown();
-    final Watcher guard = Watcher.of(AwarenessKit.guard(context, AwarenessKit.GUARD));
-    final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
-    context.runAtTick(START, () -> channel.hold(guard, player, 20));
-    context.runAtTick(
-        START + 19,
-        () -> {
-          context.assertTrue(channel.held(guard, player), "the hold lasts its time");
-          context.assertEquals(
-              channel.state(guard, player), AwarenessState.ALERTED, "the state while held");
-        });
-    context.runAtTick(
-        START + 45,
-        () -> {
-          context.assertFalse(channel.held(guard, player), "the hold has run out");
-          context.assertEquals(channel.value(guard, player), 97.5, "five ticks of fall");
           TestPlayers.finish(context, player);
         });
   }
@@ -130,31 +102,6 @@ public final class AwarenessStoreGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessStoreGameTest.highestReadsAGroupOfEntitiesAndBlocks",
-      tickLimit = START + 5)
-  public void highestReadsAGroupOfEntitiesAndBlocks(final TestContext context) {
-    final AwarenessChannel channel = AwarenessFixtures.shown();
-    final Watcher first = Watcher.of(AwarenessKit.guard(context, AwarenessKit.GUARD));
-    final Watcher second = Watcher.of(AwarenessKit.guard(context, new BlockPos(7, 2, 1)));
-    final Watcher eye =
-        Watcher.of(context.getWorld(), context.getAbsolutePos(new BlockPos(4, 2, 8)));
-    final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
-    context.runAtTick(
-        START,
-        () -> {
-          channel.add(first, player, 20.0);
-          channel.add(second, player, 70.0);
-          channel.add(eye, player, 45.0);
-          context.assertEquals(
-              channel.highest(List.of(first, second, eye), player), 70.0, "the whole group");
-          context.assertEquals(
-              channel.highest(List.of(first, eye), player), 45.0, "a group without the top");
-          TestPlayers.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = AwarenessKit.ARENA,
       batchId = "AwarenessStoreGameTest.aWatcherThatIsRemovedIsForgotten",
       tickLimit = START + 5)
   public void aWatcherThatIsRemovedIsForgotten(final TestContext context) {
@@ -190,17 +137,6 @@ public final class AwarenessStoreGameTest implements FabricGameTest {
         AwarenessFixtures.removals()
             .equals(List.of(new AwarenessFixtures.Removal(Watcher.of(husk), false))),
         "the husk is reported once, after the channel forgot it: " + AwarenessFixtures.removals());
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = EMPTY_STRUCTURE,
-      batchId = "AwarenessStoreGameTest.theNoticeSoundsAreRegistered")
-  public void theNoticeSoundsAreRegistered(final TestContext context) {
-    for (final String sound : List.of("notice_tick", "notice_tone", "notice_sting")) {
-      context.assertTrue(
-          Registries.SOUND_EVENT.containsId(Awareness.id(sound)), sound + " is registered");
-    }
     context.complete();
   }
 

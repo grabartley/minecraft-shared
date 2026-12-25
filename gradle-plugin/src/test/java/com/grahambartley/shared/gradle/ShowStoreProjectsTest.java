@@ -10,19 +10,17 @@ import org.gradle.api.GradleException;
 import org.gradle.testfixtures.ProjectBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ShowStoreProjectsTest {
 
   @TempDir Path folder;
 
-  @Test
-  void bothProjectsArePrinted() {
-    assertEquals(List.of("modrinth=heistcraft", "curseforge=1234567"), task(" 1234567 ").lines());
-  }
-
-  @Test
-  void aModNotOnCurseforgePrintsAnEmptyId() {
-    assertEquals(List.of("modrinth=heistcraft", "curseforge="), task("").lines());
+  @ParameterizedTest(name = "\"{0}\" prints curseforge={1}")
+  @CsvSource({"' 1234567 ', 1234567", "'', ''"})
+  void bothProjectsArePrintedWithAnEmptyIdForAModNotOnCurseforge(String set, String printed) {
+    assertEquals(List.of("modrinth=heistcraft", "curseforge=" + printed), task(set).lines());
   }
 
   @Test

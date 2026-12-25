@@ -20,7 +20,7 @@ final class TestLanguage extends Language {
     this.module = load(code);
   }
 
-  static Map<String, String> load(final String code) {
+  private static Map<String, String> load(final String code) {
     final String path = "/assets/" + MenusModule.MOD_ID + "/lang/" + code + ".json";
     final Map<String, String> texts = new HashMap<>();
     try (InputStream stream = MenusModule.class.getResourceAsStream(path)) {

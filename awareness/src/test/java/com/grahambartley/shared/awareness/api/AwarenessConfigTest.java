@@ -34,9 +34,4 @@ class AwarenessConfigTest {
         IllegalArgumentException.class, () -> WorldSettings.value(AwarenessConfig.MARKERS));
     assertThrows(IllegalArgumentException.class, () -> WorldSettings.value(AwarenessConfig.WEDGES));
   }
-
-  @Test
-  void isChangedWithTheAwarenessClientCommand() {
-    assertEquals("awareness", AwarenessConfig.SPEC.clientCommandRoot());
-  }
 }

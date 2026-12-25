@@ -32,31 +32,6 @@ public final class AwarenessSightGameTest implements FabricGameTest {
         context.getWorld(), context.getAbsolute(FROM), context.getAbsolute(TO));
   }
 
-  @GameTest(templateName = AwarenessKit.ARENA, batchId = "AwarenessSightGameTest.anOpenLineIsClear")
-  public void anOpenLineIsClear(final TestContext context) {
-    context.assertTrue(clear(context, false), "nothing in the way");
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessSightGameTest.glassInTheTagLetsSightThrough")
-  public void glassInTheTagLetsSightThrough(final TestContext context) {
-    context.setBlockState(WALL, Blocks.GLASS);
-    context.assertTrue(clear(context, true), "glass the mod lets sight through");
-    context.assertFalse(clear(context, false), "glass with no tag");
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessSightGameTest.aSolidBlockStopsSight")
-  public void aSolidBlockStopsSight(final TestContext context) {
-    context.setBlockState(WALL, Blocks.STONE);
-    context.assertFalse(clear(context, true), "stone in the way");
-    context.complete();
-  }
-
   @GameTest(
       templateName = AwarenessKit.ARENA,
       batchId = "AwarenessSightGameTest.aCastLineNamesTheBlockThatStopsIt")

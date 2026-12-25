@@ -8,6 +8,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class WatcherPlacesTest {
 
@@ -39,22 +41,19 @@ class WatcherPlacesTest {
         expected.distanceTo(actual) < 1.0e-9, () -> "expected " + expected + " got " + actual);
   }
 
-  @Test
-  void aFullFacingWinsOverAHorizontalOne() {
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "a full facing wins over a horizontal one, DOWN, NORTH, DOWN",
+    "a horizontal facing is used when there is no full one, , EAST, EAST",
+    "a block with no facing has none, , ,"
+  })
+  void aBlockLooksTheWayItFaces(
+      final String shows,
+      final Direction full,
+      final Direction horizontal,
+      final Direction expected) {
     assertEquals(
-        Optional.of(Direction.DOWN),
-        WatcherPlaces.facing(Optional.of(Direction.DOWN), Optional.of(Direction.NORTH)));
-  }
-
-  @Test
-  void aHorizontalFacingIsUsedWhenThereIsNoFullOne() {
-    assertEquals(
-        Optional.of(Direction.EAST),
-        WatcherPlaces.facing(Optional.empty(), Optional.of(Direction.EAST)));
-  }
-
-  @Test
-  void aBlockWithNoFacingHasNone() {
-    assertEquals(Optional.empty(), WatcherPlaces.facing(Optional.empty(), Optional.empty()));
+        Optional.ofNullable(expected),
+        WatcherPlaces.facing(Optional.ofNullable(full), Optional.ofNullable(horizontal)));
   }
 }

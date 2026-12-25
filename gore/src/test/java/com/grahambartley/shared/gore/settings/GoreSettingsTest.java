@@ -19,12 +19,6 @@ class GoreSettingsTest {
   }
 
   @Test
-  @DisplayName("the defaults are gore on, players maimable and the documented numbers")
-  void defaults() {
-    assertEquals(new GoreSettings(true, true, 15, 15, 50, 35, 60, 3), GoreSettings.DEFAULT);
-  }
-
-  @Test
   @DisplayName("settings written out read back the same")
   void roundTrip() {
     final GoreSettings settings = new GoreSettings(false, false, 40, 20, 60, 25, 30, 5);

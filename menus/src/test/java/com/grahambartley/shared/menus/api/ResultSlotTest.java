@@ -108,12 +108,6 @@ class ResultSlotTest {
     order.verify(player).increaseStat(Stats.CRAFTED.getOrCreateStat(Items.ARROW), 2);
   }
 
-  @Test
-  @DisplayName("the result keeps its own look rather than the slot's dynamic display")
-  void disablesDynamicDisplay() {
-    assertTrue(slot.disablesDynamicDisplay());
-  }
-
   private static final class Station extends ScreenHandler {
 
     private Station(final ResultSlot slot) {

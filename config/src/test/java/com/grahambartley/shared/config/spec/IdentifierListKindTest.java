@@ -6,16 +6,24 @@ import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.TestLanguage;
 import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.config.network.WireValue;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@ExtendWith(MinecraftBootstrapExtension.class)
 class IdentifierListKindTest {
 
   private static final Identifier STONE = Identifier.ofVanilla("stone");
@@ -33,6 +41,26 @@ class IdentifierListKindTest {
   void sortedSet() {
     assertEquals(List.of(STONE, TORCH), IdentifierListKind.of(List.of(TORCH, STONE, TORCH)));
     assertEquals(List.of(STONE, TORCH), kind.normalise(List.of(TORCH, STONE)));
+  }
+
+  static Stream<Arguments> choices() {
+    return Stream.of(
+        Arguments.of("air is no item choice", Registries.ITEM, "air", false),
+        Arguments.of("a torch is an item choice", Registries.ITEM, "torch", true),
+        Arguments.of("air is no block choice", Registries.BLOCK, "air", false),
+        Arguments.of("cave air is no block choice", Registries.BLOCK, "cave_air", false),
+        Arguments.of("void air is no block choice", Registries.BLOCK, "void_air", false),
+        Arguments.of("stone is a block choice", Registries.BLOCK, "stone", true),
+        Arguments.of("the default entity is a choice", Registries.ENTITY_TYPE, "pig", true));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("choices")
+  @DisplayName("every entry of a registry but air can be chosen")
+  void choicesLeaveOutAir(
+      final String shows, final Registry<?> registry, final String id, final boolean offered) {
+    assertEquals(
+        offered, IdentifierListKind.choices(registry).anyMatch(Identifier.ofVanilla(id)::equals));
   }
 
   @Test

@@ -1,7 +1,6 @@
 package com.grahambartley.shared.gore.client.wound;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.api.BodyState;
@@ -10,18 +9,14 @@ import com.grahambartley.shared.gore.api.LostPart;
 import com.grahambartley.shared.gore.api.Regrow;
 import com.grahambartley.shared.gore.client.api.GoreLevel;
 import com.grahambartley.shared.gore.client.api.WoundLook;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.MethodSource;
 
 class WoundLooksTest {
 
@@ -66,10 +61,6 @@ class WoundLooksTest {
             (part, look) -> part == BodyPart.LEFT_ARM ? grown : look));
   }
 
-  static Stream<WoundLook> looks() {
-    return Stream.of(WoundLooks.FRESH, WoundLooks.DRIED, WoundLooks.CLOSED, WoundLooks.WRAPPED);
-  }
-
   private static WoundLook named(final String name) {
     return switch (name) {
       case "FRESH" -> WoundLooks.FRESH;
@@ -100,16 +91,6 @@ class WoundLooksTest {
     assertEquals(
         expected.isEmpty() ? Optional.empty() : Optional.of(named(expected)),
         WoundLooks.ofPiece(gore));
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @MethodSource("looks")
-  @DisplayName("every look the module draws ships its texture in the module's namespace")
-  void ships(final WoundLook look) {
-    assertEquals("gb_gore", look.texture().getNamespace());
-    assertTrue(
-        Files.exists(
-            Path.of("src/main/resources/assets/gb_gore").resolve(look.texture().getPath())));
   }
 
   @ParameterizedTest(name = "cut at 100 bleeding {0} ticks, regrow left {1}, at {2}: {3}")

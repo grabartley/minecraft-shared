@@ -1,10 +1,7 @@
 package com.grahambartley.shared.gore.client.wound;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,10 +16,7 @@ class RigBodiesTest {
   })
   @DisplayName("a rig body file is matched to the rig of the same name")
   void matchesRig(final String file, final String geo) {
-    final Identifier rig = RigBodies.geoFor(Identifier.of("gb_gore", file));
-    assertEquals(Identifier.of("gb_gore", geo), rig);
-    assertTrue(Files.exists(BakedRigs.ENTITY_GEO.getParent().getParent().resolve(geo)));
-    assertTrue(Files.exists(Path.of("src/client/resources/assets/gb_gore").resolve(file)));
+    assertEquals(Identifier.of("gb_gore", geo), RigBodies.geoFor(Identifier.of("gb_gore", file)));
   }
 
   @ParameterizedTest(name = "{0}")

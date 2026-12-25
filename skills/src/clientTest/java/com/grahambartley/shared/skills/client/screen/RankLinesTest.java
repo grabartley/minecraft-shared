@@ -11,6 +11,8 @@ import net.minecraft.text.Text;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class RankLinesTest {
@@ -28,18 +30,18 @@ class RankLinesTest {
     assertEquals(List.of("+6.5 Max Health", "-15% Speed"), shown(skill, 2));
   }
 
-  @Test
-  @DisplayName("A modifier that changes nothing has no line")
-  void nothing() {
-    assertEquals(
-        List.of(),
-        shown(skill("{cost:1,attributes:[{attribute:'minecraft:generic.armor',amount:0}]}"), 1));
-  }
-
-  @Test
-  @DisplayName("A value shows only when its mod has a line for it")
-  void untranslatedValue() {
-    assertEquals(List.of(), shown(skill("{cost:1,values:{'test:hidden':3}}"), 1));
+  @ParameterizedTest(name = "{0}")
+  @CsvSource(
+      delimiter = '|',
+      quoteCharacter = '"',
+      value = {
+        "a modifier that changes nothing"
+            + "|{cost:1,attributes:[{attribute:'minecraft:generic.armor',amount:0}]}",
+        "a value its mod has no line for|{cost:1,values:{'test:hidden':3}}"
+      })
+  @DisplayName("A rank with nothing to tell has no line")
+  void nothing(final String shows, final String rank) {
+    assertEquals(List.of(), shown(skill(rank), 1));
   }
 
   @Test

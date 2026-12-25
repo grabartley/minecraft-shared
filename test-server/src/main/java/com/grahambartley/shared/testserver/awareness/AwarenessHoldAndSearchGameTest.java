@@ -21,25 +21,33 @@ public final class AwarenessHoldAndSearchGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessHoldAndSearchGameTest.seeingAnAlertedWatcherHoldsItForTenSecondsMore",
+      batchId =
+          "AwarenessHoldAndSearchGameTest.anAlertAndSeeingAnAlertedWatcherEachHoldItForTenSeconds",
       tickLimit = START + 220)
-  public void seeingAnAlertedWatcherHoldsItForTenSecondsMore(final TestContext context) {
+  public void anAlertAndSeeingAnAlertedWatcherEachHoldItForTenSeconds(final TestContext context) {
     final AwarenessChannel channel = AwarenessFixtures.shown();
-    final Watcher guard = Watcher.of(AwarenessKit.guard(context, AwarenessKit.GUARD));
+    final Watcher told = Watcher.of(AwarenessKit.guard(context, AwarenessKit.GUARD));
+    final Watcher seeing = Watcher.of(AwarenessKit.guard(context, new BlockPos(7, 2, 1)));
     final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
     context.runAtTick(
         START,
         () -> {
-          channel.hold(guard, player, 1);
-          channel.saw(guard, player, context.getAbsolute(SPOT));
+          channel.alert(told, player);
+          context.assertEquals(channel.value(told, player), AwarenessChannel.MAX, "alerted");
+          channel.hold(seeing, player, 1);
+          channel.saw(seeing, player, context.getAbsolute(SPOT));
         });
     context.runAtTick(
         START + AwarenessChannel.ALERT_HOLD_TICKS - 1,
-        () -> context.assertTrue(channel.held(guard, player), "held until ten seconds pass"));
+        () -> {
+          context.assertTrue(channel.held(told, player), "an alert holds for ten seconds");
+          context.assertTrue(channel.held(seeing, player), "a sighting holds for ten seconds");
+        });
     context.runAtTick(
         START + AwarenessChannel.ALERT_HOLD_TICKS + 1,
         () -> {
-          context.assertFalse(channel.held(guard, player), "the hold has run out");
+          context.assertFalse(channel.held(told, player), "the alert's hold has run out");
+          context.assertFalse(channel.held(seeing, player), "the sighting's hold has run out");
           TestPlayers.finish(context, player);
         });
   }
@@ -138,48 +146,6 @@ public final class AwarenessHoldAndSearchGameTest implements FabricGameTest {
           context.assertEquals(channel.value(guard, alerted), 100.0, "the alerted player stays");
           context.assertEquals(channel.value(guard, suspected), 0.0, "the other is forgotten");
           TestPlayers.finish(context, alerted, suspected);
-        });
-  }
-
-  @GameTest(
-      templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessHoldAndSearchGameTest.aVillagerFacesTheSpotThroughItsBrain")
-  public void aVillagerFacesTheSpotThroughItsBrain(final TestContext context) {
-    final VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, AwarenessKit.GUARD);
-    villager.setAiDisabled(true);
-    WatcherLook.face(villager, context.getAbsolute(SPOT));
-    context.assertTrue(
-        villager
-            .getBrain()
-            .getOptionalRegisteredMemory(MemoryModuleType.LOOK_TARGET)
-            .filter(target -> target.getPos().equals(context.getAbsolute(SPOT)))
-            .isPresent(),
-        "the villager's brain looks at the spot");
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessHoldAndSearchGameTest.alertFillsAwarenessAndHoldsIt",
-      tickLimit = START + 220)
-  public void alertFillsAwarenessAndHoldsIt(final TestContext context) {
-    final AwarenessChannel channel = AwarenessFixtures.shown();
-    final Watcher guard = Watcher.of(AwarenessKit.guard(context, AwarenessKit.GUARD));
-    final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
-    context.runAtTick(
-        START,
-        () -> {
-          channel.alert(guard, player);
-          context.assertEquals(channel.value(guard, player), AwarenessChannel.MAX, "alerted");
-        });
-    context.runAtTick(
-        START + AwarenessChannel.ALERT_HOLD_TICKS - 1,
-        () -> context.assertTrue(channel.held(guard, player), "held until ten seconds pass"));
-    context.runAtTick(
-        START + AwarenessChannel.ALERT_HOLD_TICKS + 1,
-        () -> {
-          context.assertFalse(channel.held(guard, player), "the hold has run out");
-          TestPlayers.finish(context, player);
         });
   }
 

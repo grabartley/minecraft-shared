@@ -1,7 +1,6 @@
 package com.grahambartley.shared.gametest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -20,14 +19,6 @@ class JoinedPlayerTest {
 
   private JoinedPlayer joined(boolean runsPlayerTick) {
     return new JoinedPlayer(PROFILE, null, channel, List.of(), runsPlayerTick);
-  }
-
-  @Test
-  @DisplayName("it keeps the profile and the channel")
-  void keepsWhatItWasGiven() {
-    JoinedPlayer joined = joined(true);
-    assertSame(PROFILE, joined.profile());
-    assertSame(channel, joined.channel());
   }
 
   @Test

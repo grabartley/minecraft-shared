@@ -16,10 +16,14 @@ import com.grahambartley.shared.skills.api.SkillPool;
 import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class SkillLearningTest {
@@ -103,16 +107,19 @@ class SkillLearningTest {
     expect(LearnRefusal.UNKNOWN_SKILL, RICH, "a", 3);
   }
 
-  @Test
-  @DisplayName("Skills that are switched off")
-  void switchedOff() {
-    expect(LearnRefusal.SWITCHED_OFF, RICH, "off", 1);
+  static Stream<Arguments> refused() {
+    return Stream.of(
+        Arguments.of("skills that are switched off", LearnRefusal.SWITCHED_OFF, "off", 1),
+        Arguments.of("a tree the player may not use", LearnRefusal.TREE_CLOSED, "closed", 1),
+        Arguments.of("an earlier rank is missing", LearnRefusal.NEEDS_RANK_BEFORE, "a", 2),
+        Arguments.of("a needed skill is missing", LearnRefusal.NEEDS_SKILL, "b", 1));
   }
 
-  @Test
-  @DisplayName("A tree the player may not use")
-  void closed() {
-    expect(LearnRefusal.TREE_CLOSED, RICH, "closed", 1);
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("refused")
+  @DisplayName("A skill the player may not have yet is refused with its own reason")
+  void refuses(final String shows, final LearnRefusal refusal, final String skill, final int rank) {
+    expect(refusal, RICH, skill, rank);
   }
 
   @Test
@@ -122,18 +129,6 @@ class SkillLearningTest {
     expect(LearnRefusal.ALREADY_LEARNED, learned(RICH, "a", "a"), "a", 3);
     expect(LearnRefusal.ALREADY_LEARNED, RICH, "a", 0);
     expect(LearnRefusal.ALREADY_LEARNED, RICH, "a", -5);
-  }
-
-  @Test
-  @DisplayName("A rank whose earlier rank is missing")
-  void rankBefore() {
-    expect(LearnRefusal.NEEDS_RANK_BEFORE, RICH, "a", 2);
-  }
-
-  @Test
-  @DisplayName("A skill whose needed skill is missing")
-  void needsSkill() {
-    expect(LearnRefusal.NEEDS_SKILL, RICH, "b", 1);
   }
 
   @Test
