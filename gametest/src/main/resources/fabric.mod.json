@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "${modId}",
   "version": "${version}",
-  "description": "Players for gametests in Graham Bartley's mods: connected to the test server, placed, given items, read back and removed when the test ends. Also runs the tasks a gametest schedules on time and in order.",
+  "description": "Players for gametests in Graham Bartley's mods: connected to the test server, placed, given items, read back and removed when the test ends.",
   "authors": [
     "Vit\u00f3ria Vedana",
     "Graham Bartley"

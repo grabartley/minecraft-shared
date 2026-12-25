@@ -39,7 +39,7 @@ Everything a mod needs is in the API: types, events, registration, every type th
 
 ### Test Modules
 
-A test module is a small Fabric mod that only a mod's gametests use, such as `gametest`, which makes the test players and runs a gametest's scheduled tasks on time. A mod puts it on its compile classpath and its dev runs, never nests it and never lists it under `depends`, as [Gametest](gametest.md#adding-it-to-a-mod) shows. The plugin's `verifyNoBundledMods` fails a mod jar that nests it.
+A test module is a small Fabric mod that only a mod's gametests use, such as `gametest`, which makes the test players. A mod puts it on its compile classpath and its dev runs, never nests it and never lists it under `depends`, as [Gametest](gametest.md#adding-it-to-a-mod) shows. The plugin's `verifyNoBundledMods` fails a mod jar that nests it.
 
 The build sets up a test module exactly as it sets up a runtime module, with the same mod id rule, names, checks and publishing, since both are Fabric mods with a `fabric.mod.json`. Below, "runtime module" covers test modules too wherever the build is concerned. A test module's own gametests live in `test-server`, so they never run in a mod's suite.
 
