@@ -26,6 +26,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ConfigFileTest {
 
@@ -117,6 +119,30 @@ class ConfigFileTest {
     assertEquals(80, result.values().get(specs.delay));
     assertTrue(result.warnings().stream().anyMatch(w -> w.contains("general.enabled")));
     assertTrue(result.needsWrite());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"1e2147483649", "1e-2147483648"})
+  @DisplayName("a number too extreme to read loads that key's default and keeps the other values")
+  void unreadableNumber(final String number) throws IOException {
+    write("{\"schemaVersion\": 2, \"general\": {\"enabled\": false, \"delay\": " + number + "}}");
+    final ConfigFile.LoadResult result = file().load();
+    assertEquals(defaults().with(specs.enabled, false), result.values());
+    assertEquals(1, result.warnings().size());
+    assertTrue(result.warnings().getFirst().contains("'general.delay' has the wrong type"));
+    assertTrue(result.needsWrite());
+    assertFalse(result.locked());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"1e2147483649", "1e-2147483648"})
+  @DisplayName("a schema version too extreme to read counts as missing and the values load")
+  void unreadableSchema(final String version) throws IOException {
+    write("{\"schemaVersion\": " + version + ", \"general\": {\"delay\": 80}}");
+    final ConfigFile.LoadResult result = file().load();
+    assertEquals(defaults().with(specs.delay, 80), result.values());
+    assertTrue(result.needsWrite());
+    assertFalse(result.locked());
   }
 
   @Test

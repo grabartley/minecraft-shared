@@ -92,11 +92,11 @@ World settings live in `<world>/<modid>/server-config.json`. Client settings liv
 - Saves are atomic: the module writes a temporary file and moves it over the real one.
 - A missing file is written with the defaults.
 - A file that does not parse, or whose root is not an object, is kept as `<name>.broken.<timestamp>.json`, and the defaults load with a warning.
-- A key with the wrong JSON type loads that setting's default, with a warning that names it. A boolean must be a JSON boolean.
+- A key with the wrong JSON type loads that setting's default, with a warning that names it. A boolean must be a JSON boolean. A number with an exponent too extreme to read, such as `1e2147483649`, counts as the wrong type.
 - An `identifierList` is a JSON array of ids, and an `identifierFlags` is a JSON object of ids to `true` or `false`. An entry of the object that cannot be read is dropped with a warning that names it, and the rest is kept. When the object gives one id both `true` and `false`, the first one counts and the warning names the other. An id with nothing after its colon is dropped from both, with a warning.
 - A number out of range is clamped on load, and a decimal off its step is snapped to the nearest step, with a warning. A bad file never stops a world from loading.
 - A file that breaks a rule with a repair is repaired on load, after every value is in its own range. A warning names each setting that changed, with both values. A repair counts only if its rule then holds, every value is in its range and on its step, and no other rule that held is broken. If not, or if the repair fails with an error, a warning says so and the values load as they are. A broken rule with no repair also loads as it is, and only edits are checked against it.
-- A file with a newer `schemaVersion` than the mod knows loads the defaults and is never overwritten, so an older mod cannot destroy a newer mod's settings. Edits are refused until the mod is updated.
+- A file with a newer `schemaVersion` than the mod knows loads the defaults and is never overwritten, so an older mod cannot destroy a newer mod's settings. Edits are refused until the mod is updated. A `schemaVersion` that cannot be read as a number counts as missing.
 - A section's `jsonKey` can change where its settings sit. An empty key puts them at the top of the file, and a dotted key such as `explosive.gunpowder` nests them deeper. A setting's `jsonKey` can be dotted in the same way. Sections can share a key as long as no two settings land on the same path.
 - Unknown keys are dropped on the next save, with a warning that names each one.
 - A file the module had to fix on load is saved again straight away.
