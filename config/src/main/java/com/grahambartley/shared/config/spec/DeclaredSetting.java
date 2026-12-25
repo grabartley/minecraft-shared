@@ -83,7 +83,16 @@ public final class DeclaredSetting<T> implements Setting<T> {
       final String key,
       final RegistryKey<? extends Registry<?>> registry,
       final List<Identifier> defaultValue) {
-    return new DeclaredSetting<>(key, new IdentifierListKind(registry), defaultValue);
+    return new DeclaredSetting<>(
+        key, new IdentifierListKind(registry, WhenEmpty.HOLDS_NONE), defaultValue);
+  }
+
+  public static DeclaredSetting<List<Identifier>> identifierAllowList(
+      final String key,
+      final RegistryKey<? extends Registry<?>> registry,
+      final List<Identifier> defaultValue) {
+    return new DeclaredSetting<>(
+        key, new IdentifierListKind(registry, WhenEmpty.ALLOWS_ALL), defaultValue);
   }
 
   public static DeclaredSetting<Map<Identifier, Boolean>> identifierFlags(

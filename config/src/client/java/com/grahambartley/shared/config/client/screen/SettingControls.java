@@ -123,7 +123,7 @@ public final class SettingControls {
 
   private <T> ClickableWidget list(final DeclaredSetting<T> setting) {
     return ButtonWidget.builder(
-            IdentifierListKind.chosen(IdentifierChoices.of(setting, draft.get(setting)).count()),
+            IdentifierChoices.of(setting, draft.get(setting)).summary(),
             button -> openList.accept(setting))
         .dimensions(0, 0, ConfigLayout.CONTROL_WIDTH, ConfigLayout.CONTROL_HEIGHT)
         .build();

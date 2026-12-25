@@ -30,7 +30,10 @@ class IdentifierListKindTest {
   private static final Identifier STONE = Identifier.ofVanilla("stone");
   private static final Identifier TORCH = Identifier.ofVanilla("torch");
 
-  private final IdentifierListKind kind = new IdentifierListKind(RegistryKeys.ITEM);
+  private final IdentifierListKind kind =
+      new IdentifierListKind(RegistryKeys.ITEM, WhenEmpty.HOLDS_NONE);
+  private final IdentifierListKind allowList =
+      new IdentifierListKind(RegistryKeys.ITEM, WhenEmpty.ALLOWS_ALL);
 
   @BeforeAll
   static void language() {
@@ -122,5 +125,62 @@ class IdentifierListKindTest {
         kind.fromWire(new WireValue.Ids(List.of(TORCH, STONE, TORCH))));
     assertEquals(Optional.empty(), kind.fromWire(new WireValue.Word("torch")));
     assertEquals(new WireValue.Ids(List.of(STONE)), kind.toWire(List.of(STONE)));
+  }
+
+  @ParameterizedTest(name = "\"{0}\" reads as {1}")
+  @MethodSource("allowListWords")
+  @DisplayName("an allow list takes all for an empty list and refuses none")
+  void allowListParsing(final String typed, final Optional<List<Identifier>> read) {
+    assertEquals(read, allowList.parse(typed));
+  }
+
+  static Stream<Arguments> allowListWords() {
+    return Stream.of(
+        Arguments.of("all", Optional.of(List.of())),
+        Arguments.of(" all ", Optional.of(List.of())),
+        Arguments.of("none", Optional.empty()),
+        Arguments.of("none,", Optional.empty()),
+        Arguments.of("all,", Optional.empty()),
+        Arguments.of(",", Optional.empty()),
+        Arguments.of(" , ,", Optional.empty()),
+        Arguments.of("all torch", Optional.empty()),
+        Arguments.of("torch,none", Optional.empty()),
+        Arguments.of("minecraft:all", Optional.of(List.of(Identifier.ofVanilla("all")))),
+        Arguments.of("torch stone", Optional.of(List.of(STONE, TORCH))));
+  }
+
+  @ParameterizedTest(name = "{0} reads as {1} and drops {2}")
+  @MethodSource("allowListFiles")
+  @DisplayName("an allow list keeps the ids it can read and never empties into allowing everything")
+  void allowListJson(
+      final String json, final Optional<List<Identifier>> read, final List<String> dropped) {
+    assertEquals(read, allowList.fromJson(JsonParser.parseString(json)));
+    assertEquals(dropped, allowList.unusable(JsonParser.parseString(json)));
+  }
+
+  static Stream<Arguments> allowListFiles() {
+    return Stream.of(
+        Arguments.of("[]", Optional.of(List.of()), List.of()),
+        Arguments.of("[\"torch\"]", Optional.of(List.of(TORCH)), List.of()),
+        Arguments.of(
+            "[\"Not Valid\", \"torch\", 1, \"minecraft:\"]",
+            Optional.of(List.of(TORCH)),
+            List.of("\"Not Valid\"", "1", "\"minecraft:\"")),
+        Arguments.of("[\"all\"]", Optional.empty(), List.of("\"all\"")),
+        Arguments.of("[\"none\", \"torch\"]", Optional.of(List.of(TORCH)), List.of("\"none\"")),
+        Arguments.of("[\"minecraft:\"]", Optional.empty(), List.of("\"minecraft:\"")),
+        Arguments.of("[\"Not Valid\"]", Optional.empty(), List.of("\"Not Valid\"")));
+  }
+
+  @Test
+  @DisplayName("an empty allow list says it holds everything wherever it shows")
+  void allowListWording() {
+    assertEquals("all", allowList.text(List.of()));
+    assertEquals("All", allowList.shown(List.of(), SettingUnit.NONE, "x").getString());
+    assertEquals("Default All", allowList.hint(List.of(), SettingUnit.NONE, "x").getString());
+    assertEquals(
+        "minecraft:torch", allowList.shown(List.of(TORCH), SettingUnit.NONE, "x").getString());
+    assertEquals(
+        "Default 1 chosen", allowList.hint(List.of(TORCH), SettingUnit.NONE, "x").getString());
   }
 }

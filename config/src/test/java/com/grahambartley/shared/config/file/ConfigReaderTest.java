@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -77,7 +78,7 @@ class ConfigReaderTest {
             "{\"delay\": \"soon\"}",
             40,
             90.0,
-            "Setting 'general.delay' has the wrong type, so it uses its default"),
+            "Setting 'general.delay' cannot be read, so it uses its default, 40"),
         Arguments.of(
             "{\"delay\": 99999}",
             600,
@@ -118,6 +119,42 @@ class ConfigReaderTest {
     assertTrue(reader.changed());
     assertTrue(reader.warnings().stream().anyMatch(w -> w.contains("general.items")));
     assertTrue(reader.warnings().stream().anyMatch(w -> w.contains("general.blocks")));
+  }
+
+  static Stream<Arguments> allowLists() {
+    return Stream.of(
+        Arguments.of(
+            "[\"torch\", \"Not Valid\"]",
+            "torch",
+            "Dropped unusable entries of 'general.allowed': \"Not Valid\""),
+        unreadable("[\"minecraft:\"]"),
+        unreadable("[\"Not Valid\", 1]"),
+        unreadable("[\"all\"]"),
+        unreadable("\"minecraft:torch\""),
+        unreadable("null"));
+  }
+
+  private static Arguments unreadable(final String json) {
+    return Arguments.of(
+        json,
+        "gb_config:nothing",
+        "Setting 'general.allowed' was "
+            + JsonParser.parseString(json)
+            + ", which cannot be read, so it was brought to gb_config:nothing");
+  }
+
+  @ParameterizedTest
+  @MethodSource("allowLists")
+  @DisplayName("an allow list keeps what it can read, and allows nothing when it can read nothing")
+  void allowListEntries(final String json, final String allowed, final String warning) {
+    final DeclaredSetting<List<Identifier>> setting =
+        DeclaredSetting.identifierAllowList("allowed", RegistryKeys.ITEM, List.of());
+    final DeclaredSpec spec = DeclaredSpec.builder("m").section("general", setting).build();
+    final ConfigReader reader = new ConfigReader(spec.worldSections());
+    final SettingValues values = reader.read(json("{\"general\": {\"allowed\": " + json + "}}"));
+    assertEquals(List.of(Identifier.of(allowed)), values.get(setting));
+    assertTrue(reader.changed());
+    assertEquals(List.of(warning), reader.warnings());
   }
 
   @Test

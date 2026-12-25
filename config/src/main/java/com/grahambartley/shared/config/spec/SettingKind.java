@@ -22,6 +22,10 @@ public sealed interface SettingKind<T>
     return List.of();
   }
 
+  default Optional<T> whenUnreadable() {
+    return Optional.empty();
+  }
+
   JsonElement toJson(T value);
 
   T normalise(T value);

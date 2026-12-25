@@ -102,6 +102,7 @@ class IdentifierFlagsKindTest {
         Arguments.of("chest=true,minecraft:chest=false", Optional.empty()),
         Arguments.of("none", Optional.of(Map.of())),
         Arguments.of("chest", Optional.empty()),
+        Arguments.of(",", Optional.empty()),
         Arguments.of("chest=maybe", Optional.empty()),
         Arguments.of("chest=true=false", Optional.empty()),
         Arguments.of("=true", Optional.empty()),
