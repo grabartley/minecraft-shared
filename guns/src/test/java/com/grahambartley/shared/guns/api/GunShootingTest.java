@@ -2,17 +2,25 @@ package com.grahambartley.shared.guns.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.TestItems;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunDefinitions;
+import com.grahambartley.shared.guns.data.GunEffects;
 import com.grahambartley.shared.guns.data.GunSpec;
+import com.grahambartley.shared.guns.fire.BulletEntity;
+import com.grahambartley.shared.guns.fire.Flight;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
 import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.Map;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.Hand;
@@ -21,6 +29,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class GunShootingTest {
@@ -56,6 +65,31 @@ class GunShootingTest {
     final LivingEntity holder = TestGuns.holder(ItemStack.EMPTY, ItemStack.EMPTY);
     assertFalse(GunShooting.ready(holder, Hand.OFF_HAND));
     assertEquals(ready, GunShooting.ready(holder, Hand.OFF_HAND, gun));
+  }
+
+  @ParameterizedTest(name = "pierces_shields {0}: goes through a shield {1}")
+  @CsvSource({"0, false", "1, true"})
+  @DisplayName("a shot goes through shields when its stats say so")
+  void piercesShields(final double stat, final boolean pierces) {
+    final BulletEntity bullet = mock(BulletEntity.class);
+    when(bullet.flight())
+        .thenReturn(
+            Flight.of(new GunStats(Map.of(GunStat.PIERCES_SHIELDS, stat)), GunEffects.NONE));
+    assertEquals(pierces, GunShooting.piercesShields(damageFrom(bullet)));
+  }
+
+  @ParameterizedTest
+  @ValueSource(classes = {LivingEntity.class, ArrowEntity.class})
+  @DisplayName("damage from anything but a gun does not go through shields")
+  void otherDamageMeetsShields(final Class<? extends Entity> kind) {
+    assertFalse(GunShooting.piercesShields(damageFrom(mock(kind))));
+    assertFalse(GunShooting.piercesShields(damageFrom(null)));
+  }
+
+  private static DamageSource damageFrom(final Entity projectile) {
+    final DamageSource source = mock(DamageSource.class);
+    when(source.getSource()).thenReturn(projectile);
+    return source;
   }
 
   @ParameterizedTest(name = "a {0} handed gun, the other hand full {1}: ready {2}")
