@@ -1,6 +1,6 @@
 # Gametest
 
-The `gametest` module (mod id `gb_gametest`) makes players for gametests. Each player is a real server player connected to the test server, so packets, screen handlers, networking channels and attachments behave as they do in a game. Every mod builds its test players with it, so they all behave the same way. It also runs the tasks a gametest schedules [on time and in order](#scheduled-tasks).
+The `gametest` module (mod id `gb_gametest`) makes players for gametests. Each player is a real server player connected to the test server, so packets, screen handlers, networking channels and attachments behave as they do in a game. Every mod builds its test players with it, so they all behave the same way.
 
 It is for gametests only. A mod never nests it in its jar, and `verifyNoBundledMods` fails a mod jar that does.
 
@@ -135,14 +135,6 @@ A player made with Minecraft's own mock player methods is not connected through 
 
 `TestAdvancements.hasEarned` says whether the player has an advancement, and `criteriaEarned` counts its criteria the player has earned. Both fail on an advancement id that is not loaded, so a typo cannot pass as "not earned".
 
-## Scheduled Tasks
-
-With the module loaded, a task scheduled for a later tick with `runAtTick`, `waitAndRun` or `runAtEveryTick` runs on that tick, and tasks due on the same tick run in the order the test scheduled them. There is nothing to call.
-
-Minecraft keeps the tasks in a hash map and walks it while they run. When a task schedules another one, as a polling loop does, the walk can end before it reaches a task that is due, and that task runs ticks late. The module keeps the tasks in order and puts added ones at the end, so a walk reaches every task it started with.
-
-A task that another task schedules for the current tick, or an earlier one, runs on the next tick. Give each task its own `Runnable`, since Minecraft holds one tick for each. Scheduling an object that is still waiting replaces its tick, and a task that schedules its own object again does not run again.
-
 ## What Stays In A Mod
 
-Helpers about a mod's own content stay in that mod: its payload readers, its mobs and items, and anything named after one of its features. This module only does what every mod's gametests need.
+Helpers about a mod's own content stay in that mod: its payload readers, its mobs and items, and anything named after one of its features. This module only does what every mod's test players need.

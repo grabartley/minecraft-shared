@@ -7,7 +7,6 @@
     "ChunkDataSenderAccessor",
     "EntityCollisionInvoker",
     "GameTestStateAccessor",
-    "GameTestStateMixin",
     "ServerConfigListAccessor",
     "ServerPlayNetworkHandlerAccessor",
     "ServerPlayerEntityAccessor",
