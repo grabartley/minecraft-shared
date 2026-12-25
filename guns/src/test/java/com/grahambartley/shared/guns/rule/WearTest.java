@@ -2,6 +2,7 @@ package com.grahambartley.shared.guns.rule;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.shared.guns.api.Fouling;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import java.util.Map;
@@ -26,8 +27,8 @@ class WearTest {
     "40, CHOKED"
   })
   @DisplayName("ten shots are clean, the next eight fouled, and the rest choked")
-  void stages(final int shots, final Wear.Stage stage) {
-    assertEquals(stage, PISTOL.stage(shots));
+  void stages(final int shots, final Fouling fouling) {
+    assertEquals(fouling, PISTOL.fouling(shots));
   }
 
   @ParameterizedTest(name = "shot {0} at {1}%: {2}")

@@ -413,23 +413,39 @@ public final class GunHandlingGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.LANE,
-      batchId = "GunHandlingGameTest.usingTheOtherHandsGunEndsASprint",
-      tickLimit = START + 5)
-  public void usingTheOtherHandsGunEndsASprint(final TestContext context) {
-    GunKit.isolate();
+      batchId = "GunHandlingGameTest.heldUseEndsASprintThenFiresTheOtherHandsGun",
+      tickLimit = START + SPRINT_TO_FIRE_TICKS + 5)
+  public void heldUseEndsASprintThenFiresTheOtherHandsGun(final TestContext context) {
+    GunKit.isolate(
+        GunKit.override(
+            GunOverrides.NONE,
+            GunFixtures.SERVICE_PISTOL,
+            GunStat.SPRINT_TO_FIRE_TICKS,
+            SPRINT_TO_FIRE_TICKS));
     final ServerPlayerEntity player = TestPlayers.join(context, SHOOTER);
     context.runAtTick(1, () -> player.setStackInHand(Hand.OFF_HAND, pistol()));
     context.runAtTick(
         START,
         () -> {
           player.setSprinting(true);
-          player.interactionManager.interactItem(
-              player, player.getServerWorld(), player.getOffHandStack(), Hand.OFF_HAND);
+          useOffHand(player);
           context.assertFalse(player.isSprinting(), "use ends the sprint");
+          context.assertEquals(
+              GunContents.of(player.getOffHandStack()).wear(), 0, "the wear before the gun is up");
+        });
+    context.runAtTick(
+        START + SPRINT_TO_FIRE_TICKS + 1,
+        () -> {
+          useOffHand(player);
           context.assertEquals(
               GunContents.of(player.getOffHandStack()).wear(), 1, "the wear of the shot fired");
           TestPlayers.finish(context, player);
         });
+  }
+
+  private static void useOffHand(final ServerPlayerEntity player) {
+    player.interactionManager.interactItem(
+        player, player.getServerWorld(), player.getOffHandStack(), Hand.OFF_HAND);
   }
 
   @GameTest(

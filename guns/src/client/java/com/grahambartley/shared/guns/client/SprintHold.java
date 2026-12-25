@@ -4,10 +4,7 @@ final class SprintHold {
 
   private boolean pulled;
   private boolean waiting;
-
-  static boolean offHandRises(final boolean use, final boolean sprinting, final float recovery) {
-    return use && !sprinting && recovery > 0.0F;
-  }
+  private boolean offHandRises;
 
   void pull() {
     pulled = true;
@@ -18,22 +15,28 @@ final class SprintHold {
     pulled = false;
   }
 
+  void offHandUsed(final boolean refused) {
+    offHandRises = refused;
+  }
+
   boolean pulled() {
     return pulled;
   }
 
-  void tick(final boolean controls, final boolean ready) {
+  void tick(final boolean controls, final boolean ready, final boolean offHandHeld) {
+    offHandRises &= offHandHeld;
     if (waiting && (!controls || ready)) {
       waiting = false;
     }
   }
 
   boolean holds(final boolean controls, final boolean ready) {
-    return controls && (pulled || waiting && !ready);
+    return offHandRises || controls && (pulled || waiting && !ready);
   }
 
   void reset() {
     pulled = false;
     waiting = false;
+    offHandRises = false;
   }
 }

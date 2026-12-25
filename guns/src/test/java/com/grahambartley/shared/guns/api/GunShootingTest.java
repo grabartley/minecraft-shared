@@ -2,6 +2,7 @@ package com.grahambartley.shared.guns.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -20,10 +21,13 @@ import java.util.Map;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.Hand;
+import net.minecraft.world.World;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -66,6 +70,44 @@ class GunShootingTest {
     final LivingEntity holder = TestGuns.holder(ItemStack.EMPTY, ItemStack.EMPTY);
     assertFalse(GunShooting.ready(holder, Hand.OFF_HAND));
     assertEquals(ready, GunShooting.ready(holder, Hand.OFF_HAND, gun));
+  }
+
+  @ParameterizedTest(name = "loaded {0}, jammed {1}, reload steps done {2}: loaded {3}")
+  @CsvSource({
+    "true, false, 0, true",
+    "false, false, 0, false",
+    "true, true, 0, false",
+    "true, false, 2, false"
+  })
+  @DisplayName("a gun is loaded once it holds a round that is rammed and it works")
+  void loaded(final boolean round, final boolean jammed, final int steps, final boolean loaded) {
+    final GunState state =
+        GunState.EMPTY
+            .withChamber(round ? new ItemStack(Items.IRON_NUGGET) : ItemStack.EMPTY)
+            .withJammed(jammed)
+            .withProgress(steps);
+    final LivingEntity holder = TestGuns.holder(gun(TestGuns.wheellock(), state), ItemStack.EMPTY);
+    assertEquals(loaded, GunShooting.loaded(holder, Hand.MAIN_HAND));
+    assertFalse(GunShooting.loaded(holder, Hand.OFF_HAND));
+  }
+
+  @Test
+  @DisplayName("a loaded gun in a sprinting player's hand is loaded but not ready")
+  void loadedWhileSprinting() {
+    final World world = mock(World.class);
+    final PlayerInventory inventory = mock(PlayerInventory.class);
+    final PlayerEntity player = mock(PlayerEntity.class);
+    final ItemStack gun =
+        gun(TestGuns.wheellock(), GunState.EMPTY.withChamber(new ItemStack(Items.IRON_NUGGET)));
+    when(player.getWorld()).thenReturn(world);
+    when(player.getInventory()).thenReturn(inventory);
+    when(player.getMainHandStack()).thenReturn(gun);
+    when(player.getOffHandStack()).thenReturn(ItemStack.EMPTY);
+    when(player.getStackInHand(Hand.MAIN_HAND)).thenReturn(gun);
+    when(player.getStackInHand(Hand.OFF_HAND)).thenReturn(ItemStack.EMPTY);
+    when(player.isSprinting()).thenReturn(true);
+    assertTrue(GunShooting.loaded(player, Hand.MAIN_HAND));
+    assertFalse(GunShooting.ready(player, Hand.MAIN_HAND));
   }
 
   @ParameterizedTest(name = "pierces_shields {0}, Piercing {1}: goes through a shield {2}")

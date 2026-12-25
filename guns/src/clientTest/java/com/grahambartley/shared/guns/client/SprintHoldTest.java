@@ -32,9 +32,9 @@ class SprintHoldTest {
     final SprintHold hold = new SprintHold();
     hold.pull();
     hold.release();
-    hold.tick(true, false);
+    hold.tick(true, false, false);
     assertTrue(hold.holds(true, false));
-    hold.tick(true, true);
+    hold.tick(true, true, false);
     assertFalse(hold.holds(true, true));
     assertFalse(hold.holds(true, false));
   }
@@ -46,21 +46,34 @@ class SprintHoldTest {
     hold.pull();
     hold.release();
     assertFalse(hold.holds(false, false));
-    hold.tick(false, false);
+    hold.tick(false, false, false);
     assertFalse(hold.holds(true, false));
   }
 
-  @ParameterizedTest(name = "use {0}, sprinting {1}, still to recover {2}: {3}")
-  @CsvSource({
-    "true, false, 0.5, true",
-    "true, false, 0, false",
-    "true, true, 1, false",
-    "false, false, 0.5, false"
-  })
-  @DisplayName("held use keeps a stopped sprint stopped until the other hand's gun is back up")
-  void offHandRises(
-      final boolean use, final boolean sprinting, final float recovery, final boolean holds) {
-    assertEquals(holds, SprintHold.offHandRises(use, sprinting, recovery));
+  @ParameterizedTest(name = "gun up {0} ticks after the sprint, a gun in the main hand {1}")
+  @CsvSource({"1, false", "3, false", "4, true", "7, false", "3, true"})
+  @DisplayName("held use holds the sprint from the off hand gun's refused shot until it fires")
+  void offHandHolds(final int up, final boolean controls) {
+    final SprintHold hold = new SprintHold();
+    for (int tick = 0; tick < up; tick += GunInput.USE_COOLDOWN) {
+      hold.offHandUsed(true);
+      for (int left = 0; left < GunInput.USE_COOLDOWN; left++) {
+        hold.tick(controls, true, true);
+        assertTrue(hold.holds(controls, true));
+      }
+    }
+    hold.offHandUsed(false);
+    assertFalse(hold.holds(controls, true));
+  }
+
+  @Test
+  @DisplayName("letting go of use lets the sprint start again")
+  void offHandReleased() {
+    final SprintHold hold = new SprintHold();
+    hold.offHandUsed(true);
+    hold.tick(false, false, false);
+    hold.tick(false, false, true);
+    assertFalse(hold.holds(false, false));
   }
 
   @Test
@@ -68,6 +81,7 @@ class SprintHoldTest {
   void resets() {
     final SprintHold hold = new SprintHold();
     hold.pull();
+    hold.offHandUsed(true);
     hold.reset();
     assertFalse(hold.pulled());
     assertFalse(hold.holds(true, false));

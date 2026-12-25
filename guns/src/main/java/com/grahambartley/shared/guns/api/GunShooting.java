@@ -45,12 +45,21 @@ public final class GunShooting {
   }
 
   public static boolean ready(final LivingEntity holder, final Hand hand, final ItemStack gun) {
+    return working(holder, hand, gun)
+        .filter(resolved -> GunReadiness.ready(holder, hand, resolved.stats()))
+        .isPresent();
+  }
+
+  public static boolean loaded(final LivingEntity holder, final Hand hand) {
+    return working(holder, hand, holder.getStackInHand(hand)).isPresent();
+  }
+
+  private static Optional<ResolvedGun> working(
+      final LivingEntity holder, final Hand hand, final ItemStack gun) {
     return ResolvedGun.of(holder, hand, gun)
         .filter(resolved -> !resolved.blocked())
         .filter(resolved -> !GunComponents.state(gun).jammed())
-        .filter(resolved -> ReloadPlan.fireable(resolved.spec(), GunComponents.state(gun)))
-        .filter(resolved -> GunReadiness.ready(holder, hand, resolved.stats()))
-        .isPresent();
+        .filter(resolved -> ReloadPlan.fireable(resolved.spec(), GunComponents.state(gun)));
   }
 
   public static boolean aiming(final PlayerEntity player) {

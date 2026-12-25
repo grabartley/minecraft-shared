@@ -27,13 +27,10 @@ public final class HeldGuns {
     return ResolvedGun.of(holder, Hand.MAIN_HAND, holder.getMainHandStack());
   }
 
-  public static Optional<ResolvedGun> off(final LivingEntity holder) {
-    return ResolvedGun.of(holder, Hand.OFF_HAND, holder.getOffHandStack());
-  }
-
   public static boolean dual(final LivingEntity holder) {
     final Optional<ResolvedGun> main = main(holder);
-    final Optional<ResolvedGun> off = off(holder);
+    final Optional<ResolvedGun> off =
+        ResolvedGun.of(holder, Hand.OFF_HAND, holder.getOffHandStack());
     return main.isPresent()
         && off.isPresent()
         && GunControls.dual(true, main.get().spec().twoHanded(), off.get().spec().twoHanded());
