@@ -7,15 +7,24 @@ import java.math.BigDecimal;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class JsonNumbersTest {
 
   @ParameterizedTest
-  @ValueSource(strings = {"40", "-40.50", "1e40", "1e2147483647", "1e-2147483647"})
+  @CsvSource({
+    "40, 40, 0",
+    "-40.50, -4050, 2",
+    "1e40, 1, -40",
+    "1e2147483647, 1, -2147483647",
+    "1e-2147483647, 1, 2147483647"
+  })
   @DisplayName("a JSON number is read exactly as written")
-  void reads(final String json) {
-    assertEquals(Optional.of(new BigDecimal(json)), JsonNumbers.read(JsonParser.parseString(json)));
+  void reads(final String json, final long digits, final int scale) {
+    assertEquals(
+        Optional.of(BigDecimal.valueOf(digits, scale)),
+        JsonNumbers.read(JsonParser.parseString(json)));
   }
 
   @ParameterizedTest

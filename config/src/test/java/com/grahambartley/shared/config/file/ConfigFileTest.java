@@ -141,6 +141,7 @@ class ConfigFileTest {
     write("{\"schemaVersion\": " + version + ", \"general\": {\"delay\": 80}}");
     final ConfigFile.LoadResult result = file().load();
     assertEquals(defaults().with(specs.delay, 80), result.values());
+    assertTrue(result.warnings().isEmpty());
     assertTrue(result.needsWrite());
     assertFalse(result.locked());
   }
@@ -229,10 +230,16 @@ class ConfigFileTest {
     assertEquals(40, saved().getAsJsonObject("general").get("delay").getAsInt());
   }
 
-  @Test
-  @DisplayName("a file without a schema version runs through the legacy reader")
-  void legacyReader() throws IOException {
-    write("{\"delayTicks\": 99}");
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "{\"delayTicks\": 99}",
+        "{\"schemaVersion\": 1e2147483649, \"delayTicks\": 99}",
+        "{\"schemaVersion\": 1e-2147483648, \"delayTicks\": 99}"
+      })
+  @DisplayName("a file with no readable schema version runs through the legacy reader")
+  void legacyReader(final String json) throws IOException {
+    write(json);
     final LegacyReader reader =
         old -> {
           final JsonObject general = new JsonObject();
