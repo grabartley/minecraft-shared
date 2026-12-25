@@ -15,6 +15,7 @@
     "GameRendererMixin",
     "HeldItemRendererMixin",
     "InGameHudMixin",
+    "ItemRendererMixin",
     "LavaEmberParticleMixin",
     "MinecraftClientAccessor",
     "MinecraftClientMixin",

@@ -24,7 +24,8 @@ public record HeldGun(
     ItemStack stack,
     ModelTransformationMode mode,
     boolean leftHanded,
-    MatrixStack matrices) {
+    MatrixStack matrices,
+    Optional<BakedModel> drawn) {
 
   private static final double PIXELS = 16.0;
 
@@ -49,9 +50,11 @@ public record HeldGun(
 
   private Vector3f onModel(final Vec3d pixels) {
     final BakedModel model =
-        MinecraftClient.getInstance()
-            .getItemRenderer()
-            .getModel(stack, holder.getWorld(), holder, holder.getId() + mode.ordinal());
+        drawn.orElseGet(
+            () ->
+                MinecraftClient.getInstance()
+                    .getItemRenderer()
+                    .getModel(stack, holder.getWorld(), holder, holder.getId() + mode.ordinal()));
     matrices.push();
     model.getTransformation().getTransformation(mode).apply(leftHanded, matrices);
     matrices.translate(-0.5F, -0.5F, -0.5F);

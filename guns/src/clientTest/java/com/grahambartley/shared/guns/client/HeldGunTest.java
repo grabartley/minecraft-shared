@@ -2,18 +2,32 @@ package com.grahambartley.shared.guns.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
+import java.util.Optional;
+import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.model.json.ModelTransformation;
+import net.minecraft.client.render.model.json.ModelTransformationMode;
+import net.minecraft.client.render.model.json.Transformation;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@ExtendWith(MinecraftBootstrapExtension.class)
 class HeldGunTest {
 
   private static final Matrix4fc TURNED = new Matrix4f().rotateX(0.4F).rotateY(2.1F);
@@ -71,5 +85,30 @@ class HeldGunTest {
   @DisplayName("a gun drawn on the holder's main arm is in their main hand")
   void hand(final Arm mainArm, final boolean leftHanded, final Hand hand) {
     assertEquals(hand, HeldGun.hand(mainArm, leftHanded));
+  }
+
+  @Test
+  @DisplayName("the barrel follows the transform of the model drawn in the hand")
+  void drawnModel() {
+    final Transformation raised =
+        new Transformation(new Vector3f(), new Vector3f(0.0F, 0.5F, 0.0F), new Vector3f(2.0F));
+    final ModelTransformation views = mock(ModelTransformation.class);
+    when(views.getTransformation(ModelTransformationMode.THIRD_PERSON_RIGHT_HAND))
+        .thenReturn(raised);
+    final BakedModel model = mock(BakedModel.class);
+    when(model.getTransformation()).thenReturn(views);
+    final LivingEntity holder = mock(LivingEntity.class);
+    when(holder.getId()).thenReturn(7);
+    when(holder.getMainArm()).thenReturn(Arm.RIGHT);
+    final HeldGun gun =
+        new HeldGun(
+            holder,
+            ItemStack.EMPTY,
+            ModelTransformationMode.THIRD_PERSON_RIGHT_HAND,
+            false,
+            new MatrixStack(),
+            Optional.of(model));
+    final Vector3f at = gun.barrel(7, true, Optional.of(new Vec3d(8.0, 16.0, 8.0))).orElseThrow();
+    assertTrue(new Vector3f(0.0F, 1.5F, 0.0F).equals(at, 1.0E-6F), at.toString());
   }
 }
