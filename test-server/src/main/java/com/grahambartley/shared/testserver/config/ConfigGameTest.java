@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.access.ConfigAccess;
 import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.SettingsSync;
 import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.shared.config.network.ConfigEditPayload;
 import com.grahambartley.shared.config.network.ConfigNetworking;
@@ -33,6 +34,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
 import net.minecraft.server.MinecraftServer;
@@ -58,6 +60,7 @@ public final class ConfigGameTest implements FabricGameTest {
   private static final String UNUSABLE = "ConfigGameTest.anEditTheServerCannotUseIsRefused";
   private static final String OWN_ROOT = "ConfigGameTest.aModsOwnRootKeepsItsRequirement";
   private static final String DOTTED_KEY = "ConfigGameTest.aDottedKeyIsSetShownAndResetByCommand";
+  private static final String RECEIVED = "ConfigGameTest.aModReadsTheSettingsItsPlayersHold";
   private static final BlockPos STAND = new BlockPos(0, 1, 0);
   private static final int REQUEST = 7;
   private static final String ANNOUNCEMENT = "Changed GB Test Server settings: Radius to 32 blocks";
@@ -150,8 +153,7 @@ public final class ConfigGameTest implements FabricGameTest {
   public void aDottedKeyIsSetShownAndResetByCommand(final TestContext context) {
     final MinecraftServer server = reset(context);
     final ServerPlayerEntity editor = operator(context);
-    final ServerPlayerEntity watcher =
-        TestPlayers.join(context, TestPlayerSpec.at(STAND).declaring(ConfigSyncPayload.ID.id()));
+    final ServerPlayerEntity watcher = watcher(context);
     ReceivedPackets.take(watcher);
 
     ClientActions.command(editor, "gb_test_server general respawnDays night 9");
@@ -176,6 +178,21 @@ public final class ConfigGameTest implements FabricGameTest {
     ClientActions.command(editor, "gb_test_server reset general respawnDays night");
     context.assertEquals(WorldSettings.value(ConfigFixtures.NIGHT_DELAY), 3, "the days reset");
     TestPlayers.finish(context, editor, watcher);
+  }
+
+  @GameTest(templateName = EMPTY_STRUCTURE, batchId = RECEIVED)
+  public void aModReadsTheSettingsItsPlayersHold(final TestContext context) {
+    final MinecraftServer server = reset(context);
+    final ServerPlayerEntity connected = watcher(context);
+    ReceivedPackets.take(connected);
+
+    WorldSettings.set(server, ConfigFixtures.DELAY, 80);
+
+    final ServerPlayerEntity joining = watcher(context);
+    context.assertEquals(held(connected), Optional.of(80), "the connected player's value");
+    context.assertEquals(held(joining), Optional.of(80), "the joining player's value");
+    WorldSettings.set(server, ConfigFixtures.DELAY, ConfigFixtures.DELAY.defaultValue());
+    TestPlayers.finish(context, connected, joining);
   }
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = OWN_ROOT)
@@ -214,8 +231,7 @@ public final class ConfigGameTest implements FabricGameTest {
   public void aScreenEditSavesSyncsAndReplies(final TestContext context) {
     final MinecraftServer server = reset(context);
     final ServerPlayerEntity editor = operator(context);
-    final ServerPlayerEntity watcher =
-        TestPlayers.join(context, TestPlayerSpec.at(STAND).declaring(ConfigSyncPayload.ID.id()));
+    final ServerPlayerEntity watcher = watcher(context);
     ReceivedPackets.take(watcher);
 
     final ConfigReplyPayload reply = screenEdit(editor, ConfigFixtures.DELAY, 80);
@@ -335,7 +351,7 @@ public final class ConfigGameTest implements FabricGameTest {
 
   private static ServerPlayerEntity operator(final TestContext context) {
     return TestPlayers.join(
-        context, TestPlayerSpec.at(STAND).operator().declaring(ConfigSyncPayload.ID.id()));
+        context, TestPlayerSpec.at(STAND).operator().declaring(SettingsSync.CHANNEL.id()));
   }
 
   private static ConfigReplyPayload screenEdit(
@@ -377,6 +393,16 @@ public final class ConfigGameTest implements FabricGameTest {
     } catch (IOException error) {
       throw new IllegalStateException("Could not read " + file, error);
     }
+  }
+
+  private static ServerPlayerEntity watcher(final TestContext context) {
+    return TestPlayers.join(context, TestPlayerSpec.at(STAND).declaring(SettingsSync.CHANNEL.id()));
+  }
+
+  private static Optional<Integer> held(final ServerPlayerEntity player) {
+    return SettingsSync.received(
+            ConfigFixtures.SPEC, ReceivedPackets.payloads(player, CustomPayload.class))
+        .map(values -> values.get(ConfigFixtures.DELAY));
   }
 
   private static Set<String> syncedIds(final List<Object> packets) {
