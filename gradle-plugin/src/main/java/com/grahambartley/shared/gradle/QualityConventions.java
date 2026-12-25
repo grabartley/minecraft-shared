@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.gradle.api.Project;
 import org.gradle.api.plugins.quality.CheckstyleExtension;
+import org.gradle.api.tasks.SourceSetContainer;
 import org.gradle.api.tasks.testing.Test;
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat;
 import org.gradle.api.tasks.testing.logging.TestLogEvent;
@@ -71,6 +72,9 @@ final class QualityConventions {
         .configure(
             report -> {
               report.dependsOn("test");
+              report.executionData(project.getTasks().getByName("clientTest"));
+              report.sourceSets(
+                  project.getExtensions().getByType(SourceSetContainer.class).getByName("client"));
               report.getReports().getXml().getRequired().set(true);
               report.getReports().getHtml().getRequired().set(true);
               report.getReports().getCsv().getRequired().set(false);

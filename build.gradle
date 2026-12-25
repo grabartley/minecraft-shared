@@ -227,6 +227,11 @@ configure(subprojects.findAll { it.file('src/clientTest').directory }) {
 		}
 	}
 
+	tasks.named('jacocoTestReport') {
+		executionData clientTest.get()
+		sourceSets project.sourceSets.client
+	}
+
 	tasks.named('check') {
 		dependsOn clientTest
 	}

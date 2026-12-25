@@ -19,12 +19,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.gradle.api.Project;
+import org.gradle.api.Task;
 import org.gradle.api.internal.project.ProjectInternal;
 import org.gradle.api.plugins.quality.CheckstyleExtension;
+import org.gradle.api.tasks.SourceSetContainer;
 import org.gradle.api.tasks.testing.Test;
 import org.gradle.testing.jacoco.plugins.JacocoPluginExtension;
 import org.gradle.testing.jacoco.plugins.JacocoTaskExtension;
@@ -33,6 +36,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class QualityConventionsTest {
@@ -143,6 +147,53 @@ class QualityConventionsTest {
     assertTrue(
         test.getOptions()
             instanceof org.gradle.api.tasks.testing.junitplatform.JUnitPlatformOptions);
+  }
+
+  @ParameterizedTest(name = "{0} covering {1}")
+  @CsvSource({"test, main", "clientTest, client"})
+  void theCoverageReportCountsEveryUnitTestTaskAndTheCodeItCovers(String task, String sourceSet)
+      throws IOException {
+    Path source = folder.resolve("src/" + sourceSet + "/java/com/grahambartley/Sample.java");
+    Files.createDirectories(source.getParent());
+    Files.writeString(source, "package com.grahambartley;\n\nclass Sample {}\n");
+    Project project = ModProjects.applied(folder);
+    Test tests = project.getTasks().named(task, Test.class).get();
+    JacocoReport report = project.getTasks().named("jacocoTestReport", JacocoReport.class).get();
+
+    File results = tests.getExtensions().getByType(JacocoTaskExtension.class).getDestinationFile();
+    assertTrue(report.getExecutionData().getFiles().contains(results));
+    assertTrue(
+        report.getSourceDirectories().getAsFileTree().getFiles().stream()
+            .anyMatch(file -> file.toPath().endsWith(folder.relativize(source))));
+    assertTrue(
+        report
+            .getClassDirectories()
+            .getFiles()
+            .containsAll(
+                project
+                    .getExtensions()
+                    .getByType(SourceSetContainer.class)
+                    .getByName(sourceSet)
+                    .getOutput()
+                    .getClassesDirs()
+                    .getFiles()));
+  }
+
+  @org.junit.jupiter.api.Test
+  void runningOnlyTheMainTestsDoesNotRunTheClientTests() {
+    Project project = ModProjects.applied(folder);
+    JacocoReport report = project.getTasks().named("jacocoTestReport", JacocoReport.class).get();
+
+    assertEquals(Set.of("test"), taskNames(report.getTaskDependencies().getDependencies(report)));
+    assertEquals(
+        Set.of("test", "clientTest"), taskNames(report.getMustRunAfter().getDependencies(report)));
+  }
+
+  private static Set<String> taskNames(Set<? extends Task> tasks) {
+    return tasks.stream()
+        .map(Task::getName)
+        .filter(name -> name.toLowerCase(Locale.ROOT).endsWith("test"))
+        .collect(Collectors.toSet());
   }
 
   @org.junit.jupiter.api.Test
