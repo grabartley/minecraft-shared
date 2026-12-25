@@ -212,7 +212,7 @@ A mod's CI and release run the reusable workflows in this repo, so every mod che
 
 [examples/mod-ci.yml](examples/mod-ci.yml) is a mod's `.github/workflows/ci.yml`. It runs on pushes and pull requests to `main`, and a new push to a pull request cancels the run before it.
 
-`mod-ci.yml` runs `check`, the gametests, the dedicated server smoke boot and a snapshot jar, and ends in a `ci` job that passes only when every job that ran passed. Make `ci` the required check on `main`. Its inputs:
+`mod-ci.yml` runs `check`, the gametests, the dedicated server smoke boot and a snapshot jar, and ends in a `ci` job that passes only when every job that ran passed. Make that job the only required check on `main`. GitHub names it after the mod's calling job too, so with the example above it is `checks / ci`. Its inputs:
 
 | Input | Default | What it does |
 | --- | --- | --- |
