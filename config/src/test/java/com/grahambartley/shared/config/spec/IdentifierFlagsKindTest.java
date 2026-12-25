@@ -75,6 +75,14 @@ class IdentifierFlagsKindTest {
     assertEquals(List.of("Not Valid", "barrel"), kind.unusable(json));
   }
 
+  @Test
+  @DisplayName("an id written twice keeps the first value and names the entry that disagrees")
+  void contradictingEntries() {
+    final var json = JsonParser.parseString("{\"chest\": true, \"minecraft:chest\": false}");
+    assertEquals(Optional.of(Map.of(CHEST, true)), kind.fromJson(json));
+    assertEquals(List.of("minecraft:chest"), kind.unusable(json));
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"\"chest\"", "[\"chest\"]", "true"})
   @DisplayName("anything but a JSON object is the wrong type")
@@ -88,6 +96,8 @@ class IdentifierFlagsKindTest {
         Arguments.of(
             "chest=true, minecraft:barrel=false", Optional.of(Map.of(CHEST, true, BARREL, false))),
         Arguments.of("chest=true barrel=false", Optional.of(Map.of(CHEST, true, BARREL, false))),
+        Arguments.of("chest=true,minecraft:chest=true", Optional.of(Map.of(CHEST, true))),
+        Arguments.of("chest=true,minecraft:chest=false", Optional.empty()),
         Arguments.of("none", Optional.of(Map.of())),
         Arguments.of("chest", Optional.empty()),
         Arguments.of("chest=maybe", Optional.empty()),

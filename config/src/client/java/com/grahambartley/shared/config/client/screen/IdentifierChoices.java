@@ -23,17 +23,20 @@ final class IdentifierChoices<T> {
   private final List<Choice> options;
   private final Choice unset;
   private final Function<Map<Identifier, Choice>, T> value;
+  private final List<Identifier> pinned;
   private final Map<Identifier, Choice> chosen = new TreeMap<>();
 
   private IdentifierChoices(
       final RegistryKey<? extends Registry<?>> registry,
       final List<Choice> options,
       final Choice unset,
-      final Function<Map<Identifier, Choice>, T> value) {
+      final Function<Map<Identifier, Choice>, T> value,
+      final List<Identifier> pinned) {
     this.registry = registry;
     this.options = options;
     this.unset = unset;
     this.value = value;
+    this.pinned = pinned;
   }
 
   @SuppressWarnings("unchecked")
@@ -54,7 +57,8 @@ final class IdentifierChoices<T> {
             registry,
             List.of(Choice.ON, Choice.OFF),
             Choice.OFF,
-            chosen -> IdentifierListKind.of(chosen.keySet()));
+            chosen -> IdentifierListKind.of(chosen.keySet()),
+            List.of());
     ids.forEach(id -> choices.set(id, Choice.ON));
     return choices;
   }
@@ -71,7 +75,8 @@ final class IdentifierChoices<T> {
                     chosen.entrySet().stream()
                         .collect(
                             Collectors.toMap(
-                                Map.Entry::getKey, entry -> entry.getValue() == Choice.ON))));
+                                Map.Entry::getKey, entry -> entry.getValue() == Choice.ON))),
+            flags.keySet().stream().sorted().toList());
     flags.forEach((id, on) -> choices.set(id, on ? Choice.ON : Choice.OFF));
     return choices;
   }
@@ -95,7 +100,9 @@ final class IdentifierChoices<T> {
   }
 
   List<Identifier> rows(final Stream<Identifier> known) {
-    return Stream.concat(chosen.keySet().stream(), known.sorted()).distinct().toList();
+    return Stream.concat(pinned.stream(), Stream.concat(chosen.keySet().stream(), known).sorted())
+        .distinct()
+        .toList();
   }
 
   Choice get(final Identifier id) {

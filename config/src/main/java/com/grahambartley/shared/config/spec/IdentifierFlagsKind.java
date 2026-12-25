@@ -33,27 +33,33 @@ public record IdentifierFlagsKind(RegistryKey<? extends Registry<?>> registry)
     if (!json.isJsonObject()) {
       return Optional.empty();
     }
-    final Map<Identifier, Boolean> flags = new TreeMap<>();
-    json.getAsJsonObject()
-        .entrySet()
-        .forEach(
-            entry ->
-                flag(entry).ifPresent(on -> flags.put(Identifier.tryParse(entry.getKey()), on)));
-    return Optional.of(of(flags));
+    return Optional.of(of(read(json).flags()));
   }
 
   @Override
   public List<String> unusable(final JsonElement json) {
-    return json.getAsJsonObject().entrySet().stream()
-        .filter(entry -> flag(entry).isEmpty())
-        .map(Map.Entry::getKey)
-        .toList();
+    return read(json).unusable();
   }
 
-  private static Optional<Boolean> flag(final Map.Entry<String, JsonElement> entry) {
-    return Identifier.tryParse(entry.getKey()) == null
-        ? Optional.empty()
-        : FLAG.fromJson(entry.getValue());
+  private static Entries read(final JsonElement json) {
+    final Entries entries = new Entries(new TreeMap<>(), new ArrayList<>());
+    json.getAsJsonObject()
+        .entrySet()
+        .forEach(
+            entry -> {
+              final Identifier id = Identifier.tryParse(entry.getKey());
+              final Optional<Boolean> on = FLAG.fromJson(entry.getValue());
+              if (id == null || on.isEmpty() || !add(entries.flags(), id, on.get())) {
+                entries.unusable().add(entry.getKey());
+              }
+            });
+    return entries;
+  }
+
+  private static boolean add(
+      final Map<Identifier, Boolean> flags, final Identifier id, final boolean on) {
+    final Boolean earlier = flags.putIfAbsent(id, on);
+    return earlier == null || earlier == on;
   }
 
   @Override
@@ -91,10 +97,9 @@ public record IdentifierFlagsKind(RegistryKey<? extends Registry<?>> registry)
       final Identifier id =
           sides.length != 2 || sides[0].isEmpty() ? null : Identifier.tryParse(sides[0]);
       final Optional<Boolean> on = id == null ? Optional.empty() : FLAG.parse(sides[1]);
-      if (on.isEmpty()) {
+      if (on.isEmpty() || !add(flags, id, on.get())) {
         return Optional.empty();
       }
-      flags.put(id, on.get());
     }
     return Optional.of(of(flags));
   }
@@ -135,4 +140,6 @@ public record IdentifierFlagsKind(RegistryKey<? extends Registry<?>> registry)
         ? Optional.of(of(flags.value()))
         : Optional.empty();
   }
+
+  private record Entries(Map<Identifier, Boolean> flags, List<String> unusable) {}
 }

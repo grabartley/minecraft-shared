@@ -56,8 +56,18 @@ class IdentifierChoicesTest {
   }
 
   @Test
-  @DisplayName("ids already chosen come first, each id once, and the rest follow in order")
-  void rows() {
+  @DisplayName("a list shows every id once in order, with ids no loaded mod has")
+  void listRows() {
+    final Identifier missing = Identifier.of("other_mod", "crate");
+    final IdentifierChoices<List<Identifier>> choices =
+        IdentifierChoices.of(list, List.of(STONE, missing));
+    assertEquals(
+        List.of(BARREL, CHEST, missing, STONE), choices.rows(Stream.of(STONE, CHEST, BARREL)));
+  }
+
+  @Test
+  @DisplayName("ids already in a map come first, each id once, and the rest follow in order")
+  void flagRows() {
     final Identifier missing = Identifier.of("other_mod", "crate");
     final IdentifierChoices<Map<Identifier, Boolean>> choices =
         IdentifierChoices.of(flags, Map.of(STONE, true, missing, true));

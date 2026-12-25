@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -250,13 +251,17 @@ public final class DeclaredSpec implements ConfigSpec {
 
     @Override
     public Builder commandGroup(final String name) {
+      if (!DeclaredSection.ID.matcher(name).matches()) {
+        throw new IllegalArgumentException(
+            "Command group '" + name + "' must match " + DeclaredSection.ID);
+      }
       this.commandGroup = name;
       return this;
     }
 
     @Override
     public Builder commandLayout(final CommandLayout layout) {
-      this.commandLayout = layout;
+      this.commandLayout = Objects.requireNonNull(layout, "layout");
       return this;
     }
 

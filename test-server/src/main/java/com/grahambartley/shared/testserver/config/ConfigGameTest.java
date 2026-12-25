@@ -19,6 +19,8 @@ import com.grahambartley.shared.gametest.ClientActions;
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.tree.CommandNode;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,10 +30,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -50,8 +55,10 @@ public final class ConfigGameTest implements FabricGameTest {
   private static final String SAME_REFUSAL = "ConfigGameTest.aBadValueIsRefusedTheSameBothWays";
   private static final String READ_ONLY = "ConfigGameTest.aPlayerWhoIsNotAnOperatorCannotEdit";
   private static final String UNUSABLE = "ConfigGameTest.anEditTheServerCannotUseIsRefused";
+  private static final String OWN_ROOT = "ConfigGameTest.aModsOwnRootKeepsItsRequirement";
   private static final BlockPos STAND = new BlockPos(0, 1, 0);
   private static final int REQUEST = 7;
+  private static final int OPERATOR = 2;
   private static final String ANNOUNCEMENT = "Changed GB Test Server settings: Radius to 32 blocks";
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = LOAD_ORDER)
@@ -126,6 +133,36 @@ public final class ConfigGameTest implements FabricGameTest {
         "the id map synced to a player");
     context.assertEquals(heard.get(), expected, "the id map the server's listener heard");
     TestPlayers.finish(context, editor, watcher);
+  }
+
+  @GameTest(templateName = EMPTY_STRUCTURE, batchId = OWN_ROOT)
+  public void aModsOwnRootKeepsItsRequirement(final TestContext context) {
+    final MinecraftServer server = context.getWorld().getServer();
+    final CommandDispatcher<ServerCommandSource> dispatcher = new CommandDispatcher<>();
+    CommandRegistrationCallback.EVENT.register(
+        (target, registries, environment) -> {
+          if (target == dispatcher) {
+            target.register(
+                CommandManager.literal(ConfigFixtures.MOD_ID)
+                    .requires(source -> source.hasPermissionLevel(OPERATOR)));
+          }
+        });
+
+    CommandRegistrationCallback.EVENT
+        .invoker()
+        .register(
+            dispatcher,
+            CommandManager.createRegistryAccess(server.getRegistryManager()),
+            CommandManager.RegistrationEnvironment.DEDICATED);
+
+    final CommandNode<ServerCommandSource> root =
+        dispatcher.getRoot().getChild(ConfigFixtures.MOD_ID);
+    context.assertTrue(root.getChild("status") != null, "the settings commands are on the root");
+    context.assertTrue(
+        root.canUse(server.getCommandSource().withLevel(OPERATOR)), "an operator can use the root");
+    context.assertFalse(
+        root.canUse(server.getCommandSource().withLevel(0)), "a player cannot use the root");
+    context.complete();
   }
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = SCREEN_EDIT)

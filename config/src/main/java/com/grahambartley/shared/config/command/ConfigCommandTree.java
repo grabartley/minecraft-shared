@@ -35,6 +35,7 @@ public final class ConfigCommandTree<S> {
         alias ->
             dispatcher.register(
                 LiteralArgumentBuilder.<S>literal(alias)
+                    .requires(root::canUse)
                     .executes(context -> run(root, context))
                     .redirect(root)));
   }

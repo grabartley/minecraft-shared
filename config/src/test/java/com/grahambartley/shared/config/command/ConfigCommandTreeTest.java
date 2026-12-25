@@ -156,7 +156,10 @@ class ConfigCommandTreeTest {
         Arguments.of("general blocks minecraft:st", List.of("minecraft:stone")),
         Arguments.of("general blocks torch=", List.of("false", "true")),
         Arguments.of("general blocks torch=true,minecraft:st", List.of("minecraft:stone")),
-        Arguments.of("general blocks torch=true,stone=f", List.of("false")));
+        Arguments.of("general blocks torch=true,stone=f", List.of("false")),
+        Arguments.of("general blocks non", List.of("none")),
+        Arguments.of("general blocks torch=true,non", List.of()),
+        Arguments.of("general items torch,non", List.of()));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -260,6 +263,31 @@ class ConfigCommandTreeTest {
     assertEquals(12, both.run(player, "du sort"));
     both.run(operator, "du config set size 4");
     assertEquals(4, both.current().get(size));
+  }
+
+  @Test
+  @DisplayName("an alias is closed to players the mod's own root is closed to")
+  void aliasKeepsTheRootsRequirement() throws CommandSyntaxException {
+    final CommandDispatcher<TestTarget.Source> dispatcher = new CommandDispatcher<>();
+    dispatcher.register(
+        LiteralArgumentBuilder.<TestTarget.Source>literal("dogs")
+            .requires(TestTarget.Source::operator)
+            .executes(context -> 11)
+            .then(
+                LiteralArgumentBuilder.<TestTarget.Source>literal("wipe").executes(context -> 12)));
+    final TestTarget gated =
+        new TestTarget(
+            DeclaredSpec.builder("dogs")
+                .section("pack", DeclaredSetting.integer("size", 1, 1, 9))
+                .commandRoot("dogs", "du")
+                .commandGroup("config")
+                .build(),
+            dispatcher);
+    for (final String command : List.of("dogs", "du", "dogs wipe", "du wipe", "du config")) {
+      assertThrows(CommandSyntaxException.class, () -> gated.run(player, command));
+    }
+    assertEquals(11, gated.run(operator, "du"));
+    assertEquals(12, gated.run(operator, "du wipe"));
   }
 
   @Test

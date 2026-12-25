@@ -118,9 +118,9 @@ Each spec with world settings gets a command tree under its command root, which 
 | `/<root> <section> <key> <value>` | Operators | Sets a setting |
 | `/<root> reset <section> [key]` | Operators | Resets a section, or one setting, to the defaults |
 
-Set and reset are hidden from players who cannot run them. A choice takes the option's name, and suggests them. An id list takes ids separated by commas or spaces, or `none` for an empty list. An id map takes `id=true` or `id=false`, separated the same way, such as `minecraft:chest=true,minecraft:barrel=false`. It replaces the whole map.
+Set and reset are hidden from players who cannot run them. A choice takes the option's name, and suggests them. An id list takes ids separated by commas or spaces, or `none` for an empty list. An id map takes `id=true` or `id=false`, separated the same way, such as `minecraft:chest=true,minecraft:barrel=false`. It replaces the whole map, and an id given both `true` and `false` is refused.
 
-`commandGroup(name)` puts the whole tree under a word of its own, such as `/<root> config status`, so the root is free for the mod's other commands. The mod registers those on the same root as usual. An alias reaches every command on the root, the mod's own included, whichever was registered first.
+`commandGroup(name)` puts the whole tree under a word of its own, such as `/<root> config status`, so the root is free for the mod's other commands. The mod registers those on the same root as usual, in `CommandRegistrationCallback`. The module adds its commands after every mod's, so a `requires` on the mod's root stays in force and covers the settings commands too. An alias reaches every command on the root, the mod's own included, for the players the root is open to.
 
 `commandLayout(CommandLayout.VERBS)` names each setting by its key alone:
 
@@ -132,7 +132,7 @@ Set and reset are hidden from players who cannot run them. A choice takes the op
 | `/<root> reset <key>` | Operators | Resets one setting to its default |
 | `/<root> reset all` | Operators | Resets every world setting to its default |
 
-In this layout two world settings cannot share a key, and none can be called `all`. A mod with no commands to keep uses the standard layout, `CommandLayout.SECTIONS`.
+In this layout two world settings cannot share a key, and none can be called `all`. A mod with no commands to keep uses the standard layout, `CommandLayout.SECTIONS`. Client commands always use the standard layout, with no group.
 
 A value out of range, off its step or against a rule is refused with the same reason the screen shows. It is never clamped. Every change is announced to the other operators online as "Changed <mod> settings: <setting> to <value>".
 
@@ -160,7 +160,7 @@ Before the client has heard from a server, `SyncedSettings` gives the defaults. 
 
 `WorldSettings.set(server, SETTING, value)` changes a world setting from the mod's own code. It checks, saves, syncs and announces the change as a command does. It returns the reason when the value is refused, and nothing when it is accepted.
 
-`WorldSettings.onChange(SETTING, (server, value) -> ...)` runs after an edit changes a world setting, once the change is saved and synced. The mod adds it at any time, for example where the code that depends on the setting starts.
+`WorldSettings.onChange(SETTING, (server, value) -> ...)` runs after an edit changes a world setting, once the change is saved and synced. The mod adds it once, when it initialises and after the spec is registered. It stays for as long as the game runs and hears every world, so it uses the server it is given rather than keeping one.
 
 ## The Screen
 
@@ -179,7 +179,7 @@ Before the client has heard from a server, `SyncedSettings` gives the defaults. 
 
 ### Lists Of Ids
 
-The button of an `identifierList` or `identifierFlags` setting opens a screen with one row per id in the registry. Ids already chosen come first, then the rest in order. A search box at the top finds rows by name or id. Done puts the choices in the draft, and nothing is saved until Done on the config screen.
+The button of an `identifierList` or `identifierFlags` setting opens a screen with one row per id in the registry. Rows are in order of id, and a map puts the ids it already holds first. A search box at the top finds rows by name or id. Done puts the choices in the draft, and nothing is saved until Done on the config screen.
 
 ### Settings Of Other Modules
 

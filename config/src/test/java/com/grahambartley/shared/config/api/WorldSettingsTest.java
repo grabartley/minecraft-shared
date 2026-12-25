@@ -52,4 +52,13 @@ class WorldSettingsTest {
         IllegalArgumentException.class,
         () -> WorldSettings.onChange(particles, (server, value) -> {}));
   }
+
+  @Test
+  @DisplayName("a setting outside every registered spec is refused with the reason")
+  void refusesAnUnregisteredSetting() {
+    final Setting<Boolean> loose = Setting.bool("loose", true);
+    assertThrows(IllegalStateException.class, () -> WorldSettings.value(loose));
+    assertThrows(
+        IllegalStateException.class, () -> WorldSettings.onChange(loose, (server, value) -> {}));
+  }
 }

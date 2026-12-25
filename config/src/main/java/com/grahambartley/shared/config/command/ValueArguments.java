@@ -52,14 +52,16 @@ final class ValueArguments {
                   suggest(builder, choice.suggestions().stream(), builder.getRemaining()));
       case IdentifierListKind list ->
           Optional.of(
-              (context, builder) -> lastPart(builder, ids(target, context, list.registry())));
+              (context, builder) ->
+                  lastPart(builder, ids(target, context, list.registry(), builder.getRemaining())));
       case IdentifierFlagsKind flags ->
           Optional.of(
               (context, builder) -> {
                 final int split = builder.getRemaining().lastIndexOf(IdentifierFlagsKind.SEPARATOR);
                 final int last = lastPart(builder.getRemaining());
                 if (split < last) {
-                  return lastPart(builder, ids(target, context, flags.registry()));
+                  return lastPart(
+                      builder, ids(target, context, flags.registry(), builder.getRemaining()));
                 }
                 return suggest(
                     builder.createOffset(builder.getStart() + split + 1),
@@ -86,10 +88,11 @@ final class ValueArguments {
   private static <S> Stream<String> ids(
       final CommandTarget<S> target,
       final CommandContext<S> context,
-      final RegistryKey<? extends Registry<?>> registry) {
-    return Stream.concat(
-        Stream.of(IdentifierListKind.NONE),
-        target.registryIds(context.getSource(), registry).map(Object::toString).sorted());
+      final RegistryKey<? extends Registry<?>> registry,
+      final String typed) {
+    final Stream<String> ids =
+        target.registryIds(context.getSource(), registry).map(Object::toString).sorted();
+    return lastPart(typed) == 0 ? Stream.concat(Stream.of(IdentifierListKind.NONE), ids) : ids;
   }
 
   static <S, T> Value<T> read(final CommandContext<S> context, final DeclaredSetting<T> setting) {

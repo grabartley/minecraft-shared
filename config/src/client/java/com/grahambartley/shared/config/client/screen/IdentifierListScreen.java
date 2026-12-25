@@ -38,6 +38,7 @@ public final class IdentifierListScreen<T> extends Screen {
   private final Consumer<T> onDone;
   private final Map<Identifier, SettingRow> rows = new LinkedHashMap<>();
   private Optional<Registry<?>> registry = Optional.empty();
+  private List<Identifier> ids;
   private String searched = "";
   private TextFieldWidget search;
   private ThreePartsLayoutWidget layout;
@@ -74,9 +75,10 @@ public final class IdentifierListScreen<T> extends Screen {
                 ConfigLayout.SEARCH_HEADER_HEIGHT,
                 rowWidth));
     rows.clear();
-    choices
-        .rows(registry.stream().flatMap(IdentifierListKind::choices))
-        .forEach(id -> rows.put(id, row(id, rowWidth)));
+    if (ids == null) {
+      ids = choices.rows(registry.stream().flatMap(IdentifierListKind::choices));
+    }
+    ids.forEach(id -> rows.put(id, row(id, rowWidth)));
     footer();
     layout.forEachChild(this::addDrawableChild);
     layout.refreshPositions();

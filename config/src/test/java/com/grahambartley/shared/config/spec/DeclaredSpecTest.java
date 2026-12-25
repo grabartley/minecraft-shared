@@ -12,6 +12,8 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class DeclaredSpecTest {
 
@@ -111,6 +113,21 @@ class DeclaredSpecTest {
     assertThrows(IllegalArgumentException.class, () -> DeclaredSpec.builder("m").build());
     assertThrows(IllegalArgumentException.class, () -> DeclaredSpec.builder("Bad Id"));
     assertThrows(IllegalArgumentException.class, () -> DeclaredSpec.builder("m").schemaVersion(0));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", "config admin", "Config", "1st"})
+  @DisplayName("a command group nobody could type is refused")
+  void refusesABadCommandGroup(final String name) {
+    final DeclaredSpec.Builder builder = DeclaredSpec.builder("m");
+    assertThrows(IllegalArgumentException.class, () -> builder.commandGroup(name));
+  }
+
+  @Test
+  @DisplayName("a missing command layout is refused")
+  void refusesNoCommandLayout() {
+    final DeclaredSpec.Builder builder = DeclaredSpec.builder("m");
+    assertThrows(NullPointerException.class, () -> builder.commandLayout(null));
   }
 
   @Test

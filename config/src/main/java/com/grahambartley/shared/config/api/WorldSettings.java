@@ -45,6 +45,7 @@ public final class WorldSettings {
   }
 
   private static void requireWorld(final Setting<?> setting) {
+    ConfigRegistry.require(setting);
     if (Declared.setting(setting).client()) {
       throw new IllegalArgumentException(
           "Setting '" + setting.id() + "' is a client setting and has no world value");
