@@ -33,6 +33,7 @@
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": ">=${fabricVersion}",
-    "geckolib": ">=${geckolibVersion}"
+    "geckolib": ">=${geckolibVersion}",
+    "gb_config": "${libraryRange}"
   }
 }

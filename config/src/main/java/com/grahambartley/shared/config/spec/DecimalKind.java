@@ -70,7 +70,7 @@ public record DecimalKind(double min, double max, double step) implements Settin
       return Optional.of(Text.translatable(Config.key("reason.not_a_number")));
     }
     if (value < min - TOLERANCE || value > max + TOLERANCE) {
-      return Optional.of(Figures.outOfRange(text(min), text(max), unit));
+      return Optional.of(Figures.outOfRange(Figures.range(text(min), text(max), unit)));
     }
     if (!onStep((value - min) / step)) {
       return Optional.of(Text.translatable(Config.key("reason.step"), Figures.decimal(step)));
@@ -100,7 +100,7 @@ public record DecimalKind(double min, double max, double step) implements Settin
 
   @Override
   public Text hint(final Double defaultValue, final SettingUnit unit, final String langStem) {
-    return Figures.rangeHint(text(min), text(max), text(defaultValue), unit);
+    return Figures.rangeHint(Figures.range(text(min), text(max), unit), text(defaultValue), unit);
   }
 
   public List<String> suggestions(final Double defaultValue) {

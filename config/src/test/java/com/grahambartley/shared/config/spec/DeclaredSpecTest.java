@@ -106,6 +106,12 @@ class DeclaredSpecTest {
         IllegalArgumentException.class,
         () ->
             DeclaredSpec.builder("m")
+                .section("a", DeclaredSetting.bool("b", true), DeclaredSetting.bool("b.c", true))
+                .build());
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            DeclaredSpec.builder("m")
                 .add(
                     DeclaredSection.world("a", DeclaredSetting.integer("schemaVersion", 1, 0, 9))
                         .jsonKey(""))
@@ -154,7 +160,7 @@ class DeclaredSpecTest {
     assertThrows(IllegalArgumentException.class, () -> DeclaredSection.world("a").jsonKey(".a"));
     assertThrows(IllegalArgumentException.class, () -> DeclaredSection.world("a").jsonKey("a b"));
     assertThrows(
-        IllegalArgumentException.class, () -> DeclaredSetting.bool("x", true).jsonKey("a.b"));
+        IllegalArgumentException.class, () -> DeclaredSetting.bool("x", true).jsonKey("a..b"));
     assertThrows(IllegalArgumentException.class, () -> DeclaredSetting.bool("x", true).jsonKey(""));
     assertThrows(
         IllegalArgumentException.class, () -> DeclaredSetting.bool("x", true).moved("a..b", "x"));
@@ -237,6 +243,32 @@ class DeclaredSpecTest {
         .clientSection("b", DeclaredSetting.bool("x", true))
         .commandLayout(CommandLayout.VERBS)
         .build();
+  }
+
+  @Test
+  @DisplayName("command words that start another setting's words are refused in either layout")
+  void overlappingCommandWords() {
+    assertOverlap(
+        "Commands cannot tell setting 'a.mode.gold' from 'a.mode'",
+        DeclaredSpec.builder("m")
+            .section(
+                "a",
+                DeclaredSetting.bool("mode", true),
+                DeclaredSetting.bool("mode.gold", true).jsonKey("gold")));
+    final Supplier<DeclaredSpec.Builder> apart =
+        () ->
+            DeclaredSpec.builder("m")
+                .section("a", DeclaredSetting.bool("mode", true))
+                .section("b", DeclaredSetting.bool("mode.gold", true));
+    apart.get().build();
+    assertOverlap(
+        "Commands cannot tell setting 'b.mode.gold' from 'a.mode'",
+        apart.get().commandLayout(CommandLayout.VERBS));
+    assertOverlap(
+        "Commands cannot tell setting 'a.all.x' from 'all'",
+        DeclaredSpec.builder("m")
+            .section("a", DeclaredSetting.bool("all.x", true))
+            .commandLayout(CommandLayout.VERBS));
   }
 
   private static void assertOverlap(final String message, final DeclaredSpec.Builder builder) {

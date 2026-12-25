@@ -105,4 +105,28 @@ class IntegerKindTest {
     assertEquals(List.of("1", "600"), kind.suggestions(1));
     assertEquals(List.of("1", "600"), kind.suggestions(600));
   }
+
+  @Test
+  @DisplayName("a setting with no upper limit shows and suggests only its lowest value")
+  void noUpperLimit() {
+    final IntegerKind open = new IntegerKind(2, Integer.MAX_VALUE);
+    assertEquals("2 or more blocks, default 5", open.hint(5, SettingUnit.BLOCKS, "x").getString());
+    assertEquals(
+        "Must be 2 or more blocks", open.problem(1, SettingUnit.BLOCKS).orElseThrow().getString());
+    assertTrue(open.problem(Integer.MAX_VALUE, SettingUnit.BLOCKS).isEmpty());
+    assertEquals(List.of("2", "5"), open.suggestions(5));
+    assertEquals(List.of("2"), open.suggestions(2));
+  }
+
+  @Test
+  @DisplayName("a number too big to store names the real limit even with no upper limit")
+  void tooBigToStore() {
+    final IntegerKind open = new IntegerKind(2, Integer.MAX_VALUE);
+    assertEquals(
+        "Must be 2 to 2147483647 blocks",
+        open.unreadable("99999999999", SettingUnit.BLOCKS).getString());
+    assertEquals(
+        "Must be 2 or more blocks",
+        open.unreadable("-99999999999", SettingUnit.BLOCKS).getString());
+  }
 }

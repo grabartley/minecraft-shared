@@ -9,8 +9,8 @@ import java.util.regex.Pattern;
 
 public record JsonPath(List<String> segments) {
 
-  static final Pattern SECTION_KEY = Pattern.compile("|[^.\\s]+(\\.[^.\\s]+)*");
-  static final Pattern KEY = Pattern.compile("[^.\\s]+");
+  static final Pattern KEY = Pattern.compile("[^.\\s]+(\\.[^.\\s]+)*");
+  static final Pattern SECTION_KEY = Pattern.compile("|" + KEY);
 
   public JsonPath {
     segments = List.copyOf(segments);
@@ -24,7 +24,7 @@ public record JsonPath(List<String> segments) {
     if (!sectionKey.isEmpty()) {
       segments.addAll(List.of(sectionKey.split("\\.")));
     }
-    segments.add(key);
+    segments.addAll(List.of(key.split("\\.")));
     return new JsonPath(segments);
   }
 
@@ -58,6 +58,10 @@ public record JsonPath(List<String> segments) {
   public boolean within(final JsonPath other) {
     return segments.size() < other.segments.size()
         && other.segments.subList(0, segments.size()).equals(segments);
+  }
+
+  public boolean overlaps(final JsonPath other) {
+    return equals(other) || within(other) || other.within(this);
   }
 
   @Override

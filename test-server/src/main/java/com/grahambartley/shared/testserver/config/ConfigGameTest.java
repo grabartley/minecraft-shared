@@ -57,6 +57,7 @@ public final class ConfigGameTest implements FabricGameTest {
   private static final String READ_ONLY = "ConfigGameTest.aPlayerWhoIsNotAnOperatorCannotEdit";
   private static final String UNUSABLE = "ConfigGameTest.anEditTheServerCannotUseIsRefused";
   private static final String OWN_ROOT = "ConfigGameTest.aModsOwnRootKeepsItsRequirement";
+  private static final String DOTTED_KEY = "ConfigGameTest.aDottedKeyIsSetShownAndResetByCommand";
   private static final BlockPos STAND = new BlockPos(0, 1, 0);
   private static final int REQUEST = 7;
   private static final String ANNOUNCEMENT = "Changed GB Test Server settings: Radius to 32 blocks";
@@ -142,6 +143,38 @@ public final class ConfigGameTest implements FabricGameTest {
         Map.of(ConfigFixtures.BLOCKS.id(), new WireValue.Flags(expected)),
         "the id map synced to a player");
     context.assertEquals(heard.get(), expected, "the id map the server's listener heard");
+    TestPlayers.finish(context, editor, watcher);
+  }
+
+  @GameTest(templateName = EMPTY_STRUCTURE, batchId = DOTTED_KEY)
+  public void aDottedKeyIsSetShownAndResetByCommand(final TestContext context) {
+    final MinecraftServer server = reset(context);
+    final ServerPlayerEntity editor = operator(context);
+    final ServerPlayerEntity watcher =
+        TestPlayers.join(context, TestPlayerSpec.at(STAND).declaring(ConfigSyncPayload.ID.id()));
+    ReceivedPackets.take(watcher);
+
+    ClientActions.command(editor, "gb_test_server general respawnDays night 9");
+
+    context.assertEquals(WorldSettings.value(ConfigFixtures.NIGHT_DELAY), 9, "the days in memory");
+    context.assertEquals(
+        savedSection(server, ConfigFixtures.NIGHT_DELAY).get("respawnDays"),
+        JsonParser.parseString("{\"night\": 9}"),
+        "the days in the file");
+    context.assertEquals(
+        synced(ReceivedPackets.take(watcher)),
+        Map.of("general.respawnDays.night", new WireValue.Whole(9)),
+        "the days synced to a player");
+
+    ReceivedPackets.take(editor);
+    ClientActions.command(editor, "gb_test_server general respawnDays night");
+    context.assertEquals(
+        chat(ReceivedPackets.take(editor)).stream().map(Text::getString).toList(),
+        List.of("Night respawn (general respawnDays night): 9 days", "1 or more days, default 3"),
+        "the command shows the value");
+
+    ClientActions.command(editor, "gb_test_server reset general respawnDays night");
+    context.assertEquals(WorldSettings.value(ConfigFixtures.NIGHT_DELAY), 3, "the days reset");
     TestPlayers.finish(context, editor, watcher);
   }
 
@@ -292,6 +325,7 @@ public final class ConfigGameTest implements FabricGameTest {
     setToDefault(server, ConfigFixtures.RADIUS);
     setToDefault(server, ConfigFixtures.CHANCE);
     setToDefault(server, ConfigFixtures.BLOCKS);
+    setToDefault(server, ConfigFixtures.NIGHT_DELAY);
     return server;
   }
 
@@ -330,12 +364,16 @@ public final class ConfigGameTest implements FabricGameTest {
   }
 
   private static JsonElement savedJson(final MinecraftServer server, final Setting<?> declared) {
+    return savedSection(server, declared).get(Declared.setting(declared).jsonKey());
+  }
+
+  private static JsonObject savedSection(final MinecraftServer server, final Setting<?> declared) {
     final DeclaredSetting<?> setting = Declared.setting(declared);
     final Path file =
         server.getSavePath(WorldSavePath.ROOT).resolve(ConfigFixtures.SPEC.worldFile());
     try {
       final JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-      return root.getAsJsonObject(setting.section().jsonKey()).get(setting.jsonKey());
+      return root.getAsJsonObject(setting.section().jsonKey());
     } catch (IOException error) {
       throw new IllegalStateException("Could not read " + file, error);
     }

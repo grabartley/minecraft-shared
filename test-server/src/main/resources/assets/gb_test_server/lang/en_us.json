@@ -40,6 +40,8 @@
   "config.gb_test_server.general.items.description": "Items the test feature works with.",
   "config.gb_test_server.general.blocks": "Blocks",
   "config.gb_test_server.general.blocks.description": "Blocks the test feature always or never works with.",
+  "config.gb_test_server.general.respawnDays.night": "Night respawn",
+  "config.gb_test_server.general.respawnDays.night.description": "How long something killed at night stays away.",
   "config.gb_test_server.visuals.title": "Visuals",
   "config.gb_test_server.visuals.description": "Your own settings, kept on your machine.",
   "config.gb_test_server.visuals.particles": "Particles",

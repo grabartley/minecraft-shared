@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 
 public final class DeclaredSection implements ConfigSection {
 
-  static final Pattern ID = Pattern.compile("[a-z][a-z0-9_]*");
+  static final Pattern ID = Pattern.compile("[a-z][a-zA-Z0-9_]*");
   static final Set<String> RESERVED = Set.of("status", "reset", "help");
 
   private final String id;

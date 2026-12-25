@@ -5,6 +5,7 @@ public enum SettingUnit {
   TICKS,
   SECONDS,
   MINUTES,
+  DAYS,
   BLOCKS,
   CHUNKS,
   HEARTS,

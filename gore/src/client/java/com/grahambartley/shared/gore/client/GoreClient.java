@@ -1,6 +1,8 @@
 package com.grahambartley.shared.gore.client;
 
+import com.grahambartley.shared.gore.Gore;
 import com.grahambartley.shared.gore.client.api.GoreClientEvents;
+import com.grahambartley.shared.gore.client.api.GoreConfig;
 import com.grahambartley.shared.gore.client.api.SplatterLook;
 import com.grahambartley.shared.gore.client.blood.BloodFx;
 import com.grahambartley.shared.gore.client.hud.GoreSignsHud;
@@ -18,16 +20,24 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.util.Identifier;
 
 public final class GoreClient implements ClientModInitializer {
+
+  private static final Identifier BEFORE_SETTINGS_LOAD = Gore.id("before_settings_load");
 
   @Override
   @SuppressWarnings({"rawtypes", "unchecked"})
   public void onInitializeClient() {
+    GoreConfig.SPEC.register();
+    ClientLifecycleEvents.CLIENT_STARTED.addPhaseOrdering(
+        BEFORE_SETTINGS_LOAD, Event.DEFAULT_PHASE);
     ClientLifecycleEvents.CLIENT_STARTED.register(
+        BEFORE_SETTINGS_LOAD,
         client -> GoreLevelStore.load(FabricLoader.getInstance().getConfigDir()));
     ClientCommandRegistrationCallback.EVENT.register(
         (dispatcher, registries) -> GoreLevelCommand.register(dispatcher));

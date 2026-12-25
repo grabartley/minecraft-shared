@@ -39,10 +39,12 @@ class FiguresTest {
   void hints() {
     assertEquals(
         "1 to 600 ticks, default 40",
-        Figures.rangeHint("1", "600", "40", SettingUnit.TICKS).getString());
+        Figures.rangeHint(Figures.range("1", "600", SettingUnit.TICKS), "40", SettingUnit.TICKS)
+            .getString());
     assertEquals(
         "0% to 100%, default 90%",
-        Figures.rangeHint("0", "100", "90", SettingUnit.PERCENT).getString());
+        Figures.rangeHint(Figures.range("0", "100", SettingUnit.PERCENT), "90", SettingUnit.PERCENT)
+            .getString());
     assertEquals("Default Owner only", Figures.defaultHint(Text.literal("Owner only")).getString());
   }
 
@@ -50,9 +52,23 @@ class FiguresTest {
   @DisplayName("a single figure carries its unit and a range problem uses the same range words")
   void figures() {
     assertEquals("16 blocks", Figures.figure("16", SettingUnit.BLOCKS).getString());
+    assertEquals("7 days", Figures.figure("7", SettingUnit.DAYS).getString());
     assertEquals("16", Figures.figure("16", SettingUnit.NONE).getString());
     assertEquals("16", Figures.bare("16", SettingUnit.BLOCKS).getString());
     assertEquals(
-        "Must be 1 to 32 chunks", Figures.outOfRange("1", "32", SettingUnit.CHUNKS).getString());
+        "Must be 1 to 32 chunks",
+        Figures.outOfRange(Figures.range("1", "32", SettingUnit.CHUNKS)).getString());
+  }
+
+  @Test
+  @DisplayName("a range with no top names its lowest figure with the unit")
+  void atLeast() {
+    assertEquals("2 or more blocks", Figures.atLeast("2", SettingUnit.BLOCKS).getString());
+    assertEquals("2 or more", Figures.atLeast("2", SettingUnit.NONE).getString());
+    assertEquals("2% or more", Figures.atLeast("2", SettingUnit.PERCENT).getString());
+    assertEquals(
+        "2 or more blocks, default 5",
+        Figures.rangeHint(Figures.atLeast("2", SettingUnit.BLOCKS), "5", SettingUnit.BLOCKS)
+            .getString());
   }
 }

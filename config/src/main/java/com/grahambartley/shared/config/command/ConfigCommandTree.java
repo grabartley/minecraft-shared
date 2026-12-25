@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
@@ -75,7 +76,10 @@ public final class ConfigCommandTree<S> {
           LiteralArgumentBuilder.<S>literal(section.id())
               .executes(context -> reset(context, section.settings()));
       for (final DeclaredSetting<?> setting : section.settings()) {
-        sectionNode.then(showNode(setting).then(valueNode(setting)));
+        sectionNode.then(
+            words(
+                setting,
+                last -> last.executes(context -> show(context, setting)).then(valueNode(setting))));
         resetSection.then(resetNode(setting));
       }
       node.then(sectionNode);
@@ -95,8 +99,8 @@ public final class ConfigCommandTree<S> {
                 LiteralArgumentBuilder.<S>literal(DeclaredSpec.EVERY_SETTING)
                     .executes(context -> reset(context, target.settings())));
     for (final DeclaredSetting<?> setting : target.settings()) {
-      get.then(showNode(setting));
-      set.then(LiteralArgumentBuilder.<S>literal(setting.key()).then(valueNode(setting)));
+      get.then(words(setting, last -> last.executes(context -> show(context, setting))));
+      set.then(words(setting, last -> last.then(valueNode(setting))));
       reset.then(resetNode(setting));
     }
     return node.executes(this::status)
@@ -106,14 +110,18 @@ public final class ConfigCommandTree<S> {
         .then(reset);
   }
 
-  private LiteralArgumentBuilder<S> showNode(final DeclaredSetting<?> setting) {
-    return LiteralArgumentBuilder.<S>literal(setting.key())
-        .executes(context -> show(context, setting));
+  private LiteralArgumentBuilder<S> words(
+      final DeclaredSetting<?> setting, final UnaryOperator<LiteralArgumentBuilder<S>> atLast) {
+    final List<String> words = setting.words();
+    LiteralArgumentBuilder<S> node = atLast.apply(LiteralArgumentBuilder.literal(words.getLast()));
+    for (final String word : words.subList(0, words.size() - 1).reversed()) {
+      node = LiteralArgumentBuilder.<S>literal(word).then(node);
+    }
+    return node;
   }
 
   private LiteralArgumentBuilder<S> resetNode(final DeclaredSetting<?> setting) {
-    return LiteralArgumentBuilder.<S>literal(setting.key())
-        .executes(context -> reset(context, List.of(setting)));
+    return words(setting, last -> last.executes(context -> reset(context, List.of(setting))));
   }
 
   private RequiredArgumentBuilder<S, ?> valueNode(final DeclaredSetting<?> setting) {
@@ -222,9 +230,10 @@ public final class ConfigCommandTree<S> {
   }
 
   private String name(final DeclaredSetting<?> setting) {
+    final String words = String.join(" ", setting.words());
     return switch (target.layout()) {
-      case SECTIONS -> setting.section().id() + " " + setting.key();
-      case VERBS -> setting.key();
+      case SECTIONS -> setting.section().id() + " " + words;
+      case VERBS -> words;
     };
   }
 

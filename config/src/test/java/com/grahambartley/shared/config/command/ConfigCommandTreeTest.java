@@ -363,4 +363,60 @@ class ConfigCommandTreeTest {
     assertThrows(CommandSyntaxException.class, () -> aliased.run(player, "test_mod"));
     assertThrows(CommandSyntaxException.class, () -> aliased.run(player, "tm"));
   }
+
+  private static DeclaredSpec dotted(
+      final DeclaredSetting<Integer> gold,
+      final DeclaredSetting<Integer> iron,
+      final CommandLayout layout) {
+    return DeclaredSpec.builder("heist")
+        .section("builtInLocks", gold, iron)
+        .commandLayout(layout)
+        .build();
+  }
+
+  static Stream<Arguments> dottedCommands() {
+    return Stream.of(
+        Arguments.of(
+            CommandLayout.SECTIONS,
+            "heist builtInLocks pick gold",
+            "heist builtInLocks pick gold",
+            "heist reset builtInLocks pick gold",
+            "builtInLocks pick gold"),
+        Arguments.of(
+            CommandLayout.VERBS,
+            "heist set pick gold",
+            "heist get pick gold",
+            "heist reset pick gold",
+            "pick gold"));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("dottedCommands")
+  @DisplayName("each part of a dotted key is a word of its own to set, show and reset")
+  void dottedKeys(
+      final CommandLayout layout,
+      final String set,
+      final String show,
+      final String reset,
+      final String name)
+      throws CommandSyntaxException {
+    final DeclaredSetting<Integer> gold = DeclaredSetting.integer("pick.gold", 40, 1, 600);
+    final DeclaredSetting<Integer> iron =
+        DeclaredSetting.integer("pick.iron", 100, 1, Integer.MAX_VALUE);
+    final TestTarget locks = new TestTarget(dotted(gold, iron, layout));
+    locks.run(operator, set + " 80");
+    locks.run(operator, set.replace("gold", "iron") + " 5000");
+    assertEquals(80, locks.current().get(gold));
+    assertEquals(5000, locks.current().get(iron));
+    locks.run(player, show);
+    assertEquals(
+        List.of("config.heist.builtInLocks.pick.gold (" + name + "): 80", "1 to 600, default 40"),
+        player.feedback());
+    assertEquals(List.of("gold", "iron"), locks.suggestions(operator, set.replace("gold", "")));
+    assertEquals(
+        List.of("1", "100"), locks.suggestions(operator, set.replace("gold", "iron") + " "));
+    locks.run(operator, reset);
+    assertEquals(40, locks.current().get(gold));
+    assertEquals(5000, locks.current().get(iron));
+  }
 }

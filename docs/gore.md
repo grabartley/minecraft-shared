@@ -12,11 +12,13 @@ The test server's fixtures are worked examples: body rules for zombies, husks, z
 
 1. Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says, including the version range in `depends`.
 2. The module draws with GeckoLib, at the version in [Fabric, Loom And GeckoLib](design.md#fabric-loom-and-geckolib) or newer, and does not nest it. The mod depends on GeckoLib itself, as Nightborn and HeistCraft already do.
-3. Add a [body rule](#body-rules) for each mob type that can lose parts.
-4. Add the mod's weapons, projectiles and damage types to the module's [tags](#tags) where the defaults do not cover them.
-5. Add any [hooks](#hooks) the mod needs.
-6. A mod that already had gore adds the steps in [Moving A Mod Onto The Module](#moving-a-mod-onto-the-module).
-7. The module ships its own lines in 7 languages. A mod rewords any of them by adding the same keys to its own `assets/gb_gore/lang/` files.
+3. Nest the [`config`](config.md) module too, at the same version. Gore keeps the player's [gore level](#gore-level) in it.
+4. Add a [body rule](#body-rules) for each mob type that can lose parts.
+5. Add the mod's weapons, projectiles and damage types to the module's [tags](#tags) where the defaults do not cover them.
+6. Add any [hooks](#hooks) the mod needs.
+7. A mod that already had gore adds the steps in [Moving A Mod Onto The Module](#moving-a-mod-onto-the-module).
+8. Show the [gore level](#gore-level) on the mod's settings screen if it has one.
+9. The module ships its own lines in 7 languages. A mod rewords any of them by adding the same keys to its own `assets/gb_gore/lang/` files.
 
 ## What Happens To A Body
 
@@ -254,7 +256,9 @@ A mod draws lost parts on its own GeckoLib model in four steps.
 
 Each player picks how much gore they see: `full`, `reduced` or `off`. It changes only what that player's own screen draws, never what happens in the world, and it is never sent to the server. Reduced draws half the blood, dried and darker, and dried wounds. Off draws no blood and no severed pieces, and wraps each stump. When the level changes, blood already drawn is taken away if it would now look different, and severed pieces are taken away at off. Drops still falling when the level changes vanish without leaving a mark, so nothing drawn at the old level stays.
 
-The level is kept in `config/gb_gore/client.json`. A player sets it with the client command `/gorelevel <full|reduced|off>`. A mod's settings screen reads and sets it with `GoreOptions.level()` and `GoreOptions.set(level)`, labelled with the module's `gb_gore.client.gore` keys.
+The level is kept in `config/gb_gore/client.json`. It is a client setting of the [`config`](config.md) module, `GoreConfig.LEVEL`, so its file is read, checked and repaired by that module's rules. Read or set it once the client has started, since a mod's old level is adopted then. A player sets it in game with `/gorelevel <full|reduced|off>`, or with `/goreclient display gore <full|reduced|off>` like any other client setting.
+
+A mod with a settings screen on `config` passes `GoreConfig.SPEC` to it, as [Settings Of Other Modules](config.md#settings-of-other-modules) shows, and the level appears on it. A mod with a screen of its own reads and sets the level with `GoreOptions.level()` and `GoreOptions.set(level)`, labelled with the module's `gb_gore.client.gore` keys. A level that cannot be saved, for example in a read-only folder, is still used until the game closes.
 
 ## Settings
 

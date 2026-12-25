@@ -1,10 +1,14 @@
 package com.grahambartley.shared.gore.client.option;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mockStatic;
 
-import com.google.gson.JsonParser;
+import com.grahambartley.shared.config.api.ConfigFiles;
+import com.grahambartley.shared.config.client.api.ClientSettings;
 import com.grahambartley.shared.gore.client.api.GoreClientEvents;
+import com.grahambartley.shared.gore.client.api.GoreConfig;
 import com.grahambartley.shared.gore.client.api.GoreLevel;
+import com.grahambartley.shared.gore.migration.Adoptions;
 import com.grahambartley.shared.gore.migration.Adoptions.LegacyClientLevel;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -12,13 +16,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.text.Text;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.MockedStatic;
 
 class GoreLevelStoreTest {
 
@@ -42,26 +51,60 @@ class GoreLevelStoreTest {
     CHANGES.clear();
   }
 
+  @AfterEach
+  void full() {
+    GoreLevelStore.changed(GoreLevel.FULL);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(GoreLevel.class)
+  @DisplayName("loading uses the saved level without announcing it")
+  void loads(final GoreLevel saved) {
+    try (MockedStatic<ClientSettings> settings = mockStatic(ClientSettings.class)) {
+      settings.when(() -> ClientSettings.value(GoreConfig.LEVEL)).thenReturn(saved);
+      GoreLevelStore.load(config);
+    }
+    assertEquals(saved, GoreLevelStore.level());
+    assertEquals(List.of(), CHANGES);
+  }
+
   @Test
-  @DisplayName("a level set is used at once and kept for the next start")
-  void setKeeps() throws IOException {
-    GoreLevelStore.load(config);
+  @DisplayName("a level that cannot be saved is reported and still used, and can be set back")
+  void setsUnsaved() {
+    final Optional<Text> refusal = Optional.of(Text.literal("no"));
+    try (MockedStatic<ClientSettings> settings = mockStatic(ClientSettings.class)) {
+      settings.when(() -> ClientSettings.set(GoreConfig.LEVEL, GoreLevel.OFF)).thenReturn(refusal);
+      settings
+          .when(() -> ClientSettings.set(GoreConfig.LEVEL, GoreLevel.FULL))
+          .thenReturn(Optional.empty());
+      assertEquals(refusal, GoreLevelStore.set(GoreLevel.OFF));
+      assertEquals(GoreLevel.OFF, GoreLevelStore.level());
+      assertEquals(Optional.empty(), GoreLevelStore.set(GoreLevel.FULL));
+    }
     assertEquals(GoreLevel.FULL, GoreLevelStore.level());
-    GoreLevelStore.set(GoreLevel.OFF);
-    assertEquals(GoreLevel.OFF, GoreLevelStore.level());
-    assertEquals(GoreLevel.OFF, GoreLevelStore.load(config, List.of()));
-    GoreLevelStore.set(GoreLevel.REDUCED);
-    GoreLevelStore.load(config);
+    assertEquals(List.of("full>off", "off>full"), CHANGES);
+  }
+
+  @Test
+  @DisplayName("loading uses a mod's old level even when the module's file cannot be written")
+  void loadsUnwritten() throws IOException {
+    Adoptions.addClientLevel(new LegacyClientLevel("load_test/client.json", "gore"));
+    put("load_test/client.json", "{\"gore\": \"reduced\"}");
+    Files.writeString(config.resolve("gb_gore"), "a file where the folder goes");
+    try (MockedStatic<ClientSettings> settings = mockStatic(ClientSettings.class)) {
+      settings.when(() -> ClientSettings.value(GoreConfig.LEVEL)).thenReturn(GoreLevel.FULL);
+      GoreLevelStore.load(config);
+    }
     assertEquals(GoreLevel.REDUCED, GoreLevelStore.level());
   }
 
   @Test
   @DisplayName("a new level is announced once with the level before it, and the same level is not")
   void announcesChanges() {
-    GoreLevelStore.load(config);
-    GoreLevelStore.set(GoreLevel.REDUCED);
-    GoreLevelStore.set(GoreLevel.REDUCED);
-    GoreLevelStore.set(GoreLevel.OFF);
+    GoreLevelStore.changed(GoreLevel.REDUCED);
+    GoreLevelStore.changed(GoreLevel.REDUCED);
+    GoreLevelStore.changed(GoreLevel.OFF);
+    assertEquals(GoreLevel.OFF, GoreLevelStore.level());
     assertEquals(List.of("full>reduced", "reduced>off"), CHANGES);
   }
 
@@ -71,29 +114,24 @@ class GoreLevelStoreTest {
     Files.writeString(path, text, StandardCharsets.UTF_8);
   }
 
-  private String stored() throws IOException {
-    return JsonParser.parseString(
-            Files.readString(GoreLevelStore.file(config), StandardCharsets.UTF_8))
-        .getAsJsonObject()
-        .get("gore")
-        .getAsString();
+  private GoreLevel adopted() {
+    GoreLevelStore.adopt(config, OLD);
+    return ConfigFiles.loadClient(GoreConfig.SPEC, config).get(GoreConfig.LEVEL);
   }
 
   @Test
-  @DisplayName("with no file anywhere gore is Full and the module writes its own file")
-  void fresh() throws IOException {
-    assertEquals(GoreLevel.FULL, GoreLevelStore.load(config, OLD));
-    assertEquals("full", stored());
+  @DisplayName("with no old setting anywhere gore is Full")
+  void fresh() {
+    assertEquals(GoreLevel.FULL, adopted());
   }
 
   @Test
   @DisplayName("a mod's old setting is read once and kept in the module's file")
   void adopts() throws IOException {
     put("first_mod/client-state.json", "{\"gore\": \"reduced\", \"other\": 3}");
-    assertEquals(GoreLevel.REDUCED, GoreLevelStore.load(config, OLD));
-    assertEquals("reduced", stored());
+    assertEquals(GoreLevel.REDUCED, adopted());
     put("first_mod/client-state.json", "{\"gore\": \"off\"}");
-    assertEquals(GoreLevel.REDUCED, GoreLevelStore.load(config, OLD));
+    assertEquals(GoreLevel.REDUCED, adopted());
   }
 
   @ParameterizedTest(name = "{0}")
@@ -102,23 +140,14 @@ class GoreLevelStoreTest {
   void skipsUnreadable(final String text) throws IOException {
     put("first_mod/client-state.json", text);
     put("second_mod.json", "{\"blood\": \"off\"}");
-    assertEquals(GoreLevel.OFF, GoreLevelStore.load(config, OLD));
+    assertEquals(GoreLevel.OFF, adopted());
   }
 
   @Test
   @DisplayName("the module's own file wins over any old setting")
   void ownFileWins() throws IOException {
     put("first_mod/client-state.json", "{\"gore\": \"off\"}");
-    GoreLevelStore.write(GoreLevelStore.file(config), GoreLevel.REDUCED);
-    assertEquals(GoreLevel.REDUCED, GoreLevelStore.load(config, OLD));
-  }
-
-  @Test
-  @DisplayName("a broken file is kept as it is and gore is drawn at Full")
-  void brokenFileKept() throws IOException {
-    put("gb_gore/client.json", "{\"gore\": ");
-    assertEquals(GoreLevel.FULL, GoreLevelStore.load(config, OLD));
-    assertEquals(
-        "{\"gore\": ", Files.readString(GoreLevelStore.file(config), StandardCharsets.UTF_8));
+    put("gb_gore/client.json", "{\"gore\": \"reduced\"}");
+    assertEquals(GoreLevel.REDUCED, adopted());
   }
 }

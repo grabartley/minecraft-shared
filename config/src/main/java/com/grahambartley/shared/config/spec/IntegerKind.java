@@ -20,6 +20,16 @@ public record IntegerKind(int min, int max) implements SettingKind<Integer> {
     }
   }
 
+  private boolean unlimited() {
+    return max == Integer.MAX_VALUE;
+  }
+
+  private Text range(final SettingUnit unit) {
+    return unlimited()
+        ? Figures.atLeast(text(min), unit)
+        : Figures.range(text(min), text(max), unit);
+  }
+
   public long steps() {
     return (long) max - min;
   }
@@ -57,7 +67,7 @@ public record IntegerKind(int min, int max) implements SettingKind<Integer> {
   @Override
   public Optional<Text> problem(final Integer value, final SettingUnit unit) {
     return value < min || value > max
-        ? Optional.of(Figures.outOfRange(text(min), text(max), unit))
+        ? Optional.of(Figures.outOfRange(range(unit)))
         : Optional.empty();
   }
 
@@ -72,9 +82,12 @@ public record IntegerKind(int min, int max) implements SettingKind<Integer> {
 
   @Override
   public Text unreadable(final String text, final SettingUnit unit) {
-    return WHOLE_NUMBER.matcher(text.strip()).matches()
-        ? Figures.outOfRange(text(min), text(max), unit)
-        : SettingKind.super.unreadable(text, unit);
+    final String number = text.strip();
+    if (!WHOLE_NUMBER.matcher(number).matches()) {
+      return SettingKind.super.unreadable(text, unit);
+    }
+    return Figures.outOfRange(
+        number.startsWith("-") ? range(unit) : Figures.range(text(min), text(max), unit));
   }
 
   @Override
@@ -89,11 +102,14 @@ public record IntegerKind(int min, int max) implements SettingKind<Integer> {
 
   @Override
   public Text hint(final Integer defaultValue, final SettingUnit unit, final String langStem) {
-    return Figures.rangeHint(text(min), text(max), text(defaultValue), unit);
+    return Figures.rangeHint(range(unit), text(defaultValue), unit);
   }
 
   public List<String> suggestions(final Integer defaultValue) {
-    return Stream.of(min, defaultValue, max).distinct().map(this::text).toList();
+    return (unlimited() ? Stream.of(min, defaultValue) : Stream.of(min, defaultValue, max))
+        .distinct()
+        .map(this::text)
+        .toList();
   }
 
   @Override

@@ -285,4 +285,59 @@ class ConfigFileTest {
     assertFalse(loaded.needsWrite());
     assertTrue(loaded.warnings().isEmpty());
   }
+
+  @Test
+  @DisplayName("settings with dotted keys save as nested objects and load back with every value")
+  void dottedKeys() throws IOException {
+    final DeclaredSetting<Integer> gold = DeclaredSetting.integer("pickDuration.gold", 40, 1, 999);
+    final DeclaredSetting<Integer> iron = DeclaredSetting.integer("pickDuration.iron", 100, 1, 999);
+    final DeclaredSetting<Integer> share = DeclaredSetting.integer("share.1", 100, 10, 100);
+    final ConfigFile dotted = dotted(gold, iron, share);
+
+    dotted.save(
+        SettingValues.defaults(List.of(gold, iron, share))
+            .with(gold, 41)
+            .with(iron, 101)
+            .with(share, 99));
+
+    assertEquals(
+        JsonParser.parseString(
+            "{\"schemaVersion\": 1, \"locks\":"
+                + " {\"pickDuration\": {\"gold\": 41, \"iron\": 101}, \"share\": {\"1\": 99}}}"),
+        JsonParser.parseString(
+            Files.readString(dir.resolve("dotted.json"), StandardCharsets.UTF_8)));
+    final ConfigFile.LoadResult loaded = dotted.load();
+    assertEquals(41, loaded.values().get(gold));
+    assertEquals(101, loaded.values().get(iron));
+    assertEquals(99, loaded.values().get(share));
+    assertFalse(loaded.needsWrite());
+    assertTrue(loaded.warnings().isEmpty());
+  }
+
+  @Test
+  @DisplayName("a setting moved from a dotted key loads its old value beside one that stayed")
+  void movedDottedKey() throws IOException {
+    final DeclaredSetting<Integer> gold =
+        DeclaredSetting.integer("gold", 40, 1, 999).moved("locks", "pickDuration.gold");
+    final DeclaredSetting<Integer> iron = DeclaredSetting.integer("pickDuration.iron", 100, 1, 999);
+    Files.writeString(
+        dir.resolve("dotted.json"),
+        "{\"schemaVersion\": 1, \"locks\": {\"pickDuration\": {\"gold\": 41, \"iron\": 101}}}");
+    final ConfigFile.LoadResult loaded = dotted(gold, iron).load();
+    assertEquals(41, loaded.values().get(gold));
+    assertEquals(101, loaded.values().get(iron));
+    assertTrue(loaded.needsWrite());
+  }
+
+  private ConfigFile dotted(final DeclaredSetting<?>... settings) {
+    final DeclaredSpec spec = DeclaredSpec.builder("dotted").section("locks", settings).build();
+    return new ConfigFile(
+        dir.resolve("dotted.json"),
+        spec.worldSections(),
+        1,
+        Optional.empty(),
+        List.of(),
+        dir,
+        CLOCK);
+  }
 }

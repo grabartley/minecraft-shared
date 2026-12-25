@@ -3,8 +3,9 @@ package com.grahambartley.shared.gore.client.option;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import com.grahambartley.shared.gore.Gore;
+import com.grahambartley.shared.config.client.api.ClientSettings;
 import com.grahambartley.shared.gore.client.api.GoreClientEvents;
+import com.grahambartley.shared.gore.client.api.GoreConfig;
 import com.grahambartley.shared.gore.client.api.GoreLevel;
 import com.grahambartley.shared.gore.migration.Adoptions;
 import com.grahambartley.shared.gore.migration.Adoptions.LegacyClientLevel;
@@ -13,75 +14,61 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.text.Text;
 
 public final class GoreLevelStore {
 
-  static final String FILE = "client.json";
-  static final String GORE = "gore";
+  public static final String GORE = "gore";
 
   private static volatile GoreLevel level = GoreLevel.FULL;
-  private static volatile Path file;
 
   private GoreLevelStore() {}
 
   public static void load(final Path config) {
-    file = file(config);
-    level = load(config, Adoptions.legacyClientLevels());
+    final Optional<GoreLevel> adopted = adopt(config, Adoptions.legacyClientLevels());
+    final GoreLevel saved = ClientSettings.value(GoreConfig.LEVEL);
+    level = adopted.orElse(saved);
   }
 
   public static GoreLevel level() {
     return level;
   }
 
-  public static void set(final GoreLevel next) {
+  public static Optional<Text> set(final GoreLevel next) {
+    final Optional<Text> refusal = ClientSettings.set(GoreConfig.LEVEL, next);
+    changed(next);
+    return refusal;
+  }
+
+  public static void changed(final GoreLevel next) {
     final GoreLevel before = level;
     level = next;
-    if (file != null) {
-      write(file, next);
-    }
     if (before != next) {
       GoreClientEvents.LEVEL_CHANGED.invoker().changed(before, next);
     }
   }
 
-  static Path file(final Path config) {
-    return config.resolve(Gore.MOD_ID).resolve(FILE);
-  }
-
-  static GoreLevel load(final Path config, final List<LegacyClientLevel> legacy) {
-    final Path file = file(config);
+  static Optional<GoreLevel> adopt(final Path config, final List<LegacyClientLevel> legacy) {
+    final Path file = config.resolve(GoreConfig.SPEC.clientFile());
     if (Files.exists(file)) {
-      return GoreSettingsStore.json(file)
-          .flatMap(json -> level(json, GORE))
-          .orElseGet(
-              () -> {
-                Gore.LOGGER.error("Kept {} as it is and drew gore at the default level", file);
-                return GoreLevel.FULL;
-              });
+      return Optional.empty();
     }
-    final GoreLevel adopted = adopt(config, legacy);
-    write(file, adopted);
+    final Optional<GoreLevel> adopted =
+        legacy.stream().flatMap(old -> level(config, old).stream()).findFirst();
+    adopted.ifPresent(
+        old -> {
+          final JsonObject root = new JsonObject();
+          root.addProperty(GORE, old.id());
+          GoreSettingsStore.write(file, root);
+        });
     return adopted;
   }
 
-  static GoreLevel adopt(final Path config, final List<LegacyClientLevel> legacy) {
-    for (final LegacyClientLevel old : legacy) {
-      final Path file = config.resolve(old.file());
-      final Optional<GoreLevel> level =
-          Files.exists(file)
-              ? GoreSettingsStore.json(file).flatMap(json -> level(json, old.key()))
-              : Optional.empty();
-      if (level.isPresent()) {
-        return level.get();
-      }
-    }
-    return GoreLevel.FULL;
-  }
-
-  static void write(final Path file, final GoreLevel level) {
-    final JsonObject root = new JsonObject();
-    root.addProperty(GORE, level.id());
-    GoreSettingsStore.write(file, root);
+  private static Optional<GoreLevel> level(final Path config, final LegacyClientLevel old) {
+    final Path file = config.resolve(old.file());
+    return Files.exists(file)
+        ? GoreSettingsStore.json(file).flatMap(json -> level(json, old.key()))
+        : Optional.empty();
   }
 
   private static Optional<GoreLevel> level(final JsonElement json, final String key) {
