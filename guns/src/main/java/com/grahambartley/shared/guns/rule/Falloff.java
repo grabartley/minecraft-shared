@@ -36,7 +36,8 @@ public final class Falloff {
     return speed > 0.0 ? kept / speed : kept;
   }
 
-  public static float landed(final double damage) {
+  public static float landed(final double exact, final float dealt) {
+    final double damage = exact + dealt - Math.ceil(exact);
     return (float) (Math.round(damage * THOUSANDTHS) / THOUSANDTHS);
   }
 }

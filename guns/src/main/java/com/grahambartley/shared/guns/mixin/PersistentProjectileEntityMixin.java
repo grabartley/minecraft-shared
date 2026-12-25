@@ -81,6 +81,6 @@ abstract class PersistentProjectileEntityMixin {
       final Operation<Boolean> original,
       @Share("damage") final LocalDoubleRef exact) {
     final boolean bullet = (Object) this instanceof BulletEntity;
-    return original.call(target, source, bullet ? Falloff.landed(exact.get()) : rounded);
+    return original.call(target, source, bullet ? Falloff.landed(exact.get(), rounded) : rounded);
   }
 }
