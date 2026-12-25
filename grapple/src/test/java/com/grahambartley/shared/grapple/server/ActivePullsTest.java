@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.shared.grapple.api.GrappleArrival;
 import com.grahambartley.shared.grapple.api.GrappleEnding;
 import com.grahambartley.shared.grapple.api.GrapplePull;
-import com.grahambartley.shared.grapple.pull.PullAnswer;
 import com.grahambartley.shared.grapple.pull.PullProgress;
 import com.grahambartley.shared.grapple.pull.PullSession;
 import com.grahambartley.shared.grapple.pull.ShortRoute;
+import com.grahambartley.shared.grapple.server.ActivePulls.ActivePull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -52,7 +52,7 @@ class ActivePullsTest {
             20,
             0,
             PullProgress.startingAt(1.0, 1),
-            PullAnswer.awaitedFrom(Vec3d.ZERO),
+            PullSession.Answer.awaitedFrom(Vec3d.ZERO),
             false));
   }
 

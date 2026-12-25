@@ -8,7 +8,7 @@ import org.joml.Vector4f;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class ScreenPointTest {
+class RopeStartTest {
 
   private static final Matrix4f LOOKING =
       new Matrix4f().rotateX(0.4F).rotateY((float) Math.PI + 0.7F);
@@ -30,7 +30,7 @@ class ScreenPointTest {
   void sameLens() {
     final Matrix4f world = lens(70.0F).mul(LOOKING);
     final Vector3f point = new Vector3f(FORWARD).mul(0.8F).add(new Vector3f(0.1F, -0.3F, 0.05F));
-    final Vector3f back = ScreenPoint.of(project(world, point)).under(world, FORWARD);
+    final Vector3f back = RopeStart.ScreenPoint.of(project(world, point)).under(world, FORWARD);
     assertEquals(0.0F, back.distance(point), 1.0e-3F);
   }
 
@@ -40,7 +40,7 @@ class ScreenPointTest {
     final Matrix4f hand = lens(70.0F).mul(BOBBING);
     final Matrix4f world = lens(110.0F).mul(BOBBING).mul(LOOKING);
     final Vector4f held = project(hand, new Vector3f(0.4F, -0.35F, -0.8F));
-    final Vector3f placed = ScreenPoint.of(held).under(world, FORWARD);
+    final Vector3f placed = RopeStart.ScreenPoint.of(held).under(world, FORWARD);
     final Vector4f seen = project(world, placed);
     assertEquals(held.x / held.w, seen.x / seen.w, 1.0e-3F);
     assertEquals(held.y / held.w, seen.y / seen.w, 1.0e-3F);

@@ -1,7 +1,9 @@
 package com.grahambartley.shared.grapple.pull;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.grapple.api.GrappleArrival;
 import com.grahambartley.shared.grapple.api.GrappleEnding;
@@ -13,14 +15,17 @@ import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class PullSessionTest {
 
   private static final Vec3d START = new Vec3d(0.5, 64.0, 0.5);
   private static final BlockPos BLOCK = new BlockPos(20, 64, 0);
-  private static final Surroundings CLEAR = new Surroundings(true, true, false, () -> true);
-  private static final Surroundings SNEAKING = new Surroundings(true, true, true, () -> true);
+  private static final PullSession.Surroundings CLEAR =
+      new PullSession.Surroundings(true, true, false, () -> true);
+  private static final PullSession.Surroundings SNEAKING =
+      new PullSession.Surroundings(true, true, true, () -> true);
 
   private static Puller at(final Vec3d feet) {
     return new Puller(feet, feet.add(0.0, 0.9, 0.0), 0.08, 1);
@@ -38,22 +43,22 @@ class PullSessionTest {
         sneaking);
   }
 
-  private static PullSession onward(final PullStep step) {
-    return assertInstanceOf(PullStep.Onward.class, step).session();
+  private static PullSession onward(final PullSession.Step step) {
+    return assertInstanceOf(PullSession.Step.Onward.class, step).session();
   }
 
-  private static void assertEnds(final GrappleEnding ending, final PullStep step) {
-    assertEquals(new PullStep.Over(ending), step);
+  private static void assertEnds(final GrappleEnding ending, final PullSession.Step step) {
+    assertEquals(new PullSession.Step.Over(ending), step);
   }
 
   @Test
   @DisplayName("a pull speeds up from one tick to the next")
   void speedsUp() {
     final PullSession begun = beginning(GrappleArrival.SHORT_OF_TARGET, false);
-    final PullStep.Onward first =
-        assertInstanceOf(PullStep.Onward.class, begun.step(at(START), CLEAR));
-    final PullStep.Onward second =
-        assertInstanceOf(PullStep.Onward.class, first.session().step(at(START), CLEAR));
+    final PullSession.Step.Onward first =
+        assertInstanceOf(PullSession.Step.Onward.class, begun.step(at(START), CLEAR));
+    final PullSession.Step.Onward second =
+        assertInstanceOf(PullSession.Step.Onward.class, first.session().step(at(START), CLEAR));
     assertEquals(0.15, first.velocity().subtract(0.0, 0.08, 0.0).length(), 1.0e-6);
     assertEquals(0.30, second.velocity().subtract(0.0, 0.08, 0.0).length(), 1.0e-6);
   }
@@ -72,14 +77,16 @@ class PullSessionTest {
   void arrivesOnTop() {
     final PullSession pull = beginning(GrappleArrival.ONTO_LEDGE, false);
     final Vec3d top = Vec3d.ofBottomCenter(BLOCK.up());
-    assertInstanceOf(PullStep.Onward.class, pull.step(at(top.subtract(1.0, 1.0, 0.0)), CLEAR));
+    assertInstanceOf(
+        PullSession.Step.Onward.class, pull.step(at(top.subtract(1.0, 1.0, 0.0)), CLEAR));
     assertEnds(GrappleEnding.ARRIVED, pull.step(at(top), CLEAR));
   }
 
   @Test
   @DisplayName("a ledge somebody has filled in is not arrived at")
   void noRoomToLand() {
-    final Surroundings filled = new Surroundings(true, true, false, () -> false);
+    final PullSession.Surroundings filled =
+        new PullSession.Surroundings(true, true, false, () -> false);
     PullSession pull = beginning(GrappleArrival.ONTO_LEDGE, false);
     final Puller there = at(Vec3d.ofBottomCenter(BLOCK.up()));
     pull = onward(pull.step(there, filled));
@@ -118,7 +125,7 @@ class PullSessionTest {
     assertEnds(
         GrappleEnding.TARGET_GONE,
         beginning(GrappleArrival.SHORT_OF_TARGET, false)
-            .step(at(START), new Surroundings(true, false, false, () -> true)));
+            .step(at(START), new PullSession.Surroundings(true, false, false, () -> true)));
   }
 
   @Test
@@ -127,7 +134,7 @@ class PullSessionTest {
     assertEnds(
         GrappleEnding.CHANGED_DIMENSION,
         beginning(GrappleArrival.SHORT_OF_TARGET, false)
-            .step(at(START), new Surroundings(false, true, false, () -> true)));
+            .step(at(START), new PullSession.Surroundings(false, true, false, () -> true)));
   }
 
   @Test
@@ -145,5 +152,29 @@ class PullSessionTest {
         onward(beginning(GrappleArrival.SHORT_OF_TARGET, true).step(at(START), SNEAKING));
     final PullSession released = onward(held.step(at(START), CLEAR));
     assertEnds(GrappleEnding.SNEAKED, released.step(at(START), SNEAKING));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0.2, 0.0, 0.0", "0.0, 0.2, 0.0", "0.0, 0.0, -0.2", "0.2, -0.5, 0.0"})
+  @DisplayName("the ticks before a player first moves along or up are counted, and no more after")
+  void countsUntilPulled(final double x, final double y, final double z) {
+    final PullSession.Answer still = PullSession.Answer.awaitedFrom(START).at(START).at(START);
+    assertFalse(still.seen());
+
+    final PullSession.Answer moved = still.at(START.add(x, y, z));
+    assertTrue(moved.seen());
+    assertEquals(3, moved.ticks());
+    assertEquals(moved, moved.at(START).at(START.add(1.0, 0.0, 0.0)));
+  }
+
+  @Test
+  @DisplayName("falling is not an answer")
+  void falling() {
+    final PullSession.Answer fallen =
+        PullSession.Answer.awaitedFrom(START)
+            .at(START.add(0.0, -0.1, 0.0))
+            .at(START.add(0.0, -0.3, 0.0));
+    assertFalse(fallen.seen());
+    assertEquals(2, fallen.ticks());
   }
 }

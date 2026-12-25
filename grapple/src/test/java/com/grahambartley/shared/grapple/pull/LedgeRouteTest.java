@@ -25,7 +25,8 @@ class LedgeRouteTest {
   private static final Identifier ID = Identifier.of("test", "pull");
   private static final GrappleLedge LEDGE =
       new GrappleLedge(new BlockPos(0, 69, 0), STANDING, STANDING);
-  private static final Surroundings CLEAR = new Surroundings(true, true, false, () -> true);
+  private static final PullSession.Surroundings CLEAR =
+      new PullSession.Surroundings(true, true, false, () -> true);
   private static final double REACH = 0.8;
   private static final Obstacle ROOF =
       new Obstacle(Double.NEGATIVE_INFINITY, STANDING.y - 1.0 - 1.8, Double.NEGATIVE_INFINITY);
@@ -74,11 +75,11 @@ class LedgeRouteTest {
     while (true) {
       final Puller seen = at(path.get(Math.max(0, path.size() - 1 - lag)), answeredIn);
       switch (session.step(seen, CLEAR)) {
-        case PullStep.Over over -> {
+        case PullSession.Step.Over over -> {
           assertEquals(GrappleEnding.ARRIVED, over.ending(), "at speed " + topSpeed);
           return path;
         }
-        case PullStep.Onward onward -> {
+        case PullSession.Step.Onward onward -> {
           session = onward.session();
           path.add(obstacle.moved(path.getLast(), onward.velocity()));
         }
