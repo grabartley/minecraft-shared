@@ -94,7 +94,20 @@ public final class GunInput {
 
   static boolean holdsSprint(final MinecraftClient client) {
     final boolean controls = controls(client);
-    return HOLD.holds(controls, controls && ready(client));
+    return HOLD.holds(controls, controls && ready(client))
+        || !controls && client.player != null && offHandRises(client, client.player);
+  }
+
+  private static boolean offHandRises(
+      final MinecraftClient client, final ClientPlayerEntity player) {
+    return HeldGuns.off(player)
+        .filter(
+            gun ->
+                SprintHold.offHandRises(
+                    client.options.useKey.isPressed(),
+                    player.isSprinting(),
+                    GunReadiness.sprintRecovery(player, gun.stats())))
+        .isPresent();
   }
 
   private static boolean ready(final MinecraftClient client) {

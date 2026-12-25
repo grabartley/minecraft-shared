@@ -66,21 +66,26 @@ public final class Unsteadiness {
     final Seen seen = SEEN.get(holder).orElseThrow();
     final int settle = stats.integer(GunStat.SETTLE_TICKS);
     final double moving = stats.get(GunStat.MOVING_SPREAD);
+    final double movedShare = Steadiness.shakenShare(seen.tick() - seen.movedAt(), settle);
     final double hip =
         Blooms.hip(
-            Steadiness.hip(
-                stats.get(GunStat.HIP_SPREAD),
-                moving,
-                Steadiness.shakenShare(seen.tick() - seen.movedAt(), settle)),
+            Steadiness.hip(stats.get(GunStat.HIP_SPREAD), moving, movedShare),
             Blooms.current(holder, stats, now),
             moving);
     final double aimed =
         Steadiness.aimed(
-            stats.get(GunStat.AIMED_SPREAD),
-            stats.get(GunStat.HIP_SPREAD),
+            onFoot(stats, seen.walking(), movedShare),
             moving,
-            seen.walking(),
             Steadiness.shakenShare(seen.tick() - seen.shakenAt(), settle));
     return Steadiness.spread(hip, aimed, aimShare);
+  }
+
+  private static double onFoot(
+      final GunStats stats, final boolean walking, final double movedShare) {
+    final double still = stats.get(GunStat.AIMED_SPREAD);
+    final double moving = stats.get(GunStat.AIMED_MOVING_SPREAD);
+    return moving > 0.0
+        ? Steadiness.aimed(still, moving, movedShare)
+        : Steadiness.walking(still, stats.get(GunStat.HIP_SPREAD), walking);
   }
 }

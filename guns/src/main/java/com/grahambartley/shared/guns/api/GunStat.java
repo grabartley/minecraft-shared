@@ -20,6 +20,7 @@ public enum GunStat {
   AIMED_SPREAD("aimed_spread", 0.0, 0.0, 90.0),
   HIP_SPREAD("hip_spread", 0.0, 0.0, 90.0),
   MOVING_SPREAD("moving_spread", 0.0, 0.0, 90.0),
+  AIMED_MOVING_SPREAD("aimed_moving_spread", 0.0, 0.0, 90.0),
   SETTLE_TICKS("settle_ticks", 10.0, 0.0, 200.0),
   SHAKEN_TICKS("shaken_ticks", 20.0, 0.0, 200.0),
   AIM_TICKS("aim_ticks", 4.0, 0.0, 100.0),

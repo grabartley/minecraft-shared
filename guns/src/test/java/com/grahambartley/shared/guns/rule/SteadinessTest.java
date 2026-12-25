@@ -53,14 +53,14 @@ class SteadinessTest {
   @DisplayName("walking while aimed doubles the aimed spread, never past the hip spread")
   void walkingAimed(
       final double aimed, final double hip, final boolean walking, final double spread) {
-    assertEquals(spread, Steadiness.aimed(aimed, hip, 6, walking, 0), 1.0E-9);
+    assertEquals(spread, Steadiness.walking(aimed, hip, walking), 1.0E-9);
   }
 
   @ParameterizedTest(name = "shaken share {0}: {1}")
   @CsvSource({"0, 1", "1, 6", "0.5, 3.5"})
   @DisplayName("while aimed, jumping or a fresh hit moves the spread toward the moving spread")
   void shakenAimed(final double shakenShare, final double spread) {
-    assertEquals(spread, Steadiness.aimed(1, 3, 6, false, shakenShare), 1.0E-9);
+    assertEquals(spread, Steadiness.aimed(1, 6, shakenShare), 1.0E-9);
   }
 
   @ParameterizedTest(name = "aimed share {0}: {1}")

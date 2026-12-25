@@ -92,6 +92,17 @@ class UnsteadinessTest {
     assertEquals(1.0F, Unsteadiness.spread(holder, STATS, 1.0, 22), 1.0E-5F);
   }
 
+  @ParameterizedTest(name = "{0} ticks after a walk: {1}")
+  @CsvSource({"0, 5", "5, 3", "10, 1", "40, 1"})
+  @DisplayName("a gun with its own aimed moving spread settles from it to the aimed spread")
+  void ownAimedMovingSpread(final long later, final float spread) {
+    final GunStats stats = STATS.with(GunStat.AIMED_MOVING_SPREAD, 5.0);
+    final Holder holder = settled(20);
+    holder.setPosition(0.2, 0, 0);
+    Unsteadiness.watch(holder, stats, 21);
+    assertEquals(spread, Unsteadiness.spread(holder, stats, 1.0, 21 + later), 1.0E-5F);
+  }
+
   @Test
   @DisplayName("jumping uses the moving spread, aimed or not")
   void airborne() {

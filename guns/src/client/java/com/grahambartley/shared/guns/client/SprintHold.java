@@ -5,6 +5,10 @@ final class SprintHold {
   private boolean pulled;
   private boolean waiting;
 
+  static boolean offHandRises(final boolean use, final boolean sprinting, final float recovery) {
+    return use && !sprinting && recovery > 0.0F;
+  }
+
   void pull() {
     pulled = true;
     waiting = true;

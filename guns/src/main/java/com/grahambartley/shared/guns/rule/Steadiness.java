@@ -26,14 +26,12 @@ public final class Steadiness {
     return Blend.between(hip, moving, movedShare);
   }
 
-  public static double aimed(
-      final double aimed,
-      final double hip,
-      final double moving,
-      final boolean walking,
-      final double shakenShare) {
-    final double still = walking ? Math.max(aimed, Math.min(2.0 * aimed, hip)) : aimed;
-    return Blend.between(still, moving, shakenShare);
+  public static double walking(final double aimed, final double hip, final boolean walking) {
+    return walking ? Math.max(aimed, Math.min(2.0 * aimed, hip)) : aimed;
+  }
+
+  public static double aimed(final double aimed, final double moving, final double shakenShare) {
+    return Blend.between(aimed, moving, shakenShare);
   }
 
   public static float spread(final double hip, final double aimed, final double aimShare) {

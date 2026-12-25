@@ -50,6 +50,19 @@ class SprintHoldTest {
     assertFalse(hold.holds(true, false));
   }
 
+  @ParameterizedTest(name = "use {0}, sprinting {1}, still to recover {2}: {3}")
+  @CsvSource({
+    "true, false, 0.5, true",
+    "true, false, 0, false",
+    "true, true, 1, false",
+    "false, false, 0.5, false"
+  })
+  @DisplayName("held use keeps a stopped sprint stopped until the other hand's gun is back up")
+  void offHandRises(
+      final boolean use, final boolean sprinting, final float recovery, final boolean holds) {
+    assertEquals(holds, SprintHold.offHandRises(use, sprinting, recovery));
+  }
+
   @Test
   @DisplayName("a reset forgets the pull and the wait")
   void resets() {
