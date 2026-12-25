@@ -70,7 +70,7 @@ public record PullSession(
       return new Answer(feet, 0, false);
     }
 
-    public Answer at(final Vec3d feet) {
+    Answer at(final Vec3d feet) {
       return seen ? this : new Answer(feet, ticks + 1, isPulled(feet.subtract(lastSeenAt)));
     }
 

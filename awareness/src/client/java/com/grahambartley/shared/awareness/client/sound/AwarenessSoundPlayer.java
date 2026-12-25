@@ -14,8 +14,8 @@ import net.minecraft.sound.SoundEvent;
 public final class AwarenessSoundPlayer {
 
   public static final float TICK_VOLUME = 0.6F;
-  public static final float TONE_VOLUME = 0.4F;
   public static final float STING_VOLUME = 1.0F;
+  private static final float TONE_VOLUME = 0.4F;
 
   private final ToneSwitch toneSwitch = new ToneSwitch();
   private ToneSound tone;

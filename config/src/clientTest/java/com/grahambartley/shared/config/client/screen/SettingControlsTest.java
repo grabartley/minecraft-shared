@@ -16,8 +16,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class SettingControlsTest {
 
-  private final TestSpecs specs = new TestSpecs();
-
   private static final DeclaredSetting<Integer> POSITIVE =
       DeclaredSetting.integer("positive", 5, 0, 99999);
   private static final DeclaredSetting<Integer> SIGNED =
@@ -26,6 +24,8 @@ class SettingControlsTest {
       DeclaredSetting.decimal("fraction", 1, 0, 9999, 0.5);
   private static final DeclaredSetting<Double> SIGNED_FRACTION =
       DeclaredSetting.decimal("signed_fraction", 1, -9999, 9999, 0.5);
+
+  private final TestSpecs specs = new TestSpecs();
 
   static Stream<Arguments> typed() {
     return Stream.of(

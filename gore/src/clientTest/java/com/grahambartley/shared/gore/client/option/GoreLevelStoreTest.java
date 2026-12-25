@@ -22,6 +22,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class GoreLevelStoreTest {
 
+  private static final List<LegacyClientLevel> OLD =
+      List.of(
+          new LegacyClientLevel("first_mod/client-state.json", "gore"),
+          new LegacyClientLevel("second_mod.json", "blood"));
+
   private static final List<String> CHANGES = new ArrayList<>();
 
   @TempDir Path config;
@@ -59,11 +64,6 @@ class GoreLevelStoreTest {
     GoreLevelStore.set(GoreLevel.OFF);
     assertEquals(List.of("full>reduced", "reduced>off"), CHANGES);
   }
-
-  private static final List<LegacyClientLevel> OLD =
-      List.of(
-          new LegacyClientLevel("first_mod/client-state.json", "gore"),
-          new LegacyClientLevel("second_mod.json", "blood"));
 
   private void put(final String file, final String text) throws IOException {
     final Path path = config.resolve(file);

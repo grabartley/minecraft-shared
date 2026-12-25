@@ -7,6 +7,7 @@ import com.grahambartley.shared.gore.body.BodyAttachment;
 import com.grahambartley.shared.gore.settings.GoreSettings;
 import com.grahambartley.shared.gore.settings.GoreSettingsStore;
 import net.fabricmc.fabric.api.util.TriState;
+import net.minecraft.SharedConstants;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.RegistryKeys;
@@ -17,7 +18,6 @@ public final class Bleeding {
   public static final TagKey<EntityType<?>> BLOODLESS =
       TagKey.of(RegistryKeys.ENTITY_TYPE, Gore.id("bloodless"));
 
-  static final int TICKS_PER_SECOND = 20;
   static final float HEALTH_PER_PULSE = 1.0F;
   static final float HEALTH_FLOOR = 2.0F;
   static final float SEAR_DAMAGE = 2.0F;
@@ -57,7 +57,7 @@ public final class Bleeding {
   }
 
   static int bleedTicks(final GoreSettings settings) {
-    return settings.bleedSeconds() * TICKS_PER_SECOND;
+    return settings.bleedSeconds() * SharedConstants.TICKS_PER_SECOND;
   }
 
   static boolean bleeds(final TriState hooked, final boolean bloodless) {
@@ -66,7 +66,7 @@ public final class Bleeding {
 
   static boolean pulses(final long cutAt, final long now, final int pulseSeconds) {
     final long since = now - cutAt;
-    return since > 0 && since % ((long) pulseSeconds * TICKS_PER_SECOND) == 0;
+    return since > 0 && since % ((long) pulseSeconds * SharedConstants.TICKS_PER_SECOND) == 0;
   }
 
   static float healthLoss(final float health) {

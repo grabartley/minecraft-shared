@@ -22,6 +22,8 @@ class OpenTabsTest {
   private static final SkillTab ONE = ScreenData.TAB;
   private static final SkillTab TWO = ScreenData.OTHER_TAB;
 
+  private final OpenTabs.ScreenKey key = new OpenTabs.ScreenKey();
+
   @Test
   @DisplayName("Tabs that refuse are left out and the rest open without a message")
   void someRefuse() {
@@ -84,8 +86,6 @@ class OpenTabsTest {
   private static Optional<Text> no(final String why) {
     return Optional.of(Text.literal(why));
   }
-
-  private final OpenTabs.ScreenKey key = new OpenTabs.ScreenKey();
 
   @Test
   @DisplayName("a press takes effect")

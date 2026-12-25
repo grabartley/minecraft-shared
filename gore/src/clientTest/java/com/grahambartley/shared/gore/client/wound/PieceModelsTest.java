@@ -13,14 +13,14 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class PieceModelsTest {
 
+  private static final ChildScale BABY_BIPED = ChildScale.of(true, 2.0F, 2.0F, 24.0F);
+
   @ParameterizedTest(name = "rigged {0}, vanilla model {1}")
   @CsvSource({"true, true, RIG", "true, false, RIG", "false, true, VANILLA", "false, false, NONE"})
   @DisplayName("a rigged body throws a piece of its rig, else a vanilla model throws its own")
   void of(final boolean rigged, final boolean vanillaModel, final PieceModels.Source source) {
     assertEquals(source, PieceModels.Source.of(rigged, vanillaModel));
   }
-
-  private static final ChildScale BABY_BIPED = ChildScale.of(true, 2.0F, 2.0F, 24.0F);
 
   @Test
   @DisplayName("a vanilla piece takes the renderer's width and height and the body's own size")

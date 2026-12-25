@@ -23,6 +23,9 @@ import org.junit.jupiter.api.Test;
 
 class OldSavesTest {
 
+  private static final DataKey<String> PATH = DataKey.of(id("path"), Codec.STRING);
+  private static final DataKey<String> HOME = DataKey.of(id("home"), Codec.STRING);
+
   private static DataResult<Map<SkillPool, PoolProgress>> read(
       final NbtElement old, final Function<Integer, Map<SkillPool, PoolProgress>> convert) {
     return OldSaves.read(Codec.INT, convert, NbtOps.INSTANCE, old);
@@ -54,9 +57,6 @@ class OldSavesTest {
                 })
             .isError());
   }
-
-  private static final DataKey<String> PATH = DataKey.of(id("path"), Codec.STRING);
-  private static final DataKey<String> HOME = DataKey.of(id("home"), Codec.STRING);
 
   @Test
   @DisplayName("Points and experience add up, and a skill known in both is paid for once")

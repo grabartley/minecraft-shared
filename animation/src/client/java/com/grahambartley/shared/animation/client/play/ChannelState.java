@@ -7,11 +7,10 @@ import com.grahambartley.shared.animation.client.api.PlayingClip;
 import com.grahambartley.shared.animation.client.clip.ClipSource;
 import com.grahambartley.shared.animation.client.pose.PoseBlend;
 import java.util.Optional;
+import net.minecraft.SharedConstants;
 import net.minecraft.util.math.MathHelper;
 
 final class ChannelState {
-
-  private static final float TICKS_PER_SECOND = 20.0F;
 
   private ClipPose from = ClipPose.REST;
   private Optional<ClipPlay> play = Optional.empty();
@@ -70,7 +69,9 @@ final class ChannelState {
               final ClipTime time = ClipTime.of(playing, clips);
               return elapsed > time.end()
                   ? Optional.empty()
-                  : Optional.of(new PlayingClip(playing, time.into(elapsed) / TICKS_PER_SECOND));
+                  : Optional.of(
+                      new PlayingClip(
+                          playing, time.into(elapsed) / (float) SharedConstants.TICKS_PER_SECOND));
             });
   }
 

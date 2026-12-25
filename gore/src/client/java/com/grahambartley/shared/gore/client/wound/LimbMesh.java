@@ -18,7 +18,7 @@ public record LimbMesh(List<LimbMesh.Face> faces) {
   public record Face(List<Corner> corners, Vector3f normal) {}
 
   static final int QUAD = 4;
-  static final float STUMP = 3.0F / 16.0F;
+  static final float STUMP = 3.0F / VanillaRigSpace.PIXEL;
 
   public LimbMesh {
     faces = List.copyOf(faces);

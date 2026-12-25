@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.minecraft.SharedConstants;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.animation.Animation;
@@ -29,14 +30,15 @@ public final class ClipFiles implements ClipSource, SimpleSynchronousResourceRel
   static final String FIRST_PERSON = ".first_person";
 
   private static final Identifier LISTENER = id("clips");
-  private static final float TICKS_PER_SECOND = 20.0F;
 
   private final Set<Clip> reported = new HashSet<>();
 
   private ClipFiles() {}
 
   public static OptionalDouble seconds(final Clip clip) {
-    return find(clip).stream().mapToDouble(found -> found.ticks() / TICKS_PER_SECOND).findFirst();
+    return find(clip).stream()
+        .mapToDouble(found -> found.ticks() / (float) SharedConstants.TICKS_PER_SECOND)
+        .findFirst();
   }
 
   @Override

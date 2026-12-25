@@ -51,7 +51,7 @@ public final class WedgeLook {
     UP,
     DOWN;
 
-    public static final double LIMIT = 4.0;
+    private static final double LIMIT = 4.0;
 
     public static Chevron of(final double watcherEyesAbovePlayerEyes) {
       if (watcherEyesAbovePlayerEyes > LIMIT) {
