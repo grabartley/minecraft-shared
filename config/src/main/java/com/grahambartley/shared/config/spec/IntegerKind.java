@@ -36,20 +36,21 @@ public record IntegerKind(int min, int max) implements SettingKind<Integer> {
 
   @Override
   public Optional<Integer> fromJson(final JsonElement json) {
-    if (!json.isJsonPrimitive() || !json.getAsJsonPrimitive().isNumber()) {
-      return Optional.empty();
-    }
-    final BigDecimal number = json.getAsBigDecimal();
-    if (number.stripTrailingZeros().scale() > 0) {
-      return Optional.empty();
-    }
+    return JsonNumbers.read(json).filter(IntegerKind::whole).map(IntegerKind::nearestInt);
+  }
+
+  private static boolean whole(final BigDecimal number) {
+    return number.scale() <= 0 || number.stripTrailingZeros().scale() <= 0;
+  }
+
+  private static int nearestInt(final BigDecimal number) {
     if (number.compareTo(BigDecimal.valueOf(Integer.MAX_VALUE)) > 0) {
-      return Optional.of(Integer.MAX_VALUE);
+      return Integer.MAX_VALUE;
     }
     if (number.compareTo(BigDecimal.valueOf(Integer.MIN_VALUE)) < 0) {
-      return Optional.of(Integer.MIN_VALUE);
+      return Integer.MIN_VALUE;
     }
-    return Optional.of(number.intValueExact());
+    return number.intValueExact();
   }
 
   @Override

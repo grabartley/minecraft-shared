@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class IntegerKindTest {
@@ -42,10 +43,32 @@ class IntegerKindTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"40.5", "\"40\"", "true", "[]"})
+  @ValueSource(strings = {"40.5", "1e-2147483647", "\"40\"", "true", "[]"})
   @DisplayName("fractions, strings and other JSON are the wrong type")
   void refusesOtherJson(final String json) {
     assertEquals(Optional.empty(), kind.fromJson(JsonParser.parseString(json)));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"1e2147483649", "-1e2147483649", "1e-2147483648"})
+  @DisplayName("a number whose exponent is too extreme to read is the wrong type")
+  void refusesUnreadableNumbers(final String json) {
+    assertEquals(Optional.empty(), kind.fromJson(JsonParser.parseString(json)));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "1e999999999, 2147483647",
+    "-1e999999999, -2147483648",
+    "100e2147483647, 2147483647",
+    "-100e2147483647, -2147483648",
+    "0e2147483647, 0",
+    "0e-2147483647, 0",
+    "4000e-2, 40"
+  })
+  @DisplayName("a whole number with any readable exponent is read as the nearest int")
+  void readsExtremeWholeNumbers(final String json, final int expected) {
+    assertEquals(Optional.of(expected), kind.fromJson(JsonParser.parseString(json)));
   }
 
   @Test

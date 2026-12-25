@@ -26,6 +26,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ConfigFileTest {
 
@@ -119,6 +121,31 @@ class ConfigFileTest {
     assertTrue(result.needsWrite());
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"1e2147483649", "1e-2147483648"})
+  @DisplayName("a number too extreme to read loads that key's default and keeps the other values")
+  void unreadableNumber(final String number) throws IOException {
+    write("{\"schemaVersion\": 2, \"general\": {\"enabled\": false, \"delay\": " + number + "}}");
+    final ConfigFile.LoadResult result = file().load();
+    assertEquals(defaults().with(specs.enabled, false), result.values());
+    assertEquals(1, result.warnings().size());
+    assertTrue(result.warnings().getFirst().contains("'general.delay' has the wrong type"));
+    assertTrue(result.needsWrite());
+    assertFalse(result.locked());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"1e2147483649", "1e-2147483648"})
+  @DisplayName("a schema version too extreme to read counts as missing and the values load")
+  void unreadableSchema(final String version) throws IOException {
+    write("{\"schemaVersion\": " + version + ", \"general\": {\"delay\": 80}}");
+    final ConfigFile.LoadResult result = file().load();
+    assertEquals(defaults().with(specs.delay, 80), result.values());
+    assertTrue(result.warnings().isEmpty());
+    assertTrue(result.needsWrite());
+    assertFalse(result.locked());
+  }
+
   @Test
   @DisplayName("an out of range number is clamped on load and logged")
   void outOfRange() throws IOException {
@@ -203,10 +230,16 @@ class ConfigFileTest {
     assertEquals(40, saved().getAsJsonObject("general").get("delay").getAsInt());
   }
 
-  @Test
-  @DisplayName("a file without a schema version runs through the legacy reader")
-  void legacyReader() throws IOException {
-    write("{\"delayTicks\": 99}");
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "{\"delayTicks\": 99}",
+        "{\"schemaVersion\": 1e2147483649, \"delayTicks\": 99}",
+        "{\"schemaVersion\": 1e-2147483648, \"delayTicks\": 99}"
+      })
+  @DisplayName("a file with no readable schema version runs through the legacy reader")
+  void legacyReader(final String json) throws IOException {
+    write(json);
     final LegacyReader reader =
         old -> {
           final JsonObject general = new JsonObject();

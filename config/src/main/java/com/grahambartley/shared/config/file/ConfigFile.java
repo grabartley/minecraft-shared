@@ -11,6 +11,7 @@ import com.grahambartley.shared.config.spec.DeclaredSection;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.spec.DeclaredSpec.LegacyFile;
+import com.grahambartley.shared.config.spec.JsonNumbers;
 import com.grahambartley.shared.config.value.SettingValues;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -214,11 +215,8 @@ public final class ConfigFile {
   }
 
   private static Optional<BigDecimal> version(final JsonObject root) {
-    final JsonElement version = root.get(DeclaredSpec.SCHEMA_VERSION_KEY);
-    if (version == null || !version.isJsonPrimitive() || !version.getAsJsonPrimitive().isNumber()) {
-      return Optional.empty();
-    }
-    return Optional.of(version.getAsBigDecimal());
+    return Optional.ofNullable(root.get(DeclaredSpec.SCHEMA_VERSION_KEY))
+        .flatMap(JsonNumbers::read);
   }
 
   private static Optional<JsonElement> parse(final Path path) {
