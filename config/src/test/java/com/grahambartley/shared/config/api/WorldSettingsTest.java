@@ -40,7 +40,7 @@ class WorldSettingsTest {
   }
 
   @Test
-  @DisplayName("a client setting has no world value")
+  @DisplayName("a client setting has no world value or world listener")
   void refusesAClientSetting() {
     final Setting<Boolean> particles = Setting.bool("particles", true);
     ConfigSpec.builder("world_settings_client")
@@ -48,5 +48,8 @@ class WorldSettingsTest {
         .build()
         .register();
     assertThrows(IllegalArgumentException.class, () -> WorldSettings.value(particles));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> WorldSettings.onChange(particles, (server, value) -> {}));
   }
 }

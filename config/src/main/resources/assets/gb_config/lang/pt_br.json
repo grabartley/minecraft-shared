@@ -12,6 +12,7 @@
   "gb_config.hint.range": "%s, padrão %s",
   "gb_config.hint.default": "Padrão %s",
   "gb_config.list.none": "Nenhum",
+  "gb_config.list.default": "Padrão",
   "gb_config.list.chosen": "%s escolhidos",
   "gb_config.reason.setting": "%s: %s",
   "gb_config.reason.range": "Deve ser de %s",
@@ -38,6 +39,7 @@
   "gb_config.command.help.reset": "Redefinir uma seção ou uma configuração",
   "gb_config.command.unknown_choice": "%s não é uma opção. Opções: %s",
   "gb_config.command.unreadable_ids": "Não foi possível ler %s como uma lista de IDs",
+  "gb_config.command.unreadable_flags": "Não foi possível ler %s como IDs com true ou false, por exemplo minecraft:chest=true",
   "gb_config.screen.no_world": "As configurações do mundo aparecem quando você está em um mundo",
   "gb_config.screen.reset": "Redefinir"
 }

@@ -36,6 +36,10 @@ public interface ConfigSpec {
 
     Builder commandRoot(String root, String... aliases);
 
+    Builder commandGroup(String name);
+
+    Builder commandLayout(CommandLayout layout);
+
     Builder clientCommandRoot(String root);
 
     Builder langPrefix(String prefix);

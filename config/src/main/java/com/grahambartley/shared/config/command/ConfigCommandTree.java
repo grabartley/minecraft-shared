@@ -4,13 +4,15 @@ import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.spec.DeclaredSection;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.value.SettingValues;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.tree.LiteralCommandNode;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.CommandNode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,22 +28,44 @@ public final class ConfigCommandTree<S> {
     this.target = target;
   }
 
-  public LiteralCommandNode<S> register(
-      final CommandDispatcher<S> dispatcher, final List<String> aliases) {
-    final LiteralCommandNode<S> root = dispatcher.register(build());
+  public void register(final CommandDispatcher<S> dispatcher, final List<String> aliases) {
+    dispatcher.register(build());
+    final CommandNode<S> root = dispatcher.getRoot().getChild(target.root());
     aliases.forEach(
         alias ->
             dispatcher.register(
-                LiteralArgumentBuilder.<S>literal(alias).executes(this::help).redirect(root)));
-    return root;
+                LiteralArgumentBuilder.<S>literal(alias)
+                    .executes(context -> run(root, context))
+                    .redirect(root)));
+  }
+
+  private static <S> int run(final CommandNode<S> node, final CommandContext<S> context)
+      throws CommandSyntaxException {
+    if (node.getCommand() == null) {
+      throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().create();
+    }
+    return node.getCommand().run(context);
   }
 
   public LiteralArgumentBuilder<S> build() {
-    final LiteralArgumentBuilder<S> root =
-        LiteralArgumentBuilder.<S>literal(target.root())
-            .executes(this::help)
-            .then(LiteralArgumentBuilder.<S>literal("status").executes(this::status))
-            .then(LiteralArgumentBuilder.<S>literal("help").executes(this::help));
+    final LiteralArgumentBuilder<S> root = LiteralArgumentBuilder.literal(target.root());
+    return target
+        .group()
+        .map(name -> root.then(commands(LiteralArgumentBuilder.literal(name))))
+        .orElseGet(() -> commands(root));
+  }
+
+  private LiteralArgumentBuilder<S> commands(final LiteralArgumentBuilder<S> node) {
+    return switch (target.layout()) {
+      case SECTIONS -> sections(node);
+      case VERBS -> verbs(node);
+    };
+  }
+
+  private LiteralArgumentBuilder<S> sections(final LiteralArgumentBuilder<S> node) {
+    node.executes(this::help)
+        .then(LiteralArgumentBuilder.<S>literal("status").executes(this::status))
+        .then(LiteralArgumentBuilder.<S>literal("help").executes(this::help));
     final LiteralArgumentBuilder<S> reset =
         LiteralArgumentBuilder.<S>literal("reset").requires(target::canEdit);
     for (final DeclaredSection section : target.sections()) {
@@ -50,27 +74,55 @@ public final class ConfigCommandTree<S> {
           LiteralArgumentBuilder.<S>literal(section.id())
               .executes(context -> reset(context, section.settings()));
       for (final DeclaredSetting<?> setting : section.settings()) {
-        sectionNode.then(settingNode(setting));
-        resetSection.then(
-            LiteralArgumentBuilder.<S>literal(setting.key())
-                .executes(context -> reset(context, List.of(setting))));
+        sectionNode.then(showNode(setting).then(valueNode(setting)));
+        resetSection.then(resetNode(setting));
       }
-      root.then(sectionNode);
+      node.then(sectionNode);
       reset.then(resetSection);
     }
-    return root.then(reset);
+    return node.then(reset);
   }
 
-  private LiteralArgumentBuilder<S> settingNode(final DeclaredSetting<?> setting) {
+  private LiteralArgumentBuilder<S> verbs(final LiteralArgumentBuilder<S> node) {
+    final LiteralArgumentBuilder<S> get = LiteralArgumentBuilder.literal("get");
+    final LiteralArgumentBuilder<S> set =
+        LiteralArgumentBuilder.<S>literal("set").requires(target::canEdit);
+    final LiteralArgumentBuilder<S> reset =
+        LiteralArgumentBuilder.<S>literal("reset")
+            .requires(target::canEdit)
+            .then(
+                LiteralArgumentBuilder.<S>literal(DeclaredSpec.EVERY_SETTING)
+                    .executes(context -> reset(context, target.settings())));
+    for (final DeclaredSetting<?> setting : target.settings()) {
+      get.then(showNode(setting));
+      set.then(LiteralArgumentBuilder.<S>literal(setting.key()).then(valueNode(setting)));
+      reset.then(resetNode(setting));
+    }
+    return node.executes(this::status)
+        .then(LiteralArgumentBuilder.<S>literal("list").executes(this::status))
+        .then(get)
+        .then(set)
+        .then(reset);
+  }
+
+  private LiteralArgumentBuilder<S> showNode(final DeclaredSetting<?> setting) {
+    return LiteralArgumentBuilder.<S>literal(setting.key())
+        .executes(context -> show(context, setting));
+  }
+
+  private LiteralArgumentBuilder<S> resetNode(final DeclaredSetting<?> setting) {
+    return LiteralArgumentBuilder.<S>literal(setting.key())
+        .executes(context -> reset(context, List.of(setting)));
+  }
+
+  private RequiredArgumentBuilder<S, ?> valueNode(final DeclaredSetting<?> setting) {
     final RequiredArgumentBuilder<S, ?> value =
         RequiredArgumentBuilder.<S, Object>argument(
                 ValueArguments.VALUE, cast(ValueArguments.type(setting.kind())))
             .requires(target::canEdit)
             .executes(context -> set(context, setting));
     ValueArguments.suggestions(target, setting).ifPresent(value::suggests);
-    return LiteralArgumentBuilder.<S>literal(setting.key())
-        .executes(context -> show(context, setting))
-        .then(value);
+    return value;
   }
 
   @SuppressWarnings("unchecked")
@@ -141,7 +193,7 @@ public final class ConfigCommandTree<S> {
 
   private int help(final CommandContext<S> context) {
     final List<Text> lines = new ArrayList<>();
-    final String root = "/" + target.root();
+    final String root = target.path();
     lines.add(usage(root + " status", "command.help.status"));
     lines.add(usage(root + " <section> <key>", "command.help.show"));
     if (target.canEdit(context.getSource())) {
@@ -159,12 +211,19 @@ public final class ConfigCommandTree<S> {
         .append(Text.translatable(Config.key(descriptionKey)).formatted(Formatting.GRAY));
   }
 
-  private static Text line(final DeclaredSetting<?> setting, final SettingValues values) {
+  private Text line(final DeclaredSetting<?> setting, final SettingValues values) {
     return Text.translatable(
         Config.key("command.value"),
         setting.label(),
-        Text.literal(setting.section().id() + " " + setting.key()).formatted(Formatting.GRAY),
+        Text.literal(name(setting)).formatted(Formatting.GRAY),
         shown(setting, values));
+  }
+
+  private String name(final DeclaredSetting<?> setting) {
+    return switch (target.layout()) {
+      case SECTIONS -> setting.section().id() + " " + setting.key();
+      case VERBS -> setting.key();
+    };
   }
 
   private static <T> Text shown(final DeclaredSetting<T> setting, final SettingValues values) {

@@ -13,6 +13,8 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ConfigWireTest {
 
@@ -23,6 +25,10 @@ class ConfigWireTest {
     values.put("a.fraction", new WireValue.Fraction(0.25));
     values.put("a.word", new WireValue.Word("everyone"));
     values.put("a.ids", new WireValue.Ids(List.of(Identifier.ofVanilla("torch"))));
+    values.put(
+        "a.flags",
+        new WireValue.Flags(
+            Map.of(Identifier.ofVanilla("chest"), true, Identifier.ofVanilla("barrel"), false)));
     return new WireBatch("test_mod", 12, true, values);
   }
 
@@ -60,14 +66,15 @@ class ConfigWireTest {
     assertEquals(Optional.empty(), ConfigWire.decode(new byte[0]));
   }
 
-  @Test
+  @ParameterizedTest(name = "tag {0}")
+  @ValueSource(ints = {4, 5})
   @DisplayName("sizes over the caps are refused before anything is read")
-  void caps() {
+  void caps(final int tag) {
     assertEquals(Optional.empty(), ConfigWire.decode(bytes(header(ConfigWire.MAX_SETTINGS + 1))));
     assertEquals(Optional.empty(), ConfigWire.decode(bytes(header(-1))));
     final PacketByteBuf ids = header(1);
     ids.writeString("a.ids");
-    ids.writeByte(4);
+    ids.writeByte(tag);
     ids.writeVarInt(ConfigWire.MAX_IDS + 1);
     assertEquals(Optional.empty(), ConfigWire.decode(bytes(ids)));
   }
@@ -96,5 +103,19 @@ class ConfigWireTest {
     final WireBatch batch =
         new WireBatch("m", 1, false, Map.of("a.x", new WireValue.Fraction(Double.NaN)));
     assertTrue(ConfigWire.decode(ConfigWire.encode(batch)).isPresent());
+  }
+
+  @Test
+  @DisplayName("an id flagged twice is refused")
+  void idFlaggedTwice() {
+    final PacketByteBuf twice = header(1);
+    twice.writeString("a.flags");
+    twice.writeByte(5);
+    twice.writeVarInt(2);
+    for (int copy = 0; copy < 2; copy++) {
+      twice.writeString("minecraft:chest");
+      twice.writeBoolean(true);
+    }
+    assertEquals(Optional.empty(), ConfigWire.decode(bytes(twice)));
   }
 }

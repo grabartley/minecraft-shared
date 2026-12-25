@@ -35,6 +35,7 @@ public final class WorldEditor {
     }
     ConfigSync.sendChanged(server, spec, accepted.changed(), accepted.values());
     announce(server, spec, accepted, editor);
+    accepted.changed().forEach(setting -> setting.changed(server, accepted.values().raw(setting)));
     return outcome;
   }
 

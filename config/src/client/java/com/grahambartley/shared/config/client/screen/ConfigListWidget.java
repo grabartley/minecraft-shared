@@ -1,5 +1,6 @@
 package com.grahambartley.shared.config.client.screen;
 
+import java.util.Collection;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Element;
@@ -24,6 +25,11 @@ public final class ConfigListWidget extends ElementListWidget<ConfigListWidget.R
 
   public void add(final Row row) {
     addEntry(row);
+  }
+
+  public void show(final Collection<? extends Row> rows) {
+    clearEntries();
+    rows.forEach(this::addEntry);
   }
 
   @Override

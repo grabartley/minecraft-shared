@@ -4,12 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 import com.grahambartley.shared.config.TestLanguage;
 import com.grahambartley.shared.config.TestSpecs;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.server.MinecraftServer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -87,5 +89,20 @@ class DeclaredSettingTest {
             .onChange(heard::add);
     setting.changed(4);
     assertEquals(List.of(4), heard);
+  }
+
+  @Test
+  @DisplayName("a world listener hears the server and value even once the spec is built")
+  void worldListener() {
+    final MinecraftServer server = mock(MinecraftServer.class);
+    final List<Object> heard = new ArrayList<>();
+    final TestSpecs specs = new TestSpecs();
+    specs.delay.onWorldChange(
+        (from, value) -> {
+          throw new IllegalStateException("listener broke");
+        });
+    specs.delay.onWorldChange((from, value) -> heard.addAll(List.of(from, value)));
+    specs.delay.changed(server, 80);
+    assertEquals(List.of(server, 80), heard);
   }
 }

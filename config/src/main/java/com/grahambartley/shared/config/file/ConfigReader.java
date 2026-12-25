@@ -62,6 +62,12 @@ final class ConfigReader {
           "DeclaredSetting '" + setting.id() + "' has the wrong type, so it uses its default");
       return setting.defaultValue();
     }
+    final List<String> unusable = setting.kind().unusable(json.get());
+    if (!unusable.isEmpty()) {
+      changed = true;
+      warnings.add(
+          "Dropped unreadable entries of '" + setting.id() + "': " + String.join(", ", unusable));
+    }
     final T normalised = setting.kind().normalise(read.get());
     if (!normalised.equals(read.get())) {
       changed = true;

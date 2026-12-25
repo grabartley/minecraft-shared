@@ -12,6 +12,7 @@
   "gb_config.hint.range": "%s，默认 %s",
   "gb_config.hint.default": "默认 %s",
   "gb_config.list.none": "无",
+  "gb_config.list.default": "默认",
   "gb_config.list.chosen": "已选 %s 项",
   "gb_config.reason.setting": "%s：%s",
   "gb_config.reason.range": "必须为 %s",
@@ -38,6 +39,7 @@
   "gb_config.command.help.reset": "重置一个分区或一项设置",
   "gb_config.command.unknown_choice": "%s 不是可选项。可选项：%s",
   "gb_config.command.unreadable_ids": "无法将 %s 读取为 ID 列表",
+  "gb_config.command.unreadable_flags": "无法将 %s 读取为带 true 或 false 的 ID，例如 minecraft:chest=true",
   "gb_config.screen.no_world": "进入世界后才会显示世界设置",
   "gb_config.screen.reset": "重置"
 }

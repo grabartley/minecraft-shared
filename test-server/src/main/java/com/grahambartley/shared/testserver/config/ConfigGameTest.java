@@ -1,5 +1,6 @@
 package com.grahambartley.shared.testserver.config;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.api.Setting;
@@ -25,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
@@ -34,11 +36,13 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
 
 public final class ConfigGameTest implements FabricGameTest {
 
+  private static final String ID_MAP = "ConfigGameTest.anIdMapChangedByCommandSavesAndSyncs";
   private static final String SCREEN_EDIT = "ConfigGameTest.aScreenEditSavesSyncsAndReplies";
   private static final String LOAD_ORDER =
       "ConfigGameTest.worldSettingsAreOpenWhenBiomesAreModified";
@@ -89,6 +93,39 @@ public final class ConfigGameTest implements FabricGameTest {
         List.of(),
         "a player who is not an operator is not told");
     TestPlayers.finish(context, editor, watcher, bystander);
+  }
+
+  @GameTest(templateName = EMPTY_STRUCTURE, batchId = ID_MAP)
+  public void anIdMapChangedByCommandSavesAndSyncs(final TestContext context) {
+    final MinecraftServer server = reset(context);
+    final ServerPlayerEntity editor = operator(context);
+    final ServerPlayerEntity watcher = operator(context);
+    final AtomicReference<Map<Identifier, Boolean>> heard = new AtomicReference<>();
+    WorldSettings.onChange(
+        ConfigFixtures.BLOCKS,
+        (from, value) -> {
+          if (from == server) {
+            heard.set(value);
+          }
+        });
+    ReceivedPackets.take(watcher);
+
+    ClientActions.command(editor, "gb_test_server general blocks chest=true,other_mod:crate=false");
+
+    final Map<Identifier, Boolean> expected =
+        Map.of(Identifier.ofVanilla("chest"), true, Identifier.of("other_mod", "crate"), false);
+    context.assertEquals(
+        WorldSettings.value(ConfigFixtures.BLOCKS), expected, "the id map in memory");
+    context.assertEquals(
+        savedJson(server, ConfigFixtures.BLOCKS),
+        JsonParser.parseString("{\"minecraft:chest\": true, \"other_mod:crate\": false}"),
+        "the id map in the file");
+    context.assertEquals(
+        synced(ReceivedPackets.take(watcher)),
+        Map.of(ConfigFixtures.BLOCKS.id(), new WireValue.Flags(expected)),
+        "the id map synced to a player");
+    context.assertEquals(heard.get(), expected, "the id map the server's listener heard");
+    TestPlayers.finish(context, editor, watcher);
   }
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = SCREEN_EDIT)
@@ -205,6 +242,7 @@ public final class ConfigGameTest implements FabricGameTest {
     setToDefault(server, ConfigFixtures.DELAY);
     setToDefault(server, ConfigFixtures.RADIUS);
     setToDefault(server, ConfigFixtures.CHANCE);
+    setToDefault(server, ConfigFixtures.BLOCKS);
     return server;
   }
 
@@ -239,26 +277,35 @@ public final class ConfigGameTest implements FabricGameTest {
   }
 
   private static int saved(final MinecraftServer server, final Setting<?> declared) {
+    return savedJson(server, declared).getAsInt();
+  }
+
+  private static JsonElement savedJson(final MinecraftServer server, final Setting<?> declared) {
     final DeclaredSetting<?> setting = Declared.setting(declared);
     final Path file =
         server.getSavePath(WorldSavePath.ROOT).resolve(ConfigFixtures.SPEC.worldFile());
     try {
       final JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-      return root.getAsJsonObject(setting.section().jsonKey()).get(setting.jsonKey()).getAsInt();
+      return root.getAsJsonObject(setting.section().jsonKey()).get(setting.jsonKey());
     } catch (IOException error) {
       throw new IllegalStateException("Could not read " + file, error);
     }
   }
 
   private static Set<String> syncedIds(final List<Object> packets) {
+    return synced(packets).keySet();
+  }
+
+  private static Map<String, WireValue> synced(final List<Object> packets) {
     return packets.stream()
         .filter(CustomPayloadS2CPacket.class::isInstance)
         .map(packet -> ((CustomPayloadS2CPacket) packet).payload())
         .filter(ConfigSyncPayload.class::isInstance)
         .map(payload -> ConfigWire.decode(((ConfigSyncPayload) payload).body()).orElseThrow())
         .filter(batch -> batch.modId().equals(ConfigFixtures.MOD_ID) && !batch.full())
-        .flatMap(batch -> batch.values().keySet().stream())
-        .collect(Collectors.toSet());
+        .flatMap(batch -> batch.values().entrySet().stream())
+        .collect(
+            Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (earlier, later) -> later));
   }
 
   private static List<Text> chat(final List<Object> packets) {

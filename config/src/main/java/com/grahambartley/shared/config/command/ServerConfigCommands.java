@@ -1,6 +1,7 @@
 package com.grahambartley.shared.config.command;
 
 import com.grahambartley.shared.config.access.ConfigAccess;
+import com.grahambartley.shared.config.api.CommandLayout;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.spec.DeclaredSection;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
@@ -35,6 +36,16 @@ public record ServerConfigCommands(DeclaredSpec spec)
   @Override
   public String root() {
     return spec.commandRoot();
+  }
+
+  @Override
+  public Optional<String> group() {
+    return spec.commandGroup();
+  }
+
+  @Override
+  public CommandLayout layout() {
+    return spec.commandLayout();
   }
 
   @Override

@@ -13,6 +13,7 @@ import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.value.SettingValues;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,12 +35,13 @@ class ConfigReaderTest {
             json(
                 "{\"general\": {\"enabled\": false, \"delay\": 5, \"low\": 1, \"high\": 9,"
                     + " \"chance\": 50, \"mode\": \"everyone\", \"items\": [\"stone\"],"
-                    + " \"secret\": true}, \"world\": {\"radius\": 4}}"));
+                    + " \"blocks\": {\"chest\": true}, \"secret\": true}, \"world\": {\"radius\": 4}}"));
     assertEquals(false, values.get(specs.enabled));
     assertEquals(5, values.get(specs.delay));
     assertEquals(50.0, values.get(specs.chance));
     assertEquals(Mode.EVERYONE, values.get(specs.mode));
     assertEquals(List.of(Identifier.ofVanilla("stone")), values.get(specs.items));
+    assertEquals(Map.of(Identifier.ofVanilla("chest"), true), values.get(specs.blocks));
     assertEquals(true, values.get(specs.secret));
     assertEquals(4, values.get(specs.radius));
     assertFalse(reader.changed());
@@ -105,5 +107,17 @@ class ConfigReaderTest {
             "Dropped unknown key 'explosive.tnt'",
             "Dropped unknown key 'loose'"),
         reader.warnings());
+  }
+
+  @Test
+  @DisplayName("an id flag that cannot be read is dropped with a warning and the rest is kept")
+  void unreadableFlag() {
+    final ConfigReader reader = new ConfigReader(specs.spec.worldSections());
+    final SettingValues values =
+        reader.read(json("{\"general\": {\"blocks\": {\"chest\": true, \"barrel\": 3}}}"));
+    assertEquals(Map.of(Identifier.ofVanilla("chest"), true), values.get(specs.blocks));
+    assertTrue(reader.changed());
+    assertEquals(
+        List.of("Dropped unreadable entries of 'general.blocks': barrel"), reader.warnings());
   }
 }

@@ -4,6 +4,7 @@ import com.grahambartley.shared.config.spec.BoolKind;
 import com.grahambartley.shared.config.spec.ChoiceKind;
 import com.grahambartley.shared.config.spec.DecimalKind;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.IdentifierFlagsKind;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
 import com.grahambartley.shared.config.spec.IntegerKind;
 import com.grahambartley.shared.config.spec.SettingKind;
@@ -16,7 +17,6 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.util.Identifier;
 
 public final class SettingControls {
 
@@ -29,13 +29,13 @@ public final class SettingControls {
   private final TextRenderer font;
   private final ConfigDraft draft;
   private final Runnable edited;
-  private final Consumer<DeclaredSetting<List<Identifier>>> openList;
+  private final Consumer<DeclaredSetting<?>> openList;
 
   public SettingControls(
       final TextRenderer font,
       final ConfigDraft draft,
       final Runnable edited,
-      final Consumer<DeclaredSetting<List<Identifier>>> openList) {
+      final Consumer<DeclaredSetting<?>> openList) {
     this.font = font;
     this.draft = draft;
     this.edited = edited;
@@ -55,7 +55,7 @@ public final class SettingControls {
       case CYCLE -> cycle((DeclaredSetting<Enum<?>>) setting);
       case SLIDER -> slider(setting);
       case FIELD -> field(setting);
-      case LIST -> list((DeclaredSetting<List<Identifier>>) setting);
+      case LIST -> list(setting);
     };
   }
 
@@ -121,9 +121,9 @@ public final class SettingControls {
     return field;
   }
 
-  private ClickableWidget list(final DeclaredSetting<List<Identifier>> setting) {
+  private <T> ClickableWidget list(final DeclaredSetting<T> setting) {
     return ButtonWidget.builder(
-            IdentifierListKind.chosen(draft.get(setting).size()),
+            IdentifierListKind.chosen(IdentifierChoices.of(setting, draft.get(setting)).count()),
             button -> openList.accept(setting))
         .dimensions(0, 0, ConfigLayout.CONTROL_WIDTH, ConfigLayout.CONTROL_HEIGHT)
         .build();
@@ -168,6 +168,7 @@ public final class SettingControls {
         case IntegerKind integer -> sliderOrField(integer.steps());
         case DecimalKind decimal -> sliderOrField(decimal.steps());
         case IdentifierListKind list -> LIST;
+        case IdentifierFlagsKind flags -> LIST;
       };
     }
 

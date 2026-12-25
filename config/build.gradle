@@ -2,6 +2,7 @@ description = 'Settings in sections, their JSON files, operator commands, sync t
 
 dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+	testImplementation "org.mockito:mockito-core:${mockito_version}"
 }
 
 sourceSets.test.java.srcDir project(':test-support').file('src/minecraft/java')

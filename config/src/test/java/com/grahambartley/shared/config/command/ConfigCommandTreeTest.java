@@ -7,14 +7,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.shared.config.TestLanguage;
 import com.grahambartley.shared.config.TestSpecs;
 import com.grahambartley.shared.config.TestSpecs.Mode;
+import com.grahambartley.shared.config.api.CommandLayout;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.CommandNode;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ConfigCommandTreeTest {
 
@@ -36,6 +48,7 @@ class ConfigCommandTreeTest {
     target.run(operator, "test_mod general chance 50.5");
     target.run(operator, "test_mod general mode everyone");
     target.run(operator, "test_mod general items torch, minecraft:stone");
+    target.run(operator, "test_mod general blocks chest=true, minecraft:barrel=false");
     target.run(operator, "test_mod world radius 500");
     assertEquals(false, target.current().get(specs.enabled));
     assertEquals(80, target.current().get(specs.delay));
@@ -44,6 +57,9 @@ class ConfigCommandTreeTest {
     assertEquals(
         List.of(Identifier.ofVanilla("stone"), Identifier.ofVanilla("torch")),
         target.current().get(specs.items));
+    assertEquals(
+        Map.of(Identifier.ofVanilla("chest"), true, Identifier.ofVanilla("barrel"), false),
+        target.current().get(specs.blocks));
     assertEquals(
         List.of("Set config.test_mod.world.radius to 500 blocks", "Takes effect after a restart"),
         operator.feedback().subList(operator.feedback().size() - 2, operator.feedback().size()));
@@ -64,10 +80,12 @@ class ConfigCommandTreeTest {
   void refusesUnreadable() throws CommandSyntaxException {
     assertEquals(0, target.run(operator, "test_mod general mode nobody"));
     assertEquals(0, target.run(operator, "test_mod general items Bad Id"));
+    assertEquals(0, target.run(operator, "test_mod general blocks chest"));
     assertEquals(
         List.of(
             "nobody is not an option. Options: owner_only, everyone",
-            "Could not read Bad Id as a list of ids"),
+            "Could not read Bad Id as a list of ids",
+            "Could not read chest as ids with true or false, such as minecraft:chest=true"),
         operator.errors());
   }
 
@@ -88,7 +106,7 @@ class ConfigCommandTreeTest {
   @Test
   @DisplayName("status lists every visible world setting and skips hidden ones")
   void status() throws CommandSyntaxException {
-    assertEquals(8, target.run(player, "test_mod status"));
+    assertEquals(9, target.run(player, "test_mod status"));
     assertEquals("config.test_mod.title settings", player.feedback().getFirst());
     assertTrue(player.feedback().stream().noneMatch(line -> line.contains("secret")));
   }
@@ -131,29 +149,129 @@ class ConfigCommandTreeTest {
     assertEquals(aliased.run(operator, "dogs"), aliased.run(operator, "du"));
   }
 
+  static Stream<Arguments> typed() {
+    return Stream.of(
+        Arguments.of("general mode ev", List.of("everyone")),
+        Arguments.of("general items torch,minecraft:st", List.of("minecraft:stone")),
+        Arguments.of("general blocks minecraft:st", List.of("minecraft:stone")),
+        Arguments.of("general blocks torch=", List.of("false", "true")),
+        Arguments.of("general blocks torch=true,minecraft:st", List.of("minecraft:stone")),
+        Arguments.of("general blocks torch=true,stone=f", List.of("false")));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("typed")
+  @DisplayName("option, id and flag suggestions match what has been typed")
+  void suggestions(final String typed, final List<String> expected) {
+    assertEquals(expected, target.suggestions(operator, "test_mod " + typed));
+  }
+
+  private static TestSpecs verbSpecs() {
+    return new TestSpecs(
+        "test_mod", builder -> builder.commandGroup("config").commandLayout(CommandLayout.VERBS));
+  }
+
   @Test
-  @DisplayName("option and id suggestions match what has been typed")
-  void suggestions() {
-    final List<String> modes =
-        target
-            .dispatcher
-            .getCompletionSuggestions(target.dispatcher.parse("test_mod general mode ev", operator))
-            .join()
-            .getList()
-            .stream()
-            .map(suggestion -> suggestion.getText())
-            .toList();
-    assertEquals(List.of("everyone"), modes);
-    final List<String> ids =
-        target
-            .dispatcher
-            .getCompletionSuggestions(
-                target.dispatcher.parse("test_mod general items torch,minecraft:st", operator))
-            .join()
-            .getList()
-            .stream()
-            .map(suggestion -> suggestion.getText())
-            .toList();
-    assertEquals(List.of("minecraft:stone"), ids);
+  @DisplayName("the verb layout sets, gets and resets a setting by its key alone")
+  void verbLayout() throws CommandSyntaxException {
+    final TestSpecs verbSpecs = verbSpecs();
+    final TestTarget verbs = new TestTarget(verbSpecs.spec);
+    verbs.run(operator, "test_mod config set delay 80");
+    verbs.run(operator, "test_mod config set radius 500");
+    assertEquals(80, verbs.current().get(verbSpecs.delay));
+    verbs.run(player, "test_mod config get delay");
+    assertEquals(
+        List.of("config.test_mod.general.delay (delay): 80 ticks", "1 to 600 ticks, default 40"),
+        player.feedback());
+    verbs.run(operator, "test_mod config reset delay");
+    assertEquals(40, verbs.current().get(verbSpecs.delay));
+    assertEquals(500, verbs.current().get(verbSpecs.radius));
+    verbs.run(operator, "test_mod config reset all");
+    assertEquals(16, verbs.current().get(verbSpecs.radius));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"test_mod config", "test_mod config list"})
+  @DisplayName("the verb layout lists every visible setting")
+  void verbList(final String command) throws CommandSyntaxException {
+    assertEquals(9, new TestTarget(verbSpecs().spec).run(player, command));
+  }
+
+  private static Set<String> usable(final TestTarget target, final TestTarget.Source source) {
+    return target.dispatcher.findNode(List.of("test_mod", "config")).getChildren().stream()
+        .filter(node -> node.canUse(source))
+        .map(CommandNode::getName)
+        .collect(Collectors.toSet());
+  }
+
+  @Test
+  @DisplayName("the verb layout hides set and reset from players who cannot run them")
+  void verbsHidden() {
+    final TestTarget verbs = new TestTarget(verbSpecs().spec);
+    assertEquals(Set.of("get", "list"), usable(verbs, player));
+    assertEquals(Set.of("get", "list", "set", "reset"), usable(verbs, operator));
+    assertThrows(
+        CommandSyntaxException.class, () -> verbs.run(player, "test_mod config set delay 80"));
+    assertThrows(
+        CommandSyntaxException.class, () -> verbs.run(player, "test_mod config reset all"));
+  }
+
+  @Test
+  @DisplayName("a group moves the section commands under it and help names it")
+  void groupedSections() throws CommandSyntaxException {
+    final TestSpecs grouped = new TestSpecs("test_mod", builder -> builder.commandGroup("config"));
+    final TestTarget groupTarget = new TestTarget(grouped.spec);
+    groupTarget.run(operator, "test_mod config general delay 80");
+    assertEquals(80, groupTarget.current().get(grouped.delay));
+    groupTarget.run(player, "test_mod config");
+    assertTrue(player.feedback().getFirst().startsWith("/test_mod config status "));
+  }
+
+  private static void registerOwnCommands(final CommandDispatcher<TestTarget.Source> dispatcher) {
+    dispatcher.register(
+        LiteralArgumentBuilder.<TestTarget.Source>literal("dogs")
+            .executes(context -> 11)
+            .then(
+                LiteralArgumentBuilder.<TestTarget.Source>literal("sort").executes(context -> 12)));
+  }
+
+  @ParameterizedTest(name = "the mod registers first: {0}")
+  @ValueSource(booleans = {true, false})
+  @DisplayName("an alias reaches the mod's own commands whichever registered first")
+  void aliasReachesOwnCommands(final boolean modFirst) throws CommandSyntaxException {
+    final DeclaredSetting<Integer> size = DeclaredSetting.integer("size", 1, 1, 9);
+    final DeclaredSpec spec =
+        DeclaredSpec.builder("dogs")
+            .section("pack", size)
+            .commandRoot("dogs", "du")
+            .commandGroup("config")
+            .commandLayout(CommandLayout.VERBS)
+            .build();
+    final CommandDispatcher<TestTarget.Source> dispatcher = new CommandDispatcher<>();
+    if (modFirst) {
+      registerOwnCommands(dispatcher);
+    }
+    final TestTarget both = new TestTarget(spec, dispatcher);
+    if (!modFirst) {
+      registerOwnCommands(dispatcher);
+    }
+    assertEquals(11, both.run(player, "dogs"));
+    assertEquals(11, both.run(player, "du"));
+    assertEquals(12, both.run(player, "du sort"));
+    both.run(operator, "du config set size 4");
+    assertEquals(4, both.current().get(size));
+  }
+
+  @Test
+  @DisplayName("an alias on its own is an unknown command when the root does nothing on its own")
+  void bareAliasOfAGroup() {
+    final TestTarget aliased =
+        new TestTarget(
+            new TestSpecs(
+                    "test_mod",
+                    builder -> builder.commandRoot("test_mod", "tm").commandGroup("config"))
+                .spec);
+    assertThrows(CommandSyntaxException.class, () -> aliased.run(player, "test_mod"));
+    assertThrows(CommandSyntaxException.class, () -> aliased.run(player, "tm"));
   }
 }

@@ -9,9 +9,18 @@ import java.util.Optional;
 import net.minecraft.text.Text;
 
 public sealed interface SettingKind<T>
-    permits BoolKind, IntegerKind, DecimalKind, ChoiceKind, IdentifierListKind {
+    permits BoolKind,
+        IntegerKind,
+        DecimalKind,
+        ChoiceKind,
+        IdentifierListKind,
+        IdentifierFlagsKind {
 
   Optional<T> fromJson(JsonElement json);
+
+  default List<String> unusable(final JsonElement json) {
+    return List.of();
+  }
 
   JsonElement toJson(T value);
 

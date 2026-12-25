@@ -5,6 +5,7 @@ import com.grahambartley.shared.config.spec.BoolKind;
 import com.grahambartley.shared.config.spec.ChoiceKind;
 import com.grahambartley.shared.config.spec.DecimalKind;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.IdentifierFlagsKind;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
 import com.grahambartley.shared.config.spec.IntegerKind;
 import com.grahambartley.shared.config.spec.SettingKind;
@@ -21,6 +22,8 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.text.Text;
 
 final class ValueArguments {
@@ -36,6 +39,7 @@ final class ValueArguments {
       case DecimalKind decimal -> DoubleArgumentType.doubleArg();
       case ChoiceKind<?> choice -> StringArgumentType.word();
       case IdentifierListKind list -> StringArgumentType.greedyString();
+      case IdentifierFlagsKind flags -> StringArgumentType.greedyString();
     };
   }
 
@@ -48,22 +52,44 @@ final class ValueArguments {
                   suggest(builder, choice.suggestions().stream(), builder.getRemaining()));
       case IdentifierListKind list ->
           Optional.of(
+              (context, builder) -> lastPart(builder, ids(target, context, list.registry())));
+      case IdentifierFlagsKind flags ->
+          Optional.of(
               (context, builder) -> {
-                final String remaining = builder.getRemaining();
-                final int last =
-                    Math.max(remaining.lastIndexOf(','), remaining.lastIndexOf(' ')) + 1;
-                final SuggestionsBuilder offset = builder.createOffset(builder.getStart() + last);
-                final Stream<String> ids =
-                    Stream.concat(
-                        Stream.of(IdentifierListKind.NONE),
-                        target
-                            .registryIds(context.getSource(), list.registry())
-                            .map(Object::toString)
-                            .sorted());
-                return suggest(offset, ids, remaining.substring(last));
+                final int split = builder.getRemaining().lastIndexOf(IdentifierFlagsKind.SEPARATOR);
+                final int last = lastPart(builder.getRemaining());
+                if (split < last) {
+                  return lastPart(builder, ids(target, context, flags.registry()));
+                }
+                return suggest(
+                    builder.createOffset(builder.getStart() + split + 1),
+                    new BoolKind().suggestions().stream(),
+                    builder.getRemaining().substring(split + 1));
               });
       default -> Optional.empty();
     };
+  }
+
+  private static int lastPart(final String typed) {
+    return Math.max(typed.lastIndexOf(','), typed.lastIndexOf(' ')) + 1;
+  }
+
+  private static CompletableFuture<Suggestions> lastPart(
+      final SuggestionsBuilder builder, final Stream<String> options) {
+    final int last = lastPart(builder.getRemaining());
+    return suggest(
+        builder.createOffset(builder.getStart() + last),
+        options,
+        builder.getRemaining().substring(last));
+  }
+
+  private static <S> Stream<String> ids(
+      final CommandTarget<S> target,
+      final CommandContext<S> context,
+      final RegistryKey<? extends Registry<?>> registry) {
+    return Stream.concat(
+        Stream.of(IdentifierListKind.NONE),
+        target.registryIds(context.getSource(), registry).map(Object::toString).sorted());
   }
 
   static <S, T> Value<T> read(final CommandContext<S> context, final DeclaredSetting<T> setting) {
@@ -74,6 +100,7 @@ final class ValueArguments {
           case DecimalKind decimal -> DoubleArgumentType.getDouble(context, VALUE);
           case ChoiceKind<?> choice -> StringArgumentType.getString(context, VALUE);
           case IdentifierListKind list -> StringArgumentType.getString(context, VALUE);
+          case IdentifierFlagsKind flags -> StringArgumentType.getString(context, VALUE);
         };
     if (raw instanceof String text) {
       return setting
@@ -90,7 +117,12 @@ final class ValueArguments {
       return Text.translatable(
           Config.key("command.unknown_choice"), text, String.join(", ", choice.suggestions()));
     }
-    return Text.translatable(Config.key("command.unreadable_ids"), text);
+    return Text.translatable(
+        Config.key(
+            setting.kind() instanceof IdentifierFlagsKind
+                ? "command.unreadable_flags"
+                : "command.unreadable_ids"),
+        text);
   }
 
   private static CompletableFuture<Suggestions> suggest(

@@ -7,6 +7,7 @@ import com.grahambartley.shared.config.world.WorldConfigs;
 import com.grahambartley.shared.config.world.WorldEditor;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
 
@@ -35,6 +36,12 @@ public final class WorldSettings {
     return outcome instanceof EditOutcome.Rejected rejected
         ? Optional.of(rejected.reason())
         : Optional.empty();
+  }
+
+  public static <T> void onChange(
+      final Setting<T> setting, final BiConsumer<MinecraftServer, T> listener) {
+    requireWorld(setting);
+    Declared.setting(setting).onWorldChange(listener);
   }
 
   private static void requireWorld(final Setting<?> setting) {
