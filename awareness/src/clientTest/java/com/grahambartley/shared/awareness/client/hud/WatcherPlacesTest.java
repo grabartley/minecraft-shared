@@ -1,4 +1,4 @@
-package com.grahambartley.shared.awareness.client.look;
+package com.grahambartley.shared.awareness.client.hud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -9,29 +9,29 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.Test;
 
-class MarkerPlaceTest {
+class WatcherPlacesTest {
 
   private static final BlockPos LENS = new BlockPos(4, 70, -3);
 
   @Test
   void sitsSixTenthsOfABlockAboveTheHead() {
     assertNear(
-        new Vec3d(1.5, 66.55, -2.5), MarkerPlace.aboveHead(new Vec3d(1.5, 64.0, -2.5), 1.95));
+        new Vec3d(1.5, 66.55, -2.5), WatcherPlaces.aboveHead(new Vec3d(1.5, 64.0, -2.5), 1.95));
   }
 
   @Test
   void sitsSixTenthsOfABlockOutFromTheFaceALensLooksThrough() {
     assertNear(
-        new Vec3d(4.5, 70.5, -3.6), MarkerPlace.inFrontOf(LENS, Optional.of(Direction.NORTH)));
+        new Vec3d(4.5, 70.5, -3.6), WatcherPlaces.inFrontOf(LENS, Optional.of(Direction.NORTH)));
     assertNear(
-        new Vec3d(5.6, 70.5, -2.5), MarkerPlace.inFrontOf(LENS, Optional.of(Direction.EAST)));
+        new Vec3d(5.6, 70.5, -2.5), WatcherPlaces.inFrontOf(LENS, Optional.of(Direction.EAST)));
     assertNear(
-        new Vec3d(4.5, 69.4, -2.5), MarkerPlace.inFrontOf(LENS, Optional.of(Direction.DOWN)));
+        new Vec3d(4.5, 69.4, -2.5), WatcherPlaces.inFrontOf(LENS, Optional.of(Direction.DOWN)));
   }
 
   @Test
   void sitsAboveABlockThatFacesNowhere() {
-    assertNear(new Vec3d(4.5, 71.6, -2.5), MarkerPlace.inFrontOf(LENS, Optional.empty()));
+    assertNear(new Vec3d(4.5, 71.6, -2.5), WatcherPlaces.inFrontOf(LENS, Optional.empty()));
   }
 
   private static void assertNear(final Vec3d expected, final Vec3d actual) {
@@ -43,18 +43,18 @@ class MarkerPlaceTest {
   void aFullFacingWinsOverAHorizontalOne() {
     assertEquals(
         Optional.of(Direction.DOWN),
-        MarkerPlace.facing(Optional.of(Direction.DOWN), Optional.of(Direction.NORTH)));
+        WatcherPlaces.facing(Optional.of(Direction.DOWN), Optional.of(Direction.NORTH)));
   }
 
   @Test
   void aHorizontalFacingIsUsedWhenThereIsNoFullOne() {
     assertEquals(
         Optional.of(Direction.EAST),
-        MarkerPlace.facing(Optional.empty(), Optional.of(Direction.EAST)));
+        WatcherPlaces.facing(Optional.empty(), Optional.of(Direction.EAST)));
   }
 
   @Test
   void aBlockWithNoFacingHasNone() {
-    assertEquals(Optional.empty(), MarkerPlace.facing(Optional.empty(), Optional.empty()));
+    assertEquals(Optional.empty(), WatcherPlaces.facing(Optional.empty(), Optional.empty()));
   }
 }

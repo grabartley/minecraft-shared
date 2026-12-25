@@ -4,6 +4,7 @@ import com.grahambartley.shared.awareness.client.track.Cue;
 import com.grahambartley.shared.awareness.sound.AwarenessSounds;
 import java.util.List;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.MovingSoundInstance;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.client.sound.SoundManager;
@@ -70,5 +71,25 @@ public final class AwarenessSoundPlayer {
                 0.0,
                 0.0,
                 true));
+  }
+
+  private static final class ToneSound extends MovingSoundInstance {
+
+    ToneSound() {
+      super(AwarenessSounds.NOTICE_TONE, SoundCategory.HOSTILE, SoundInstance.createRandom());
+      this.volume = TONE_VOLUME;
+      this.pitch = 1.0F;
+      this.repeat = true;
+      this.repeatDelay = 0;
+      this.relative = true;
+      this.attenuationType = SoundInstance.AttenuationType.NONE;
+    }
+
+    void stop() {
+      setDone();
+    }
+
+    @Override
+    public void tick() {}
   }
 }

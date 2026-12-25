@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.awareness.ChannelTables;
+import com.grahambartley.shared.awareness.AwarenessChannels;
 import com.grahambartley.shared.awareness.level.PairTable;
 import java.util.UUID;
 import net.minecraft.util.Identifier;
@@ -18,10 +18,10 @@ class AwarenessChannelTest {
   private static final FallRule FALL = FallRule.of(40, 10.0);
 
   @Test
-  void registerPutsATableWithItsFallRuleInChannelTables() {
+  void registerPutsATableWithItsFallRuleInAwarenessChannels() {
     final Identifier id = Identifier.of("channel_test", "falls");
     AwarenessChannel.builder(id, FALL).register();
-    final PairTable<Watcher> table = ChannelTables.of(id);
+    final PairTable<Watcher> table = AwarenessChannels.table(id);
     final UUID player = UUID.randomUUID();
     final Watcher watcher = new Watcher.BlockWatcher(World.OVERWORLD, BlockPos.ORIGIN);
     table.set(watcher, player, 50.0, 0);

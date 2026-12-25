@@ -29,7 +29,8 @@ public final class AwarenessMod implements ModInitializer {
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> clearAll());
     ServerPlayConnectionEvents.DISCONNECT.register(
         (handler, server) -> {
-          ChannelTables.all().forEach(table -> table.clearPlayer(handler.getPlayer().getUuid()));
+          AwarenessChannels.tables()
+              .forEach(table -> table.clearPlayer(handler.getPlayer().getUuid()));
           AwarenessSync.forget(handler.getPlayer().getUuid());
         });
     ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register(
@@ -46,7 +47,7 @@ public final class AwarenessMod implements ModInitializer {
   private static void tick(final MinecraftServer server) {
     server.getProfiler().push(Awareness.MOD_ID);
     final long now = server.getTicks();
-    ChannelTables.all().forEach(table -> table.tick(now));
+    AwarenessChannels.tables().forEach(table -> table.tick(now));
     AwarenessSync.tick(server);
     server.getProfiler().pop();
   }
@@ -61,7 +62,7 @@ public final class AwarenessMod implements ModInitializer {
   }
 
   private static void clearAll() {
-    ChannelTables.all().forEach(PairTable::clearAll);
+    AwarenessChannels.tables().forEach(PairTable::clearAll);
     AwarenessSync.clear();
   }
 }

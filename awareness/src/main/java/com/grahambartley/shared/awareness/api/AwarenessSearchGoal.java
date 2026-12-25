@@ -1,8 +1,8 @@
 package com.grahambartley.shared.awareness.api;
 
-import com.grahambartley.shared.awareness.search.SearchDecision;
 import com.grahambartley.shared.awareness.search.SearchRoutine;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -75,15 +75,11 @@ public final class AwarenessSearchGoal extends Goal {
     }
     final ServerPlayerEntity target = player.get();
     final Optional<LastSighting> seen = channel.lastSighting(watcher(), target);
-    switch (SearchDecision.next(facts(target))) {
+    switch (next(following(target), channel.inSight(watcher(), target))) {
       case FOLLOW -> follow(target, seen.orElseThrow());
       case STOP -> routine.stop();
       case CARRY_ON -> carryOn();
     }
-  }
-
-  private SearchDecision.Facts facts(final ServerPlayerEntity target) {
-    return new SearchDecision.Facts(following(target), channel.inSight(watcher(), target));
   }
 
   private void follow(final ServerPlayerEntity target, final LastSighting seen) {
@@ -169,16 +165,16 @@ public final class AwarenessSearchGoal extends Goal {
     if (!(mob.getWorld() instanceof ServerWorld world)) {
       return Optional.empty();
     }
-    final List<SearchDecision.Candidate> candidates = new ArrayList<>();
+    final List<Candidate> candidates = new ArrayList<>();
     for (final ServerPlayerEntity player : channel.playersIn(watcher(), world)) {
       candidates.add(
-          new SearchDecision.Candidate(
+          new Candidate(
               player.getUuid(),
               channel.value(watcher(), player),
               following(player),
               channel.searches(watcher(), player)));
     }
-    return SearchDecision.quarry(candidates);
+    return quarry(candidates);
   }
 
   private Optional<ServerPlayerEntity> player() {
@@ -190,5 +186,31 @@ public final class AwarenessSearchGoal extends Goal {
 
   private Watcher watcher() {
     return Watcher.of(mob);
+  }
+
+  static Choice next(final boolean following, final boolean inSight) {
+    if (following) {
+      return Choice.FOLLOW;
+    }
+    return inSight ? Choice.STOP : Choice.CARRY_ON;
+  }
+
+  static Optional<UUID> quarry(final Collection<Candidate> candidates) {
+    Candidate best = null;
+    for (final Candidate candidate : candidates) {
+      if ((candidate.following() || candidate.searches())
+          && (best == null || candidate.value() > best.value())) {
+        best = candidate;
+      }
+    }
+    return Optional.ofNullable(best).map(Candidate::player);
+  }
+
+  record Candidate(UUID player, double value, boolean following, boolean searches) {}
+
+  enum Choice {
+    FOLLOW,
+    STOP,
+    CARRY_ON
   }
 }

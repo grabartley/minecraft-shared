@@ -1,6 +1,10 @@
 package com.grahambartley.shared.awareness.client.look;
 
 import com.grahambartley.shared.awareness.api.AwarenessState;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.ToDoubleFunction;
+import java.util.function.ToIntFunction;
 
 public final class WedgeLook {
 
@@ -32,5 +36,31 @@ public final class WedgeLook {
   public static int argb(final int rgb, final float alpha) {
     final int a = Math.round(Math.clamp(alpha, 0.0F, 1.0F) * 255.0F);
     return (a << 24) | (rgb & 0xFFFFFF);
+  }
+
+  public static <T> List<T> shown(
+      final List<T> candidates, final ToIntFunction<T> value, final ToDoubleFunction<T> distance) {
+    return candidates.stream()
+        .sorted(Comparator.comparingInt(value).reversed().thenComparingDouble(distance))
+        .limit(MAX_SHOWN)
+        .toList();
+  }
+
+  public enum Chevron {
+    NONE,
+    UP,
+    DOWN;
+
+    public static final double LIMIT = 4.0;
+
+    public static Chevron of(final double watcherEyesAbovePlayerEyes) {
+      if (watcherEyesAbovePlayerEyes > LIMIT) {
+        return UP;
+      }
+      if (watcherEyesAbovePlayerEyes < -LIMIT) {
+        return DOWN;
+      }
+      return NONE;
+    }
   }
 }

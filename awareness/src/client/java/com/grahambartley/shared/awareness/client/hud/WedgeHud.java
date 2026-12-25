@@ -2,12 +2,11 @@ package com.grahambartley.shared.awareness.client.hud;
 
 import com.grahambartley.shared.awareness.api.AwarenessState;
 import com.grahambartley.shared.awareness.client.look.AwarenessColours;
-import com.grahambartley.shared.awareness.client.look.Chevron;
 import com.grahambartley.shared.awareness.client.look.Fade;
 import com.grahambartley.shared.awareness.client.look.Triangle;
 import com.grahambartley.shared.awareness.client.look.WedgeGeometry;
 import com.grahambartley.shared.awareness.client.look.WedgeLook;
-import com.grahambartley.shared.awareness.client.look.WedgeOrder;
+import com.grahambartley.shared.awareness.client.look.WedgeLook.Chevron;
 import com.grahambartley.shared.awareness.client.look.WedgePixels;
 import com.grahambartley.shared.awareness.client.track.TrackedWatcher;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -32,7 +31,7 @@ final class WedgeHud {
       final float cameraYaw,
       final float now) {
     final List<TrackedWatcher> shown =
-        WedgeOrder.shown(
+        WedgeLook.shown(
             watchers.stream().filter(TrackedWatcher::placed).toList(),
             TrackedWatcher::value,
             TrackedWatcher::distance);

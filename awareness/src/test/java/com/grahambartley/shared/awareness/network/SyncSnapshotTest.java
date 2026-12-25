@@ -17,6 +17,8 @@ import java.util.UUID;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class SyncSnapshotTest {
 
@@ -32,7 +34,7 @@ class SyncSnapshotTest {
   private static final SyncSnapshot.Resolver NEAR_GUARD_ONLY =
       (watcher, player) ->
           watcher.equals(GUARD)
-              ? Optional.of(new PlacedWatcher(GUARD_REF, GUARD_EYES))
+              ? Optional.of(new SyncSnapshot.Placed(GUARD_REF, GUARD_EYES))
               : Optional.empty();
 
   private final PairTable<Watcher> guards = new PairTable<>(FallRule.of(40, 10.0));
@@ -180,5 +182,24 @@ class SyncSnapshotTest {
     assertEquals(
         Set.of(),
         SyncSnapshot.of(List.of(source), NEAR_GUARD_ONLY, 2).get(ALEX).get(GUARD_REF).crossed());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "-3.0, 0",
+    "0.0, 0",
+    "NaN, 0",
+    "0.0001, 1",
+    "0.99, 1",
+    "1.0, 1",
+    "1.99, 1",
+    "49.999, 49",
+    "50.0, 50",
+    "99.99, 99",
+    "100.0, 100",
+    "250.0, 100"
+  })
+  void roundsDownButKeepsAnyNoticeAtOne(final double value, final int sent) {
+    assertEquals(sent, SyncSnapshot.sent(value));
   }
 }

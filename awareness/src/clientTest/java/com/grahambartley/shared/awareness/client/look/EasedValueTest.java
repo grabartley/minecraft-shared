@@ -74,4 +74,17 @@ class EasedValueTest {
   void wrapsIntoOneTurn(final float degrees, final float wrapped) {
     assertEquals(wrapped, EasedValue.wrap(degrees), 1.0e-4F);
   }
+
+  @ParameterizedTest
+  @CsvSource({"-1.0, 0.0", "0.0, 0.0", "0.5, 0.875", "1.0, 1.0", "3.0, 1.0"})
+  void easesOutAndStaysInRange(final float progress, final float eased) {
+    assertEquals(eased, EasedValue.easeOut(progress), 1.0e-6F);
+  }
+
+  @Test
+  void movesFastestAtTheStart() {
+    final float first = EasedValue.easeOut(0.25F) - EasedValue.easeOut(0.0F);
+    final float last = EasedValue.easeOut(1.0F) - EasedValue.easeOut(0.75F);
+    assertTrue(first > last);
+  }
 }
