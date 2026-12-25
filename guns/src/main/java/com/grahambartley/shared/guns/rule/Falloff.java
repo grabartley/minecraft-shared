@@ -3,7 +3,7 @@ package com.grahambartley.shared.guns.rule;
 public final class Falloff {
 
   static final double QUARTER = 0.25;
-  static final double ROUNDING = 1.0E-4;
+  static final double THOUSANDTHS = 1000.0;
 
   private Falloff() {}
 
@@ -32,7 +32,13 @@ public final class Falloff {
   }
 
   public static double perSpeed(final double damage, final double speed) {
-    final double kept = Math.max(0.0, damage - ROUNDING);
+    final double kept = Math.max(0.0, damage);
     return speed > 0.0 ? kept / speed : kept;
+  }
+
+  public static float landed(final double exact, final float dealt) {
+    final double rounded = Math.ceil(exact);
+    final double damage = rounded > 0.0 ? exact * dealt / rounded : dealt;
+    return (float) (Math.round(damage * THOUSANDTHS) / THOUSANDTHS);
   }
 }

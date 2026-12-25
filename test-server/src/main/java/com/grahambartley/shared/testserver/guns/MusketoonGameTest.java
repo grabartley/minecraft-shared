@@ -21,8 +21,11 @@ import net.minecraft.util.math.Vec3d;
 public final class MusketoonGameTest implements FabricGameTest {
 
   static final int START = TestPlayers.READY;
+  static final double[] BLOWS = {20.0, 15.0, 25.0 / 7.0};
+  static final double THOUSANDTH = 0.001;
   static final double GOLEM_HALF_WIDTH = 0.7;
   static final double SHOOTER_Z = 1.5;
+  static final double GOLEM_CENTRED_AT_EYE_HEIGHT = 2.27;
 
   private static GunOverrides straight() {
     GunOverrides straight =
@@ -48,7 +51,11 @@ public final class MusketoonGameTest implements FabricGameTest {
           () -> {
             final IronGolemEntity golem =
                 GunKit.golemAt(
-                    context, new Vec3d(2.5, 2, SHOOTER_Z + travels[index] + GOLEM_HALF_WIDTH));
+                    context,
+                    new Vec3d(
+                        2.5,
+                        GOLEM_CENTRED_AT_EYE_HEIGHT,
+                        SHOOTER_Z + travels[index] + GOLEM_HALF_WIDTH));
             dealt[index] = GunKit.fire(context, shooter, loaded(), golem);
             golem.discard();
           });
@@ -56,10 +63,16 @@ public final class MusketoonGameTest implements FabricGameTest {
     context.runAtTick(
         START + travels.length,
         () -> {
-          context.assertEquals(dealt[0], 20.0F, "the blow of ten pellets at 2 blocks");
-          context.assertEquals(dealt[1], 15.0F, "the blow of ten pellets at 6 blocks");
-          context.assertEquals(
-              dealt[2], 4.0F, "the blow of ten pellets at 10 blocks, 25/7 rounded up to a point");
+          for (int shot = 0; shot < travels.length; shot++) {
+            context.assertTrue(
+                Math.abs(dealt[shot] - BLOWS[shot]) < THOUSANDTH,
+                "ten pellets at "
+                    + travels[shot]
+                    + " blocks deal "
+                    + BLOWS[shot]
+                    + ": "
+                    + dealt[shot]);
+          }
           TestPlayers.finish(context, shooter);
         });
   }

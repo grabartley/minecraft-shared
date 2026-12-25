@@ -1,9 +1,14 @@
 package com.grahambartley.shared.guns.mixin;
 
 import com.grahambartley.shared.guns.fire.BulletEntity;
+import com.grahambartley.shared.guns.rule.Falloff;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalDoubleRef;
 import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -49,5 +54,33 @@ abstract class PersistentProjectileEntityMixin {
       return VoxelShapes.empty();
     }
     return original.call(state, world, pos);
+  }
+
+  @WrapOperation(
+      method = "onEntityHit",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/MathHelper;ceil(D)I"))
+  private int gbGuns$keepExactDamage(
+      final double damage,
+      final Operation<Integer> original,
+      @Share("damage") final LocalDoubleRef exact) {
+    exact.set(damage);
+    return original.call(damage);
+  }
+
+  @WrapOperation(
+      method = "onEntityHit",
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lnet/minecraft/entity/Entity;damage(Lnet/minecraft/entity/damage/DamageSource;F)Z"))
+  private boolean gbGuns$dealExactDamage(
+      final Entity target,
+      final DamageSource source,
+      final float rounded,
+      final Operation<Boolean> original,
+      @Share("damage") final LocalDoubleRef exact) {
+    final boolean bullet = (Object) this instanceof BulletEntity;
+    return original.call(target, source, bullet ? Falloff.landed(exact.get(), rounded) : rounded);
   }
 }

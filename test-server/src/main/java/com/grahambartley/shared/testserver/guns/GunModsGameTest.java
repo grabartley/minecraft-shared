@@ -15,6 +15,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.HuskEntity;
+import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -23,6 +25,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public final class GunModsGameTest implements FabricGameTest {
 
@@ -35,6 +38,10 @@ public final class GunModsGameTest implements FabricGameTest {
   static final double THROUGH_FULL_ARMOUR = 4.176;
   static final double THROUGH_QUARTER_ARMOUR = 5.904;
   static final double THROUGH_NATURAL_ARMOUR = 6.0;
+  static final double SMALL_DAMAGE = 3.0;
+  static final double SUBSONIC_SHARE = 0.8;
+  static final double ARROW_DAMAGE = 2.4;
+  static final float ARROW_DAMAGE_ROUNDED_UP = 3.0F;
 
   private static ItemStack suppressed() {
     return GunKit.fitted(GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0), GunFixtures.SUPPRESSOR);
@@ -267,6 +274,46 @@ public final class GunModsGameTest implements FabricGameTest {
           context.assertTrue(
               Math.abs(health[1] - health[2] - THROUGH_NATURAL_ARMOUR) < FLOAT_ROUNDING,
               "an armour-piercing round goes through the shield: " + (health[1] - health[2]));
+          TestPlayers.finish(context, shooter);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunModsGameTest.aRoundDealsAFractionWhereAnArrowRoundsUp",
+      tickLimit = START + 2 * FLIGHT_TICKS)
+  public void aRoundDealsAFractionWhereAnArrowRoundsUp(final TestContext context) {
+    GunKit.isolate(
+        GunKit.override(
+            GunKit.straight(GunFixtures.SERVICE_PISTOL),
+            GunFixtures.SERVICE_PISTOL,
+            GunStat.DAMAGE,
+            SMALL_DAMAGE));
+    final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 2));
+    final IronGolemEntity golem = GunKit.golem(context, new BlockPos(2, 2, 5));
+    context.runAtTick(
+        START,
+        () -> GunKit.fire(context, shooter, GunKit.pistolWith(GunFixtures.SUBSONIC_ROUND), golem));
+    context.runAtTick(
+        START + FLIGHT_TICKS - 1,
+        () -> {
+          final double dealt = golem.getMaxHealth() - golem.getHealth();
+          context.assertTrue(
+              Math.abs(dealt - SMALL_DAMAGE * SUBSONIC_SHARE) < FLOAT_ROUNDING,
+              "80% of 3 damage is 2.4: " + dealt);
+          golem.timeUntilRegen = 0;
+          golem.setHealth(golem.getMaxHealth());
+          final ArrowEntity arrow = context.spawnEntity(EntityType.ARROW, new Vec3d(2.5, 3.0, 4.2));
+          arrow.setDamage(ARROW_DAMAGE);
+          arrow.setVelocity(0.0, 0.0, 1.0);
+        });
+    context.runAtTick(
+        START + 2 * FLIGHT_TICKS - 1,
+        () -> {
+          context.assertEquals(
+              golem.getMaxHealth() - golem.getHealth(),
+              ARROW_DAMAGE_ROUNDED_UP,
+              "the damage of an arrow worth 2.4");
           TestPlayers.finish(context, shooter);
         });
   }
