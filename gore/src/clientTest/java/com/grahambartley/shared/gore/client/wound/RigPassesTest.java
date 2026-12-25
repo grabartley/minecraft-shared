@@ -10,7 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class RigBoneRuleTest {
+class RigPassesTest {
 
   static final RigBody BODY =
       new RigBody(
@@ -52,9 +52,10 @@ class RigBoneRuleTest {
   @DisplayName(
       "the body pass hides lost parts and every wound piece, shows a lost part's stump, and"
           + " keeps only the children of a replaced part")
-  void body(final String lost, final String replaced, final String bone, final RigDraw expected) {
+  void body(
+      final String lost, final String replaced, final String bone, final RigPasses.Draw expected) {
     assertEquals(
-        expected, RigBoneRule.body(BODY, BodyParts.parse(lost), BodyParts.parse(replaced), bone));
+        expected, RigPasses.body(BODY, BodyParts.parse(lost), BodyParts.parse(replaced), bone));
   }
 
   @ParameterizedTest(name = "drawing [{0}], bone {1}: {2}")
@@ -69,8 +70,8 @@ class RigBoneRuleTest {
     "'', right_arm, CHILDREN"
   })
   @DisplayName("a limb pass draws only the bones of the parts it was given")
-  void limb(final String drawn, final String bone, final RigDraw expected) {
-    assertEquals(expected, RigBoneRule.limb(BODY, BodyParts.parse(drawn), bone));
+  void limb(final String drawn, final String bone, final RigPasses.Draw expected) {
+    assertEquals(expected, RigPasses.limb(BODY, BodyParts.parse(drawn), bone));
   }
 
   @ParameterizedTest(name = "drawing [{0}], bone {1}: {2}")
@@ -87,8 +88,8 @@ class RigBoneRuleTest {
     "'', right_arm_wound, SKIP"
   })
   @DisplayName("the wound pass draws only the wound pieces of the parts it was given")
-  void wound(final String drawn, final String bone, final RigDraw expected) {
-    assertEquals(expected, RigBoneRule.wound(BODY, BodyParts.parse(drawn), bone));
+  void wound(final String drawn, final String bone, final RigPasses.Draw expected) {
+    assertEquals(expected, RigPasses.wound(BODY, BodyParts.parse(drawn), bone));
   }
 
   @ParameterizedTest(name = "lost [{0}], replaced [{1}], bone {2}: {3}")
@@ -99,7 +100,8 @@ class RigBoneRuleTest {
     "'', RIGHT_LEG, right_leg, CHILDREN"
   })
   @DisplayName("a limb's lower joint is drawn, lost and replaced together with the limb")
-  void joints(final String lost, final String replaced, final String bone, final RigDraw expected) {
+  void joints(
+      final String lost, final String replaced, final String bone, final RigPasses.Draw expected) {
     final RigBody bending =
         new RigBody(
             Map.of(
@@ -113,9 +115,18 @@ class RigBoneRuleTest {
                     List.of("right_shin"))),
             List.of());
     assertEquals(
-        expected,
-        RigBoneRule.body(bending, BodyParts.parse(lost), BodyParts.parse(replaced), bone));
-    assertEquals(RigDraw.SKIP, RigBoneRule.limb(bending, BodyParts.parse(replaced), "right_shin"));
-    assertEquals(RigDraw.SKIP, RigBoneRule.wound(bending, BodyParts.parse(lost), "right_shin"));
+        expected, RigPasses.body(bending, BodyParts.parse(lost), BodyParts.parse(replaced), bone));
+    assertEquals(
+        RigPasses.Draw.SKIP, RigPasses.limb(bending, BodyParts.parse(replaced), "right_shin"));
+    assertEquals(
+        RigPasses.Draw.SKIP, RigPasses.wound(bending, BodyParts.parse(lost), "right_shin"));
+  }
+
+  @ParameterizedTest(name = "{0}: cubes {1}, children {2}")
+  @CsvSource({"SKIP, false, false", "CHILDREN, false, true", "ALL, true, true"})
+  @DisplayName("each draw choice says whether a bone's cubes and its children are drawn")
+  void draws(final RigPasses.Draw draw, final boolean cubes, final boolean descends) {
+    assertEquals(cubes, draw.cubes());
+    assertEquals(descends, draw.descends());
   }
 }

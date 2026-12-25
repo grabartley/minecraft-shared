@@ -39,7 +39,7 @@ public final class WoundSearing {
           player.getSoundCategory(),
           1.0F,
           1.0F);
-      final float loss = BleedRules.searLoss(player.getHealth());
+      final float loss = Bleeding.searLoss(player.getHealth());
       if (loss > 0.0F) {
         player.damage(GoreDamage.searing(world), loss);
       }

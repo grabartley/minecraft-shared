@@ -4,7 +4,22 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Iterator;
 
-public final class LiveDecals<D extends PlacedDecal<D>> {
+public final class LiveDecals<D extends LiveDecals.PlacedDecal<D>> {
+
+  public interface PlacedDecal<D extends PlacedDecal<D>> {
+
+    boolean gone();
+
+    boolean retiring();
+
+    void retire();
+
+    void dropNow();
+
+    boolean absorbs(D incoming);
+
+    void absorb(D incoming);
+  }
 
   private final Deque<D> oldestFirst = new ArrayDeque<>();
   private final int limit;

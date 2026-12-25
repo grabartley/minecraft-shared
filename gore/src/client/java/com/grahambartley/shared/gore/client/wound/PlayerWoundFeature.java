@@ -2,7 +2,6 @@ package com.grahambartley.shared.gore.client.wound;
 
 import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.client.body.HumanoidParts;
-import com.grahambartley.shared.gore.client.body.PlayerSkin;
 import java.util.Set;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.RenderLayer;
@@ -46,7 +45,7 @@ public final class PlayerWoundFeature
     if (missing.isEmpty() || player.isInvisible()) {
       return;
     }
-    final Identifier geo = PlayerRig.geo(PlayerSkin.slim(player));
+    final Identifier geo = PlayerRig.geo(player.getSkinTextures());
     final BakedGeoModel model = GeckoLibCache.getBakedModels().get(geo);
     if (model == null) {
       return;

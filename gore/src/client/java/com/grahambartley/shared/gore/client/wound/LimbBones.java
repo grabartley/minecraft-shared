@@ -13,8 +13,6 @@ import software.bernie.geckolib.cache.object.GeoBone;
 
 public final class LimbBones {
 
-  static final float PIXEL = 16.0F;
-
   private LimbBones() {}
 
   public static RenderLayer layer(final LimbModel model) {
@@ -39,9 +37,9 @@ public final class LimbBones {
       final int overlay) {
     stack.push();
     stack.translate(
-        (rigBone.getPivotX() - limb.getPivotX()) / PIXEL,
-        (rigBone.getPivotY() - limb.getPivotY()) / PIXEL,
-        (rigBone.getPivotZ() - limb.getPivotZ()) / PIXEL);
+        (rigBone.getPivotX() - limb.getPivotX()) / VanillaRigSpace.PIXEL,
+        (rigBone.getPivotY() - limb.getPivotY()) / VanillaRigSpace.PIXEL,
+        (rigBone.getPivotZ() - limb.getPivotZ()) / VanillaRigSpace.PIXEL);
     GeoCubes.draw(stack, limb, buffer, light, overlay, -1);
     stack.pop();
   }

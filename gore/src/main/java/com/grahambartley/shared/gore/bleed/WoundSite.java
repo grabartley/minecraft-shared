@@ -27,11 +27,11 @@ public final class WoundSite {
     return switch (part) {
       case HEAD -> new Vec3d(0.0, height * (1.0 - zones.head()), 0.0);
       case RIGHT_ARM, LEFT_ARM ->
-          right(bodyYaw)
+          BodyZones.right(bodyYaw)
               .multiply(sign(part) * (1.0 + zones.trunk()) / 2.0 * halfWidth)
               .add(0.0, height * (1.0 - zones.head() - SHOULDER_DROP), 0.0);
       case RIGHT_LEG, LEFT_LEG ->
-          right(bodyYaw)
+          BodyZones.right(bodyYaw)
               .multiply(sign(part) * LEG_SIDE * halfWidth)
               .add(0.0, height * zones.hip(), 0.0);
     };
@@ -40,8 +40,9 @@ public final class WoundSite {
   public static Vec3d outward(final BodyPart part, final float bodyYaw) {
     return switch (part) {
       case HEAD -> new Vec3d(0.0, 1.0, 0.0);
-      case RIGHT_ARM, LEFT_ARM -> right(bodyYaw).multiply(sign(part)).add(0.0, 0.25, 0.0);
-      case RIGHT_LEG, LEFT_LEG -> right(bodyYaw).multiply(sign(part) * 0.5).add(0.0, -0.5, 0.0);
+      case RIGHT_ARM, LEFT_ARM -> BodyZones.right(bodyYaw).multiply(sign(part)).add(0.0, 0.25, 0.0);
+      case RIGHT_LEG, LEFT_LEG ->
+          BodyZones.right(bodyYaw).multiply(sign(part) * 0.5).add(0.0, -0.5, 0.0);
     };
   }
 
@@ -52,11 +53,6 @@ public final class WoundSite {
   public static Vec3d gashOutward(final float bodyYaw) {
     final double radians = Math.toRadians(bodyYaw);
     return new Vec3d(-Math.sin(radians), GASH_LIFT, Math.cos(radians));
-  }
-
-  static Vec3d right(final float bodyYaw) {
-    final double radians = Math.toRadians(bodyYaw);
-    return new Vec3d(-Math.cos(radians), 0.0, -Math.sin(radians));
   }
 
   private static double sign(final BodyPart part) {

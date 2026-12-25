@@ -9,7 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class WoundPulseTest {
+class WoundBleedsTest {
 
   @ParameterizedTest(name = "gore {0}, particles {1}, {2} ticks after the cut: {3} drops, {4}")
   @CsvSource({
@@ -30,21 +30,22 @@ class WoundPulseTest {
       final long sinceCut,
       final int drops,
       final SplatterLook look) {
-    assertEquals(new WoundPulse(drops, look), WoundPulse.of(gore, particles, sinceCut));
+    assertEquals(
+        new WoundBleeds.Pulse(drops, look), WoundBleeds.Pulse.of(gore, particles, sinceCut));
   }
 
   @ParameterizedTest(name = "{0} ticks after the cut: drip {1}")
   @CsvSource({"0, false", "39, false", "40, true", "80, true", "81, false"})
   @DisplayName("a bleeding body drips on a slow, steady beat after the cut")
   void drips(final long sinceCut, final boolean drip) {
-    assertEquals(drip, WoundPulse.drips(sinceCut));
+    assertEquals(drip, WoundBleeds.drips(sinceCut));
   }
 
   @ParameterizedTest(name = "{0} spent, {1} wanted: {2} allowed")
   @CsvSource({"0, 4, 4", "94, 4, 2", "96, 4, 0", "200, 4, 0"})
   @DisplayName("a crowd of wounds shares one drop budget a tick")
   void allowed(final int spent, final int drops, final int allowed) {
-    assertEquals(allowed, WoundPulse.allowed(spent, drops));
+    assertEquals(allowed, WoundBleeds.allowed(spent, drops));
   }
 
   @ParameterizedTest(name = "invisible {0}, hidden {1}, own first person view {2}: shown {3}")
@@ -63,6 +64,6 @@ class WoundPulseTest {
       final boolean hidden,
       final boolean ownFirstPerson,
       final boolean shown) {
-    assertEquals(shown, WoundPulse.shown(invisible, hidden, ownFirstPerson));
+    assertEquals(shown, WoundBleeds.shown(invisible, hidden, ownFirstPerson));
   }
 }

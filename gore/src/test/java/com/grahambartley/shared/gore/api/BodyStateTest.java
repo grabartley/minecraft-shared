@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.gore.bleed.BleedRules;
 import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
 import java.util.Arrays;
@@ -165,8 +164,6 @@ class BodyStateTest {
     final BodyState body =
         BodyState.WHOLE.cut(BodyPart.LEFT_ARM, 100L, 1200).cut(BodyPart.RIGHT_LEG, second, 1200);
     assertEquals(second, body.lastCutAt());
-    assertTrue(BleedRules.pulses(body.lastCutAt(), second + 60L, 3));
-    assertFalse(BleedRules.pulses(body.lastCutAt(), 160L, 3), "the first cut's pulse is gone");
   }
 
   private static BodyState twoWounds() {

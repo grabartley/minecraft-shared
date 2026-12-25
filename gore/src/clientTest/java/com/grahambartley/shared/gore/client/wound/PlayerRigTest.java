@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
+import net.minecraft.client.util.SkinTextures;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,5 +20,14 @@ class PlayerRigTest {
     assertEquals(Identifier.of("gb_gore", "geo/entity/" + name + ".geo.json"), geo);
     assertTrue(Files.exists(BakedRigs.ENTITY_GEO.resolve(name + ".geo.json")), geo.toString());
     assertTrue(Files.exists(BakedRigs.RIG_BODIES.resolve(name + ".json")), name);
+  }
+
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource({"WIDE, player_wide", "SLIM, player_slim"})
+  @DisplayName("a player's rig follows the arm width of their skin")
+  void followsTheSkin(final SkinTextures.Model model, final String name) {
+    final SkinTextures skin =
+        new SkinTextures(Identifier.of("test", "skin"), null, null, null, model, true);
+    assertEquals(Identifier.of("gb_gore", "geo/entity/" + name + ".geo.json"), PlayerRig.geo(skin));
   }
 }
