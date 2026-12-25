@@ -54,8 +54,17 @@ class FalloffTest {
   }
 
   @ParameterizedTest(name = "{0} dealt as {1}: {2}")
-  @CsvSource({"3.5714285, 4, 3.571", "2.4, 3, 2.4", "2.4, 5, 4.4", "2.4, 1, 0.4", "6, 6, 6"})
-  @DisplayName("what is added to or taken off a blow after it is rounded up still counts")
+  @CsvSource({
+    "3.5714285, 4, 3.571",
+    "2.4, 3, 2.4",
+    "2.4, 6, 4.8",
+    "2.4, 1.5, 1.2",
+    "2.4, 0, 0",
+    "0.25, 0.5, 0.125",
+    "0, 2, 2",
+    "6, 6, 6"
+  })
+  @DisplayName("a blow changed after it is rounded up keeps the same share of its exact damage")
   void landedWithChanges(final double exact, final float dealt, final float landed) {
     assertEquals(landed, Falloff.landed(exact, dealt));
   }

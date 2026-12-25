@@ -37,7 +37,8 @@ public final class Falloff {
   }
 
   public static float landed(final double exact, final float dealt) {
-    final double damage = exact + dealt - Math.ceil(exact);
+    final double rounded = Math.ceil(exact);
+    final double damage = rounded > 0.0 ? exact * dealt / rounded : dealt;
     return (float) (Math.round(damage * THOUSANDTHS) / THOUSANDTHS);
   }
 }
