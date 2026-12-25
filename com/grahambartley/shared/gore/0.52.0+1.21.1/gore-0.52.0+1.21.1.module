@@ -1,0 +1,139 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.grahambartley.shared",
+    "module": "gore",
+    "version": "0.52.0+1.21.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "software.bernie.geckolib",
+          "module": "geckolib-fabric-1.21.1",
+          "version": {
+            "requires": "4.9.3"
+          },
+          "excludes": [
+            {
+              "group": "net.fabricmc.fabric-api",
+              "module": "*"
+            },
+            {
+              "group": "net.fabricmc",
+              "module": "*"
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "gore-0.52.0+1.21.1.jar",
+          "url": "gore-0.52.0+1.21.1.jar",
+          "size": 402384,
+          "sha512": "5ac87d84674aea38f953f94a048ed063e4beaed07226a019836ceef6587d42934eb75e9a2bc4773bb0b1705385ab2f7c2a1db58c57dad089ea61d5c41305dbd5",
+          "sha256": "0af4c4695008dcf87602dcc7b060fa72e06766a3f35c7df5970e9f370e28508a",
+          "sha1": "591fb5b166ce1a85d483a5cfb157818fa6205c71",
+          "md5": "4f71f0b659a6e52a92840c1a91480cd0"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.grahambartley.shared",
+          "module": "config",
+          "version": {
+            "requires": "0.52.0+1.21.1"
+          }
+        },
+        {
+          "group": "software.bernie.geckolib",
+          "module": "geckolib-fabric-1.21.1",
+          "version": {
+            "requires": "4.9.3"
+          },
+          "excludes": [
+            {
+              "group": "net.fabricmc.fabric-api",
+              "module": "*"
+            },
+            {
+              "group": "net.fabricmc",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.fabricmc",
+          "module": "fabric-loader",
+          "version": {
+            "requires": "0.20.1"
+          }
+        },
+        {
+          "group": "net.fabricmc.fabric-api",
+          "module": "fabric-api",
+          "version": {
+            "requires": "0.116.19+1.21.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "gore-0.52.0+1.21.1.jar",
+          "url": "gore-0.52.0+1.21.1.jar",
+          "size": 402384,
+          "sha512": "5ac87d84674aea38f953f94a048ed063e4beaed07226a019836ceef6587d42934eb75e9a2bc4773bb0b1705385ab2f7c2a1db58c57dad089ea61d5c41305dbd5",
+          "sha256": "0af4c4695008dcf87602dcc7b060fa72e06766a3f35c7df5970e9f370e28508a",
+          "sha1": "591fb5b166ce1a85d483a5cfb157818fa6205c71",
+          "md5": "4f71f0b659a6e52a92840c1a91480cd0"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "gore-0.52.0+1.21.1-sources.jar",
+          "url": "gore-0.52.0+1.21.1-sources.jar",
+          "size": 178090,
+          "sha512": "8aa961dbffd5fc62eb03d9b9fa9e22eb42d24a51b2b2d8f24bcaf72b5ba74fe7392fbbfff1d2c7fd4ba923051ed4c75c405e2f0b0d32f2cf0759257ebcce61f8",
+          "sha256": "3029631fc2bee830d5b4d3b1baffcd92695a814998d8bd2af558f3156b142063",
+          "sha1": "1d87068d142d41c8a00830b5a7df36a04750d381",
+          "md5": "145ae6c5712363bef9bf45825d65aa88"
+        }
+      ]
+    }
+  ]
+}
