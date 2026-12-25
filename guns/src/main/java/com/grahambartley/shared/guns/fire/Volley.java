@@ -97,16 +97,20 @@ public final class Volley {
       }
     }
     mark.ifPresent(strongest -> HitMarks.show(shooter, strongest, sounds));
+    final ItemStack fired = gun.copy();
+    final ItemStack shot = round.copyWithCount(1);
     if (resolved.effects().tracer().isPresent()) {
       ends.forEach(
           end ->
-              GunEvents.TRACER.invoker().flew(new GunEvents.Tracer(shooter, gun, round, eye, end)));
+              GunEvents.TRACER
+                  .invoker()
+                  .flew(new GunEvents.Tracer(shooter, fired, shot, eye, end)));
     }
     stopped.forEach(
         hit ->
             GunEvents.BLOCK_HIT
                 .invoker()
-                .stopped(new GunEvents.BlockHit(shooter, hit, eye, gun, round)));
+                .stopped(new GunEvents.BlockHit(shooter, hit, eye, fired, shot)));
     return first;
   }
 

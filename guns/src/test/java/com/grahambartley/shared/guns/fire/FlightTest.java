@@ -11,6 +11,7 @@ import com.grahambartley.shared.guns.data.GunEffects;
 import com.mojang.serialization.JsonOps;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -56,6 +57,33 @@ class FlightTest {
   @DisplayName("a ball is spent at the gun's spent range")
   void spent(final double travelled, final boolean spent) {
     assertEquals(spent, PISTOL.spent(travelled));
+  }
+
+  @ParameterizedTest(name = "from {0} to {1}: {2}")
+  @CsvSource({
+    "0, 8, 8",
+    "24, 31, 31",
+    "24, 32, 32",
+    "24, 40, 32",
+    "31, 90, 32",
+    "32, 40, 32",
+    "33, 40, 33"
+  })
+  @DisplayName("a stretch of flight ends where the ball is spent")
+  void reach(final double from, final double to, final double end) {
+    final Vec3d origin = new Vec3d(5, 60, -3);
+    assertEquals(
+        end,
+        PISTOL.reach(origin, origin.add(from, 0, 0), origin.add(to, 0, 0)).x - origin.x,
+        1.0E-9);
+  }
+
+  @Test
+  @DisplayName("a falling ball is spent at its range from where it was fired")
+  void reachWhileFalling() {
+    final Vec3d end = PISTOL.reach(Vec3d.ZERO, new Vec3d(0, 0, 24), new Vec3d(0, -6, 40));
+    assertEquals(32.0, end.length(), 1.0E-9);
+    assertEquals(-6.0 / 16.0, end.y / (end.z - 24.0), 1.0E-9);
   }
 
   @Test

@@ -52,7 +52,7 @@ public final class Penetrating {
               }
               return struck;
             },
-            raycast -> missed(start, end));
+            Penetrating::missed);
     return new Cast(hit, List.copyOf(passes));
   }
 
@@ -60,8 +60,9 @@ public final class Penetrating {
     return passes.stream().filter(pass -> pass.at().distanceTo(from) < stop).toList();
   }
 
-  private static BlockHitResult missed(final Vec3d start, final Vec3d end) {
-    final Vec3d back = start.subtract(end);
+  static BlockHitResult missed(final RaycastContext context) {
+    final Vec3d end = context.getEnd();
+    final Vec3d back = context.getStart().subtract(end);
     return BlockHitResult.createMissed(
         end, Direction.getFacing(back.x, back.y, back.z), BlockPos.ofFloored(end));
   }

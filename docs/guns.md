@@ -472,7 +472,7 @@ The gun and the parts have to be plain baked models. A gun drawn by code, with `
 | `MOD_REFUSED` | Hear a gun mod being refused, with the line shown to the player. It runs on the client and the server |
 | `IDLE_INTERACT` | Use the interact key when it finds nothing to use and the player holds no gun light, for example to switch a part of the mod's own gun |
 | `SUBDUED` | Hear a non-lethal shot leaving a mob or a player at 1 health, for example to knock a guard out. It gets the target and the damage source, and `GunShooting.hit(source)` gives the rest of the hit |
-| `BLOCK_HIT` | Hear a bullet or a pellet stopping on a block, for example to blow a lock off a door. It gets the shooter, the block hit, the point the shot left, the gun and the round. A block the shot passes through does not count |
+| `BLOCK_HIT` | Hear a bullet or a pellet stopping on a block, for example to blow a lock off an iron door. It gets the shooter, the block hit, the point the shot left, the gun and the round. A block the shot passes through does not count, and by default that includes a wooden door (see `penetration`) |
 | `TRACER` | Hear where a tracer flies, for example to make a guard who sees it look for the shooter. It gets the shooter, the gun, the round and both ends of the stretch |
 | `BEAM` | Hear where a laser shines, for example to make guards look for its owner. It gets the holder, the hand, the gun, both ends of the beam, the entity it lands on, if any, and the creatures that can see it |
 | `LIGHT` | Hear what a gun light falls on. It gets the holder, the hand, the gun, both ends of the light, the block it lands on, if any, and the creatures it lights |

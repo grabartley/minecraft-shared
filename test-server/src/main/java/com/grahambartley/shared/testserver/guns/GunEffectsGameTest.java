@@ -5,6 +5,7 @@ import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.network.TracerPayload;
 import com.grahambartley.shared.guns.state.GunComponents;
@@ -31,6 +32,7 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 
 public final class GunEffectsGameTest implements FabricGameTest {
 
@@ -333,7 +335,7 @@ public final class GunEffectsGameTest implements FabricGameTest {
       batchId = "GunEffectsGameTest.aTracerTellsItsPathAndTheBlockItStopsOn",
       tickLimit = START + GunKit.FLIGHT_TICKS + 5)
   public void aTracerTellsItsPathAndTheBlockItStopsOn(final TestContext context) {
-    GunKit.isolate(GunKit.straight(GunFixtures.SERVICE_PISTOL));
+    GunKit.isolate(slow(2.0));
     glassBeforeStone(context);
     final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
     final List<GunEvents.BlockHit> stopped = GunKit.listen(BLOCK_HITS, shooter);
@@ -351,9 +353,9 @@ public final class GunEffectsGameTest implements FabricGameTest {
               stoppedOn(context, stopped), List.of(Blocks.STONE), "what the bullet stopped on");
           context.assertTrue(
               stopped.getFirst().round().isOf(GunFixtures.TRACER_ROUND), "the round it was");
-          context.assertFalse(flown.isEmpty(), "the tracer tells its path");
-          context.assertEquals(
-              flown.getFirst().from(), stopped.getFirst().from(), "where the path starts");
+          context.assertTrue(flown.size() > 1, "the tracer flies for more than one tick");
+          near(context, flown.getFirst().from(), muzzle(shooter), "where the path starts");
+          near(context, stopped.getFirst().from(), muzzle(shooter), "where the shot left");
           for (int stretch = 1; stretch < flown.size(); stretch++) {
             context.assertEquals(
                 flown.get(stretch).from(),
@@ -394,6 +396,98 @@ public final class GunEffectsGameTest implements FabricGameTest {
               flown.stream().map(GunEvents.Tracer::to).toList(),
               stopped.stream().map(hit -> hit.hit().getPos()).toList(),
               "where each path ends");
+          context.assertTrue(
+              flown.stream().allMatch(tracer -> tracer.from().equals(shooter.getEyePos())),
+              "every path starts at the shooter's eye");
+          TestPlayers.finish(context, shooter);
+        });
+  }
+
+  private static GunOverrides slow(final double speed) {
+    return GunKit.override(
+        GunKit.straight(GunFixtures.SERVICE_PISTOL),
+        GunFixtures.SERVICE_PISTOL,
+        GunStat.SPEED,
+        speed);
+  }
+
+  private static Vec3d muzzle(final ServerPlayerEntity shooter) {
+    return shooter.getEyePos().subtract(0.0, 0.1, 0.0);
+  }
+
+  private static void near(
+      final TestContext context, final Vec3d actual, final Vec3d expected, final String what) {
+    context.assertTrue(
+        actual.distanceTo(expected) < 1.0E-6, what + ": " + actual + ", expected " + expected);
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.aBulletStopsNoBlockPastItsRange",
+      tickLimit = START + GunKit.FLIGHT_TICKS + 5)
+  public void aBulletStopsNoBlockPastItsRange(final TestContext context) {
+    final double range = 5.0;
+    GunOverrides shortRange =
+        GunKit.override(
+            GunKit.straight(GunFixtures.SERVICE_PISTOL),
+            GunFixtures.SERVICE_PISTOL,
+            GunStat.TRUE_RANGE,
+            range - 1.0);
+    shortRange =
+        GunKit.override(shortRange, GunFixtures.SERVICE_PISTOL, GunStat.SPENT_RANGE, range);
+    GunKit.isolate(shortRange);
+    glassBeforeStone(context);
+    final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
+    final List<GunEvents.BlockHit> stopped = GunKit.listen(BLOCK_HITS, shooter);
+    final List<GunEvents.Tracer> flown = GunKit.listen(TRACERS, shooter);
+    context.runAtTick(
+        START,
+        () -> {
+          lookAtWall(context, shooter);
+          GunKit.fire(context, shooter, GunKit.pistolWith(GunFixtures.TRACER_ROUND));
+        });
+    context.runAtTick(
+        START + GunKit.FLIGHT_TICKS,
+        () -> {
+          context.assertEquals(stopped, List.of(), "the blocks hit past the range");
+          context.assertTrue(
+              Math.abs(flown.getLast().to().distanceTo(muzzle(shooter)) - range) < 1.0E-6,
+              "the path ends where the bullet is spent");
+          TestPlayers.finish(context, shooter);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunEffectsGameTest.aBlockPlacedOverABulletStopsIt",
+      tickLimit = START + GunKit.FLIGHT_TICKS + 5)
+  public void aBlockPlacedOverABulletStopsIt(final TestContext context) {
+    GunKit.isolate(slow(0.5));
+    final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
+    final List<GunEvents.BlockHit> stopped = GunKit.listen(BLOCK_HITS, shooter);
+    final List<GunEvents.Tracer> flown = GunKit.listen(TRACERS, shooter);
+    context.runAtTick(
+        START,
+        () -> {
+          lookAtWall(context, shooter);
+          GunKit.fire(context, shooter, GunKit.pistolWith(GunFixtures.TRACER_ROUND));
+        });
+    context.runAtTick(
+        START + 5,
+        () ->
+            context
+                .getWorld()
+                .setBlockState(
+                    BlockPos.ofFloored(flown.getLast().to()), Blocks.STONE.getDefaultState()));
+    context.runAtTick(
+        START + GunKit.FLIGHT_TICKS,
+        () -> {
+          context.assertEquals(
+              stoppedOn(context, stopped), List.of(Blocks.STONE), "what the bullet stopped on");
+          context.assertEquals(GunKit.bullets(context), 0, "the bullets still in the air");
+          context.assertTrue(
+              flown.stream().noneMatch(tracer -> tracer.from().equals(tracer.to())),
+              "every stretch goes somewhere");
           TestPlayers.finish(context, shooter);
         });
   }

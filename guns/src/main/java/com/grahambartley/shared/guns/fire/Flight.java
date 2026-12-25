@@ -7,6 +7,7 @@ import com.grahambartley.shared.guns.rule.Falloff;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import net.minecraft.util.math.Vec3d;
 
 public record Flight(
     double damage,
@@ -105,5 +106,21 @@ public record Flight(
 
   public boolean spent(final double travelled) {
     return Falloff.spent(travelled, spentRange);
+  }
+
+  public Vec3d reach(final Vec3d origin, final Vec3d from, final Vec3d to) {
+    if (!spent(to.distanceTo(origin))) {
+      return to;
+    }
+    final Vec3d start = from.subtract(origin);
+    final Vec3d step = to.subtract(from);
+    final double left = spentRange * spentRange - start.lengthSquared();
+    if (left <= 0.0) {
+      return from;
+    }
+    final double along = start.dotProduct(step);
+    final double length = step.lengthSquared();
+    final double share = (Math.sqrt(along * along + length * left) - along) / length;
+    return from.add(step.multiply(Math.min(1.0, share)));
   }
 }
