@@ -60,6 +60,10 @@ public record JsonPath(List<String> segments) {
         && other.segments.subList(0, segments.size()).equals(segments);
   }
 
+  public boolean overlaps(final JsonPath other) {
+    return equals(other) || within(other) || other.within(this);
+  }
+
   @Override
   public String toString() {
     return String.join(".", segments);

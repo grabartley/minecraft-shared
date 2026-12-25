@@ -11,7 +11,11 @@ public final class Figures {
   private Figures() {}
 
   public static String langKey(final SettingUnit unit) {
-    return Config.key("unit." + unit.name().toLowerCase(Locale.ROOT));
+    return Config.key("unit." + name(unit));
+  }
+
+  private static String name(final SettingUnit unit) {
+    return unit.name().toLowerCase(Locale.ROOT);
   }
 
   private static boolean attached(final SettingUnit unit) {
@@ -37,17 +41,16 @@ public final class Figures {
   }
 
   public static Text range(final String min, final String max, final SettingUnit unit) {
-    return worded(Text.translatable(Config.key("range"), bare(min, unit), bare(max, unit)), unit);
-  }
-
-  public static Text atLeast(final String min, final SettingUnit unit) {
-    return worded(Text.translatable(Config.key("at_least"), bare(min, unit)), unit);
-  }
-
-  private static Text worded(final Text range, final SettingUnit unit) {
+    final Text range = Text.translatable(Config.key("range"), bare(min, unit), bare(max, unit));
     return attached(unit) || unit == SettingUnit.NONE
         ? range
         : Text.translatable(langKey(unit), range);
+  }
+
+  public static Text atLeast(final String min, final SettingUnit unit) {
+    final String key = "at_least";
+    return Text.translatable(
+        Config.key(unit == SettingUnit.NONE ? key : key + "." + name(unit)), min);
   }
 
   public static Text rangeHint(final Text range, final String fallback, final SettingUnit unit) {

@@ -53,6 +53,16 @@ class JsonPathTest {
   }
 
   @Test
+  @DisplayName("two paths overlap when they are the same or one is within the other")
+  void overlaps() {
+    final JsonPath path = JsonPath.of("a", "b");
+    assertTrue(path.overlaps(JsonPath.of("a", "b")));
+    assertTrue(path.overlaps(JsonPath.of("a", "b.c")));
+    assertTrue(JsonPath.of("a", "b.c").overlaps(path));
+    assertFalse(path.overlaps(JsonPath.of("a", "bc")));
+  }
+
+  @Test
   @DisplayName("a dotted setting key nests under its section")
   void dottedKey() {
     final JsonPath path = JsonPath.of("locks", "pickDurations.gold");

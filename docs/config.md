@@ -45,14 +45,14 @@ public static final ConfigSpec SPEC =
 
 A setting's id is `section.key`, for example `general.delay`. That one name is the JSON key, the command path, the lang key stem and the id sent over the network.
 
-A section's name is one word that starts with a lower case letter, such as `general` or `gateLevers`. A setting's key is one word too, or several joined with dots for settings that belong together, such as `pickDuration.gold` and `pickDuration.iron`. Each part of a dotted key is a word of its own in the commands (`/mymod locks pickDuration gold 40`) and an object of its own in the file (`"pickDuration": {"gold": 40}`).
+A section's name is one word that starts with a lower case letter, such as `general` or `gateLevers`. A setting's key is one word too, or several joined with dots for settings that belong together, such as `pickDuration.gold` and `pickDuration.iron`. Each part of a dotted key is a word of its own in the commands (`/mymod locks pickDuration gold 40`) and an object of its own in the file (`"pickDuration": {"gold": 40}`). A key cannot be the start of another in its section, so `mode` and `mode.gold` are refused together.
 
 ### Kinds
 
 | Kind | Values | Control on the screen |
 | --- | --- | --- |
 | `bool` | `true` or `false` | An ON/OFF button |
-| `integer` | Whole numbers from `min` to `max`. With `Integer.MAX_VALUE` as the `max` there is no upper limit, and the hint reads "1 or more blocks". | A slider when the range has at most 100 steps, otherwise a digits-only text field |
+| `integer` | Whole numbers from `min` to `max`. With `Integer.MAX_VALUE` as the `max` there is no upper limit, and the hint and the refusal read "1 or more blocks". Only a typed number too big to store names 2147483647. | A slider when the range has at most 100 steps, otherwise a digits-only text field |
 | `decimal` | Numbers from `min` to `max` in multiples of `step` | The same as `integer`, counting steps |
 | `choice` | The constants of an enum | A button that cycles through the options in player words |
 | `identifierList` | Up to 4096 ids from one registry. Ids the registry does not have, such as those from a mod that is not loaded, are kept. | A button that shows how many are chosen and opens a [list](#lists-of-ids) with one ON/OFF row per id |
@@ -134,7 +134,7 @@ Set and reset are hidden from players who cannot run them. A number suggests its
 | `/<root> reset <key>` | Operators | Resets one setting to its default |
 | `/<root> reset all` | Operators | Resets every world setting to its default |
 
-In this layout two world settings cannot share a key, and none can be called `all`. A mod with no commands to keep uses the standard layout, `CommandLayout.SECTIONS`. Client commands always use the standard layout, with no group.
+In this layout two world settings cannot share a key, one key cannot start another (`mode` and `mode.gold`), and none can be or start with `all`. A mod with no commands to keep uses the standard layout, `CommandLayout.SECTIONS`. Client commands always use the standard layout, with no group.
 
 A value out of range, off its step or against a rule is refused with the same reason the screen shows. It is never clamped. Every change is announced to the other operators online as "Changed <mod> settings: <setting> to <value>".
 

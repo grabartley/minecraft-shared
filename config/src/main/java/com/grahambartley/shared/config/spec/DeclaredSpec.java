@@ -318,20 +318,12 @@ public final class DeclaredSpec implements ConfigSpec {
         if (!ids.add(section.id())) {
           throw new IllegalArgumentException("Section '" + section.id() + "' is declared twice");
         }
-        final Set<String> keys = new HashSet<>();
         for (final DeclaredSetting<?> setting : section.settings()) {
-          if (!keys.add(setting.key())) {
-            throw new IllegalArgumentException(
-                "DeclaredSetting '"
-                    + setting.key()
-                    + "' is declared twice in '"
-                    + section.id()
-                    + "'");
-          }
           claim(
               section.client() ? clientPaths : worldPaths,
               JsonPath.of(section.jsonKey(), setting.jsonKey()));
         }
+        checkCommandWords(section.settings(), List.of());
       }
       for (final DeclaredSection section : sections) {
         for (final DeclaredSetting<?> setting : section.settings()) {
@@ -349,16 +341,26 @@ public final class DeclaredSpec implements ConfigSpec {
     }
 
     private void checkVerbKeys() {
-      final Set<String> keys = new HashSet<>(Set.of(EVERY_SETTING));
-      for (final DeclaredSection section : sections) {
-        for (final DeclaredSetting<?> setting : section.settings()) {
-          if (!section.client() && !keys.add(setting.key())) {
+      checkCommandWords(
+          sections.stream()
+              .filter(section -> !section.client())
+              .flatMap(section -> section.settings().stream())
+              .toList(),
+          List.of(JsonPath.of("", EVERY_SETTING)));
+    }
+
+    private static void checkCommandWords(
+        final List<DeclaredSetting<?>> settings, final List<JsonPath> kept) {
+      final List<JsonPath> taken = new ArrayList<>(kept);
+      for (final DeclaredSetting<?> setting : settings) {
+        final JsonPath words = JsonPath.of("", setting.key());
+        for (final JsonPath other : taken) {
+          if (other.overlaps(words)) {
             throw new IllegalArgumentException(
-                "DeclaredSetting '"
-                    + setting.id()
-                    + "' needs a key of its own, because commands name it without its section");
+                "Commands cannot tell setting '" + words + "' from '" + other + "'");
           }
         }
+        taken.add(words);
       }
     }
 
@@ -367,7 +369,7 @@ public final class DeclaredSpec implements ConfigSpec {
         throw new IllegalArgumentException("JSON path '" + path + "' is kept for the file version");
       }
       for (final JsonPath other : taken) {
-        if (other.equals(path) || other.within(path) || path.within(other)) {
+        if (other.overlaps(path)) {
           throw new IllegalArgumentException(
               "JSON paths '" + other + "' and '" + path + "' overlap in one file");
         }

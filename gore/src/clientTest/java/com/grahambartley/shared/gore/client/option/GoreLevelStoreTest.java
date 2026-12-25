@@ -79,6 +79,27 @@ class GoreLevelStoreTest {
   }
 
   @Test
+  @DisplayName("a level that cannot be saved is still used until the game closes")
+  void usesUnsaved() {
+    try (MockedStatic<ClientSettings> settings = mockStatic(ClientSettings.class)) {
+      settings
+          .when(() -> ClientSettings.set(GoreConfig.LEVEL, GoreLevel.OFF))
+          .thenReturn(Optional.of(Text.literal("no")));
+      GoreLevelStore.use(GoreLevel.OFF);
+    }
+    assertEquals(GoreLevel.OFF, GoreLevelStore.level());
+    assertEquals(List.of("full>off"), CHANGES);
+  }
+
+  @Test
+  @DisplayName("an adopted level that cannot be written is still found")
+  void adoptsUnwritten() throws IOException {
+    put("first_mod/client-state.json", "{\"gore\": \"off\"}");
+    Files.writeString(config.resolve("gb_gore"), "a file where the folder goes");
+    assertEquals(Optional.of(GoreLevel.OFF), GoreLevelStore.adopt(config, OLD));
+  }
+
+  @Test
   @DisplayName("a new level is announced once with the level before it, and the same level is not")
   void announcesChanges() {
     GoreLevelStore.changed(GoreLevel.REDUCED);

@@ -25,8 +25,9 @@ public final class GoreLevelStore {
   private GoreLevelStore() {}
 
   public static void load(final Path config) {
-    adopt(config, Adoptions.legacyClientLevels());
-    level = ClientSettings.value(GoreConfig.LEVEL);
+    final Optional<GoreLevel> adopted = adopt(config, Adoptions.legacyClientLevels());
+    final GoreLevel saved = ClientSettings.value(GoreConfig.LEVEL);
+    level = adopted.orElse(saved);
   }
 
   public static GoreLevel level() {
@@ -37,6 +38,12 @@ public final class GoreLevelStore {
     return ClientSettings.set(GoreConfig.LEVEL, next);
   }
 
+  public static void use(final GoreLevel next) {
+    if (set(next).isPresent()) {
+      changed(next);
+    }
+  }
+
   public static void changed(final GoreLevel next) {
     final GoreLevel before = level;
     level = next;
@@ -45,20 +52,20 @@ public final class GoreLevelStore {
     }
   }
 
-  static void adopt(final Path config, final List<LegacyClientLevel> legacy) {
+  static Optional<GoreLevel> adopt(final Path config, final List<LegacyClientLevel> legacy) {
     final Path file = config.resolve(GoreConfig.SPEC.clientFile());
     if (Files.exists(file)) {
-      return;
+      return Optional.empty();
     }
-    legacy.stream()
-        .flatMap(old -> level(config, old).stream())
-        .findFirst()
-        .ifPresent(
-            adopted -> {
-              final JsonObject root = new JsonObject();
-              root.addProperty(GORE, adopted.id());
-              GoreSettingsStore.write(file, root);
-            });
+    final Optional<GoreLevel> adopted =
+        legacy.stream().flatMap(old -> level(config, old).stream()).findFirst();
+    adopted.ifPresent(
+        old -> {
+          final JsonObject root = new JsonObject();
+          root.addProperty(GORE, old.id());
+          GoreSettingsStore.write(file, root);
+        });
+    return adopted;
   }
 
   private static Optional<GoreLevel> level(final Path config, final LegacyClientLevel old) {
