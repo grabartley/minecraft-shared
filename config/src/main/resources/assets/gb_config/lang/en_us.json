@@ -39,7 +39,7 @@
   "gb_config.command.help.reset": "Reset a section or one setting",
   "gb_config.command.unknown_choice": "%s is not an option. Options: %s",
   "gb_config.command.unreadable_ids": "Could not read %s as a list of ids",
-  "gb_config.command.unreadable_flags": "Could not read %s as ids with true or false, such as minecraft:chest=true",
+  "gb_config.command.unusable_flags": "Could not use %s. Give each id once with true or false, such as minecraft:chest=true",
   "gb_config.screen.no_world": "World settings show when you are in a world",
   "gb_config.screen.reset": "Reset"
 }

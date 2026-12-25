@@ -85,7 +85,7 @@ class ConfigCommandTreeTest {
         List.of(
             "nobody is not an option. Options: owner_only, everyone",
             "Could not read Bad Id as a list of ids",
-            "Could not read chest as ids with true or false, such as minecraft:chest=true"),
+            "Could not use chest. Give each id once with true or false, such as minecraft:chest=true"),
         operator.errors());
   }
 

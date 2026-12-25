@@ -58,7 +58,6 @@ public final class ConfigGameTest implements FabricGameTest {
   private static final String OWN_ROOT = "ConfigGameTest.aModsOwnRootKeepsItsRequirement";
   private static final BlockPos STAND = new BlockPos(0, 1, 0);
   private static final int REQUEST = 7;
-  private static final int OPERATOR = 2;
   private static final String ANNOUNCEMENT = "Changed GB Test Server settings: Radius to 32 blocks";
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = LOAD_ORDER)
@@ -144,7 +143,7 @@ public final class ConfigGameTest implements FabricGameTest {
           if (target == dispatcher) {
             target.register(
                 CommandManager.literal(ConfigFixtures.MOD_ID)
-                    .requires(source -> source.hasPermissionLevel(OPERATOR)));
+                    .requires(source -> source.hasPermissionLevel(TestPlayers.OPERATOR_LEVEL)));
           }
         });
 
@@ -159,7 +158,8 @@ public final class ConfigGameTest implements FabricGameTest {
         dispatcher.getRoot().getChild(ConfigFixtures.MOD_ID);
     context.assertTrue(root.getChild("status") != null, "the settings commands are on the root");
     context.assertTrue(
-        root.canUse(server.getCommandSource().withLevel(OPERATOR)), "an operator can use the root");
+        root.canUse(server.getCommandSource().withLevel(TestPlayers.OPERATOR_LEVEL)),
+        "an operator can use the root");
     context.assertFalse(
         root.canUse(server.getCommandSource().withLevel(0)), "a player cannot use the root");
     context.complete();

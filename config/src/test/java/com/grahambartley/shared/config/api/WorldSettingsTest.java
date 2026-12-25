@@ -54,6 +54,14 @@ class WorldSettingsTest {
   }
 
   @Test
+  @DisplayName("a client setting is refused as one before its spec is registered")
+  void refusesAClientSettingOfAnUnregisteredSpec() {
+    final Setting<Boolean> sparks = Setting.bool("sparks", true);
+    ConfigSpec.builder("world_settings_unregistered").clientSection("visuals", sparks).build();
+    assertThrows(IllegalArgumentException.class, () -> WorldSettings.value(sparks));
+  }
+
+  @Test
   @DisplayName("a setting outside every registered spec is refused with the reason")
   void refusesAnUnregisteredSetting() {
     final Setting<Boolean> loose = Setting.bool("loose", true);

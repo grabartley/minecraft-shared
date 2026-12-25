@@ -39,7 +39,7 @@
   "gb_config.command.help.reset": "Restablecer una sección o un ajuste",
   "gb_config.command.unknown_choice": "%s no es una opción. Opciones: %s",
   "gb_config.command.unreadable_ids": "No se pudo leer %s como una lista de IDs",
-  "gb_config.command.unreadable_flags": "No se pudo leer %s como IDs con true o false, por ejemplo minecraft:chest=true",
+  "gb_config.command.unusable_flags": "No se pudo usar %s. Indica cada ID una sola vez con true o false, por ejemplo minecraft:chest=true",
   "gb_config.screen.no_world": "Los ajustes del mundo aparecen cuando estás en un mundo",
   "gb_config.screen.reset": "Restablecer"
 }

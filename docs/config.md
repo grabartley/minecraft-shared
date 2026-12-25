@@ -90,7 +90,7 @@ World settings live in `<world>/<modid>/server-config.json`. Client settings liv
 - A missing file is written with the defaults.
 - A file that does not parse, or whose root is not an object, is kept as `<name>.broken.<timestamp>.json`, and the defaults load with a warning.
 - A key with the wrong JSON type loads that setting's default, with a warning that names it. A boolean must be a JSON boolean.
-- An `identifierList` is a JSON array of ids, and an `identifierFlags` is a JSON object of ids to `true` or `false`. An entry of the object that cannot be read is dropped with a warning that names it, and the rest is kept.
+- An `identifierList` is a JSON array of ids, and an `identifierFlags` is a JSON object of ids to `true` or `false`. An entry of the object that cannot be read is dropped with a warning that names it, and the rest is kept. When the object gives one id both `true` and `false`, the first one counts and the warning names the other.
 - A number out of range is clamped on load, and a decimal off its step is snapped to the nearest step, with a warning. A bad file never stops a world from loading.
 - A file with a newer `schemaVersion` than the mod knows loads the defaults and is never overwritten, so an older mod cannot destroy a newer mod's settings. Edits are refused until the mod is updated.
 - A section's `jsonKey` can change where its settings sit. An empty key puts them at the top of the file, and a dotted key such as `explosive.gunpowder` nests them deeper. Sections can share a key as long as no two settings land on the same path.

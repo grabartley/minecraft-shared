@@ -123,7 +123,7 @@ final class ValueArguments {
     return Text.translatable(
         Config.key(
             setting.kind() instanceof IdentifierFlagsKind
-                ? "command.unreadable_flags"
+                ? "command.unusable_flags"
                 : "command.unreadable_ids"),
         text);
   }

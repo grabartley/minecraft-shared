@@ -3,6 +3,7 @@ package com.grahambartley.shared.config.api;
 import com.grahambartley.shared.config.ConfigRegistry;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.spec.Declared;
+import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.world.WorldConfigs;
 import com.grahambartley.shared.config.world.WorldEditor;
 import java.util.Map;
@@ -45,10 +46,11 @@ public final class WorldSettings {
   }
 
   private static void requireWorld(final Setting<?> setting) {
-    ConfigRegistry.require(setting);
-    if (Declared.setting(setting).client()) {
+    final DeclaredSetting<?> declared = Declared.setting(setting);
+    if (declared.section() != null && declared.client()) {
       throw new IllegalArgumentException(
           "Setting '" + setting.id() + "' is a client setting and has no world value");
     }
+    ConfigRegistry.require(setting);
   }
 }

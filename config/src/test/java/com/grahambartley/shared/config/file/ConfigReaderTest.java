@@ -118,6 +118,6 @@ class ConfigReaderTest {
     assertEquals(Map.of(Identifier.ofVanilla("chest"), true), values.get(specs.blocks));
     assertTrue(reader.changed());
     assertEquals(
-        List.of("Dropped unreadable entries of 'general.blocks': barrel"), reader.warnings());
+        List.of("Dropped unusable entries of 'general.blocks': barrel"), reader.warnings());
   }
 }

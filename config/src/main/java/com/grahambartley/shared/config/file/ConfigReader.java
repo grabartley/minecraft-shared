@@ -66,7 +66,7 @@ final class ConfigReader {
     if (!unusable.isEmpty()) {
       changed = true;
       warnings.add(
-          "Dropped unreadable entries of '" + setting.id() + "': " + String.join(", ", unusable));
+          "Dropped unusable entries of '" + setting.id() + "': " + String.join(", ", unusable));
     }
     final T normalised = setting.kind().normalise(read.get());
     if (!normalised.equals(read.get())) {
