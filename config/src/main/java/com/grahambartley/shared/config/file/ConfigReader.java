@@ -2,9 +2,11 @@ package com.grahambartley.shared.config.file;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.grahambartley.shared.config.api.ConfigValues;
 import com.grahambartley.shared.config.spec.DeclaredSection;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSetting.MovedFrom;
+import com.grahambartley.shared.config.spec.DeclaredSetting.Rule;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.spec.JsonPath;
 import com.grahambartley.shared.config.value.SettingValues;
@@ -13,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 
 final class ConfigReader {
 
@@ -32,7 +35,7 @@ final class ConfigReader {
       values.put(setting, value(root, setting));
     }
     dropUnknown(root);
-    return SettingValues.defaults(settings).withRaw(values);
+    return repaired(settings, SettingValues.defaults(settings).withRaw(values));
   }
 
   List<String> warnings() {
@@ -80,6 +83,89 @@ final class ConfigReader {
               + setting.kind().text(normalised));
     }
     return normalised;
+  }
+
+  private SettingValues repaired(
+      final List<DeclaredSetting<?>> settings, final SettingValues read) {
+    final List<String> unrepaired = new ArrayList<>();
+    SettingValues values = read;
+    for (final DeclaredSetting<?> setting : settings) {
+      for (final Rule rule : setting.rules()) {
+        if (rule.repair().isEmpty()) {
+          continue;
+        }
+        try {
+          if (rule.holds().test(values)) {
+            continue;
+          }
+          final Optional<SettingValues> repair =
+              repair(settings, rule, rule.repair().get(), values);
+          if (repair.isPresent()) {
+            logRepair(settings, values, repair.get());
+            values = repair.get();
+          } else {
+            unrepaired.add("'" + setting.id() + "'");
+          }
+        } catch (RuntimeException error) {
+          unrepaired.add("'" + setting.id() + "' (" + error + ")");
+        }
+      }
+    }
+    if (!unrepaired.isEmpty()) {
+      warnings.add(
+          "Values that do not fit together could not be repaired, so they load as they are: "
+              + String.join(", ", unrepaired));
+    }
+    return values;
+  }
+
+  private static Optional<SettingValues> repair(
+      final List<DeclaredSetting<?>> settings,
+      final Rule broken,
+      final UnaryOperator<ConfigValues> repair,
+      final SettingValues before) {
+    final ConfigValues wanted = repair.apply(before);
+    if (!settings.stream().allMatch(setting -> inRange(setting, wanted))) {
+      return Optional.empty();
+    }
+    final Map<DeclaredSetting<?>, Object> normalised = new HashMap<>();
+    settings.forEach(setting -> normalised.put(setting, normalised(setting, wanted)));
+    final SettingValues after = before.withRaw(normalised);
+    final boolean keepsRules =
+        settings.stream()
+            .flatMap(setting -> setting.rules().stream())
+            .allMatch(rule -> rule.holds().test(after) || !rule.holds().test(before));
+    return keepsRules && broken.holds().test(after) ? Optional.of(after) : Optional.empty();
+  }
+
+  private static <T> boolean inRange(final DeclaredSetting<T> setting, final ConfigValues values) {
+    return setting.problem(values.get(setting)).isEmpty();
+  }
+
+  private static <T> T normalised(final DeclaredSetting<T> setting, final ConfigValues values) {
+    return setting.kind().normalise(values.get(setting));
+  }
+
+  private void logRepair(
+      final List<DeclaredSetting<?>> settings,
+      final SettingValues before,
+      final SettingValues after) {
+    changed = true;
+    for (final DeclaredSetting<?> setting : settings) {
+      if (!after.raw(setting).equals(before.raw(setting))) {
+        warnings.add(
+            "'"
+                + setting.id()
+                + "' was "
+                + text(setting, before)
+                + ", which does not fit the settings around it, so it was brought to "
+                + text(setting, after));
+      }
+    }
+  }
+
+  private static <T> String text(final DeclaredSetting<T> setting, final ConfigValues values) {
+    return setting.kind().text(values.get(setting));
   }
 
   private void dropUnknown(final JsonObject root) {

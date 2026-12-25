@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
@@ -52,6 +53,9 @@ public interface Setting<T> {
   Setting<T> restartRequired();
 
   Setting<T> rule(Predicate<ConfigValues> holds, String reasonKey);
+
+  Setting<T> rule(
+      Predicate<ConfigValues> holds, String reasonKey, UnaryOperator<ConfigValues> repair);
 
   Setting<T> moved(String oldSection, String oldKey);
 
