@@ -1,7 +1,6 @@
 package com.grahambartley.shared.guns.fire;
 
 import com.grahambartley.shared.guns.data.GunTags;
-import com.grahambartley.shared.guns.rule.Penetration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -46,7 +45,7 @@ public final class Penetrating {
               if (struck == null) {
                 return null;
               }
-              if (Penetration.passes(
+              if (passes(
                   state.isIn(GunTags.PENETRABLE), passedBefore.size() + passes.size(), most)) {
                 passes.add(new Pass(pos.toImmutable(), struck.getPos()));
                 return null;
@@ -65,5 +64,9 @@ public final class Penetrating {
     final Vec3d back = start.subtract(end);
     return BlockHitResult.createMissed(
         end, Direction.getFacing(back.x, back.y, back.z), BlockPos.ofFloored(end));
+  }
+
+  static boolean passes(final boolean penetrable, final int passed, final int most) {
+    return penetrable && passed < most;
   }
 }

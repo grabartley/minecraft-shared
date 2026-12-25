@@ -2,7 +2,6 @@ package com.grahambartley.shared.guns.fire;
 
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
-import com.grahambartley.shared.guns.rule.Bloom;
 import com.grahambartley.shared.guns.rule.Steadiness;
 import com.grahambartley.shared.guns.state.PerHolder;
 import net.minecraft.entity.LivingEntity;
@@ -68,7 +67,7 @@ public final class Unsteadiness {
     final int settle = stats.integer(GunStat.SETTLE_TICKS);
     final double moving = stats.get(GunStat.MOVING_SPREAD);
     final double hip =
-        Bloom.hip(
+        Blooms.hip(
             Steadiness.hip(
                 stats.get(GunStat.HIP_SPREAD),
                 moving,

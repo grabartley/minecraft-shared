@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -25,5 +26,14 @@ class CounterRoomTest {
   void notThere() {
     assertEquals(0, CounterRoom.onRight(List.of(CounterPlace.of(640, false, true, false))));
     assertEquals(0, CounterRoom.onRight(List.of()));
+  }
+
+  @Test
+  @DisplayName("subtitles clear the top of a counter on the right and otherwise stay put")
+  void subtitleLift() {
+    final int bottomRow =
+        CounterRoom.SUBTITLES_BOTTOM + CounterRoom.subtitleLift(CounterPanel.HEIGHT);
+    assertTrue(bottomRow > CounterPanel.HEIGHT);
+    assertEquals(0, CounterRoom.subtitleLift(0));
   }
 }

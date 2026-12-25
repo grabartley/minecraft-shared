@@ -53,9 +53,7 @@ public final class GunUse {
           user,
           hand,
           stack,
-          world.isClient()
-              ? GunHolds.Hold.TRIGGER
-              : UsePresses.press(user, hand, stack, resolved.get()));
+          world.isClient() ? GunHolds.Hold.TRIGGER : press(user, hand, stack, resolved.get()));
     }
     if (GunControls.holdClears(spec.controls(), state.jammed()) && HeldGuns.mayClear(user, stack)) {
       return held(user, hand, stack, GunHolds.Hold.CLEAR);
@@ -74,6 +72,29 @@ public final class GunUse {
       GunActions.dryClick(user, hand, spec);
     }
     return TypedActionResult.fail(stack);
+  }
+
+  private static GunHolds.Hold press(
+      final LivingEntity holder, final Hand hand, final ItemStack gun, final ResolvedGun resolved) {
+    if (GunComponents.state(gun).jammed()) {
+      PressedClears.press(holder, hand, gun, resolved.spec());
+      return GunHolds.Hold.TRIGGER;
+    }
+    if (KeyedReloads.reloading(holder)) {
+      return GunHolds.Hold.TRIGGER;
+    }
+    if (GunControls.emptyPress(
+            DryClicks.clicked(holder, hand, gun), Reloader.canStart(holder, hand, gun))
+        == GunControls.EmptyPress.CLICK) {
+      DryClicks.click(holder, hand, gun, resolved.spec());
+      return GunHolds.Hold.TRIGGER;
+    }
+    DryClicks.forget(holder, hand);
+    if (!resolved.stats().flag(GunStat.KEY_RELOADS)) {
+      return GunHolds.Hold.RELOAD;
+    }
+    KeyedReloads.start(holder, hand);
+    return GunHolds.Hold.TRIGGER;
   }
 
   private static TypedActionResult<ItemStack> fired(

@@ -5,14 +5,17 @@ import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.item.HeldGuns;
 import com.grahambartley.shared.guns.network.SteadyPayload;
-import com.grahambartley.shared.guns.rule.Breath;
-import com.grahambartley.shared.guns.rule.Sway;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 
 public final class ScopeSway {
+
+  record Offset(double yaw, double pitch) {}
+
+  static final double SCOPE_ZOOM = 4.0;
+  static final int PERIOD_TICKS = 80;
 
   private static final Breath BREATH = new Breath();
   private static long swayed;
@@ -38,7 +41,7 @@ public final class ScopeSway {
     final Optional<ResolvedGun> gun =
         playing && GunInput.controls(client) ? HeldGuns.main(player) : Optional.empty();
     final double share = ClientAim.share();
-    if (gun.isEmpty() || share <= 0.0 || !Sway.scoped(gun.get().stats().get(GunStat.ZOOM))) {
+    if (gun.isEmpty() || share <= 0.0 || !scoped(gun.get().stats().get(GunStat.ZOOM))) {
       BREATH.rest();
       return;
     }
@@ -52,7 +55,7 @@ public final class ScopeSway {
       return;
     }
     swayed++;
-    final Sway.Offset step = Sway.step(swayed, stats.get(GunStat.SWAY) * share);
+    final Offset step = step(swayed, stats.get(GunStat.SWAY) * share);
     player.setYaw(player.getYaw() + (float) step.yaw());
     player.setPitch(player.getPitch() + (float) step.pitch());
   }
@@ -65,5 +68,20 @@ public final class ScopeSway {
     BREATH.reset();
     swayed = 0;
     told = false;
+  }
+
+  static boolean scoped(final double zoom) {
+    return zoom >= SCOPE_ZOOM;
+  }
+
+  static Offset at(final long tick, final double amplitude) {
+    final double turn = 2.0 * Math.PI * Math.floorMod(tick, PERIOD_TICKS) / PERIOD_TICKS;
+    return new Offset(amplitude * Math.sin(turn), amplitude * 0.5 * Math.sin(2.0 * turn));
+  }
+
+  static Offset step(final long tick, final double amplitude) {
+    final Offset now = at(tick, amplitude);
+    final Offset before = at(tick - 1, amplitude);
+    return new Offset(now.yaw() - before.yaw(), now.pitch() - before.pitch());
   }
 }

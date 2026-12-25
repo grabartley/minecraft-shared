@@ -116,7 +116,7 @@ public final class Reloader {
     }
     if (usedTicks == 0) {
       showStep(holder, hand, gun, resolved.get(), usedTicks);
-      ReloadClips.started(holder, hand, gun, resolved.get(), pass.getFirst());
+      playStarted(holder, hand, gun, resolved.get(), pass.getFirst());
       GunEvents.CUE.invoker().cued(holder, hand, pass.getFirst().name());
     }
     if (!ReloadPlan.stepEnds(usedTicks, stepTicks(holder, gun, spec, stats))) {
@@ -142,10 +142,51 @@ public final class Reloader {
     showStep(holder, hand, gun, resolved.get(), usedTicks);
     final boolean goesOn = available(left.getFirst(), spec, stats, next.get(), supply.get());
     if (goesOn) {
-      ReloadClips.stepped(holder, hand, gun, resolved.get(), left.getFirst());
+      playStep(holder, hand, gun, resolved.get(), left.getFirst());
     }
     GunEvents.CUE.invoker().cued(holder, hand, left.getFirst().name());
     return goesOn;
+  }
+
+  private static void playStarted(
+      final LivingEntity holder,
+      final Hand hand,
+      final ItemStack gun,
+      final ResolvedGun resolved,
+      final ReloadStep first) {
+    if (first.clip().isPresent()) {
+      playStep(holder, hand, gun, resolved, first);
+      return;
+    }
+    if (holder instanceof ServerPlayerEntity player) {
+      final int stepTicks = stepTicks(holder, gun, resolved.spec(), resolved.stats());
+      GunActions.play(
+          holder,
+          hand,
+          resolved.spec(),
+          reloadClip(gun),
+          stepTicks * stepsLeft(player, gun, resolved));
+    }
+  }
+
+  private static void playStep(
+      final LivingEntity holder,
+      final Hand hand,
+      final ItemStack gun,
+      final ResolvedGun resolved,
+      final ReloadStep step) {
+    if (step.clip().isPresent()) {
+      GunActions.play(
+          holder,
+          hand,
+          reloadClip(gun),
+          step.clip(),
+          stepTicks(holder, gun, resolved.spec(), resolved.stats()));
+    }
+  }
+
+  private static GunClip reloadClip(final ItemStack gun) {
+    return GunComponents.state(gun).chambered() ? GunClip.PARTIAL_RELOAD : GunClip.EMPTY_RELOAD;
   }
 
   private static void showStep(

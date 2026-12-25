@@ -37,13 +37,15 @@ class GunModelFilesTest {
                     "{\"textures\": {\"test:item/steel\": \"test:item/camo\"}}")));
     assertEquals(Set.of(id("pistol")), files.guns().keySet());
     assertEquals(
-        new SlotPlace(new Vec3d(8, 10, 1), true, Optional.empty()),
+        new GunModel.SlotPlace(new Vec3d(8, 10, 1), true, Optional.empty()),
         files.guns().get(id("pistol")).slots().get("muzzle"));
     assertEquals(
-        new PartModel(Optional.of(id("item/long_barrel")), Optional.of(new Vec3d(0, 0, -3))),
+        new GunModModel.PartModel(
+            Optional.of(id("item/long_barrel")), Optional.of(new Vec3d(0, 0, -3))),
         files.mods().get(id("long_barrel")).on(id("pistol")));
     assertEquals(
-        new PartModel(Optional.of(id("item/rifle_barrel")), Optional.of(new Vec3d(0, 0, -3))),
+        new GunModModel.PartModel(
+            Optional.of(id("item/rifle_barrel")), Optional.of(new Vec3d(0, 0, -3))),
         files.mods().get(id("long_barrel")).on(id("rifle")));
     assertEquals(
         Set.of(id("item/stub"), id("item/long_barrel"), id("item/rifle_barrel")),

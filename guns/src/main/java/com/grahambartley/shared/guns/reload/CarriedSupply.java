@@ -8,6 +8,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.BundleContentsComponent;
+import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -71,13 +74,13 @@ public final class CarriedSupply implements GunSupply {
     if (found.carrier().isEmpty()) {
       return inventory.getStack(found.index()).split(1);
     }
-    return AmmoCarriers.takeOne(found.carrier(), found.index());
+    return takeOne(found.carrier(), found.index());
   }
 
   private Stream<Found> found(final Predicate<ItemStack> wanted) {
     final List<Found> found = new ArrayList<>();
     for (final ItemStack carrier : carriers()) {
-      final List<ItemStack> contents = AmmoCarriers.contents(carrier);
+      final List<ItemStack> contents = contents(carrier);
       for (int index = 0; index < contents.size(); index++) {
         if (wanted.test(contents.get(index))) {
           found.add(new Found(carrier, index, contents.get(index)));
@@ -102,5 +105,29 @@ public final class CarriedSupply implements GunSupply {
       }
     }
     return carriers;
+  }
+
+  static List<ItemStack> contents(final ItemStack carrier) {
+    final BundleContentsComponent bundle = carrier.get(DataComponentTypes.BUNDLE_CONTENTS);
+    if (bundle != null) {
+      return bundle.stream().map(ItemStack::copy).toList();
+    }
+    final ContainerComponent container = carrier.get(DataComponentTypes.CONTAINER);
+    return container == null ? List.of() : container.stream().toList();
+  }
+
+  static ItemStack takeOne(final ItemStack carrier, final int index) {
+    final List<ItemStack> stacks = new ArrayList<>(contents(carrier));
+    if (index < 0 || index >= stacks.size() || stacks.get(index).isEmpty()) {
+      return ItemStack.EMPTY;
+    }
+    final ItemStack taken = stacks.get(index).split(1);
+    if (carrier.contains(DataComponentTypes.BUNDLE_CONTENTS)) {
+      stacks.removeIf(ItemStack::isEmpty);
+      carrier.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(stacks));
+    } else {
+      carrier.set(DataComponentTypes.CONTAINER, ContainerComponent.fromStacks(stacks));
+    }
+    return taken;
   }
 }

@@ -2,7 +2,6 @@ package com.grahambartley.shared.guns.client.mixin;
 
 import com.grahambartley.shared.guns.client.GunInput;
 import com.grahambartley.shared.guns.client.OutlineOptic;
-import com.grahambartley.shared.guns.item.SwapMovement;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.MinecraftClient;
@@ -44,7 +43,7 @@ abstract class MinecraftClientMixin {
               target =
                   "Lnet/minecraft/client/render/item/HeldItemRenderer;resetEquipProgress(Lnet/minecraft/util/Hand;)V"))
   private boolean gbGuns$keepGunStill(final HeldItemRenderer renderer, final Hand hand) {
-    return SwapMovement.plays(player, player.getStackInHand(hand));
+    return GunInput.playsSwap(player, player.getStackInHand(hand));
   }
 
   @Inject(method = "doAttack", at = @At("HEAD"), cancellable = true)

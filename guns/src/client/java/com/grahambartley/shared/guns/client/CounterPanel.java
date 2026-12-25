@@ -34,6 +34,31 @@ record CounterPanel(
 
   record Prompt(KeyBinding key, Text label, int colour) {}
 
+  record Segments(int count, int roundsEach, int width) {
+
+    static final int GAP = 1;
+    static final int NARROWEST = 2;
+
+    static Segments of(final int capacity, final int width) {
+      final int rounds = Math.max(1, capacity);
+      final int most = (width + GAP) / (NARROWEST + GAP);
+      final int each = Math.ceilDiv(rounds, most);
+      return new Segments(Math.ceilDiv(rounds, each), each, width);
+    }
+
+    int start(final int segment) {
+      return segment * (width + GAP) / count;
+    }
+
+    int end(final int segment) {
+      return start(segment + 1) - GAP;
+    }
+
+    int lit(final int loaded) {
+      return Math.min(count, Math.ceilDiv(Math.max(0, loaded), roundsEach));
+    }
+  }
+
   void draw(final AmmoCount count, final Text ammo, final Prompt prompt) {
     final float scale = place.scale(WIDTH);
     context.getMatrices().push();
@@ -65,7 +90,7 @@ record CounterPanel(
   }
 
   private void bar(final AmmoCount count, final float seen) {
-    final CounterSegments segments = CounterSegments.of(count.capacity(), WIDTH);
+    final Segments segments = Segments.of(count.capacity(), WIDTH);
     final int lit = segments.lit(count.loaded());
     final int spent = segments.lit(track.before());
     final int reloaded = Math.round(WIDTH * track.reloaded(delta));
