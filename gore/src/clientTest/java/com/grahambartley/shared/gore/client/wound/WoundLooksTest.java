@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.api.BodyState;
-import com.grahambartley.shared.gore.bleed.WoundStage;
+import com.grahambartley.shared.gore.api.LimbCondition;
+import com.grahambartley.shared.gore.api.LostPart;
+import com.grahambartley.shared.gore.api.Regrow;
 import com.grahambartley.shared.gore.client.api.GoreLevel;
 import com.grahambartley.shared.gore.client.api.WoundLook;
 import java.nio.file.Files;
@@ -87,7 +89,7 @@ class WoundLooksTest {
     "OFF, CLOSED, WRAPPED"
   })
   @DisplayName("gore picks wet or dried blood, and Off always shows a wrapped stump")
-  void look(final GoreLevel gore, final WoundStage stage, final String expected) {
+  void look(final GoreLevel gore, final WoundLooks.Stage stage, final String expected) {
     assertEquals(named(expected), WoundLooks.of(gore, stage));
   }
 
@@ -108,5 +110,26 @@ class WoundLooksTest {
     assertTrue(
         Files.exists(
             Path.of("src/main/resources/assets/gb_gore").resolve(look.texture().getPath())));
+  }
+
+  @ParameterizedTest(name = "cut at 100 bleeding {0} ticks, regrow left {1}, at {2}: {3}")
+  @CsvSource({
+    "1200, -1, 150, FRESH",
+    "1200, -1, 1299, FRESH",
+    "1200, -1, 1300, CLOSED",
+    "0, -1, 100, CLOSED",
+    "400, 9500, 150, FRESH",
+    "400, 9500, 9000, CLOSED"
+  })
+  @DisplayName("an open wound is fresh, and it closes over once it stops bleeding")
+  void stage(
+      final int bleedTicks, final int left, final long now, final WoundLooks.Stage expected) {
+    final LostPart lost =
+        new LostPart(
+            LimbCondition.MISSING,
+            100L,
+            bleedTicks,
+            left < 0 ? Optional.empty() : Optional.of(new Regrow(left, 24_000)));
+    assertEquals(expected, WoundLooks.Stage.of(lost, now));
   }
 }

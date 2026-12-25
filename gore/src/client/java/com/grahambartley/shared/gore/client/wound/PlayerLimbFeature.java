@@ -3,7 +3,6 @@ package com.grahambartley.shared.gore.client.wound;
 import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.client.api.LimbPass;
 import com.grahambartley.shared.gore.client.api.WoundedRigs;
-import com.grahambartley.shared.gore.client.body.PlayerSkin;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -56,8 +55,7 @@ public final class PlayerLimbFeature
       final ModelPart limb,
       final int light,
       final int overlay) {
-    final boolean slim = PlayerSkin.slim(player);
-    RigBodies.of(PlayerRig.geo(slim))
+    RigBodies.of(PlayerRig.geo(player.getSkinTextures()))
         .part(part)
         .flatMap(rig -> LimbBones.bone(pass, rig, part))
         .ifPresent(

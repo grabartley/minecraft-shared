@@ -1,17 +1,19 @@
 package com.grahambartley.shared.gore.client.wound;
 
-import com.grahambartley.shared.gore.api.Blow;
 import com.grahambartley.shared.gore.api.Bodies;
 import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.api.BodyState;
+import com.grahambartley.shared.gore.api.LimbCondition;
 import com.grahambartley.shared.gore.bleed.WoundSite;
 import com.grahambartley.shared.gore.client.api.GoreClientEvents;
 import com.grahambartley.shared.gore.client.api.GoreOptions;
 import com.grahambartley.shared.gore.client.api.PieceFate;
 import com.grahambartley.shared.gore.client.api.WoundLook;
+import com.grahambartley.shared.gore.client.blood.BloodFx;
 import com.grahambartley.shared.gore.client.blood.WoundBleeds;
 import com.grahambartley.shared.gore.particle.DecalSurface;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -31,6 +33,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import org.jetbrains.annotations.Nullable;
 
 public final class SeveredPieces {
 
@@ -38,6 +41,10 @@ public final class SeveredPieces {
   static final double WATCH_RANGE = 64.0;
   static final float SPIN = 24.0F;
   static final long BLOW_TICKS = 10L;
+  static final long FRESH_TICKS = 10L;
+  static final double SPEED = 0.18;
+  static final double LIFT = 0.14;
+  static final double LOWEST_FALL = 64.0;
 
   private record Blow(float yaw, long at) {}
 
@@ -92,7 +99,7 @@ public final class SeveredPieces {
         continue;
       }
       present.add(living.getId());
-      for (final BodyPart part : NewCuts.of(before, body, now)) {
+      for (final BodyPart part : newCuts(before, body, now)) {
         spawn(world, living, part, now);
       }
       SEEN.put(living.getId(), body);
@@ -105,7 +112,7 @@ public final class SeveredPieces {
   private static void spawn(
       final ClientWorld world, final LivingEntity living, final BodyPart part, final long now) {
     final Optional<WoundLook> look = WoundLooks.ofPiece(GoreOptions.level());
-    if (!PieceThrow.thrown(
+    if (!thrown(
         look.isPresent(),
         living.isInvisible(),
         GoreClientEvents.BODY_HIDDEN.invoker().hidden(living))) {
@@ -118,7 +125,7 @@ public final class SeveredPieces {
     final Random random = world.random;
     final Blow blow = BLOWS.get(living.getId());
     final Vec3d out =
-        PieceThrow.velocity(
+        velocity(
             blow == null ? Float.NaN : blow.yaw(),
             WoundSite.outward(part, living.bodyYaw),
             living.getVelocity());
@@ -145,7 +152,7 @@ public final class SeveredPieces {
       final PieceLife life = piece.life();
       final PieceFlight flight = piece.flight();
       final Vec3d at = flight.pos();
-      if (PieceEnd.gone(
+      if (gone(
           life, at.y, world.getBottomY(), !world.getFluidState(BlockPos.ofFloored(at)).isEmpty())) {
         pieces.remove();
         continue;
@@ -154,27 +161,53 @@ public final class SeveredPieces {
         crumble(world, at);
       }
       final Vec3d step = flight.velocity();
+      final float halfDepth = piece.model().shape().halfDepth();
+      final float scale = piece.model().scale().width();
       final OptionalDouble floor =
-          DecalSurface.floorBelow(world, at.subtract(0.0, rest(piece), 0.0), 2)
-              .map(
-                  ground ->
-                      OptionalDouble.of(
-                          PieceEnd.rest(
-                              ground.y,
-                              piece.model().shape().halfDepth(),
-                              piece.model().scale().width())))
+          DecalSurface.floorBelow(world, at.subtract(0.0, rest(0.0, halfDepth, scale), 0.0), 2)
+              .map(ground -> OptionalDouble.of(rest(ground.y, halfDepth, scale)))
               .orElse(OptionalDouble.empty());
       piece.advance(
           flight.step(
               floor,
               solid(world, at.add(step.x, 0.0, 0.0)),
-              solid(world, at.add(0.0, step.y + rest(piece), 0.0)),
+              solid(world, at.add(0.0, rest(step.y, halfDepth, scale), 0.0)),
               solid(world, at.add(0.0, 0.0, step.z))));
     }
   }
 
-  private static double rest(final SeveredPiece piece) {
-    return piece.model().shape().halfDepth() * piece.model().scale().width();
+  static List<BodyPart> newCuts(
+      @Nullable final BodyState before, final BodyState now, final long time) {
+    return Arrays.stream(BodyPart.values())
+        .filter(now::missing)
+        .filter(
+            part ->
+                before == null
+                    ? time - now.parts().get(part).lostAt() <= FRESH_TICKS
+                    : before.condition(part) == LimbCondition.WHOLE)
+        .toList();
+  }
+
+  static boolean thrown(final boolean lookShown, final boolean invisible, final boolean hidden) {
+    return lookShown && !invisible && !hidden;
+  }
+
+  static Vec3d velocity(final float blowYaw, final Vec3d outward, final Vec3d body) {
+    if (!Float.isNaN(blowYaw)) {
+      return BloodFx.velocity(blowYaw, SPEED, LIFT).add(body);
+    }
+    final Vec3d side = new Vec3d(outward.x, 0.0, outward.z);
+    final Vec3d flat = side.lengthSquared() < 1.0e-6 ? Vec3d.ZERO : side.normalize();
+    return flat.multiply(SPEED).add(0.0, LIFT, 0.0).add(body);
+  }
+
+  static boolean gone(
+      final PieceLife life, final double y, final int bottomY, final boolean inFluid) {
+    return life.over() || inFluid || y < bottomY - LOWEST_FALL;
+  }
+
+  static double rest(final double floor, final float halfDepth, final float scale) {
+    return floor + halfDepth * scale;
   }
 
   private static boolean solid(final ClientWorld world, final Vec3d at) {

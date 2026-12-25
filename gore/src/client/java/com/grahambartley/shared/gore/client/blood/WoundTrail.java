@@ -14,6 +14,9 @@ import net.minecraft.util.math.Vec3d;
 final class WoundTrail {
 
   static final int REACH = 1;
+  static final double FULL_SPACING = 1.0;
+  static final double REDUCED_SPACING = 2.0;
+  static final int SPLAT_BUDGET = 8;
 
   private final Int2ObjectOpenHashMap<Vec3d> lastSplat = new Int2ObjectOpenHashMap<>();
   private final Int2ObjectOpenHashMap<Vec3d> seen = new Int2ObjectOpenHashMap<>();
@@ -36,11 +39,11 @@ final class WoundTrail {
       final ParticlesMode particles) {
     final Vec3d last = lastSplat.get(living.getId());
     final boolean due =
-        BleedTrail.due(
+        due(
             gore,
             particles,
             last == null ? Double.MAX_VALUE : last.squaredDistanceTo(living.getPos()));
-    if (due && BleedTrail.affordable(laid)) {
+    if (due && affordable(laid)) {
       splat(client, living, gore);
       laid++;
       seen.put(living.getId(), living.getPos());
@@ -69,5 +72,20 @@ final class WoundTrail {
             floor ->
                 BloodParticleFactories.spawnSplat(
                     client, floor, Direction.UP, SplatterLook.of(gore), false));
+  }
+
+  static boolean affordable(final int laid) {
+    return laid < SPLAT_BUDGET;
+  }
+
+  static boolean due(
+      final GoreLevel gore, final ParticlesMode particles, final double walkedSquared) {
+    if (!BloodFx.drawn(gore, particles)) {
+      return false;
+    }
+    final double spacing =
+        (gore == GoreLevel.FULL ? FULL_SPACING : REDUCED_SPACING)
+            * (particles == ParticlesMode.ALL ? 1.0 : 1.5);
+    return walkedSquared >= spacing * spacing;
   }
 }

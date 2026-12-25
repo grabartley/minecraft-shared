@@ -20,7 +20,7 @@ public record RigSource(Identifier geo, Identifier texture, PieceScale scale) {
       final SkinTextures skin = player.getSkinTextures();
       return Optional.of(
           new RigSource(
-              PlayerRig.geo(skin.model() == SkinTextures.Model.SLIM),
+              PlayerRig.geo(skin),
               skin.texture(),
               PieceScale.uniform(PlayerRig.VANILLA_SCALE).times(player.getScale())));
     }

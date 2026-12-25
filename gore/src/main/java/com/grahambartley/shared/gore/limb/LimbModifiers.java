@@ -2,6 +2,7 @@ package com.grahambartley.shared.gore.limb;
 
 import com.grahambartley.shared.gore.Gore;
 import com.grahambartley.shared.gore.api.Bodies;
+import com.grahambartley.shared.gore.api.GoreEvents;
 import com.grahambartley.shared.gore.api.Hands;
 import com.grahambartley.shared.gore.api.LimbPenalties;
 import com.grahambartley.shared.gore.body.BodyAttachment;
@@ -101,7 +102,7 @@ public final class LimbModifiers {
   }
 
   public static boolean sprintBarred(final LivingEntity entity) {
-    return CrawlRequests.asked(entity)
+    return GoreEvents.CRAWLS.invoker().test(entity)
         || entity.hasAttached(BodyAttachment.TYPE) && !cost(entity).sprint();
   }
 

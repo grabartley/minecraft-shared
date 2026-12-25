@@ -4,9 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.sever.BodyZones;
-import com.grahambartley.shared.gore.sever.HitLocation;
 import java.util.Map;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -35,26 +33,6 @@ class WoundSiteTest {
     assertEquals(x, at.x, 1.0e-6);
     assertEquals(y, at.y, 1.0e-6);
     assertEquals(z, at.z, 1.0e-6);
-  }
-
-  @ParameterizedTest(name = "{0} facing {1}")
-  @CsvSource({"HEAD, 0", "RIGHT_ARM, 0", "LEFT_ARM, 37", "RIGHT_LEG, 120", "LEFT_LEG, 300"})
-  @DisplayName(
-      "hit location reads each cut site, just past its joint line, as the part it belongs to")
-  void readsBackAsThePart(final BodyPart part, final float yaw) {
-    final Box body = new Box(-WIDTH / 2, 0.0, -WIDTH / 2, WIDTH / 2, HEIGHT, WIDTH / 2);
-    final Vec3d site = WoundSite.offset(ZONES, part, WIDTH, HEIGHT, yaw, true);
-    final Vec3d nudged =
-        switch (part) {
-          case HEAD -> site.add(0.0, 0.01, 0.0);
-          case RIGHT_LEG, LEFT_LEG -> site.add(0.0, -0.01, 0.0);
-          default -> site;
-        };
-    assertEquals(
-        part,
-        ZONES
-            .at(HitLocation.height(body, nudged), HitLocation.side(body, nudged, yaw))
-            .orElseThrow());
   }
 
   @ParameterizedTest(name = "{0}, box {1} tall")

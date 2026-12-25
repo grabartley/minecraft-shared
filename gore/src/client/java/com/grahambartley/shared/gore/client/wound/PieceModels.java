@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gore.client.wound;
 
 import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.client.api.PieceScale;
 import com.grahambartley.shared.gore.client.body.ModelSkins;
 import com.grahambartley.shared.gore.client.mixin.LivingEntityRendererInvoker;
 import java.util.Optional;
@@ -16,14 +17,26 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 
 public final class PieceModels {
 
+  enum Source {
+    RIG,
+    VANILLA,
+    NONE;
+
+    static Source of(final boolean rigged, final boolean vanillaModel) {
+      if (rigged) {
+        return RIG;
+      }
+      return vanillaModel ? VANILLA : NONE;
+    }
+  }
+
   private PieceModels() {}
 
   public static Optional<PieceModel> of(final LivingEntity entity, final BodyPart part) {
     final Optional<RigSource> source = RigSource.of(entity);
     final EntityRenderer<?> renderer =
         MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(entity);
-    return switch (PieceSource.of(
-        source.isPresent(), renderer instanceof LivingEntityRenderer<?, ?>)) {
+    return switch (Source.of(source.isPresent(), renderer instanceof LivingEntityRenderer<?, ?>)) {
       case RIG -> geo(source.get(), part);
       case VANILLA -> vanilla(entity, (LivingEntityRenderer<?, ?>) renderer, part);
       case NONE -> Optional.empty();
@@ -71,7 +84,7 @@ public final class PieceModels {
             ModelSkins.of(entity, renderer.getTexture(entity)),
             mesh,
             PieceShape.of(mesh.bounds()),
-            VanillaScale.of(
+            vanillaScale(
                 drawn.peek().getPositionMatrix().getScale(new Vector3f()),
                 entity.getScale(),
                 body.child(entity.isBaby()),
@@ -80,5 +93,15 @@ public final class PieceModels {
             rigPart,
             rig.getBone(rigPart.cut()),
             body.fit(part)));
+  }
+
+  static PieceScale vanillaScale(
+      final Vector3f drawn,
+      final float entityScale,
+      final Optional<ChildScale> child,
+      final BodyPart part) {
+    return new PieceScale(drawn.x(), drawn.y())
+        .times(entityScale)
+        .times(child.map(scale -> scale.of(part)).orElse(1.0F));
   }
 }
