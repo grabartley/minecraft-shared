@@ -7,12 +7,14 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import vazkii.patchouli.api.IComponentRenderContext;
 import vazkii.patchouli.api.ICustomComponent;
 import vazkii.patchouli.api.IVariable;
+import vazkii.patchouli.client.book.gui.GuiBook;
 
 public final class LivePageComponent implements ICustomComponent {
 
@@ -65,5 +67,17 @@ public final class LivePageComponent implements ICustomComponent {
     final PageMouse mouse = PageMouse.of(context.getGui(), mouseX, mouseY);
     return mouse.within(PageView.WIDTH, PageView.HEIGHT)
         && page.click(context, mouse.x(), mouse.y(), mouseButton);
+  }
+
+  private record PageMouse(double x, double y) {
+
+    static PageMouse of(final Screen book, final double givenX, final double givenY) {
+      final GuiBook open = (GuiBook) book;
+      return new PageMouse(open.getRelativeX(givenX), open.getRelativeY(givenY));
+    }
+
+    boolean within(final int width, final int height) {
+      return x >= 0 && x < width && y >= 0 && y < height;
+    }
   }
 }

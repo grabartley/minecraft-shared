@@ -1,12 +1,14 @@
 package com.grahambartley.shared.gametest;
 
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableTextContent;
 
 public final class ReceivedPackets {
 
@@ -40,15 +42,15 @@ public final class ReceivedPackets {
   }
 
   public static List<String> chatKeys(ServerPlayerEntity player) {
-    return TextKeys.of(chat(player));
+    return keys(chat(player));
   }
 
   public static List<String> actionBarKeys(ServerPlayerEntity player) {
-    return TextKeys.of(actionBar(player));
+    return keys(actionBar(player));
   }
 
   public static List<String> messageKeys(ServerPlayerEntity player) {
-    return TextKeys.of(
+    return keys(
         ofType(player, GameMessageS2CPacket.class).stream()
             .map(GameMessageS2CPacket::content)
             .toList());
@@ -71,5 +73,23 @@ public final class ReceivedPackets {
         .filter(packet -> packet.overlay() == overlay)
         .map(GameMessageS2CPacket::content)
         .toList();
+  }
+
+  static List<String> keys(List<Text> texts) {
+    List<String> keys = new ArrayList<>();
+    texts.forEach(text -> collectKeys(text, keys));
+    return List.copyOf(keys);
+  }
+
+  private static void collectKeys(Text text, List<String> keys) {
+    if (text.getContent() instanceof TranslatableTextContent translatable) {
+      keys.add(translatable.getKey());
+      for (Object arg : translatable.getArgs()) {
+        if (arg instanceof Text nested) {
+          collectKeys(nested, keys);
+        }
+      }
+    }
+    text.getSiblings().forEach(sibling -> collectKeys(sibling, keys));
   }
 }

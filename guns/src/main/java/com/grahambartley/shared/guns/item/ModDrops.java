@@ -14,7 +14,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
 
-final class ModDrops {
+public final class ModDrops {
 
   static final SoundEvent FITTED = SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE;
   static final SoundEvent REFUSED = SoundEvents.BLOCK_DISPENSER_FAIL;
@@ -24,7 +24,7 @@ final class ModDrops {
 
   private ModDrops() {}
 
-  static boolean drop(
+  public static boolean drop(
       final PlayerEntity player,
       final ItemStack gun,
       final ItemStack cursor,

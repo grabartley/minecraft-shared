@@ -1,6 +1,6 @@
 package com.grahambartley.shared.journal;
 
-import com.grahambartley.shared.journal.book.BookCheck;
+import com.grahambartley.shared.journal.book.BookFiles;
 import com.grahambartley.shared.journal.book.BookProgress;
 import com.grahambartley.shared.journal.given.GivenAttachment;
 import com.grahambartley.shared.journal.given.JoinGifts;
@@ -13,7 +13,7 @@ public final class JournalMod implements ModInitializer {
   @Override
   public void onInitialize() {
     GivenAttachment.register();
-    ServerLifecycleEvents.SERVER_STARTED.register(BookCheck::logProblems);
+    ServerLifecycleEvents.SERVER_STARTED.register(BookFiles::logProblems);
     ServerPlayConnectionEvents.JOIN.register(
         (handler, sender, server) -> {
           JoinGifts.handOver(handler.getPlayer());

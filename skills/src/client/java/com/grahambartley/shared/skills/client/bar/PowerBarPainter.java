@@ -7,9 +7,11 @@ import com.grahambartley.shared.skills.client.api.PowerBarLook;
 import com.grahambartley.shared.skills.client.api.PowerBarSpot;
 import com.grahambartley.shared.skills.client.api.PowerMark;
 import com.grahambartley.shared.skills.client.api.SkillKeys;
+import com.grahambartley.shared.skills.power.Cooldown;
 import com.grahambartley.shared.skills.power.PlayerCooldowns;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Optional;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -107,5 +109,27 @@ record PowerBarPainter(
         (colour >> 8 & 0xFF) / 255.0F,
         (colour & 0xFF) / 255.0F,
         1.0F);
+  }
+
+  record SlotSweep(int rows, int seconds) {
+
+    static final SlotSweep READY = new SlotSweep(0, 0);
+
+    static SlotSweep of(final Cooldown cooldown, final long now) {
+      final int ticks = cooldown.ticksLeft(now);
+      return ticks == 0
+          ? READY
+          : new SlotSweep(
+              Math.max(1, Math.round(PowerBarLook.ICON_SIZE * cooldown.share(now))),
+              Math.ceilDiv(ticks, SharedConstants.TICKS_PER_SECOND));
+    }
+
+    boolean ready() {
+      return seconds == 0;
+    }
+
+    int top() {
+      return PowerBarLook.ICON_SIZE - rows;
+    }
   }
 }

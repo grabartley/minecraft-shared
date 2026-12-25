@@ -31,6 +31,6 @@ public final class MarkerLook {
     if (ticksSinceAlert < 0.0F) {
       return 1.0F;
     }
-    return POP_FROM - (POP_FROM - 1.0F) * Ease.out(ticksSinceAlert / POP_TICKS);
+    return POP_FROM - (POP_FROM - 1.0F) * EasedValue.easeOut(ticksSinceAlert / POP_TICKS);
   }
 }

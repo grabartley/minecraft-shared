@@ -1,7 +1,7 @@
 package com.grahambartley.shared.config.edit;
 
 import com.grahambartley.shared.config.spec.DeclaredSetting;
-import com.grahambartley.shared.config.spec.SettingRule;
+import com.grahambartley.shared.config.spec.DeclaredSetting.Rule;
 import com.grahambartley.shared.config.value.SettingValues;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -46,7 +46,7 @@ public final class ConfigEdits {
     }
     final SettingValues candidate = base.withRaw(normalised(edits));
     for (final DeclaredSetting<?> setting : scope) {
-      for (final SettingRule rule : setting.rules()) {
+      for (final Rule rule : setting.rules()) {
         final boolean breaks = !rule.holds().test(candidate);
         final boolean newlyBroken = edits.containsKey(setting) || rule.holds().test(base);
         if (breaks && newlyBroken) {

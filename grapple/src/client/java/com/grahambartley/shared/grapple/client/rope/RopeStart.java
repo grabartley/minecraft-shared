@@ -11,15 +11,20 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.joml.Vector4f;
+import org.joml.Vector4fc;
 
 final class RopeStart {
 
   private static final double PIXELS = 16.0;
+  private static final Vec3d BELOW_VIEW = new Vec3d(0.45, -1.1, 0.7);
+  private static final Vec3d ON_BODY = new Vec3d(0.35, -0.9, 0.3);
 
   private RopeStart() {}
 
@@ -32,7 +37,7 @@ final class RopeStart {
     return HeldViews.of(player, arm, firstPerson)
         .map(view -> firstPerson ? throughHand(context, view, onModel) : beside(view, onModel))
         .map(seen -> context.camera().getPos().add(new Vec3d(seen)))
-        .orElseGet(() -> BareHand.at(context, player, arm, firstPerson));
+        .orElseGet(() -> bareHand(context, player, arm, firstPerson));
   }
 
   private static boolean isOwnView(final PlayerEntity player) {
@@ -102,5 +107,51 @@ final class RopeStart {
         .under(
             new Matrix4f(context.projectionMatrix()).mul(context.positionMatrix()),
             camera.getHorizontalPlane());
+  }
+
+  private static Vec3d bareHand(
+      final WorldRenderContext context,
+      final PlayerEntity player,
+      final Arm arm,
+      final boolean firstPerson) {
+    final double side = arm == Arm.RIGHT ? 1.0 : -1.0;
+    if (firstPerson) {
+      final Camera camera = context.camera();
+      return camera
+          .getPos()
+          .add(new Vec3d(camera.getDiagonalPlane()).multiply(-side * BELOW_VIEW.getX()))
+          .add(new Vec3d(camera.getVerticalPlane()).multiply(BELOW_VIEW.getY()))
+          .add(new Vec3d(camera.getHorizontalPlane()).multiply(BELOW_VIEW.getZ()));
+    }
+    final float tickDelta = context.tickCounter().getTickDelta(true);
+    final float yaw = MathHelper.lerpAngleDegrees(tickDelta, player.prevBodyYaw, player.bodyYaw);
+    final Vec3d fromEyes =
+        new Vec3d(-side * ON_BODY.getX(), ON_BODY.getY(), ON_BODY.getZ())
+            .multiply(player.getScale())
+            .rotateY(-yaw * MathHelper.RADIANS_PER_DEGREE);
+    return player.getCameraPosVec(tickDelta).add(fromEyes);
+  }
+
+  record ScreenPoint(float x, float y, float depth) {
+
+    private static final float NEAR = -1.0F;
+    private static final float FAR = 1.0F;
+
+    static ScreenPoint of(final Vector4fc projected) {
+      return new ScreenPoint(
+          projected.x() / projected.w(), projected.y() / projected.w(), projected.w());
+    }
+
+    Vector3f under(final Matrix4fc worldToScreen, final Vector3fc forward) {
+      final Matrix4f screenToWorld = new Matrix4f(worldToScreen).invert();
+      final Vector3f near = at(screenToWorld, NEAR);
+      final Vector3f ray = at(screenToWorld, FAR).sub(near);
+      return near.fma((depth - near.dot(forward)) / ray.dot(forward), ray);
+    }
+
+    private Vector3f at(final Matrix4fc screenToWorld, final float z) {
+      final Vector4f point = screenToWorld.transform(new Vector4f(x, y, z, 1.0F));
+      return new Vector3f(point.x, point.y, point.z).div(point.w);
+    }
   }
 }

@@ -3,7 +3,6 @@ package com.grahambartley.shared.guns.control;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.fire.Ticks;
-import com.grahambartley.shared.guns.rule.Readiness;
 import net.minecraft.item.Item;
 import net.minecraft.util.Hand;
 
@@ -48,21 +47,23 @@ final class HandTiming {
 
   boolean ready(final Hand hand, final long now, final GunStats stats) {
     final long drawnAt = hand == Hand.MAIN_HAND ? mainDrawnAt : offDrawnAt;
-    return Readiness.drawn(now, drawnAt, stats.integer(GunStat.DRAW_TICKS))
-        && sprintReady(now, stats);
+    return now - drawnAt >= stats.integer(GunStat.DRAW_TICKS) && sprintReady(now, stats);
   }
 
   boolean sprintReady(final long now, final GunStats stats) {
-    return Readiness.sprintReady(
-        sprinting, now, sprintEndedAt, stats.integer(GunStat.SPRINT_TO_FIRE_TICKS));
+    return !sprinting && now - sprintEndedAt >= stats.integer(GunStat.SPRINT_TO_FIRE_TICKS);
   }
 
   float sprintRecovery(final long now, final GunStats stats) {
-    return Readiness.sprintRecovery(
-        sprinting, now, sprintEndedAt, stats.integer(GunStat.SPRINT_TO_FIRE_TICKS));
+    if (sprinting) {
+      return 1.0F;
+    }
+    final int sprintToFire = stats.integer(GunStat.SPRINT_TO_FIRE_TICKS);
+    final long left = sprintToFire - (now - sprintEndedAt);
+    return left <= 0 ? 0.0F : (float) left / sprintToFire;
   }
 
   boolean sprintedSince(final long tick) {
-    return Readiness.sprintedSince(tick, sprintStartedAt);
+    return sprintStartedAt > tick;
   }
 }

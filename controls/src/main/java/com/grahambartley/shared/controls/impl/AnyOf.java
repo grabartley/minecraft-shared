@@ -20,11 +20,11 @@ public record AnyOf(Set<Condition> parts) implements Condition {
 
   @Override
   public boolean implies(final Condition other) {
-    return parts.stream().allMatch(part -> Specificity.implies(part, other));
+    return parts.stream().allMatch(part -> KeyChoice.implies(part, other));
   }
 
   @Override
   public boolean excludes(final Condition other) {
-    return parts.stream().allMatch(part -> Specificity.excludes(part, other));
+    return parts.stream().allMatch(part -> KeyChoice.excludes(part, other));
   }
 }

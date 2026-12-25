@@ -1,5 +1,6 @@
 package com.grahambartley.shared.gore.client.particle;
 
+import java.util.Optional;
 import net.minecraft.client.particle.ParticleTextureSheet;
 import net.minecraft.client.particle.SpriteBillboardParticle;
 import net.minecraft.client.world.ClientWorld;
@@ -34,14 +35,11 @@ public abstract class LandingDropParticle extends SpriteBillboardParticle {
     if (dead) {
       return;
     }
-    DropLanding.face(onGround, beforeX, velocityX, beforeZ, velocityZ)
+    landedOn(onGround, beforeX, velocityX, beforeZ, velocityZ)
         .filter(this::sticksTo)
         .ifPresent(
             face -> {
-              land(
-                  face,
-                  DropLanding.contact(
-                      new Vec3d(x, y, z), face, getBoundingBox().getLengthX() / 2.0));
+              land(face, contact(new Vec3d(x, y, z), face, getBoundingBox().getLengthX() / 2.0));
               markDead();
             });
   }
@@ -49,5 +47,30 @@ public abstract class LandingDropParticle extends SpriteBillboardParticle {
   @Override
   public ParticleTextureSheet getType() {
     return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+  }
+
+  static Optional<Direction> landedOn(
+      final boolean onGround,
+      final double beforeX,
+      final double afterX,
+      final double beforeZ,
+      final double afterZ) {
+    if (onGround) {
+      return Optional.of(Direction.UP);
+    }
+    if (beforeX != 0.0 && afterX == 0.0) {
+      return Optional.of(beforeX > 0.0 ? Direction.WEST : Direction.EAST);
+    }
+    if (beforeZ != 0.0 && afterZ == 0.0) {
+      return Optional.of(beforeZ > 0.0 ? Direction.NORTH : Direction.SOUTH);
+    }
+    return Optional.empty();
+  }
+
+  static Vec3d contact(final Vec3d centre, final Direction face, final double halfWidth) {
+    if (face.getAxis() == Direction.Axis.Y) {
+      return centre;
+    }
+    return centre.subtract(face.getOffsetX() * halfWidth, 0.0, face.getOffsetZ() * halfWidth);
   }
 }

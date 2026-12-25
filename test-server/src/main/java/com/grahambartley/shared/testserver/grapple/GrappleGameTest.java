@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LadderBlock;
@@ -43,7 +44,6 @@ public final class GrappleGameTest implements FabricGameTest {
   private static final BlockPos FAR_LEDGE = new BlockPos(2, 14, 22);
   private static final BlockPos HIGH_BLOCK = new BlockPos(2, 15, 10);
   private static final int SETTLED = 5;
-  private static final int TICKS_PER_SECOND = 20;
 
   @GameTest(
       templateName = YARD,
@@ -61,9 +61,10 @@ public final class GrappleGameTest implements FabricGameTest {
               Grapples.start(player, GrappleFixtures.climb(ledge)), "the pull starts");
         });
     context.runAtTick(
-        SETTLED + TICKS_PER_SECOND - 1, () -> assertStandsOn(context, player, FAR_LEDGE));
+        SETTLED + SharedConstants.TICKS_PER_SECOND - 1,
+        () -> assertStandsOn(context, player, FAR_LEDGE));
     context.runAtTick(
-        SETTLED + 2 * TICKS_PER_SECOND,
+        SETTLED + 2 * SharedConstants.TICKS_PER_SECOND,
         () -> {
           assertStandsOn(context, player, FAR_LEDGE);
           TestPlayers.finish(context, player);
@@ -87,7 +88,7 @@ public final class GrappleGameTest implements FabricGameTest {
               Grapples.start(player, GrappleFixtures.climb(ledge)), "the pull starts");
         });
     context.runAtTick(
-        SETTLED + 2 * TICKS_PER_SECOND,
+        SETTLED + 2 * SharedConstants.TICKS_PER_SECOND,
         () -> {
           assertStandsOn(context, player, far);
           TestPlayers.finish(context, player);
@@ -296,7 +297,7 @@ public final class GrappleGameTest implements FabricGameTest {
               "the pull starts");
         });
     context.runAtTick(
-        SETTLED + 2 * TICKS_PER_SECOND,
+        SETTLED + 2 * SharedConstants.TICKS_PER_SECOND,
         () -> {
           assertStandsOn(context, player, low);
           TestPlayers.finish(context, player);

@@ -2,21 +2,52 @@ package com.grahambartley.shared.gore.client.blood;
 
 import com.grahambartley.shared.gore.api.Bodies;
 import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.Spray;
+import com.grahambartley.shared.gore.client.api.GoreLevel;
 import com.grahambartley.shared.gore.client.api.GoreOptions;
+import com.grahambartley.shared.gore.client.api.SplatterLook;
 import com.grahambartley.shared.gore.client.wound.SeveredPieces;
 import com.grahambartley.shared.gore.particle.DecalSurface;
 import com.grahambartley.shared.gore.spray.SprayPayload;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
 public final class BloodFx {
+
+  record Burst(
+      int drops,
+      double height,
+      double speed,
+      double spread,
+      boolean allAround,
+      int pools,
+      SplatterLook look) {
+
+    private static final Burst NONE = new Burst(0, 0.0, 0.0, 0.0, false, 0, SplatterLook.HIDDEN);
+
+    static Burst of(final GoreLevel gore, final ParticlesMode particles, final Spray spray) {
+      if (!drawn(gore, particles) || spray.drops() == 0) {
+        return NONE;
+      }
+      return new Burst(
+          share(gore, particles, spray.drops()),
+          spray.height(),
+          spray.speed(),
+          spray.spread(),
+          spray.allAround(),
+          spray.pools(),
+          SplatterLook.of(gore));
+    }
+  }
 
   static final int POOL_REACH = 2;
 
@@ -40,11 +71,23 @@ public final class BloodFx {
         });
   }
 
+  static boolean drawn(final GoreLevel gore, final ParticlesMode particles) {
+    return SplatterLook.of(gore).drawn() && particles != ParticlesMode.MINIMAL;
+  }
+
+  static int share(final GoreLevel gore, final ParticlesMode particles, final int drops) {
+    final int quarters =
+        (gore == GoreLevel.FULL ? 2 : 1) * (particles == ParticlesMode.ALL ? 2 : 1);
+    return Math.max(1, drops * quarters / 4);
+  }
+
+  public static Vec3d velocity(final float yawDegrees, final double speed, final double lift) {
+    final float angle = yawDegrees * MathHelper.RADIANS_PER_DEGREE;
+    return new Vec3d(MathHelper.cos(angle) * speed, lift, MathHelper.sin(angle) * speed);
+  }
+
   private static Vec3d origin(
-      final ClientWorld world,
-      final Entity entity,
-      final SprayPayload payload,
-      final BloodBurst burst) {
+      final ClientWorld world, final Entity entity, final SprayPayload payload, final Burst burst) {
     if (payload.sever() && entity instanceof LivingEntity living) {
       final Optional<BodyPart> cut = Bodies.state(living).newestCut();
       if (cut.isPresent()) {
@@ -60,9 +103,8 @@ public final class BloodFx {
       final ClientWorld world,
       final Entity entity,
       final SprayPayload payload) {
-    final BloodBurst burst =
-        BloodBurst.of(
-            GoreOptions.level(), client.options.getParticles().getValue(), payload.spray());
+    final Burst burst =
+        Burst.of(GoreOptions.level(), client.options.getParticles().getValue(), payload.spray());
     if (burst.drops() == 0) {
       return;
     }
@@ -72,7 +114,7 @@ public final class BloodFx {
         Float.isNaN(payload.sprayYaw()) ? random.nextFloat() * 360.0F : payload.sprayYaw();
     for (int i = 0; i < burst.drops(); i++) {
       final Vec3d velocity =
-          BloodSpray.velocity(
+          velocity(
                   burst.allAround() ? random.nextFloat() * 360.0F : yaw,
                   burst.speed() * (0.5 + random.nextDouble()),
                   0.04 + random.nextDouble() * 0.08)

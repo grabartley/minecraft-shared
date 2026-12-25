@@ -3,7 +3,7 @@ package com.grahambartley.shared.menus.client.recipe;
 import com.grahambartley.shared.menus.api.StationGrid;
 import com.grahambartley.shared.menus.api.StationRecipe;
 import com.grahambartley.shared.menus.client.api.RecipeTab;
-import com.grahambartley.shared.menus.recipe.CellRoom;
+import com.grahambartley.shared.menus.recipe.RecipeFit;
 import com.grahambartley.shared.menus.recipe.Stock;
 import java.util.List;
 import java.util.Locale;
@@ -15,7 +15,7 @@ import net.minecraft.item.ItemStack;
 final class RecipeBrowser {
 
   private final StationGrid grid;
-  private final CellRoom room;
+  private final RecipeFit.CellRoom room;
   private final List<RecipeTab> tabs;
   private final Supplier<?> loadedRecipes;
   private final Supplier<List<StationRecipe>> stationRecipes;
@@ -32,7 +32,7 @@ final class RecipeBrowser {
 
   RecipeBrowser(
       final StationGrid grid,
-      final CellRoom room,
+      final RecipeFit.CellRoom room,
       final List<RecipeTab> tabs,
       final Supplier<?> loadedRecipes,
       final Supplier<List<StationRecipe>> stationRecipes,

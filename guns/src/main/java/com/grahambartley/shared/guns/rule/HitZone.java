@@ -15,7 +15,7 @@ public final class HitZone {
     return body.expand(PROJECTILE_ENTITY_MARGIN)
         .raycast(from, to)
         .map(point -> clamped(body, point))
-        .orElseGet(() -> clamped(body, nearest(body, from, to)));
+        .orElseGet(() -> clamped(body, Segment.nearest(body.getCenter(), from, to)));
   }
 
   public static boolean head(final Box body, final Vec3d from, final Vec3d to) {
@@ -28,16 +28,6 @@ public final class HitZone {
   public static boolean head(final Box body, final Vec3d at) {
     final double tall = body.getLengthY();
     return tall > 0.0 && (at.y - body.minY) / tall >= 1.0 - HEAD_SHARE;
-  }
-
-  private static Vec3d nearest(final Box body, final Vec3d from, final Vec3d to) {
-    final Vec3d line = to.subtract(from);
-    final double length = line.lengthSquared();
-    final double along =
-        length == 0.0
-            ? 0.0
-            : MathHelper.clamp(body.getCenter().subtract(from).dotProduct(line) / length, 0.0, 1.0);
-    return from.add(line.multiply(along));
   }
 
   private static Vec3d clamped(final Box body, final Vec3d point) {

@@ -1,10 +1,12 @@
 package com.grahambartley.shared.config.client.screen;
 
+import com.grahambartley.shared.config.spec.BoolKind;
 import com.grahambartley.shared.config.spec.ChoiceKind;
 import com.grahambartley.shared.config.spec.DecimalKind;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
 import com.grahambartley.shared.config.spec.IntegerKind;
+import com.grahambartley.shared.config.spec.SettingKind;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -48,7 +50,7 @@ public final class SettingControls {
 
   @SuppressWarnings("unchecked")
   private ClickableWidget build(final DeclaredSetting<?> setting) {
-    return switch (ControlChoice.of(setting.kind())) {
+    return switch (Choice.of(setting.kind())) {
       case TOGGLE -> toggle((DeclaredSetting<Boolean>) setting);
       case CYCLE -> cycle((DeclaredSetting<Enum<?>>) setting);
       case SLIDER -> slider(setting);
@@ -148,5 +150,29 @@ public final class SettingControls {
   private <T> void change(final DeclaredSetting<T> setting, final T value) {
     draft.set(setting, value);
     edited.run();
+  }
+
+  enum Choice {
+    TOGGLE,
+    CYCLE,
+    SLIDER,
+    FIELD,
+    LIST;
+
+    private static final int MAX_SLIDER_STEPS = ConfigLayout.CONTROL_WIDTH;
+
+    static Choice of(final SettingKind<?> kind) {
+      return switch (kind) {
+        case BoolKind bool -> TOGGLE;
+        case ChoiceKind<?> choice -> CYCLE;
+        case IntegerKind integer -> sliderOrField(integer.steps());
+        case DecimalKind decimal -> sliderOrField(decimal.steps());
+        case IdentifierListKind list -> LIST;
+      };
+    }
+
+    private static Choice sliderOrField(final long steps) {
+      return steps <= MAX_SLIDER_STEPS ? SLIDER : FIELD;
+    }
   }
 }

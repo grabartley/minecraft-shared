@@ -10,12 +10,17 @@ import net.minecraft.util.math.Vec3d;
 
 final class WispParticle extends SpriteBillboardParticle {
 
+  static final int TICKS = 10;
+  static final float NARROWEST = 0.1F;
+  static final float WIDEST = 0.25F;
+  static final float MOST_OPAQUE = 0.4F;
+
   WispParticle(
       final ClientWorld world, final Vec3d at, final Vec3d velocity, final SpriteProvider sprites) {
     super(world, at.x, at.y, at.z);
     setVelocity(velocity.x, velocity.y, velocity.z);
     setSprite(sprites);
-    maxAge = WispCurve.TICKS - 1;
+    maxAge = TICKS - 1;
     collidesWithWorld = false;
   }
 
@@ -26,13 +31,26 @@ final class WispParticle extends SpriteBillboardParticle {
 
   @Override
   public float getSize(final float tickDelta) {
-    return WispCurve.width(age + tickDelta) / 2.0F;
+    return width(age + tickDelta) / 2.0F;
   }
 
   @Override
   public void buildGeometry(
       final VertexConsumer vertices, final Camera camera, final float tickDelta) {
-    setAlpha(WispCurve.opacity(age + tickDelta));
+    setAlpha(opacity(age + tickDelta));
     super.buildGeometry(vertices, camera, tickDelta);
+  }
+
+  static float width(final float age) {
+    return NARROWEST + (WIDEST - NARROWEST) * share(age);
+  }
+
+  static float opacity(final float age) {
+    final float share = share(age);
+    return MOST_OPAQUE * (1.0F - share * share);
+  }
+
+  private static float share(final float age) {
+    return Math.clamp(age / TICKS, 0.0F, 1.0F);
   }
 }

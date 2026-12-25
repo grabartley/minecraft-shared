@@ -53,7 +53,7 @@ public final class Charging {
   public static TypedActionResult<ItemStack> use(
       final PlayerEntity player, final World world, final Hand hand) {
     final ItemStack held = player.getStackInHand(hand);
-    final Hand gunHand = hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
+    final Hand gunHand = ResolvedGun.other(hand);
     if (!(held.getItem() instanceof GunItem)
         && fill(player, player.getStackInHand(gunHand), held)) {
       return TypedActionResult.success(held, world.isClient());

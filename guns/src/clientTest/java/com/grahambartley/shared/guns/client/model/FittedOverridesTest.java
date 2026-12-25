@@ -64,16 +64,18 @@ class FittedOverridesTest {
             Map.of(
                 GUN,
                 new GunModel(
-                    Map.of("barrel", new SlotPlace(GunAssembly.MIDDLE, false, Optional.of(STUB))))),
+                    Map.of(
+                        "barrel",
+                        new GunModel.SlotPlace(GunAssembly.MIDDLE, false, Optional.of(STUB))))),
             Map.of(
                 Identifier.ofVanilla("stick"),
                 new GunModModel(
-                    new PartModel(Optional.of(LONG), Optional.of(new Vec3d(0, 0, -3))),
+                    new GunModModel.PartModel(Optional.of(LONG), Optional.of(new Vec3d(0, 0, -3))),
                     Map.of(),
                     Map.of()),
                 Identifier.ofVanilla("green_dye"),
                 new GunModModel(
-                    new PartModel(Optional.empty(), Optional.empty()),
+                    new GunModModel.PartModel(Optional.empty(), Optional.empty()),
                     Map.of(),
                     Map.of(BODY, CAMO, LONG, CAMO))));
     final Map<Identifier, BakedModel> parts =

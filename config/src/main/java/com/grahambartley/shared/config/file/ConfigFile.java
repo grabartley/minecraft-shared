@@ -10,7 +10,7 @@ import com.grahambartley.shared.config.api.LegacyReader;
 import com.grahambartley.shared.config.spec.DeclaredSection;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
-import com.grahambartley.shared.config.spec.LegacyFile;
+import com.grahambartley.shared.config.spec.DeclaredSpec.LegacyFile;
 import com.grahambartley.shared.config.value.SettingValues;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -80,7 +80,7 @@ public final class ConfigFile {
     return file;
   }
 
-  public LoadResult load() {
+  LoadResult load() {
     final List<String> warnings = new ArrayList<>();
     if (!Files.exists(file)) {
       return fromLegacyFiles(warnings);
@@ -231,5 +231,13 @@ public final class ConfigFile {
 
   private String stamp() {
     return DateTimeFormatter.ISO_INSTANT.format(clock.instant()).replace(":", "-");
+  }
+
+  record LoadResult(
+      SettingValues values, boolean needsWrite, boolean locked, List<String> warnings) {
+
+    LoadResult {
+      warnings = List.copyOf(warnings);
+    }
   }
 }

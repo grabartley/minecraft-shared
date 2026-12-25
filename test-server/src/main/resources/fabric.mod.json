@@ -62,6 +62,8 @@
       "com.grahambartley.shared.testserver.guns.GunActionClipsGameTest",
       "com.grahambartley.shared.testserver.guns.GunClipsGameTest",
       "com.grahambartley.shared.testserver.guns.GunEffectsGameTest",
+      "com.grahambartley.shared.testserver.guns.GunLightsGameTest",
+      "com.grahambartley.shared.testserver.guns.GunLasersGameTest",
       "com.grahambartley.shared.testserver.guns.GunFeelGameTest",
       "com.grahambartley.shared.testserver.animation.ClipSyncGameTest",
       "com.grahambartley.shared.testserver.gore.GoreSeveringGameTest",

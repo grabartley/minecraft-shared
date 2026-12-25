@@ -36,7 +36,7 @@ public final class EasedValue {
   }
 
   public float at(final float now) {
-    return from + (target - from) * Ease.out((now - since) / TICKS);
+    return from + (target - from) * easeOut((now - since) / TICKS);
   }
 
   static float wrap(final float degrees) {
@@ -48,5 +48,11 @@ public final class EasedValue {
       wrapped += 360.0F;
     }
     return wrapped;
+  }
+
+  static float easeOut(final float progress) {
+    final float clamped = Math.clamp(progress, 0.0F, 1.0F);
+    final float rest = 1.0F - clamped;
+    return 1.0F - rest * rest * rest;
   }
 }

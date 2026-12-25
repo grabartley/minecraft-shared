@@ -27,8 +27,10 @@ import java.util.function.Supplier;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BundleContentsComponent;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -52,12 +54,7 @@ final class GunKit {
 
   static {
     GunEvents.FIRED.register(
-        shot -> {
-          final List<Long> shots = SHOTS.get(shot.shooter().getUuid());
-          if (shots != null) {
-            shots.add(shot.shooter().getWorld().getTime());
-          }
-        });
+        shot -> heard(SHOTS, shot.shooter(), shot.shooter().getWorld().getTime()));
   }
 
   private GunKit() {}
@@ -70,6 +67,14 @@ final class GunKit {
 
   static ItemStack muzzleLoaded(final Item item, final int charge, final Item round) {
     return gun(item, GunState.EMPTY.withCharge(charge).withChamber(new ItemStack(round)));
+  }
+
+  static ItemStack pistolWith(final Item round) {
+    return gun(GunFixtures.SERVICE_PISTOL, GunState.EMPTY.withChamber(new ItemStack(round)));
+  }
+
+  static ItemStack pistolFitted(final Item mod) {
+    return fitted(chambered(GunFixtures.SERVICE_PISTOL, 0), mod);
   }
 
   static ItemStack rounds(final int count) {
@@ -124,6 +129,27 @@ final class GunKit {
     final IronGolemEntity golem = context.spawnEntity(EntityType.IRON_GOLEM, relative);
     golem.setAiDisabled(true);
     return golem;
+  }
+
+  static HuskEntity husk(final TestContext context, final BlockPos at, final float yaw) {
+    final HuskEntity husk = context.spawnEntity(EntityType.HUSK, at);
+    husk.setAiDisabled(true);
+    husk.setYaw(yaw);
+    husk.setHeadYaw(yaw);
+    return husk;
+  }
+
+  static <T> List<T> listen(final Map<UUID, List<T>> heard, final Entity entity) {
+    final List<T> events = Collections.synchronizedList(new ArrayList<>());
+    heard.put(entity.getUuid(), events);
+    return events;
+  }
+
+  static <T> void heard(final Map<UUID, List<T>> heard, final Entity entity, final T event) {
+    final List<T> events = heard.get(entity.getUuid());
+    if (events != null) {
+      events.add(event);
+    }
   }
 
   static float fire(

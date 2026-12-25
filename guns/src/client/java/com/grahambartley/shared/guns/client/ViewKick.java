@@ -1,7 +1,6 @@
 package com.grahambartley.shared.guns.client;
 
 import com.grahambartley.shared.guns.rule.RecoilKick;
-import com.grahambartley.shared.guns.rule.RecoilSettle;
 import net.minecraft.entity.player.PlayerEntity;
 
 public final class ViewKick {

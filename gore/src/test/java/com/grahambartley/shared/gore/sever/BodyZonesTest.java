@@ -9,6 +9,7 @@ import com.grahambartley.shared.gore.body.TestBodies;
 import com.mojang.serialization.JsonOps;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -91,5 +92,15 @@ class BodyZonesTest {
   void severable(final String lost, final BodyPart part, final boolean severable) {
     final BodyZones zones = new BodyZones(0.25, 0.375, 0.5, Map.of(BodyPart.RIGHT_ARM, 1));
     assertEquals(severable, zones.severable(part, TestBodies.lost(lost)));
+  }
+
+  @ParameterizedTest(name = "facing {0}: ({1}, {2})")
+  @CsvSource({"0, -1, 0", "90, 0, -1", "180, 1, 0", "270, 0, 1"})
+  @DisplayName("a body facing south has west on its right, and it turns with the body")
+  void right(final float yaw, final double x, final double z) {
+    final Vec3d right = BodyZones.right(yaw);
+    assertEquals(x, right.x, 1.0e-9);
+    assertEquals(0.0, right.y);
+    assertEquals(z, right.z, 1.0e-9);
   }
 }

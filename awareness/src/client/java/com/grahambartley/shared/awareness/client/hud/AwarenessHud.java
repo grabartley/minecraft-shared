@@ -21,8 +21,8 @@ public final class AwarenessHud {
         || watchers.all().isEmpty()) {
       return;
     }
-    final HudParts parts =
-        HudParts.of(
+    final Parts parts =
+        Parts.of(
             client.options.hudHidden,
             client.getDebugHud().shouldShowDebugHud(),
             ClientSettings.value(AwarenessConfig.WEDGES),
@@ -51,5 +51,21 @@ public final class AwarenessHud {
           client.getWindow().getScaleFactor());
     }
     client.getProfiler().pop();
+  }
+
+  record Parts(boolean wedges, boolean markers) {
+
+    static Parts of(
+        final boolean hudHidden,
+        final boolean debugScreen,
+        final boolean wedgesOn,
+        final boolean markersOn) {
+      final boolean hidden = hudHidden || debugScreen;
+      return new Parts(!hidden && wedgesOn, !hidden && markersOn);
+    }
+
+    boolean any() {
+      return wedges || markers;
+    }
   }
 }

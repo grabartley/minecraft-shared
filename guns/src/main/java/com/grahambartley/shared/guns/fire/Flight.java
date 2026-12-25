@@ -4,9 +4,9 @@ import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.GunEffects;
 import com.grahambartley.shared.guns.rule.Falloff;
-import com.grahambartley.shared.guns.rule.Penetration;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 
 public record Flight(
     double damage,
@@ -81,11 +81,22 @@ public record Flight(
   }
 
   public double throughBlocks(final double damage, final int passed) {
-    return Penetration.damage(damage, passed, penetrationLoss);
+    if (passed <= 0) {
+      return damage;
+    }
+    return damage * Math.pow(1.0 - Math.clamp(penetrationLoss, 0.0, 1.0), passed);
   }
 
   public double onPart(final double damage, final boolean head) {
     return head ? damage * headDamage : damage;
+  }
+
+  public double onArmour(final double damage, final boolean worn) {
+    return damage * (worn ? armoured : unarmoured);
+  }
+
+  public Optional<Double> armourChange() {
+    return armourShare >= 1.0 ? Optional.empty() : Optional.of(Math.max(0.0, armourShare) - 1.0);
   }
 
   public double share(final double travelled) {

@@ -50,19 +50,26 @@ public final class WoundSlabs {
 
   public static void inRig(
       final MatrixStack matrices, final HumanoidParts parts, final BodyPart part) {
-    switch (VanillaAnchor.of(part)) {
-      case BODY -> VanillaRigSpace.onPart(matrices, parts.body());
-      case RIGHT_LEG -> VanillaRigSpace.besidePart(matrices, parts.limb(BodyPart.RIGHT_LEG));
-      case LEFT_LEG -> VanillaRigSpace.besidePart(matrices, parts.limb(BodyPart.LEFT_LEG));
+    if (ridesOnBody(part)) {
+      VanillaRigSpace.onPart(matrices, parts.body());
+    } else {
+      VanillaRigSpace.besidePart(matrices, parts.limb(part));
     }
   }
 
   public static void inModel(
       final MatrixStack matrices, final HumanoidParts parts, final BodyPart part) {
-    switch (VanillaAnchor.of(part)) {
-      case BODY -> VanillaRigSpace.alongPart(matrices, parts.body());
-      case RIGHT_LEG -> VanillaRigSpace.withPart(matrices, parts.limb(BodyPart.RIGHT_LEG));
-      case LEFT_LEG -> VanillaRigSpace.withPart(matrices, parts.limb(BodyPart.LEFT_LEG));
+    if (ridesOnBody(part)) {
+      VanillaRigSpace.alongPart(matrices, parts.body());
+    } else {
+      VanillaRigSpace.withPart(matrices, parts.limb(part));
     }
+  }
+
+  private static boolean ridesOnBody(final BodyPart part) {
+    return switch (part) {
+      case HEAD, RIGHT_ARM, LEFT_ARM -> true;
+      case RIGHT_LEG, LEFT_LEG -> false;
+    };
   }
 }

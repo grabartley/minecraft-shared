@@ -19,17 +19,22 @@ public record SubtitleStack(int right, int bottom, int width, int lines) {
         (int) x + half, (int) y + BOX_EDGE + line * LINE_HEIGHT, 2 * half, lines);
   }
 
-  SubtitleMove clearOf(final PowerBarSpot spot, final int slots, final boolean pageSign) {
+  Move clearOf(final PowerBarSpot spot, final int slots, final boolean pageSign) {
     final int end = spot.x() + (spot.across() ? slots : 1) * PowerBarLook.SLOT_SIZE;
     final int foot = spot.y() + (spot.across() ? 1 : slots) * PowerBarLook.SLOT_SIZE;
     if (end <= right - Math.max(width, USUAL_WIDTH)
         || foot <= bottom - Math.max(lines, USUAL_LINES) * LINE_HEIGHT) {
-      return SubtitleMove.NONE;
+      return Move.NONE;
     }
     if (!spot.across()) {
-      return new SubtitleMove(Math.max(0, right + 1 - spot.x()), 0);
+      return new Move(Math.max(0, right + 1 - spot.x()), 0);
     }
     final int top = pageSign ? PowerBarPainter.signY(spot) : spot.y();
-    return new SubtitleMove(0, Math.max(0, bottom + GAP - top));
+    return new Move(0, Math.max(0, bottom + GAP - top));
+  }
+
+  public record Move(int left, int up) {
+
+    static final Move NONE = new Move(0, 0);
   }
 }

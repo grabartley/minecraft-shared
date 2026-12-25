@@ -1,6 +1,8 @@
 package com.grahambartley.shared.skills.client.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.controls.client.Conditions;
 import com.grahambartley.shared.controls.client.impl.BindingConditions;
@@ -19,6 +21,8 @@ class OpenTabsTest {
 
   private static final SkillTab ONE = ScreenData.TAB;
   private static final SkillTab TWO = ScreenData.OTHER_TAB;
+
+  private final OpenTabs.ScreenKey key = new OpenTabs.ScreenKey();
 
   @Test
   @DisplayName("Tabs that refuse are left out and the rest open without a message")
@@ -81,5 +85,40 @@ class OpenTabsTest {
 
   private static Optional<Text> no(final String why) {
     return Optional.of(Text.literal(why));
+  }
+
+  @Test
+  @DisplayName("a press takes effect")
+  void press() {
+    key.press();
+    assertTrue(key.takesEffect());
+  }
+
+  @Test
+  @DisplayName("the repeats of a held key do nothing more")
+  void repeats() {
+    key.press();
+    assertTrue(key.takesEffect());
+    key.repeat();
+    assertFalse(key.takesEffect());
+    key.repeat();
+    assertFalse(key.takesEffect());
+  }
+
+  @Test
+  @DisplayName("a second press takes effect even when repeats of the first came with it")
+  void secondPress() {
+    key.repeat();
+    key.press();
+    assertTrue(key.takesEffect());
+  }
+
+  @Test
+  @DisplayName("a press that did not come from the keyboard takes effect, also after a held key")
+  void notFromTheKeyboard() {
+    assertTrue(key.takesEffect());
+    key.repeat();
+    assertFalse(key.takesEffect());
+    assertTrue(key.takesEffect());
   }
 }

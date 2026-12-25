@@ -41,7 +41,7 @@ class HoldingInMainHandTest {
   void eitherHandIsWider() {
     assertFalse(new HoldingItem(SwordItem.class).implies(SWORD));
     assertTrue(
-        Specificity.moreSpecific(
+        KeyChoice.moreSpecific(
             Set.of(InWorld.INSTANCE, SWORD),
             Set.of(InWorld.INSTANCE, new HoldingItem(SwordItem.class))));
   }

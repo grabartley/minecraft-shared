@@ -2,7 +2,6 @@ package com.grahambartley.shared.awareness.client.hud;
 
 import com.grahambartley.shared.awareness.AwarenessChannels;
 import com.grahambartley.shared.awareness.client.look.MarkerLook;
-import com.grahambartley.shared.awareness.client.look.MarkerPlace;
 import com.grahambartley.shared.awareness.client.look.WedgeGeometry;
 import com.grahambartley.shared.awareness.client.track.TrackedWatcher;
 import com.grahambartley.shared.awareness.network.WatcherRef;
@@ -14,10 +13,13 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.state.property.Properties;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 public final class WatcherPlaces {
+
+  private static final double HALF_BLOCK = 0.5;
 
   private WatcherPlaces() {}
 
@@ -49,10 +51,10 @@ public final class WatcherPlaces {
         final Entity found = world.getEntityById(entity.networkId());
         yield found == null
             ? Optional.empty()
-            : Optional.of(MarkerPlace.aboveHead(found.getLerpedPos(tickDelta), found.getHeight()));
+            : Optional.of(aboveHead(found.getLerpedPos(tickDelta), found.getHeight()));
       }
       case WatcherRef.BlockRef block ->
-          Optional.of(MarkerPlace.inFrontOf(block.at(), facing(world.getBlockState(block.at()))));
+          Optional.of(inFrontOf(block.at(), facing(world.getBlockState(block.at()))));
     };
   }
 
@@ -65,7 +67,23 @@ public final class WatcherPlaces {
   }
 
   private static Optional<Direction> facing(final BlockState state) {
-    return MarkerPlace.facing(
+    return facing(
         state.getOrEmpty(Properties.FACING), state.getOrEmpty(Properties.HORIZONTAL_FACING));
+  }
+
+  static Vec3d aboveHead(final Vec3d feet, final double height) {
+    return feet.add(0.0, height + MarkerLook.HEAD_GAP, 0.0);
+  }
+
+  static Vec3d inFrontOf(final BlockPos block, final Optional<Direction> facing) {
+    return Vec3d.ofCenter(block)
+        .add(
+            Vec3d.of(facing.orElse(Direction.UP).getVector())
+                .multiply(HALF_BLOCK + MarkerLook.HEAD_GAP));
+  }
+
+  static Optional<Direction> facing(
+      final Optional<Direction> facing, final Optional<Direction> horizontalFacing) {
+    return facing.or(() -> horizontalFacing);
   }
 }

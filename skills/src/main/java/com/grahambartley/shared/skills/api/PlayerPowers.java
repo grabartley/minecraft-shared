@@ -1,7 +1,6 @@
 package com.grahambartley.shared.skills.api;
 
 import com.grahambartley.shared.skills.bar.BarChanges;
-import com.grahambartley.shared.skills.bar.BarPages;
 import com.grahambartley.shared.skills.bar.PowerBars;
 import com.grahambartley.shared.skills.power.LastingPowers;
 import com.grahambartley.shared.skills.power.PlayerCooldowns;
@@ -17,7 +16,7 @@ public final class PlayerPowers {
   private PlayerPowers() {}
 
   public static List<SkillPool> pages(final PlayerEntity player) {
-    return BarPages.of(player);
+    return PowerBars.pages(player);
   }
 
   public static PowerBar bar(final PlayerEntity player, final SkillPool pool) {

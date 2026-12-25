@@ -1,6 +1,5 @@
 package com.grahambartley.shared.skills.client.api;
 
-import com.grahambartley.shared.skills.client.screen.CardAnchor;
 import com.grahambartley.shared.skills.client.screen.CardPainter;
 import java.util.List;
 import net.minecraft.client.font.TextRenderer;
@@ -18,6 +17,6 @@ public final class SkillTooltip {
       final List<Text> lines,
       final int mouseX,
       final int mouseY) {
-    CardPainter.draw(context, text, theme, lines, CardAnchor.mouse(mouseX, mouseY));
+    CardPainter.draw(context, text, theme, lines, CardPainter.Anchor.mouse(mouseX, mouseY));
   }
 }

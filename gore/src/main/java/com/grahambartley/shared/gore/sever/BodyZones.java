@@ -8,6 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.util.math.Vec3d;
 
 public record BodyZones(double head, double hip, double trunk, Map<BodyPart, Integer> mobWeights) {
 
@@ -86,5 +87,10 @@ public record BodyZones(double head, double hip, double trunk, Map<BodyPart, Int
       }
     }
     throw new IllegalStateException("body zone weights add up to nothing");
+  }
+
+  public static Vec3d right(final float bodyYaw) {
+    final double radians = Math.toRadians(bodyYaw);
+    return new Vec3d(-Math.cos(radians), 0.0, -Math.sin(radians));
   }
 }

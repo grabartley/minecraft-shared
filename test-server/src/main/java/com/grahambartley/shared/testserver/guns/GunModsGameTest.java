@@ -52,10 +52,6 @@ public final class GunModsGameTest implements FabricGameTest {
     return gun;
   }
 
-  private static ItemStack pistolWith(final Item round) {
-    return chambering(GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0), round);
-  }
-
   private static HuskEntity husk(final TestContext context) {
     final HuskEntity husk = context.spawnEntity(EntityType.HUSK, new BlockPos(2, 2, 5));
     husk.setAiDisabled(true);
@@ -256,7 +252,7 @@ public final class GunModsGameTest implements FabricGameTest {
             target[0] = husk(context);
             target[0].equipStack(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
             before[0] = target[0].getHealth();
-            GunKit.fire(context, shooter, pistolWith(rounds[index]), target[0]);
+            GunKit.fire(context, shooter, GunKit.pistolWith(rounds[index]), target[0]);
           });
       context.runAtTick(
           firedAt + FLIGHT_TICKS - 1,
@@ -288,13 +284,14 @@ public final class GunModsGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(target.isBlocking(), "the husk holds its shield up");
           health[0] = target.getHealth();
-          GunKit.fire(context, shooter, pistolWith(GunFixtures.PISTOL_ROUND), target);
+          GunKit.fire(context, shooter, GunKit.pistolWith(GunFixtures.PISTOL_ROUND), target);
         });
     context.runAtTick(
         START + FLIGHT_TICKS - 1,
         () -> {
           health[1] = target.getHealth();
-          GunKit.fire(context, shooter, pistolWith(GunFixtures.ARMOUR_PIERCING_ROUND), target);
+          GunKit.fire(
+              context, shooter, GunKit.pistolWith(GunFixtures.ARMOUR_PIERCING_ROUND), target);
         });
     context.runAtTick(
         START + 2 * FLIGHT_TICKS - 1,

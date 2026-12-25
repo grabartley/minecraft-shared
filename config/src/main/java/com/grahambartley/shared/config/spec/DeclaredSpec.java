@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -73,7 +74,25 @@ public final class DeclaredSpec implements ConfigSpec {
 
   @Override
   public List<String> missingLangKeys(final Collection<String> present) {
-    return ConfigLangCheck.missing(this, present);
+    final Set<String> known = Set.copyOf(present);
+    return requiredLangKeys().stream().filter(key -> !known.contains(key)).toList();
+  }
+
+  private Set<String> requiredLangKeys() {
+    final Set<String> keys = new LinkedHashSet<>();
+    keys.add(titleKey());
+    for (final DeclaredSection section : sections) {
+      keys.add(section.titleKey());
+      keys.add(section.descriptionKey());
+      for (final DeclaredSetting<?> setting : section.settings()) {
+        keys.add(setting.langStem());
+        keys.add(setting.descriptionKey());
+        if (setting.kind() instanceof ChoiceKind<?> choice) {
+          choice.values().forEach(value -> keys.add(ChoiceKind.langKey(setting.langStem(), value)));
+        }
+      }
+    }
+    return keys;
   }
 
   public String modId() {
@@ -306,4 +325,6 @@ public final class DeclaredSpec implements ConfigSpec {
       taken.add(path);
     }
   }
+
+  public record LegacyFile(String path, LegacyReader reader) {}
 }

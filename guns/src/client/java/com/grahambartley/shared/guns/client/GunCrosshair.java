@@ -19,6 +19,7 @@ public final class GunCrosshair {
 
   static final Identifier BAR = Guns.id("crosshair/bar");
   static final int LENGTH = 4;
+  static final int MIN_GAP = 2;
 
   private GunCrosshair() {}
 
@@ -39,8 +40,7 @@ public final class GunCrosshair {
     final double fov =
         ((GameRendererAccessor) client.gameRenderer)
             .gbGuns$getFov(client.gameRenderer.getCamera(), counter.getTickDelta(true), true);
-    final int gap =
-        CrosshairGap.pixels(angle(client, gun.get()), fov, context.getScaledWindowHeight());
+    final int gap = gap(angle(client, gun.get()), fov, context.getScaledWindowHeight());
     final int x = context.getScaledWindowWidth() / 2;
     final int y = context.getScaledWindowHeight() / 2;
     RenderSystem.enableBlend();
@@ -64,5 +64,11 @@ public final class GunCrosshair {
     return gun.stats().integer(GunStat.PELLETS) > 1
         ? PelletCone.halfAngle(gun.stats().get(GunStat.CONE), spread)
         : spread;
+  }
+
+  static int gap(final double spreadDegrees, final double fovDegrees, final int screenHeight) {
+    final double spread = Math.toRadians(Math.clamp(spreadDegrees, 0.0, 89.0));
+    final double halfView = Math.toRadians(Math.clamp(fovDegrees, 1.0, 179.0) / 2.0);
+    return MIN_GAP + (int) Math.round(Math.tan(spread) / Math.tan(halfView) * screenHeight / 2.0);
   }
 }

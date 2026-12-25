@@ -1,5 +1,6 @@
 package com.grahambartley.shared.structures.json;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -37,8 +38,8 @@ public final class JsonWriter {
       case List<?> list -> array(list, indent);
       case String text -> string(text);
       case Boolean flag -> out.append(flag ? "true" : "false");
-      case Double number -> out.append(ShortestFloat.repr(number));
-      case Float number -> out.append(ShortestFloat.repr(number.doubleValue()));
+      case Double number -> out.append(shortest(number));
+      case Float number -> out.append(shortest(number.doubleValue()));
       case Integer number -> out.append(number);
       case Long number -> out.append(number);
       default -> throw new IllegalArgumentException("Not a JSON value: " + value);
@@ -119,5 +120,33 @@ public final class JsonWriter {
       }
     }
     out.append('"');
+  }
+
+  private static String shortest(final double value) {
+    if (Double.isNaN(value)) {
+      return "NaN";
+    }
+    if (Double.isInfinite(value)) {
+      return value > 0 ? "Infinity" : "-Infinity";
+    }
+    if (value == 0) {
+      return 1 / value < 0 ? "-0.0" : "0.0";
+    }
+    final BigDecimal digits = new BigDecimal(Double.toString(value)).stripTrailingZeros();
+    final int exponent = digits.precision() - digits.scale() - 1;
+    if (exponent < -4 || exponent >= 16) {
+      return scientific(digits, exponent);
+    }
+    final String plain = digits.toPlainString();
+    return plain.contains(".") ? plain : plain + ".0";
+  }
+
+  private static String scientific(final BigDecimal shortest, final int exponent) {
+    final String digits = shortest.unscaledValue().abs().toString();
+    final String sign = shortest.signum() < 0 ? "-" : "";
+    final String mantissa =
+        digits.length() == 1 ? digits : digits.charAt(0) + "." + digits.substring(1);
+    final String power = (exponent < 0 ? "-" : "+") + String.format("%02d", Math.abs(exponent));
+    return sign + mantissa + "e" + power;
   }
 }

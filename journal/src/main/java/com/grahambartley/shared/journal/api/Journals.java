@@ -1,6 +1,6 @@
 package com.grahambartley.shared.journal.api;
 
-import com.grahambartley.shared.journal.book.BookCheck;
+import com.grahambartley.shared.journal.book.BookFiles;
 import com.grahambartley.shared.journal.book.BookProgress;
 import com.grahambartley.shared.journal.book.RegisteredJournals;
 import com.grahambartley.shared.journal.given.GivenAttachment;
@@ -58,6 +58,6 @@ public final class Journals {
   }
 
   public static List<String> problems(final MinecraftServer server, final Journal journal) {
-    return BookCheck.problems(server, journal);
+    return BookFiles.problems(server, journal);
   }
 }

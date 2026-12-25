@@ -26,9 +26,9 @@ class GivenAttachmentTest {
 
   private final FakeAttachmentTarget player = new FakeAttachmentTarget();
 
-  private static List<GivenAdoption> adoptions() {
+  private static List<GivenAdoptions.Adoption> adoptions() {
     return List.of(
-        new GivenAdoption(
+        new GivenAdoptions.Adoption(
             OLD, Map.of("notes", TestJournals.NOTEBOOK, "ledger", TestJournals.LEDGER)));
   }
 

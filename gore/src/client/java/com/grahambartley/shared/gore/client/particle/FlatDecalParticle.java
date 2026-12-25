@@ -1,7 +1,6 @@
 package com.grahambartley.shared.gore.client.particle;
 
 import com.grahambartley.shared.gore.particle.DecalFootprint;
-import com.grahambartley.shared.gore.particle.DecalRecheck;
 import java.util.OptionalDouble;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -19,10 +18,56 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
 
 public abstract class FlatDecalParticle extends SpriteBillboardParticle
-    implements PlacedDecal<FlatDecalParticle> {
+    implements LiveDecals.PlacedDecal<FlatDecalParticle> {
 
-  private static final LiveDecals<FlatDecalParticle> LIVE =
-      new LiveDecals<>(DecalTiming.LIMIT, DecalTiming.CEILING);
+  protected record Shapes(int count) {
+
+    public Shapes {
+      if (count < 1) {
+        throw new IllegalArgumentException("a decal needs at least one shape");
+      }
+    }
+
+    int rim(final int roll) {
+      return Math.floorMod(roll, count);
+    }
+
+    int body(final int roll) {
+      return rim(roll) + count;
+    }
+
+    int lastSprite() {
+      return count * 2 - 1;
+    }
+  }
+
+  record Retirement(int maxAge, int fadeTicks) {}
+
+  static final int LIMIT = 600;
+  static final int CEILING = LIMIT + LIMIT / 4;
+  static final int RECHECK_TICKS = 5;
+
+  static final int FRESH_TICKS = 600;
+  static final int DRYING_TICKS = 1200;
+  static final int RETIRE_FADE_TICKS = 60;
+
+  static final float DISCARD_BELOW = 0.1F;
+  static final float FAINTEST_PIXEL = 0.25F;
+  static final float CUTOFF = DISCARD_BELOW * 1.02F;
+  static final float PAST_SOLID = 1.06F;
+
+  static final double ANCHOR = 0.004;
+  static final double RIM_DRY = 0.008;
+  static final double RIM_WET = 0.012;
+  static final double BODY_DRY = 0.018;
+  static final double BODY_WET = 0.028;
+
+  static final double REACH_SHARE = 0.6;
+  static final double GROWTH_SHARE = 0.5;
+  static final double LARGEST_HALF_SIZE = 1.0;
+  static final double SAME_PLANE = 1.0e-3;
+
+  private static final LiveDecals<FlatDecalParticle> LIVE = new LiveDecals<>(LIMIT, CEILING);
 
   public static void dropAll() {
     LIVE.dropAll();
@@ -44,13 +89,13 @@ public abstract class FlatDecalParticle extends SpriteBillboardParticle
       final Vec3d contact,
       final Direction face,
       final SpriteProvider sprites,
-      final DecalShapes shapes,
+      final Shapes shapes,
       final int fadeTicks) {
     super(
         world,
-        contact.x + face.getOffsetX() * DecalLift.ANCHOR,
-        contact.y + face.getOffsetY() * DecalLift.ANCHOR,
-        contact.z + face.getOffsetZ() * DecalLift.ANCHOR);
+        contact.x + face.getOffsetX() * ANCHOR,
+        contact.y + face.getOffsetY() * ANCHOR,
+        contact.z + face.getOffsetZ() * ANCHOR);
     this.contact = contact;
     this.face = face;
     this.fadeTicks = fadeTicks;
@@ -59,7 +104,7 @@ public abstract class FlatDecalParticle extends SpriteBillboardParticle
     this.velocityY = 0.0;
     this.velocityZ = 0.0;
     this.spin = random.nextFloat() * (float) Math.PI * 2.0F;
-    this.recheckPhase = DecalRecheck.phase(random.nextInt());
+    this.recheckPhase = recheckPhase(random.nextInt());
     this.facing =
         new Quaternionf()
             .rotationTo(0.0F, 0.0F, 1.0F, face.getOffsetX(), face.getOffsetY(), face.getOffsetZ())
@@ -103,7 +148,7 @@ public abstract class FlatDecalParticle extends SpriteBillboardParticle
   @Override
   public void retire() {
     retiring = true;
-    final DecalTiming.Retirement retirement = DecalTiming.retired(maxAge, age, fadeTicks);
+    final Retirement retirement = retired(maxAge, age, fadeTicks);
     maxAge = retirement.maxAge();
     fadeTicks = retirement.fadeTicks();
   }
@@ -116,16 +161,14 @@ public abstract class FlatDecalParticle extends SpriteBillboardParticle
   @Override
   public boolean absorbs(final FlatDecalParticle incoming) {
     return incoming.getClass() == getClass()
-        && DecalJoin.joins(
-            face, contact, scale, DecalFade.wetness(age), incoming.face, incoming.contact);
+        && joins(face, contact, scale, wetness(age), incoming.face, incoming.contact);
   }
 
   @Override
   public void absorb(final FlatDecalParticle incoming) {
-    DecalFootprint.fittedHalfSize(
-            world, contact, face, DecalJoin.grown(scale, incoming.scale), spin)
+    DecalFootprint.fittedHalfSize(world, contact, face, grown(scale, incoming.scale), spin)
         .ifPresent(halfSize -> scale = (float) Math.max(scale, halfSize));
-    maxAge = DecalTiming.joinedLife(maxAge, age, incoming.maxAge);
+    maxAge = joinedLife(maxAge, age, incoming.maxAge);
     age = 0;
     refresh();
   }
@@ -143,12 +186,12 @@ public abstract class FlatDecalParticle extends SpriteBillboardParticle
   }
 
   protected final void refresh() {
-    alpha = DecalFade.alpha(age, maxAge, fadeTicks);
+    alpha = fadedAlpha(age, maxAge, fadeTicks);
     aged();
   }
 
   private boolean stillHeld() {
-    return !DecalRecheck.due(age, recheckPhase)
+    return !recheckDue(age, recheckPhase)
         || DecalFootprint.holds(world, contact, face, DecalFootprint.halfExtent(scale, spin));
   }
 
@@ -156,9 +199,9 @@ public abstract class FlatDecalParticle extends SpriteBillboardParticle
   public void buildGeometry(
       final VertexConsumer vertexConsumer, final Camera camera, final float tickDelta) {
     final Vec3d camera3d = camera.getPos();
-    final float wetness = DecalFade.wetness(age);
-    layer(vertexConsumer, camera3d, rimSprite, DecalLift.rim(wetness), tickDelta);
-    layer(vertexConsumer, camera3d, bodySprite, DecalLift.body(wetness), tickDelta);
+    final float wetness = wetness(age);
+    layer(vertexConsumer, camera3d, rimSprite, rimLift(wetness), tickDelta);
+    layer(vertexConsumer, camera3d, bodySprite, bodyLift(wetness), tickDelta);
     setSprite(rimSprite);
   }
 
@@ -179,5 +222,87 @@ public abstract class FlatDecalParticle extends SpriteBillboardParticle
   @Override
   public ParticleTextureSheet getType() {
     return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+  }
+
+  protected static float wetness(final int age) {
+    final int drying = age - FRESH_TICKS;
+    if (drying <= 0) {
+      return 1.0F;
+    }
+    return Math.max(0.0F, 1.0F - drying / (float) DRYING_TICKS);
+  }
+
+  static float fadedAlpha(final int age, final int maxAge, final int fadeTicks) {
+    final int fadeFrom = maxAge - Math.max(1, fadeTicks);
+    if (age <= fadeFrom) {
+      return 1.0F;
+    }
+    final float progress = Math.min(1.0F, (age - fadeFrom) / (float) Math.max(1, fadeTicks));
+    final float faintestKept = FAINTEST_PIXEL + (PAST_SOLID - FAINTEST_PIXEL) * progress;
+    return Math.min(1.0F, CUTOFF / faintestKept);
+  }
+
+  static Retirement retired(final int maxAge, final int age, final int fadeTicks) {
+    final int left = maxAge - age;
+    if (left <= RETIRE_FADE_TICKS) {
+      return new Retirement(maxAge, fadeTicks);
+    }
+    final int fade = Math.max(1, fadeTicks);
+    final float progress = Math.min(1.0F, Math.max(0.0F, (age - (maxAge - fade)) / (float) fade));
+    return new Retirement(
+        age + RETIRE_FADE_TICKS, Math.round(RETIRE_FADE_TICKS / (1.0F - progress)));
+  }
+
+  static double rimLift(final float wetness) {
+    return lift(RIM_DRY, RIM_WET, wetness);
+  }
+
+  static double bodyLift(final float wetness) {
+    return lift(BODY_DRY, BODY_WET, wetness);
+  }
+
+  private static double lift(final double dry, final double wet, final float wetness) {
+    return dry + (wet - dry) * Math.min(1.0F, Math.max(0.0F, wetness));
+  }
+
+  static boolean joins(
+      final Direction face,
+      final Vec3d centre,
+      final double halfSize,
+      final float wetness,
+      final Direction incomingFace,
+      final Vec3d incoming) {
+    if (wetness < 1.0F || face != incomingFace) {
+      return false;
+    }
+    final Direction.Axis normal = face.getAxis();
+    final double planeGap =
+        Math.abs(centre.getComponentAlongAxis(normal) - incoming.getComponentAlongAxis(normal));
+    return planeGap <= SAME_PLANE
+        && centre.squaredDistanceTo(incoming) <= square(halfSize * REACH_SHARE);
+  }
+
+  static double grown(final double halfSize, final double incomingHalfSize) {
+    return Math.min(
+        LARGEST_HALF_SIZE,
+        Math.max(
+            Math.max(halfSize, incomingHalfSize),
+            Math.sqrt(square(halfSize) + GROWTH_SHARE * square(incomingHalfSize))));
+  }
+
+  private static double square(final double value) {
+    return value * value;
+  }
+
+  static int joinedLife(final int maxAge, final int age, final int incomingMaxAge) {
+    return Math.max(maxAge - age, incomingMaxAge);
+  }
+
+  static int recheckPhase(final int roll) {
+    return Math.floorMod(roll, RECHECK_TICKS);
+  }
+
+  static boolean recheckDue(final int age, final int phase) {
+    return Math.floorMod(age + phase, RECHECK_TICKS) == 0;
   }
 }

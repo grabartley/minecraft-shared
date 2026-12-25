@@ -1,6 +1,7 @@
 package com.grahambartley.shared.gametest;
 
 import com.grahambartley.shared.gametest.mixin.GameTestStateAccessor;
+import com.grahambartley.shared.gametest.mixin.ServerConfigListAccessor;
 import com.grahambartley.shared.gametest.mixin.ServerPlayerEntityAccessor;
 import com.grahambartley.shared.gametest.mixin.TestContextAccessor;
 import com.mojang.authlib.GameProfile;
@@ -9,6 +10,7 @@ import java.util.UUID;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.OperatorEntry;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -71,7 +73,7 @@ public final class TestPlayers {
           JoinedPlayers.forget(profile.getId());
         });
     if (spec.isOperator()) {
-      TestOperators.add(server.getPlayerManager(), profile);
+      op(server.getPlayerManager(), profile);
     }
     ConnectedClientData data = ConnectedClientData.createDefault(profile, false);
     ServerPlayerEntity player =
@@ -93,9 +95,9 @@ public final class TestPlayers {
   public static void setOperator(ServerPlayerEntity player, boolean operator) {
     PlayerManager players = player.getServer().getPlayerManager();
     if (operator) {
-      TestOperators.add(players, player.getGameProfile());
+      op(players, player.getGameProfile());
     } else {
-      TestOperators.remove(players, player.getGameProfile());
+      deop(players, player.getGameProfile());
     }
     players.sendCommandTree(player);
   }
@@ -119,7 +121,7 @@ public final class TestPlayers {
 
   private static void leave(PlayerManager players, GameProfile profile) {
     if (players.isOperator(profile)) {
-      TestOperators.remove(players, profile);
+      deop(players, profile);
     }
     if (players.getPlayer(profile.getId()) != null) {
       ClientConnection connection = JoinedPlayers.of(profile).connection();
@@ -131,5 +133,16 @@ public final class TestPlayers {
   private static String nextName() {
     joinedCount++;
     return NAME_PREFIX + joinedCount;
+  }
+
+  private static void op(PlayerManager players, GameProfile profile) {
+    ServerConfigListAccessor ops = (ServerConfigListAccessor) players.getOpList();
+    ops.getEntriesByKey()
+        .put(ops.keyOf(profile), new OperatorEntry(profile, OPERATOR_LEVEL, false));
+  }
+
+  private static void deop(PlayerManager players, GameProfile profile) {
+    ServerConfigListAccessor ops = (ServerConfigListAccessor) players.getOpList();
+    ops.getEntriesByKey().remove(ops.keyOf(profile));
   }
 }

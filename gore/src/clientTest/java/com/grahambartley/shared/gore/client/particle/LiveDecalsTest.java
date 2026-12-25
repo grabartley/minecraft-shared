@@ -117,7 +117,7 @@ class LiveDecalsTest {
     assertEquals(List.of(true, true, true), decals.stream().map(decal -> decal.dropped).toList());
   }
 
-  private static final class Fake implements PlacedDecal<Fake> {
+  private static final class Fake implements LiveDecals.PlacedDecal<Fake> {
     private final int at;
     private boolean gone;
     private boolean retiring;

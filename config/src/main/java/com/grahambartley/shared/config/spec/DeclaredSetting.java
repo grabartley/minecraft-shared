@@ -22,7 +22,7 @@ public final class DeclaredSetting<T> implements Setting<T> {
   private final String key;
   private final SettingKind<T> kind;
   private final T defaultValue;
-  private final List<SettingRule> rules = new ArrayList<>();
+  private final List<Rule> rules = new ArrayList<>();
   private final List<Consumer<T>> listeners = new ArrayList<>();
   private SettingUnit unit = SettingUnit.NONE;
   private boolean restartRequired;
@@ -97,7 +97,7 @@ public final class DeclaredSetting<T> implements Setting<T> {
   @Override
   public DeclaredSetting<T> rule(final Predicate<ConfigValues> holds, final String reasonKey) {
     open();
-    this.rules.add(new SettingRule(holds, reasonKey));
+    this.rules.add(new Rule(holds, reasonKey));
     return this;
   }
 
@@ -210,7 +210,7 @@ public final class DeclaredSetting<T> implements Setting<T> {
     return Optional.ofNullable(moved);
   }
 
-  public List<SettingRule> rules() {
+  public List<Rule> rules() {
     return List.copyOf(rules);
   }
 
@@ -269,5 +269,14 @@ public final class DeclaredSetting<T> implements Setting<T> {
   @Override
   public String toString() {
     return id();
+  }
+
+  public record Rule(Predicate<ConfigValues> holds, String reasonKey) {}
+
+  public record MovedFrom(String section, String key) {
+
+    public JsonPath path() {
+      return JsonPath.of(section, key);
+    }
   }
 }

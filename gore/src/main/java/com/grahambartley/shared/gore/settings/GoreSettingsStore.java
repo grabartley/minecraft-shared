@@ -77,20 +77,19 @@ public final class GoreSettingsStore {
   public static void write(final Path file, final GoreSettings settings) {
     final DataResult<JsonElement> encoded =
         GoreSettings.CODEC.encodeStart(JsonOps.INSTANCE, settings);
-    encoded
-        .result()
-        .ifPresent(
-            json -> {
-              try {
-                Files.createDirectories(file.getParent());
-                Files.writeString(
-                    file,
-                    new GsonBuilder().setPrettyPrinting().create().toJson(json),
-                    StandardCharsets.UTF_8);
-              } catch (IOException error) {
-                Gore.LOGGER.error("Could not write {}: {}", file, error.getMessage());
-              }
-            });
+    encoded.result().ifPresent(json -> write(file, json));
+  }
+
+  public static void write(final Path file, final JsonElement json) {
+    try {
+      Files.createDirectories(file.getParent());
+      Files.writeString(
+          file,
+          new GsonBuilder().setPrettyPrinting().create().toJson(json),
+          StandardCharsets.UTF_8);
+    } catch (IOException error) {
+      Gore.LOGGER.error("Could not write {}: {}", file, error.getMessage());
+    }
   }
 
   static Optional<GoreSettings> read(final Path file) {
@@ -111,7 +110,7 @@ public final class GoreSettingsStore {
             });
   }
 
-  private static Optional<JsonElement> json(final Path file) {
+  public static Optional<JsonElement> json(final Path file) {
     try {
       return Optional.of(JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)));
     } catch (IOException | RuntimeException error) {

@@ -26,8 +26,8 @@ public final class GivenAttachment {
     player.setAttached(TYPE, given.books().isEmpty() ? null : given);
   }
 
-  static void adopt(final AttachmentTarget player, final List<GivenAdoption> adoptions) {
-    for (final GivenAdoption adoption : adoptions) {
+  static void adopt(final AttachmentTarget player, final List<GivenAdoptions.Adoption> adoptions) {
+    for (final GivenAdoptions.Adoption adoption : adoptions) {
       final List<String> names = player.removeAttached(adoption.type());
       if (names != null) {
         set(

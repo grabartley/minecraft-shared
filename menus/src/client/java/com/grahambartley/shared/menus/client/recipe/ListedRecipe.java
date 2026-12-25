@@ -4,7 +4,6 @@ import com.google.common.base.Suppliers;
 import com.grahambartley.shared.menus.api.StationGrid;
 import com.grahambartley.shared.menus.api.StationIngredient;
 import com.grahambartley.shared.menus.api.StationRecipe;
-import com.grahambartley.shared.menus.recipe.CellRoom;
 import com.grahambartley.shared.menus.recipe.RecipeFit;
 import com.grahambartley.shared.menus.recipe.Stock;
 import java.util.List;
@@ -19,7 +18,10 @@ record ListedRecipe(
     Supplier<List<Integer>> missingCells) {
 
   static ListedRecipe of(
-      final StationRecipe recipe, final StationGrid grid, final Stock stock, final CellRoom room) {
+      final StationRecipe recipe,
+      final StationGrid grid,
+      final Stock stock,
+      final RecipeFit.CellRoom room) {
     return recipe
         .placedOn(grid)
         .map(

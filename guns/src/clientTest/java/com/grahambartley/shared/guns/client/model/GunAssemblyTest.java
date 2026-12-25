@@ -22,17 +22,21 @@ class GunAssemblyTest {
   private static final GunModel MODEL =
       new GunModel(
           Map.of(
-              "barrel", new SlotPlace(new Vec3d(8, 10, 4), false, Optional.of(SHORT)),
-              "muzzle", new SlotPlace(new Vec3d(8, 10, 1), true, Optional.empty())));
+              "barrel", new GunModel.SlotPlace(new Vec3d(8, 10, 4), false, Optional.of(SHORT)),
+              "muzzle", new GunModel.SlotPlace(new Vec3d(8, 10, 1), true, Optional.empty())));
 
   private static GunModModel part(final Identifier model, final Vec3d movesMuzzle) {
     return new GunModModel(
-        new PartModel(Optional.of(model), Optional.of(movesMuzzle)), Map.of(), Map.of());
+        new GunModModel.PartModel(Optional.of(model), Optional.of(movesMuzzle)),
+        Map.of(),
+        Map.of());
   }
 
   private static GunModModel finish(final Identifier texture) {
     return new GunModModel(
-        new PartModel(Optional.empty(), Optional.empty()), Map.of(), Map.of(STEEL, texture));
+        new GunModModel.PartModel(Optional.empty(), Optional.empty()),
+        Map.of(),
+        Map.of(STEEL, texture));
   }
 
   @Test
@@ -66,8 +70,10 @@ class GunAssemblyTest {
   void partForOneGun() {
     final GunModModel barrel =
         new GunModModel(
-            new PartModel(Optional.of(SUPPRESSOR), Optional.empty()),
-            Map.of(GUN, new PartModel(Optional.of(LONG), Optional.of(new Vec3d(0, 0, -2)))),
+            new GunModModel.PartModel(Optional.of(SUPPRESSOR), Optional.empty()),
+            Map.of(
+                GUN,
+                new GunModModel.PartModel(Optional.of(LONG), Optional.of(new Vec3d(0, 0, -2)))),
             Map.of());
     final GunAssembly fitted = GunAssembly.of(GUN, MODEL, Map.of("barrel", barrel));
     assertEquals(LONG, fitted.parts().getFirst().model());

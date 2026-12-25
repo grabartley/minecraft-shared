@@ -1,7 +1,6 @@
 package com.grahambartley.shared.awareness.api;
 
 import com.grahambartley.shared.awareness.AwarenessChannels;
-import com.grahambartley.shared.awareness.ChannelTables;
 import com.grahambartley.shared.awareness.level.AwarenessLevel;
 import com.grahambartley.shared.awareness.level.Crossing;
 import com.grahambartley.shared.awareness.level.PairTable;
@@ -198,9 +197,8 @@ public final class AwarenessChannel {
     }
 
     public AwarenessChannel register() {
-      final AwarenessChannel channel = AwarenessChannels.register(new AwarenessChannel(this));
-      ChannelTables.add(channel.id, channel.table);
-      return channel;
+      final AwarenessChannel channel = new AwarenessChannel(this);
+      return AwarenessChannels.register(channel, channel.table);
     }
   }
 }

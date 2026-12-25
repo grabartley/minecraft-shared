@@ -1,14 +1,25 @@
 package com.grahambartley.shared.animation.client.clip;
 
 import com.grahambartley.shared.animation.client.api.BonePose;
+import java.util.List;
+import java.util.function.ToDoubleFunction;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import software.bernie.geckolib.animation.EasingType;
+import software.bernie.geckolib.animation.keyframe.AnimationPoint;
 import software.bernie.geckolib.animation.keyframe.BoneAnimation;
 import software.bernie.geckolib.animation.keyframe.Keyframe;
 import software.bernie.geckolib.animation.keyframe.KeyframeStack;
 import software.bernie.geckolib.loading.math.MathValue;
+import software.bernie.geckolib.loading.math.value.Constant;
 
 final class BoneTracks {
+
+  private static final ToDoubleFunction<MathValue> PLAIN = MathValue::get;
+  private static final ToDoubleFunction<MathValue> TURN =
+      value -> value instanceof Constant ? value.get() : Math.toRadians(value.get());
+  private static final ToDoubleFunction<MathValue> TURN_BACK =
+      value -> value instanceof Constant ? value.get() : -Math.toRadians(value.get());
 
   private BoneTracks() {}
 
@@ -31,9 +42,9 @@ final class BoneTracks {
   static Vector3f angles(final BoneAnimation bone, final double ticks) {
     final KeyframeStack<Keyframe<MathValue>> keys = bone.rotationKeyFrames();
     return new Vector3f(
-        ClipTrack.at(keys.xKeyframes(), ticks, ClipTrack.TURN_BACK, 0.0F),
-        ClipTrack.at(keys.yKeyframes(), ticks, ClipTrack.TURN_BACK, 0.0F),
-        ClipTrack.at(keys.zKeyframes(), ticks, ClipTrack.TURN, 0.0F));
+        sampled(keys.xKeyframes(), ticks, TURN_BACK, 0.0F),
+        sampled(keys.yKeyframes(), ticks, TURN_BACK, 0.0F),
+        sampled(keys.zKeyframes(), ticks, TURN, 0.0F));
   }
 
   static Vector3f position(final BoneAnimation bone, final double ticks) {
@@ -51,12 +62,35 @@ final class BoneTracks {
   private static Vector3f plain(
       final KeyframeStack<Keyframe<MathValue>> keys, final double ticks, final float missing) {
     return new Vector3f(
-        ClipTrack.at(keys.xKeyframes(), ticks, ClipTrack.PLAIN, missing),
-        ClipTrack.at(keys.yKeyframes(), ticks, ClipTrack.PLAIN, missing),
-        ClipTrack.at(keys.zKeyframes(), ticks, ClipTrack.PLAIN, missing));
+        sampled(keys.xKeyframes(), ticks, PLAIN, missing),
+        sampled(keys.yKeyframes(), ticks, PLAIN, missing),
+        sampled(keys.zKeyframes(), ticks, PLAIN, missing));
   }
 
   private static boolean present(final KeyframeStack<Keyframe<MathValue>> keys) {
     return !keys.xKeyframes().isEmpty();
+  }
+
+  private static float sampled(
+      final List<Keyframe<MathValue>> keys,
+      final double ticks,
+      final ToDoubleFunction<MathValue> value,
+      final float missing) {
+    double elapsed = 0.0;
+    for (final Keyframe<MathValue> key : keys) {
+      if (ticks < elapsed + key.length()) {
+        return (float)
+            EasingType.lerpWithOverride(
+                new AnimationPoint(
+                    key,
+                    Math.max(0.0, ticks - elapsed),
+                    key.length(),
+                    value.applyAsDouble(key.startValue()),
+                    value.applyAsDouble(key.endValue())),
+                null);
+      }
+      elapsed += key.length();
+    }
+    return keys.isEmpty() ? missing : (float) value.applyAsDouble(keys.getLast().endValue());
   }
 }

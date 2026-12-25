@@ -251,7 +251,7 @@ final class SkillScreen extends Screen {
                                   textRenderer,
                                   theme,
                                   card(target),
-                                  new CardAnchor(
+                                  new CardPainter.Anchor(
                                       layout.screen(box.x()),
                                       layout.screen(box.x() + box.width()),
                                       layout.screen(box.y())))));
@@ -262,7 +262,7 @@ final class SkillScreen extends Screen {
         textRenderer,
         theme,
         pointed().map(this::card).orElseGet(() -> pointsCard(panel.points())),
-        CardAnchor.mouse(mouseAtX, mouseAtY));
+        CardPainter.Anchor.mouse(mouseAtX, mouseAtY));
   }
 
   private List<Text> pointsCard(final PointsRow row) {
@@ -588,5 +588,14 @@ final class SkillScreen extends Screen {
     return focused().orElse(null) instanceof Target.OfSlot(final int slot)
         ? OptionalInt.of(slot)
         : OptionalInt.empty();
+  }
+
+  record PressedPower(Identifier skill, double x, double y) {
+
+    static final double MOVED = 3.0;
+
+    boolean isMovedTo(final double newX, final double newY) {
+      return Math.hypot(newX - x, newY - y) > MOVED;
+    }
   }
 }

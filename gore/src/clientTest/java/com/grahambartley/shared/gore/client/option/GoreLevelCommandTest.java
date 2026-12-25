@@ -52,7 +52,7 @@ class GoreLevelCommandTest {
   void sets(final GoreLevel level) throws CommandSyntaxException {
     dispatcher.execute(GoreLevelCommand.NAME + " " + level.id(), source);
     assertEquals(level, GoreOptions.level());
-    assertEquals(level, GoreOptionsFile.load(config, List.of()));
+    assertEquals(level, GoreLevelStore.load(config, List.of()));
     assertEquals(
         List.of(Text.translatable(GoreLevelCommand.SET, Text.translatable(level.translationKey()))),
         feedback);

@@ -1,6 +1,6 @@
 package com.grahambartley.shared.animation.client;
 
-import com.grahambartley.shared.animation.client.clip.ClipReload;
+import com.grahambartley.shared.animation.client.clip.ClipFiles;
 import com.grahambartley.shared.animation.client.play.ClientPlays;
 import com.grahambartley.shared.animation.client.play.PlayedBy;
 import com.grahambartley.shared.animation.network.StartClipPayload;
@@ -26,7 +26,7 @@ public final class AnimationClient implements ClientModInitializer {
         (payload, context) ->
             ClientPlays.stop(payload.entityId(), payload.channel(), PlayedBy.SERVER));
     ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES)
-        .registerReloadListener(new ClipReload());
+        .registerReloadListener(ClipFiles.LOADED);
     ClientTickEvents.END_WORLD_TICK.register(world -> ClientPlays.tick());
     ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> ClientPlays.forget(entity));
   }

@@ -9,6 +9,7 @@ import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.data.GunClip;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.fire.GunNoise;
+import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.state.PerHolder;
 import java.util.Map;
 import java.util.Optional;
@@ -21,6 +22,7 @@ public final class GunActions {
   private record Started(GunClip action, ClipPlay play) {}
 
   private static final int AUTHORED_LENGTH = 0;
+  private static final int SETTLE = 3;
 
   private static final PerHolder<ServerPlayerEntity, Map<Hand, Started>> LAST = new PerHolder<>();
 
@@ -50,7 +52,7 @@ public final class GunActions {
       return false;
     }
     ServerStances.follow(player);
-    if (!ActionRule.interrupts(action, running(player, hand))) {
+    if (!interrupts(action, running(player, hand))) {
       return false;
     }
     if (clip.isEmpty()) {
@@ -58,7 +60,7 @@ public final class GunActions {
       return false;
     }
     final ClipPlay play =
-        ActionRule.timed(
+        timed(
             action,
             ClipPlay.once(clip.get(), GunChannels.action(hand))
                 .with(action == GunClip.CLEAN ? ClipHand.of(hand) : GunStances.grip(player, hand))
@@ -107,9 +109,36 @@ public final class GunActions {
 
   private static Map<Hand, Started> with(
       final Map<Hand, Started> last, final Hand hand, final Started started) {
-    final Hand other = hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
+    final Hand other = ResolvedGun.other(hand);
     return last.containsKey(other)
         ? Map.of(hand, started, other, last.get(other))
         : Map.of(hand, started);
+  }
+
+  static boolean interrupts(final GunClip next, final Optional<GunClip> running) {
+    return !givesWay(next) || running.filter(GunActions::takesTime).isEmpty();
+  }
+
+  static ClipPlay timed(final GunClip action, final ClipPlay play) {
+    return switch (action) {
+      case HIP_FIRE, AIMED_FIRE, DRY_CLICK, JAM ->
+          play.blending(ClipPlay.MIN_BLEND, SETTLE).followingLook();
+      case BASH -> play.blending(ClipPlay.MIN_BLEND, SETTLE);
+      default -> play;
+    };
+  }
+
+  private static boolean givesWay(final GunClip action) {
+    return switch (action) {
+      case DRY_CLICK, INSPECT, BASH -> true;
+      default -> false;
+    };
+  }
+
+  private static boolean takesTime(final GunClip action) {
+    return switch (action) {
+      case PARTIAL_RELOAD, EMPTY_RELOAD, CLEAR, CLEAN -> true;
+      default -> false;
+    };
   }
 }

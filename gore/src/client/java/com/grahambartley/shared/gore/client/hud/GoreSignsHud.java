@@ -11,6 +11,12 @@ import net.minecraft.client.render.RenderTickCounter;
 
 public final class GoreSignsHud {
 
+  static final int X = 4;
+  static final int TOP = 4;
+  static final int ICON = 18;
+  static final int GAP = 2;
+  static final int TEXT_OFFSET_X = ICON + 4;
+  static final int TEXT_OFFSET_Y = 5;
   static final int TEXT_COLOUR = 0xD8C8B0;
 
   private static volatile boolean handedOver;
@@ -34,14 +40,14 @@ public final class GoreSignsHud {
     final List<GoreSign> signs = GoreSigns.of(player);
     for (int i = 0; i < signs.size(); i++) {
       final GoreSign sign = signs.get(i);
-      final int y = HudSigns.y(i);
-      context.drawGuiTexture(sign.sprite(), HudSigns.X, y, HudSigns.ICON, HudSigns.ICON);
+      final int y = y(i);
+      context.drawGuiTexture(sign.sprite(), X, y, ICON, ICON);
       context.drawTextWithShadow(
-          client.textRenderer,
-          sign.text(),
-          HudSigns.X + HudSigns.TEXT_OFFSET_X,
-          y + HudSigns.TEXT_OFFSET_Y,
-          TEXT_COLOUR);
+          client.textRenderer, sign.text(), X + TEXT_OFFSET_X, y + TEXT_OFFSET_Y, TEXT_COLOUR);
     }
+  }
+
+  static int y(final int index) {
+    return TOP + index * (ICON + GAP);
   }
 }

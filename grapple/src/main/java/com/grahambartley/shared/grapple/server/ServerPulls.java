@@ -4,17 +4,19 @@ import com.grahambartley.shared.grapple.api.GrappleArrival;
 import com.grahambartley.shared.grapple.api.GrappleEnding;
 import com.grahambartley.shared.grapple.api.GrappleEvents;
 import com.grahambartley.shared.grapple.api.GrapplePull;
+import com.grahambartley.shared.grapple.mixin.ServerPlayNetworkHandlerAccessor;
 import com.grahambartley.shared.grapple.network.PullEndedPayload;
 import com.grahambartley.shared.grapple.network.PullStartedPayload;
 import com.grahambartley.shared.grapple.pull.LedgeRoute;
 import com.grahambartley.shared.grapple.pull.Ledges;
 import com.grahambartley.shared.grapple.pull.PullRoute;
 import com.grahambartley.shared.grapple.pull.PullSession;
-import com.grahambartley.shared.grapple.pull.PullStep;
+import com.grahambartley.shared.grapple.pull.PullSession.Step;
+import com.grahambartley.shared.grapple.pull.PullSession.Surroundings;
 import com.grahambartley.shared.grapple.pull.Puller;
 import com.grahambartley.shared.grapple.pull.ShortRoute;
-import com.grahambartley.shared.grapple.pull.Surroundings;
 import com.grahambartley.shared.grapple.pull.TargetBlocks;
+import com.grahambartley.shared.grapple.server.ActivePulls.ActivePull;
 import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -25,9 +27,12 @@ import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
 
 public final class ServerPulls {
 
@@ -113,13 +118,13 @@ public final class ServerPulls {
             player.isSneaking(),
             () -> canLand(player, session.route()));
     switch (session.step(Puller.of(player), around)) {
-      case PullStep.Over over -> PULLS.end(player.getUuid(), over.ending());
-      case PullStep.Onward onward -> {
+      case Step.Over over -> PULLS.end(player.getUuid(), over.ending());
+      case Step.Onward onward -> {
         PULLS.carryOn(player.getUuid(), active.after(onward.session()));
         if (session.pull().sparesFall() || session.route() instanceof LedgeRoute) {
           player.onLanding();
         }
-        PlayerMover.carry(player, onward.velocity());
+        carry(player, onward.velocity());
       }
     }
   }
@@ -137,7 +142,7 @@ public final class ServerPulls {
       return;
     }
     if (ending == GrappleEnding.ARRIVED && ended.session().route() instanceof LedgeRoute ledge) {
-      PlayerMover.standAt(player, ledge.standing());
+      standAt(player, ledge.standing());
     }
     if (ended.pull().sparesFall() && player.isAlive()) {
       FallGuard.spare(player);
@@ -160,5 +165,23 @@ public final class ServerPulls {
     if (ServerPlayNetworking.canSend(to, payload.getId())) {
       ServerPlayNetworking.send(to, payload);
     }
+  }
+
+  private static void carry(final ServerPlayerEntity player, final Vec3d velocity) {
+    player.setVelocity(velocity);
+    player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player.getId(), velocity));
+    ((ServerPlayNetworkHandlerAccessor) player.networkHandler).gbGrapple$setFloatingTicks(0);
+  }
+
+  private static void standAt(final ServerPlayerEntity player, final Vec3d standing) {
+    carry(player, Vec3d.ZERO);
+    player.onLanding();
+    player.networkHandler.requestTeleport(
+        standing.getX(),
+        standing.getY(),
+        standing.getZ(),
+        player.getYaw(),
+        player.getPitch(),
+        PositionFlag.ROT);
   }
 }

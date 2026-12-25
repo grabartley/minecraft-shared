@@ -29,9 +29,7 @@ public final class GunsClient implements ClientModInitializer {
 
   @Override
   public void onInitializeClient() {
-    ReloadKey.register();
-    InteractKey.register();
-    GunActionKeys.register();
+    GunKeys.register();
     AmmoCounter.register();
     CountedName.register();
     RefusalLine.register();
@@ -90,9 +88,7 @@ public final class GunsClient implements ClientModInitializer {
             Cleaning.watch(client.player);
           }
           ViewKick.tick(client.player);
-          ReloadKey.tick();
-          InteractKey.tick(client);
-          GunActionKeys.tick(client);
+          GunKeys.tick(client);
           GunInput.tick(client);
           ClientAim.tick(client);
           ScopeSway.tick(client);
