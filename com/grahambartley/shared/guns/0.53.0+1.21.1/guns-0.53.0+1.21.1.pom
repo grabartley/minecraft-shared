@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd" xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <!-- This module was also published with a richer model, Gradle metadata,  -->
+  <!-- which should be used instead. Do not delete the following line which  -->
+  <!-- is to indicate to Gradle or any Gradle module metadata file consumer  -->
+  <!-- that they should prefer consuming it instead. -->
+  <!-- do_not_remove: published-with-gradle-metadata -->
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.grahambartley.shared</groupId>
+  <artifactId>guns</artifactId>
+  <version>0.53.0+1.21.1</version>
+  <name>guns</name>
+  <description>Gun shots, aiming, recoil, ammo, reloading, wear and the gun data format.</description>
+  <url>https://github.com/grabartley/minecraft-shared</url>
+  <licenses>
+    <license>
+      <name>MIT</name>
+      <url>https://github.com/grabartley/minecraft-shared/blob/main/LICENSE</url>
+    </license>
+  </licenses>
+  <scm>
+    <connection>scm:git:https://github.com/grabartley/minecraft-shared.git</connection>
+    <url>https://github.com/grabartley/minecraft-shared</url>
+  </scm>
+  <properties>
+    <git.commit>7dec961bbb51e66f6c2b9215e79ceaf84b0cd8ef</git.commit>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>com.grahambartley.shared</groupId>
+      <artifactId>controls</artifactId>
+      <version>0.53.0+1.21.1</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.grahambartley.shared</groupId>
+      <artifactId>config</artifactId>
+      <version>0.53.0+1.21.1</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.grahambartley.shared</groupId>
+      <artifactId>animation</artifactId>
+      <version>0.53.0+1.21.1</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>net.fabricmc</groupId>
+      <artifactId>fabric-loader</artifactId>
+      <version>0.20.1</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>net.fabricmc.fabric-api</groupId>
+      <artifactId>fabric-api</artifactId>
+      <version>0.116.19+1.21.1</version>
+      <scope>runtime</scope>
+    </dependency>
+  </dependencies>
+</project>
