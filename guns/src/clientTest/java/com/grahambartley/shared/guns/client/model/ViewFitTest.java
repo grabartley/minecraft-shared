@@ -15,6 +15,8 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class ViewFitTest {
@@ -92,20 +94,17 @@ class ViewFitTest {
     assertDrawn(0.25F, 0, fitted.translation);
   }
 
-  @Test
-  @DisplayName("a shorter gun that is moved back is never drawn bigger")
-  void neverBigger() {
+  @ParameterizedTest(name = "{0}: scale {4}")
+  @CsvSource({
+    "a shorter gun that is moved back is never drawn bigger, -0.5, 0, 0.25, 1",
+    "a gun twice as long and twice as high is halved once, -1, 1, 0.5, 0.5"
+  })
+  @DisplayName("a gun shrinks by its longest side and never grows")
+  void scale(
+      final String gun, final float left, final float right, final float top, final float scale) {
     final Transformation fitted =
-        ViewFit.fitted(Transformation.IDENTITY, box(0, 0, 1, 0.25F), box(-0.5F, 0, 0, 0.25F));
-    assertEquals(new Vector3f(1.0F), fitted.scale);
-  }
-
-  @Test
-  @DisplayName("only the longest side counts towards how far a gun shrinks")
-  void longestSide() {
-    final Transformation fitted =
-        ViewFit.fitted(Transformation.IDENTITY, box(0, 0, 1, 0.25F), box(-1, 0, 1, 0.5F));
-    assertEquals(new Vector3f(0.5F), fitted.scale);
+        ViewFit.fitted(Transformation.IDENTITY, box(0, 0, 1, 0.25F), box(left, 0, right, top));
+    assertEquals(new Vector3f(scale), fitted.scale);
   }
 
   @Test

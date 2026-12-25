@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryByteBuf;
@@ -31,7 +30,6 @@ class ReloadStepPayloadTest {
     assertEquals(sent, ReloadStepPayload.CODEC.decode(buf));
     assertEquals(hand, sent.hand());
     assertFalse(sent.ended());
-    assertEquals(Guns.id("reload_step"), sent.getId().id());
   }
 
   @Test

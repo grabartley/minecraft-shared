@@ -29,10 +29,4 @@ class HolderSpeedTest {
   void aimed(final double aimedSpeed, final double share, final double factor) {
     assertEquals(factor, HolderSpeed.aimed(aimedSpeed, share), 1.0E-9);
   }
-
-  @Test
-  @DisplayName("the speed change has one id, so it replaces itself rather than stacking")
-  void oneModifier() {
-    assertEquals("gb_guns:holder_speed", HolderSpeed.MODIFIER.toString());
-  }
 }

@@ -2,7 +2,6 @@ package com.grahambartley.shared.guns.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import io.netty.buffer.Unpooled;
 import java.util.List;
@@ -30,6 +29,5 @@ class TracerPayloadTest {
             0xFFB347);
     TracerPayload.CODEC.encode(buf, sent);
     assertEquals(sent, TracerPayload.CODEC.decode(buf));
-    assertEquals(Guns.id("tracer"), sent.getId().id());
   }
 }

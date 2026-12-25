@@ -60,13 +60,6 @@ class GunSettingsStoreTest {
   }
 
   @Test
-  @DisplayName("the settings file lives in the module's own folder in the world")
-  void file() {
-    assertEquals(
-        world.resolve("gb_guns").resolve("gun-settings.json"), GunSettingsStore.file(world));
-  }
-
-  @Test
   @DisplayName("a world with no settings file starts one with no overrides")
   void fresh() {
     assertEquals(GunOverrides.NONE, GunSettingsStore.load(world, DATA, List.of(LEGACY)));

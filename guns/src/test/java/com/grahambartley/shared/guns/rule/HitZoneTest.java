@@ -31,12 +31,6 @@ class HitZoneTest {
     assertEquals(2.0, at.y, 1.0E-9);
   }
 
-  @Test
-  @DisplayName("a shot that only grazes the collision margin above the head is not a head shot")
-  void grazeIsNoHeadShot() {
-    assertFalse(HitZone.head(BODY, new Vec3d(-5, 2.2, 0), new Vec3d(5, 2.2, 0)));
-  }
-
   @ParameterizedTest(name = "a path at height {0}: head {1}")
   @CsvSource({"1.0, false", "1.49, false", "1.6, true", "1.95, true"})
   @DisplayName("a path through the body is a head shot where it enters the top quarter")
@@ -44,10 +38,14 @@ class HitZoneTest {
     assertEquals(head, HitZone.head(BODY, new Vec3d(-5, height, 0), new Vec3d(5, height, 0)));
   }
 
-  @Test
-  @DisplayName("a path that misses the body is not a head shot")
-  void missIsNoHeadShot() {
-    assertFalse(HitZone.head(BODY, new Vec3d(-5, 1.9, 3), new Vec3d(5, 1.9, 3)));
+  @ParameterizedTest(name = "a path that {0}")
+  @CsvSource({
+    "grazes the collision margin above the head, 2.2, 0",
+    "passes beside the head, 1.9, 3"
+  })
+  @DisplayName("a path that never enters the body is not a head shot")
+  void outsideIsNoHeadShot(final String path, final double height, final double side) {
+    assertFalse(HitZone.head(BODY, new Vec3d(-5, height, side), new Vec3d(5, height, side)));
   }
 
   @Test

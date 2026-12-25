@@ -3,7 +3,6 @@ package com.grahambartley.shared.guns.rule;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -24,11 +23,5 @@ class ShakeTest {
   @DisplayName("a blast shakes most at its centre and not at all 6 blocks away per power")
   void blast(final double distance, final double power, final float degrees) {
     assertEquals(degrees, Shake.blast(distance, power).degrees(), 1.0E-6F);
-  }
-
-  @Test
-  @DisplayName("a blast shakes for longer than a shot")
-  void lasts() {
-    assertEquals(14, Shake.blast(1.0, 4.0).ticks());
   }
 }

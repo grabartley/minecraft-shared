@@ -47,6 +47,8 @@ class GunClipsTest {
     final GunClips hipOnly = new GunClips(Map.of(GunClip.HIP_IDLE, HIP));
     assertEquals(Optional.of(HIP), hipOnly.find(GunClip.EMPTY_AIMED_IDLE));
     assertEquals(Optional.empty(), hipOnly.find(GunClip.SPRINT));
+    final GunClips hipShot = new GunClips(Map.of(GunClip.HIP_FIRE, HIP));
+    assertEquals(Optional.of(HIP), hipShot.find(GunClip.AIMED_FIRE));
   }
 
   @Test

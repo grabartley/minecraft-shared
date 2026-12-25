@@ -3,6 +3,8 @@ package com.grahambartley.shared.guns.fire;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.TestItems;
@@ -10,6 +12,7 @@ import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.Hands;
 import com.grahambartley.shared.guns.data.AmmoSpec;
 import com.grahambartley.shared.guns.data.GunData;
+import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunEffects;
 import com.grahambartley.shared.guns.data.GunLooks;
 import com.grahambartley.shared.guns.data.GunSpec;
@@ -22,13 +25,18 @@ import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class ResolvedGunTest {
@@ -58,6 +66,11 @@ class ResolvedGunTest {
           Optional.of(new GunEffects.Laser(64, 16, 2)),
           Optional.empty(),
           Optional.empty());
+
+  @AfterEach
+  void reset() {
+    GunDefinitions.loaded(GunData.EMPTY);
+  }
 
   private static GunEffects smoking(final MuzzleSmoke smoke) {
     return new GunEffects(
@@ -135,6 +148,29 @@ class ResolvedGunTest {
     assertEquals(
         List.of(SUPPRESSED_ON_A_RIFLE),
         ResolvedGun.changes(data(), RIFLE, crowdable(Hands.ONE), state, false));
+  }
+
+  @ParameterizedTest(name = "a gun in the {0}, the other hand full {1}: cone {2}")
+  @CsvSource({
+    "MAIN_HAND, false, 0",
+    "MAIN_HAND, true, 14",
+    "OFF_HAND, false, 0",
+    "OFF_HAND, true, 14"
+  })
+  @DisplayName("a held gun takes its crowded changes only while the other hand is full")
+  void crowdedByTheOtherHand(final Hand hand, final boolean full, final double cone) {
+    GunDefinitions.loaded(
+        new GunData(Map.of(TestItems.PISTOL_ID, crowdable(Hands.ONE)), Map.of(), Map.of()));
+    final ItemStack gun = new ItemStack(TestItems.PISTOL);
+    final World world = mock(World.class);
+    final LivingEntity holder = mock(LivingEntity.class);
+    when(holder.getWorld()).thenReturn(world);
+    when(holder.getStackInHand(hand)).thenReturn(gun);
+    when(holder.getStackInHand(ResolvedGun.other(hand)))
+        .thenReturn(full ? new ItemStack(Items.TORCH) : ItemStack.EMPTY);
+    final ResolvedGun resolved = ResolvedGun.of(holder, hand, gun).orElseThrow();
+    assertEquals(full, resolved.crowded());
+    assertEquals(cone, resolved.stats().get(GunStat.CONE));
   }
 
   @Test

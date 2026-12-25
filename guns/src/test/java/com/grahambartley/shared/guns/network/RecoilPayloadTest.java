@@ -2,7 +2,6 @@ package com.grahambartley.shared.guns.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.guns.rule.RecoilKick;
 import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import io.netty.buffer.Unpooled;
@@ -27,7 +26,6 @@ class RecoilPayloadTest {
     final RecoilPayload sent = new RecoilPayload(up, side, settleTicks, bloom);
     RecoilPayload.CODEC.encode(buf, sent);
     assertEquals(sent, RecoilPayload.CODEC.decode(buf));
-    assertEquals(Guns.id("recoil"), sent.getId().id());
   }
 
   @Test

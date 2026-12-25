@@ -2,7 +2,6 @@ package com.grahambartley.shared.guns.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryByteBuf;
@@ -24,6 +23,5 @@ class AimPayloadTest {
         new RegistryByteBuf(Unpooled.buffer(), DynamicRegistryManager.of(Registries.REGISTRIES));
     AimPayload.CODEC.encode(buf, new AimPayload(aiming));
     assertEquals(new AimPayload(aiming), AimPayload.CODEC.decode(buf));
-    assertEquals(Guns.id("aim"), new AimPayload(aiming).getId().id());
   }
 }

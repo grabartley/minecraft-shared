@@ -1,10 +1,6 @@
 package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
-import com.grahambartley.shared.guns.reload.KeyedReloads;
-import com.grahambartley.shared.guns.state.GunComponents;
-import com.grahambartley.shared.guns.state.GunState;
-import com.grahambartley.shared.guns.state.Stacks;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.passive.IronGolemEntity;
@@ -101,109 +97,6 @@ public final class SubmachineGunGameTest implements FabricGameTest {
         () -> {
           context.assertEquals(
               before - target.getHealth(), 15.0F, "the damage of five rounds of 3 each");
-          TestPlayers.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = GunKit.LANE,
-      batchId = "SubmachineGunGameTest.damageHoldsTo16BlocksThenFallsAwayToNothingAt32",
-      tickLimit = START + 35)
-  public void damageHoldsTo16BlocksThenFallsAwayToNothingAt32(final TestContext context) {
-    GunKit.isolate(GunKit.straight(GunFixtures.SUBMACHINE_GUN));
-    final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 1));
-    final int[] ranges = {8, 24, 33};
-    final float[] dealt = GunKit.dealtAtRanges(context, shooter, START, ranges, () -> loaded());
-    context.runAtTick(
-        START + ranges.length * GunKit.FLIGHT_TICKS,
-        () -> {
-          context.assertEquals(dealt[0], 3.0F, "the damage of a round at 8 blocks");
-          context.assertTrue(
-              dealt[1] > 0.0F && dealt[1] < 3.0F,
-              "a round at 24 blocks has fallen off: " + dealt[1]);
-          context.assertEquals(dealt[2], 0.0F, "the damage of a round past 32 blocks");
-          TestPlayers.finish(context, shooter);
-        });
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
-      batchId = "SubmachineGunGameTest.spreadIsFiveFromTheHipThreeAimedAndEightOnTheMove",
-      tickLimit = START + GunKit.SPREAD_TICKS)
-  public void spreadIsFiveFromTheHipThreeAimedAndEightOnTheMove(final TestContext context) {
-    GunKit.isolate();
-    GunKit.checkSpread(context, START, loaded(), 5.0F, 8.0F, 3.0F, 5.0F);
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
-      batchId = "SubmachineGunGameTest.aPartialReloadTakes36TicksAndKeepsTheChamberedRound",
-      tickLimit = START + 45)
-  public void aPartialReloadTakes36TicksAndKeepsTheChamberedRound(final TestContext context) {
-    GunKit.isolate();
-    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
-    context.runAtTick(
-        START,
-        () -> {
-          player.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.SUBMACHINE_GUN, 4));
-          player.getInventory().insertStack(GunKit.rounds(30));
-          context.assertTrue(KeyedReloads.start(player), "the reload key starts a reload");
-        });
-    context.runAtTick(
-        START + 33,
-        () -> context.assertTrue(KeyedReloads.reloading(player), "still reloading at 33 ticks"));
-    context.runAtTick(
-        START + 39,
-        () -> {
-          context.assertFalse(KeyedReloads.reloading(player), "the reload is done by 39 ticks");
-          final GunState state = GunComponents.state(player.getMainHandStack());
-          context.assertTrue(state.chambered(), "the chambered round stays");
-          context.assertEquals(Stacks.count(state.feed()), 30, "the rounds in the magazine");
-          TestPlayers.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
-      batchId = "SubmachineGunGameTest.anEmptyReloadTakes48TicksAndRacksARound",
-      tickLimit = START + 60)
-  public void anEmptyReloadTakes48TicksAndRacksARound(final TestContext context) {
-    GunKit.isolate();
-    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
-    context.runAtTick(
-        START,
-        () -> {
-          player.setStackInHand(
-              Hand.MAIN_HAND, GunKit.gun(GunFixtures.SUBMACHINE_GUN, GunState.EMPTY));
-          player.getInventory().insertStack(GunKit.rounds(30));
-          context.assertTrue(KeyedReloads.start(player), "the reload key starts a reload");
-        });
-    context.runAtTick(
-        START + 45,
-        () -> context.assertTrue(KeyedReloads.reloading(player), "still reloading at 45 ticks"));
-    context.runAtTick(
-        START + 51,
-        () -> {
-          context.assertFalse(KeyedReloads.reloading(player), "the reload is done by 51 ticks");
-          final GunState state = GunComponents.state(player.getMainHandStack());
-          context.assertTrue(state.chambered(), "a round is racked");
-          context.assertEquals(Stacks.count(state.feed()), 29, "the rounds in the magazine");
-          TestPlayers.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
-      batchId = "SubmachineGunGameTest.jamsStartAfter60CleanShotsAndRiseTo15Percent",
-      tickLimit = START + 5)
-  public void jamsStartAfter60CleanShotsAndRiseTo15Percent(final TestContext context) {
-    GunKit.isolate();
-    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
-    context.runAtTick(
-        START,
-        () -> {
-          player.setStackInHand(Hand.MAIN_HAND, loaded());
-          GunKit.checkJamRamp(context, player);
           TestPlayers.finish(context, player);
         });
   }

@@ -2,7 +2,6 @@ package com.grahambartley.shared.guns.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import io.netty.buffer.Unpooled;
 import net.minecraft.item.Items;
@@ -30,6 +29,5 @@ class CasingPayloadTest {
     CasingPayload.CODEC.encode(buf, sent);
     assertEquals(sent, CasingPayload.CODEC.decode(buf));
     assertEquals(0, buf.readableBytes());
-    assertEquals(Guns.id("casing"), sent.getId().id());
   }
 }

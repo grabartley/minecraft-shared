@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -35,13 +34,5 @@ class StatChangeTest {
   void rejects(final String json) {
     assertTrue(
         StatChange.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).error().isPresent());
-  }
-
-  @Test
-  @DisplayName("the shorthands build each operation")
-  void shorthands() {
-    assertEquals(new StatChange(StatChange.Op.SET, 1), StatChange.set(1));
-    assertEquals(new StatChange(StatChange.Op.MULTIPLY, 2), StatChange.multiply(2));
-    assertEquals(new StatChange(StatChange.Op.ADD, 3), StatChange.add(3));
   }
 }

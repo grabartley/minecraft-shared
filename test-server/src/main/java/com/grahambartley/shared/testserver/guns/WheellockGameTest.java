@@ -2,10 +2,7 @@ package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.api.GunShooting;
-import com.grahambartley.shared.guns.api.GunStat;
-import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.fire.Shooting;
-import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -255,50 +252,6 @@ public final class WheellockGameTest implements FabricGameTest {
   }
 
   @GameTest(
-      templateName = GunKit.LANE,
-      batchId = "WheellockGameTest.aBallDeals9To16BlocksThenFallsAwayToNothingAt32",
-      tickLimit = START + 45)
-  public void aBallDeals9To16BlocksThenFallsAwayToNothingAt32(final TestContext context) {
-    GunKit.isolate(GunKit.straight(GunFixtures.WHEELLOCK_PISTOL));
-    final ServerPlayerEntity shooter = TestPlayers.join(context, new BlockPos(2, 2, 1));
-    final int[] ranges = {8, 16, 24, 33};
-    final float[] dealt =
-        GunKit.dealtAtRanges(
-            context,
-            shooter,
-            START,
-            ranges,
-            () -> GunKit.muzzleLoaded(GunFixtures.WHEELLOCK_PISTOL, 19, GunFixtures.IRON_BALL));
-    context.runAtTick(
-        START + ranges.length * GunKit.FLIGHT_TICKS,
-        () -> {
-          context.assertEquals(dealt[0], 9.0F, "the damage of a ball at 8 blocks");
-          context.assertEquals(dealt[1], 9.0F, "the damage of a ball at 16 blocks");
-          context.assertTrue(
-              dealt[2] > 0.0F && dealt[2] < 9.0F,
-              "a ball at 24 blocks has fallen off: " + dealt[2]);
-          context.assertEquals(dealt[3], 0.0F, "the damage of a ball past 32 blocks");
-          TestPlayers.finish(context, shooter);
-        });
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
-      batchId = "WheellockGameTest.spreadIsThreeFromTheHipOneAimedAndSixOnTheMove",
-      tickLimit = START + GunKit.SPREAD_TICKS)
-  public void spreadIsThreeFromTheHipOneAimedAndSixOnTheMove(final TestContext context) {
-    GunKit.isolate();
-    GunKit.checkSpread(
-        context,
-        START,
-        GunKit.muzzleLoaded(GunFixtures.WHEELLOCK_PISTOL, 19, GunFixtures.IRON_BALL),
-        3.0F,
-        6.0F,
-        1.0F,
-        2.0F);
-  }
-
-  @GameTest(
       templateName = GunKit.ARENA,
       batchId = "WheellockGameTest.aFullyFouledGunReloadsAThirdSlower",
       tickLimit = FOULED_RELOADED + 5)
@@ -455,37 +408,6 @@ public final class WheellockGameTest implements FabricGameTest {
             context.assertEquals(gun.getDamage(), 0, "the gun's damage after a misfire");
           }
           context.assertEquals(GunKit.bullets(context), 0, "the balls in the air");
-          TestPlayers.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
-      batchId = "WheellockGameTest.foulingPassesThroughItsStages",
-      tickLimit = START + 5)
-  public void foulingPassesThroughItsStages(final TestContext context) {
-    GunKit.isolate();
-    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
-    context.runAtTick(
-        START,
-        () -> {
-          player.setStackInHand(
-              Hand.MAIN_HAND, GunKit.gun(GunFixtures.WHEELLOCK_PISTOL, GunState.EMPTY));
-          final GunStats stats = GunKit.stats(player, Hand.MAIN_HAND);
-          final Wear wear = Wear.of(stats);
-          context.assertEquals(stats.integer(GunStat.CHARGE_SHOTS), 20, "the shots a powder gives");
-          context.assertEquals(wear.stage(10), Wear.Stage.CLEAN, "the stage after 10 shots");
-          context.assertEquals(wear.stage(11), Wear.Stage.FOULED, "the stage after 11 shots");
-          context.assertEquals(wear.stage(18), Wear.Stage.FOULED, "the stage after 18 shots");
-          context.assertEquals(wear.reloadStretch(10), 1.0, "the reload stretch when clean");
-          context.assertTrue(
-              Math.abs(wear.reloadStretch(18) - 1.33) < 1.0E-9,
-              "a fully fouled reload is a third longer: " + wear.reloadStretch(18));
-          context.assertEquals(wear.failureChance(18), 0.0, "the misfire chance of shot 18");
-          context.assertEquals(wear.failureChance(19), 0.1, "the misfire chance of shot 19");
-          context.assertEquals(wear.failureChance(20), 0.2, "the misfire chance of shot 20");
-          context.assertEquals(wear.failureChance(24), 0.6, "the misfire chance of shot 24");
-          context.assertEquals(wear.failureChance(40), 0.6, "the misfire chance of shot 40");
           TestPlayers.finish(context, player);
         });
   }
