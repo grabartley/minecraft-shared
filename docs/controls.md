@@ -38,7 +38,7 @@ The `guns` module registers its reload key, R by default, through this module wi
 | `holdingInMainHand(type)` | The player holds an item of that class, or of a class that extends it, in the main hand. It implies `holdingItem` of the same class, so it is the more specific of the two |
 | `anyOf(conditions...)` | At least one of the given conditions holds. A binding with one of those conditions, or a narrower one, is more specific |
 
-A binding that applies in several screens that share no class, such as Hardwired's talk key in its radio screens, uses `screen(Screen.class)`, which holds in any screen, or no conditions.
+A binding that applies in several screens that share no class names each one with `anyOf`, as Hardwired's talk key does with `anyOf(screen(BroadcastDeskScreen.class), screen(DialScreen.class))`. It leaves its key free in every other screen and in the world.
 
 A binding holds when all of its conditions hold. A binding with no conditions, such as every vanilla binding and any binding a mod registered without this module, holds whenever vanilla would let it. So a binding with `inWorld()` is more specific than a vanilla binding on the same key, and takes that key in the world.
 
