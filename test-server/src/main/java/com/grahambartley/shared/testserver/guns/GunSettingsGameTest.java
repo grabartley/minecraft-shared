@@ -4,7 +4,6 @@ import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.settings.GunSettingsStore;
-import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.registry.Registries;
@@ -28,8 +27,7 @@ public final class GunSettingsGameTest implements FabricGameTest {
   }
 
   private static Map<GunStat, Double> saved(final MinecraftServer server) {
-    return GunSettingsStore.load(
-            server.getSavePath(WorldSavePath.ROOT), GunDefinitions.loaded(), List.of())
+    return GunSettingsStore.load(server.getSavePath(WorldSavePath.ROOT))
         .guns()
         .getOrDefault(revolver(), Map.of());
   }

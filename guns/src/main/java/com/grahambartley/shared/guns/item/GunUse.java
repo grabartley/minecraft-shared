@@ -41,7 +41,6 @@ public final class GunUse {
     if (resolved.isEmpty()) {
       return TypedActionResult.pass(stack);
     }
-    GunComponents.migrate(stack);
     if (hand == Hand.MAIN_HAND && HeldGuns.mainUse(user) != GunControls.MainUse.HANDLE) {
       return TypedActionResult.pass(stack);
     }

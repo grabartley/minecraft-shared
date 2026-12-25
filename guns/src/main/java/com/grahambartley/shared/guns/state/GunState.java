@@ -1,7 +1,6 @@
 package com.grahambartley.shared.guns.state;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collections;
 import java.util.List;
@@ -30,10 +29,6 @@ public record GunState(
   public static final GunState EMPTY =
       new GunState(
           0, ItemStack.EMPTY, 0, 0, 0, false, false, ItemStack.EMPTY, List.of(), Map.of(), 0);
-
-  private static final MapCodec<List<ItemStack>> OLD_MAGAZINE =
-      within(
-          "magazine", within("components", within("gb_guns:magazine", ItemStack.CODEC.listOf())));
 
   public static final Codec<GunState> CODEC =
       RecordCodecBuilder.create(
@@ -69,9 +64,8 @@ public record GunState(
                           .forGetter(GunState::mods),
                       Codec.intRange(0, Integer.MAX_VALUE)
                           .optionalFieldOf("spent", 0)
-                          .forGetter(GunState::spent),
-                      OLD_MAGAZINE.forGetter(state -> List.of()))
-                  .apply(instance, GunState::loaded));
+                          .forGetter(GunState::spent))
+                  .apply(instance, GunState::new));
 
   public static final PacketCodec<RegistryByteBuf, GunState> PACKET_CODEC =
       PacketCodecs.registryCodec(CODEC);
@@ -94,43 +88,6 @@ public record GunState(
           }
         });
     mods = Collections.unmodifiableMap(fitted);
-  }
-
-  private static MapCodec<List<ItemStack>> within(
-      final String field, final Codec<List<ItemStack>> inner) {
-    return inner.lenientOptionalFieldOf(field, List.of());
-  }
-
-  private static MapCodec<List<ItemStack>> within(
-      final String field, final MapCodec<List<ItemStack>> inner) {
-    return within(field, inner.codec());
-  }
-
-  private static GunState loaded(
-      final int charge,
-      final ItemStack chamber,
-      final int progress,
-      final int wear,
-      final int sparks,
-      final boolean jammed,
-      final boolean soaked,
-      final ItemStack type,
-      final List<ItemStack> feed,
-      final Map<String, ItemStack> mods,
-      final int spent,
-      final List<ItemStack> oldMagazine) {
-    return new GunState(
-        charge,
-        chamber,
-        progress,
-        wear,
-        sparks,
-        jammed,
-        soaked,
-        type,
-        feed.isEmpty() ? oldMagazine : feed,
-        mods,
-        spent);
   }
 
   public boolean chambered() {
