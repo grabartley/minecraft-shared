@@ -13,6 +13,7 @@ import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
@@ -21,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 public record Beam(
     Vec3d eye, MuzzlePoints muzzle, Vec3d to, @Nullable BlockPos block, @Nullable Entity target) {
 
+  public static final double OFF_THE_SURFACE = 0.02;
   static final double CHUNK_STEP = 8.0;
   static final double ON_THE_SPOT = 0.1;
 
@@ -53,6 +55,27 @@ public record Beam(
 
   public Vec3d seenFrom(final boolean ownView) {
     return Muzzle.towards(eye, muzzle.seen(ownView), to);
+  }
+
+  public Vec3d leaving(final LivingEntity holder, final Vec3d barrel) {
+    final Vec3d aim = to.subtract(eye).normalize();
+    final double furthest = to.distanceTo(eye) - OFF_THE_SURFACE;
+    if (furthest <= 0.0) {
+      return eye;
+    }
+    final double ahead = barrel.subtract(eye).dotProduct(aim);
+    final Vec3d start = ahead > furthest ? eye.lerp(barrel, furthest / ahead) : barrel;
+    final Vec3d level = eye.add(aim.multiply(MathHelper.clamp(ahead, 0.0, furthest)));
+    return sightline(holder, level, start).getType() == HitResult.Type.MISS
+        ? start
+        : wayIn(holder, start);
+  }
+
+  private Vec3d wayIn(final LivingEntity holder, final Vec3d start) {
+    final BlockHitResult hit = sightline(holder, eye, start);
+    return hit.getType() == HitResult.Type.MISS
+        ? start
+        : hit.getPos().add(Vec3d.of(hit.getSide().getVector()).multiply(OFF_THE_SURFACE));
   }
 
   static boolean clear(final LivingEntity viewer, final Vec3d eye, final Vec3d point) {

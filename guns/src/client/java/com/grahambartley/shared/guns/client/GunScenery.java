@@ -17,6 +17,7 @@ final class GunScenery {
     if (context.consumers() == null || context.matrixStack() == null) {
       return;
     }
+    WorldView.see(context);
     final VertexConsumer buffer = context.consumers().getBuffer(RenderLayer.getDebugQuads());
     TracerLines.draw(context, buffer, context.tickCounter().getTickDelta(false));
     LaserLines.draw(context, buffer);

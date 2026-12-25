@@ -9,6 +9,7 @@ import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix3f;
@@ -16,6 +17,7 @@ import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.joml.Vector4f;
+import org.joml.Vector4fc;
 
 public record HeldGun(
     LivingEntity holder,
@@ -26,14 +28,21 @@ public record HeldGun(
 
   private static final double PIXELS = 16.0;
 
+  Hand hand() {
+    return hand(holder.getMainArm(), leftHanded);
+  }
+
+  static Hand hand(final Arm mainArm, final boolean leftHanded) {
+    return Muzzle.rightArm(mainArm, Hand.MAIN_HAND) != leftHanded ? Hand.MAIN_HAND : Hand.OFF_HAND;
+  }
+
   Optional<Vector3f> barrel(
       final int holderId, final boolean mainHand, final Optional<Vec3d> pixels) {
     final boolean held =
         mode.isFirstPerson()
             || mode == ModelTransformationMode.THIRD_PERSON_LEFT_HAND
             || mode == ModelTransformationMode.THIRD_PERSON_RIGHT_HAND;
-    final boolean inMainHand = Muzzle.rightArm(holder.getMainArm(), Hand.MAIN_HAND) != leftHanded;
-    return held && holderId == holder.getId() && mainHand == inMainHand
+    return held && holderId == holder.getId() && mainHand == (hand() == Hand.MAIN_HAND)
         ? pixels.map(this::onModel)
         : Optional.empty();
   }
@@ -59,9 +68,11 @@ public record HeldGun(
     return at;
   }
 
-  static Vector3f inWorld(
-      final Vector3fc inHand, final Matrix4fc handToScreen, final Matrix4fc worldToScreen) {
-    final Vector4f drawn = handToScreen.transform(new Vector4f(inHand, 1.0F));
+  static Vector4f onScreen(final Vector3fc inHand, final Matrix4fc handToScreen) {
+    return handToScreen.transform(new Vector4f(inHand, 1.0F));
+  }
+
+  static Vector3f inWorld(final Vector4fc onScreen, final Matrix4fc worldToScreen) {
     final Matrix3f acrossUpAndAway =
         new Matrix3f(
             worldToScreen.m00(),
@@ -77,8 +88,8 @@ public record HeldGun(
         .invert()
         .transform(
             new Vector3f(
-                drawn.x - worldToScreen.m30(),
-                drawn.y - worldToScreen.m31(),
-                drawn.w - worldToScreen.m33()));
+                onScreen.x() - worldToScreen.m30(),
+                onScreen.y() - worldToScreen.m31(),
+                onScreen.w() - worldToScreen.m33()));
   }
 }

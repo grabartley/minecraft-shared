@@ -3,17 +3,13 @@ package com.grahambartley.shared.guns.client;
 import com.grahambartley.shared.guns.fire.GunParticles;
 import com.grahambartley.shared.guns.fire.MuzzlePoints;
 import com.grahambartley.shared.guns.network.WispPayload;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 public final class MuzzleWisps {
 
@@ -21,8 +17,6 @@ public final class MuzzleWisps {
   static final double RISE = 0.03;
 
   private static final LatestPerHolder<Wisp> WISPS = new LatestPerHolder<>(MOST);
-  private static final Matrix4f WORLD_TO_SCREEN = new Matrix4f();
-  private static boolean worldDrawsEntities;
 
   private MuzzleWisps() {}
 
@@ -37,8 +31,6 @@ public final class MuzzleWisps {
                         new Vec3d(x, y, z),
                         new Vec3d(velocityX, velocityY, velocityZ),
                         sprites));
-    WorldRenderEvents.BEFORE_ENTITIES.register(context -> worldDrawsEntities = true);
-    WorldRenderEvents.AFTER_ENTITIES.register(context -> worldDrawsEntities = false);
   }
 
   static void add(final MinecraftClient client, final WispPayload payload) {
@@ -56,7 +48,7 @@ public final class MuzzleWisps {
   }
 
   public static void inHand(final HeldGun gun) {
-    if (WISPS.isEmpty() || !inView(gun)) {
+    if (WISPS.isEmpty() || !WorldView.shows(gun)) {
       return;
     }
     for (final Wisp wisp : WISPS.all()) {
@@ -65,19 +57,13 @@ public final class MuzzleWisps {
       }
       final WispPayload payload = wisp.payload();
       gun.barrel(payload.holder(), payload.mainHand(), payload.barrel())
-          .map(barrel -> gun.mode().isFirstPerson() ? inWorld(barrel) : barrel)
+          .map(
+              barrel ->
+                  gun.mode().isFirstPerson()
+                      ? WorldView.inWorld(WorldView.onScreen(barrel))
+                      : barrel)
           .ifPresent(barrel -> placeFromCamera(wisp, gun.holder(), new Vec3d(barrel)));
     }
-  }
-
-  private static boolean inView(final HeldGun gun) {
-    return gun.mode().isFirstPerson() || worldDrawsEntities;
-  }
-
-  private static Vector3f inWorld(final Vector3f inHand) {
-    final Matrix4f handToScreen =
-        new Matrix4f(RenderSystem.getProjectionMatrix()).mul(RenderSystem.getModelViewMatrix());
-    return HeldGun.inWorld(inHand, handToScreen, WORLD_TO_SCREEN);
   }
 
   private static void placeFromCamera(
@@ -88,7 +74,6 @@ public final class MuzzleWisps {
   }
 
   static void draw(final WorldRenderContext context) {
-    WORLD_TO_SCREEN.set(context.projectionMatrix()).mul(context.positionMatrix());
     for (final Wisp wisp : WISPS.all()) {
       if (!wisp.waits()) {
         continue;
