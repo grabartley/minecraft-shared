@@ -2,6 +2,7 @@ package com.grahambartley.shared.testserver.client;
 
 import com.grahambartley.shared.awareness.api.AwarenessConfig;
 import com.grahambartley.shared.config.client.api.ConfigScreens;
+import com.grahambartley.shared.gore.client.api.GoreConfig;
 import com.grahambartley.shared.guns.api.GunsConfig;
 import com.grahambartley.shared.testserver.config.ConfigFixtures;
 import net.fabricmc.api.ClientModInitializer;
@@ -31,6 +32,10 @@ public final class ConfigClientFixtures implements ClientModInitializer {
         () ->
             client.setScreen(
                 ConfigScreens.create(
-                    ConfigFixtures.SPEC, null, GunsConfig.SPEC, AwarenessConfig.SPEC)));
+                    ConfigFixtures.SPEC,
+                    null,
+                    GunsConfig.SPEC,
+                    AwarenessConfig.SPEC,
+                    GoreConfig.SPEC)));
   }
 }

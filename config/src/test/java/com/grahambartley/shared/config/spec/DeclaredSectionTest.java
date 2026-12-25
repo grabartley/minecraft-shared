@@ -12,7 +12,8 @@ class DeclaredSectionTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"status", "reset", "help", "Upper", "1st", "with-dash"})
-  @DisplayName("reserved command words and ids that are not lower case words are refused")
+  @DisplayName(
+      "reserved command words and ids that do not start with a lower case letter are refused")
   void refusesBadIds(final String id) {
     assertThrows(IllegalArgumentException.class, () -> DeclaredSection.world(id));
   }
@@ -32,5 +33,12 @@ class DeclaredSectionTest {
     assertEquals("Look", renamed.jsonKey());
     assertEquals("m", plain.modId());
     assertThrows(IllegalStateException.class, () -> plain.jsonKey("x"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"combat", "builtInLocks", "gate_levers", "tier2"})
+  @DisplayName("an id is one word that starts with a lower case letter")
+  void acceptsIds(final String id) {
+    assertEquals(id, DeclaredSection.world(id).id());
   }
 }

@@ -106,6 +106,12 @@ class DeclaredSpecTest {
         IllegalArgumentException.class,
         () ->
             DeclaredSpec.builder("m")
+                .section("a", DeclaredSetting.bool("b", true), DeclaredSetting.bool("b.c", true))
+                .build());
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            DeclaredSpec.builder("m")
                 .add(
                     DeclaredSection.world("a", DeclaredSetting.integer("schemaVersion", 1, 0, 9))
                         .jsonKey(""))
@@ -154,7 +160,7 @@ class DeclaredSpecTest {
     assertThrows(IllegalArgumentException.class, () -> DeclaredSection.world("a").jsonKey(".a"));
     assertThrows(IllegalArgumentException.class, () -> DeclaredSection.world("a").jsonKey("a b"));
     assertThrows(
-        IllegalArgumentException.class, () -> DeclaredSetting.bool("x", true).jsonKey("a.b"));
+        IllegalArgumentException.class, () -> DeclaredSetting.bool("x", true).jsonKey("a..b"));
     assertThrows(IllegalArgumentException.class, () -> DeclaredSetting.bool("x", true).jsonKey(""));
     assertThrows(
         IllegalArgumentException.class, () -> DeclaredSetting.bool("x", true).moved("a..b", "x"));

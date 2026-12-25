@@ -51,4 +51,15 @@ class JsonPathTest {
     assertFalse(JsonPath.of("a.b", "x").within(JsonPath.of("a.b", "x")));
     assertFalse(new JsonPath(List.of("b")).within(JsonPath.of("a.b", "x")));
   }
+
+  @Test
+  @DisplayName("a dotted setting key nests under its section")
+  void dottedKey() {
+    final JsonPath path = JsonPath.of("locks", "pickDurations.gold");
+    final JsonObject root = new JsonObject();
+    path.put(root, new JsonPrimitive(40));
+    assertEquals(List.of("locks", "pickDurations", "gold"), path.segments());
+    assertEquals(JsonParser.parseString("{\"locks\": {\"pickDurations\": {\"gold\": 40}}}"), root);
+    assertEquals(Optional.of(new JsonPrimitive(40)), path.get(root));
+  }
 }

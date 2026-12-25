@@ -4,7 +4,7 @@ The `config` module (mod id `gb_config`) gives every mod the same settings syste
 
 Mods import only from `com.grahambartley.shared.config.api` and, in client code, `com.grahambartley.shared.config.client.api`. Every other package is internal and can change in any release.
 
-The test server's `ConfigFixtures` is a worked example. It declares a world section with every kind of setting and a client section, and `ConfigGameTest` proves its commands, screen edits and sync on a running server. `/testsettings` opens its screen, which also shows the settings of `guns` and `awareness`.
+The test server's `ConfigFixtures` is a worked example. It declares a world section with every kind of setting and a client section, and `ConfigGameTest` proves its commands, screen edits and sync on a running server. `/testsettings` opens its screen, which also shows the settings of `guns`, `awareness` and `gore`.
 
 ## Adding Config To A Mod
 
@@ -45,12 +45,14 @@ public static final ConfigSpec SPEC =
 
 A setting's id is `section.key`, for example `general.delay`. That one name is the JSON key, the command path, the lang key stem and the id sent over the network.
 
+A section's name is one word that starts with a lower case letter, such as `general` or `gateLevers`. A setting's key is one word too, or several joined with dots for settings that belong together, such as `pickDuration.gold` and `pickDuration.iron`. Each part of a dotted key is a word of its own in the commands (`/mymod locks pickDuration gold 40`) and an object of its own in the file (`"pickDuration": {"gold": 40}`).
+
 ### Kinds
 
 | Kind | Values | Control on the screen |
 | --- | --- | --- |
 | `bool` | `true` or `false` | An ON/OFF button |
-| `integer` | Whole numbers from `min` to `max` | A slider when the range has at most 100 steps, otherwise a digits-only text field |
+| `integer` | Whole numbers from `min` to `max`. With `Integer.MAX_VALUE` as the `max` there is no upper limit, and the hint reads "1 or more blocks". | A slider when the range has at most 100 steps, otherwise a digits-only text field |
 | `decimal` | Numbers from `min` to `max` in multiples of `step` | The same as `integer`, counting steps |
 | `choice` | The constants of an enum | A button that cycles through the options in player words |
 | `identifierList` | Up to 4096 ids from one registry. Ids the registry does not have, such as those from a mod that is not loaded, are kept. | A button that shows how many are chosen and opens a [list](#lists-of-ids) with one ON/OFF row per id |
@@ -62,10 +64,10 @@ A default outside its range, off its step, or holding an id with nothing after i
 
 | Option | What it does |
 | --- | --- |
-| `unit(SettingUnit)` | Adds a unit to the hint line and the shown value: ticks, seconds, minutes, blocks, chunks, hearts, items, times or percent. A percent setting holds 0 to 100, not 0 to 1. |
+| `unit(SettingUnit)` | Adds a unit to the hint line and the shown value: ticks, seconds, minutes, days, blocks, chunks, hearts, items, times or percent. A percent setting holds 0 to 100, not 0 to 1. |
 | `restartRequired()` | Says the change takes effect after a restart, in the tooltip and after a command sets it. |
 | `rule(predicate, reasonKey)` | A check over more than one setting, for example a minimum below a maximum. An edit that breaks it is refused with the lang line `reasonKey`. |
-| `moved(oldSection, oldKey)` | Reads the old key when the new one is missing from the file. The next save drops the old key. |
+| `moved(oldSection, oldKey)` | Reads the old key, which can be dotted, when the new one is missing from the file. The next save drops the old key. |
 | `hidden()` | Kept in the file and the commands, but not shown on the screen or in `status`. |
 | `onChange(listener)` | Runs after an edit changes the value: on the server for a world setting, on the player's machine for a client setting. A listener that needs the server uses [`WorldSettings.onChange`](#reading-values). |
 | `customRow()` | Marks the rare setting the standard controls cannot show. The mod's client code then registers a widget for it with `CustomRow.register(setting, draft -> widget)`. The widget reads the value being edited with `draft.value()` and changes it with `draft.set(value)`. |
@@ -93,7 +95,7 @@ World settings live in `<world>/<modid>/server-config.json`. Client settings liv
 - An `identifierList` is a JSON array of ids, and an `identifierFlags` is a JSON object of ids to `true` or `false`. An entry of the object that cannot be read is dropped with a warning that names it, and the rest is kept. When the object gives one id both `true` and `false`, the first one counts and the warning names the other. An id with nothing after its colon is dropped from both, with a warning.
 - A number out of range is clamped on load, and a decimal off its step is snapped to the nearest step, with a warning. A bad file never stops a world from loading.
 - A file with a newer `schemaVersion` than the mod knows loads the defaults and is never overwritten, so an older mod cannot destroy a newer mod's settings. Edits are refused until the mod is updated.
-- A section's `jsonKey` can change where its settings sit. An empty key puts them at the top of the file, and a dotted key such as `explosive.gunpowder` nests them deeper. Sections can share a key as long as no two settings land on the same path.
+- A section's `jsonKey` can change where its settings sit. An empty key puts them at the top of the file, and a dotted key such as `explosive.gunpowder` nests them deeper. A setting's `jsonKey` can be dotted in the same way. Sections can share a key as long as no two settings land on the same path.
 - Unknown keys are dropped on the next save, with a warning that names each one.
 - A file the module had to fix on load is saved again straight away.
 
@@ -118,7 +120,7 @@ Each spec with world settings gets a command tree under its command root, which 
 | `/<root> <section> <key> <value>` | Operators | Sets a setting |
 | `/<root> reset <section> [key]` | Operators | Resets a section, or one setting, to the defaults |
 
-Set and reset are hidden from players who cannot run them. A number suggests its lowest, default and highest value. A choice takes the option's name, and suggests them. An id list takes ids separated by commas or spaces, or `none` for an empty list. An id map takes `id=true` or `id=false`, separated the same way, such as `minecraft:chest=true,minecraft:barrel=false`. It replaces the whole map, and an id given both `true` and `false` is refused. So is an id with nothing after its colon, such as `minecraft:`, in a list or a map.
+Set and reset are hidden from players who cannot run them. A number suggests its lowest, default and highest value, or only the first two when it has no upper limit. A choice takes the option's name, and suggests them. An id list takes ids separated by commas or spaces, or `none` for an empty list. An id map takes `id=true` or `id=false`, separated the same way, such as `minecraft:chest=true,minecraft:barrel=false`. It replaces the whole map, and an id given both `true` and `false` is refused. So is an id with nothing after its colon, such as `minecraft:`, in a list or a map.
 
 `commandGroup(name)` puts the whole tree under a word of its own, such as `/<root> config status`, so the root is free for the mod's other commands. The mod registers those on the same root as usual, in `CommandRegistrationCallback`. The module adds its commands after every mod's, so a `requires` on the mod's root stays in force and covers the settings commands too. An alias reaches every command on the root, the mod's own included, for the players the root is open to.
 
@@ -160,6 +162,8 @@ Before the client has heard from a server, `SyncedSettings` gives the defaults. 
 
 `WorldSettings.set(server, SETTING, value)` changes a world setting from the mod's own code. It checks, saves, syncs and announces the change as a command does. It returns the reason when the value is refused, and nothing when it is accepted. A command of the mod's own passes its `ServerCommandSource` in place of the server, so the player who ran it gets the command's reply and not the announcement as well. The command checks permission itself.
 
+`ClientSettings.set(SETTING, value)` changes a client setting from the mod's own client code, with the same checks. It saves the file, runs the setting's `onChange` listeners, and returns the reason when the value is refused.
+
 `WorldSettings.onChange(SETTING, (server, value) -> ...)` runs after an edit changes a world setting, once the change is saved and synced. The mod adds it once, when it initialises and after the spec is registered. It stays for as long as the game runs and hears every world, so it uses the server it is given rather than keeping one.
 
 ## The Screen
@@ -186,7 +190,7 @@ The button of an `identifierList` or `identifierFlags` setting opens a screen wi
 A mod can show the player's own settings from the modules it uses on its screen too. Pass their specs after the parent:
 
 ```java
-ConfigScreens.create(MyModConfig.SPEC, parent, GunsConfig.SPEC, AwarenessConfig.SPEC)
+ConfigScreens.create(MyModConfig.SPEC, parent, GunsConfig.SPEC, AwarenessConfig.SPEC, GoreConfig.SPEC)
 ```
 
 - Each module's client sections come after the mod's own client sections, in the order given, with names and descriptions from the module's lang keys. Its world sections are never shown.
@@ -194,7 +198,7 @@ ConfigScreens.create(MyModConfig.SPEC, parent, GunsConfig.SPEC, AwarenessConfig.
 - Reset puts these settings back to their module's defaults too.
 - Each module registers its own spec, so the mod only passes it.
 
-[`guns`](guns.md#settings) and [`awareness`](awareness.md) have client settings to show.
+[`guns`](guns.md#settings), [`awareness`](awareness.md) and [`gore`](gore.md#gore-level) have client settings to show.
 
 ## Mod Menu
 

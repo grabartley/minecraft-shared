@@ -15,6 +15,8 @@ import net.minecraft.server.MinecraftServer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class DeclaredSettingTest {
 
@@ -104,5 +106,29 @@ class DeclaredSettingTest {
     specs.delay.onWorldChange((from, value) -> heard.addAll(List.of(from, value)));
     specs.delay.changed(server, 80);
     assertEquals(List.of(server, 80), heard);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"a..b", "a.", ".a", "a b.c", "1st.a"})
+  @DisplayName("a dotted key with an empty or unreadable part is refused")
+  void refusesBadDottedKeys(final String key) {
+    assertThrows(IllegalArgumentException.class, () -> DeclaredSetting.bool(key, true));
+  }
+
+  @Test
+  @DisplayName("a dotted key keeps its dots in the id, lang keys and JSON path")
+  void dottedKey() {
+    final DeclaredSetting<Integer> gold = DeclaredSetting.integer("pickDuration.gold", 40, 1, 99);
+    final DeclaredSetting<Integer> share =
+        DeclaredSetting.integer("crewShare.1", 100, 10, 100)
+            .jsonKey("shares.1")
+            .moved("old", "a.b");
+    DeclaredSpec.builder("m").section("locks", gold, share).build();
+    assertEquals(List.of("pickDuration", "gold"), gold.words());
+    assertEquals("locks.pickDuration.gold", gold.id());
+    assertEquals("config.m.locks.pickDuration.gold", gold.langStem());
+    assertEquals("locks.pickDuration.gold", gold.jsonPath().toString());
+    assertEquals("locks.shares.1", share.jsonPath().toString());
+    assertEquals("old.a.b", share.movedFrom().orElseThrow().path().toString());
   }
 }

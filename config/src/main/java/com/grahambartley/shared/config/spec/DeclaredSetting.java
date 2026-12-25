@@ -21,7 +21,7 @@ import net.minecraft.util.Identifier;
 
 public final class DeclaredSetting<T> implements Setting<T> {
 
-  static final Pattern KEY = Pattern.compile("[a-zA-Z][a-zA-Z0-9_]*");
+  static final Pattern KEY = Pattern.compile("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z0-9_]+)*");
 
   private final String key;
   private final SettingKind<T> kind;
@@ -151,7 +151,7 @@ public final class DeclaredSetting<T> implements Setting<T> {
     open();
     if (!JsonPath.KEY.matcher(value).matches()) {
       throw new IllegalArgumentException(
-          "DeclaredSetting JSON key '" + value + "' must be one key");
+          "DeclaredSetting JSON key '" + value + "' must be dot separated keys");
     }
     this.jsonKey = value;
     return this;
@@ -183,6 +183,10 @@ public final class DeclaredSetting<T> implements Setting<T> {
 
   public String key() {
     return key;
+  }
+
+  public List<String> words() {
+    return List.of(key.split("\\."));
   }
 
   public DeclaredSection section() {

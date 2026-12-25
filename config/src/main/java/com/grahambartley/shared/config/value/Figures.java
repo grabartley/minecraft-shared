@@ -37,22 +37,28 @@ public final class Figures {
   }
 
   public static Text range(final String min, final String max, final SettingUnit unit) {
-    if (attached(unit) || unit == SettingUnit.NONE) {
-      return Text.translatable(Config.key("range"), bare(min, unit), bare(max, unit));
-    }
-    return Text.translatable(langKey(unit), Text.translatable(Config.key("range"), min, max));
+    return worded(Text.translatable(Config.key("range"), bare(min, unit), bare(max, unit)), unit);
   }
 
-  public static Text rangeHint(
-      final String min, final String max, final String fallback, final SettingUnit unit) {
-    return Text.translatable(Config.key("hint.range"), range(min, max, unit), bare(fallback, unit));
+  public static Text atLeast(final String min, final SettingUnit unit) {
+    return worded(Text.translatable(Config.key("at_least"), bare(min, unit)), unit);
+  }
+
+  private static Text worded(final Text range, final SettingUnit unit) {
+    return attached(unit) || unit == SettingUnit.NONE
+        ? range
+        : Text.translatable(langKey(unit), range);
+  }
+
+  public static Text rangeHint(final Text range, final String fallback, final SettingUnit unit) {
+    return Text.translatable(Config.key("hint.range"), range, bare(fallback, unit));
   }
 
   public static Text defaultHint(final Text fallback) {
     return Text.translatable(Config.key("hint.default"), fallback);
   }
 
-  public static Text outOfRange(final String min, final String max, final SettingUnit unit) {
-    return Text.translatable(Config.key("reason.range"), range(min, max, unit));
+  public static Text outOfRange(final Text range) {
+    return Text.translatable(Config.key("reason.range"), range);
   }
 }

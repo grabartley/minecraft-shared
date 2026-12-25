@@ -10,8 +10,10 @@ import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.value.SettingValues;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.text.Text;
 
 public final class ClientConfigs {
 
@@ -28,11 +30,22 @@ public final class ClientConfigs {
   }
 
   public static <T> T value(final Setting<T> setting) {
+    return values(requireClient(setting)).get(setting);
+  }
+
+  public static <T> Optional<Text> set(final Setting<T> setting, final T value) {
+    return edit(requireClient(setting), Map.of(Declared.setting(setting), value))
+            instanceof EditOutcome.Rejected rejected
+        ? Optional.of(rejected.reason())
+        : Optional.empty();
+  }
+
+  private static DeclaredSpec requireClient(final Setting<?> setting) {
     if (!Declared.setting(setting).client()) {
       throw new IllegalArgumentException(
-          "DeclaredSetting '" + setting.id() + "' is a world setting, read it from SyncedSettings");
+          "Setting '" + setting.id() + "' is a world setting, not a client setting");
     }
-    return values(ConfigRegistry.require(setting)).get(setting);
+    return ConfigRegistry.require(setting);
   }
 
   public static EditOutcome edit(
