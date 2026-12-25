@@ -13,6 +13,7 @@ import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
@@ -57,18 +58,17 @@ public record Beam(
   }
 
   public Vec3d leaving(final LivingEntity holder, final Vec3d barrel) {
-    final Vec3d start = shortOfTheTarget(barrel);
-    return clear(holder, start, to) ? start : wayIn(holder, start);
-  }
-
-  private Vec3d shortOfTheTarget(final Vec3d barrel) {
-    final Vec3d aim = to.subtract(eye);
-    final double furthest = aim.length() - OFF_THE_SURFACE;
+    final Vec3d aim = to.subtract(eye).normalize();
+    final double furthest = to.distanceTo(eye) - OFF_THE_SURFACE;
     if (furthest <= 0.0) {
       return eye;
     }
-    final double ahead = barrel.subtract(eye).dotProduct(aim.normalize());
-    return ahead > furthest ? eye.lerp(barrel, furthest / ahead) : barrel;
+    final double ahead = barrel.subtract(eye).dotProduct(aim);
+    final Vec3d start = ahead > furthest ? eye.lerp(barrel, furthest / ahead) : barrel;
+    final Vec3d level = eye.add(aim.multiply(MathHelper.clamp(ahead, 0.0, furthest)));
+    return sightline(holder, level, start).getType() == HitResult.Type.MISS
+        ? start
+        : wayIn(holder, start);
   }
 
   private Vec3d wayIn(final LivingEntity holder, final Vec3d start) {

@@ -330,17 +330,19 @@ public final class GunEffectsGameTest implements FabricGameTest {
       context.setBlockState(
           hatch, Blocks.OAK_TRAPDOOR.getDefaultState().with(TrapdoorBlock.HALF, BlockHalf.TOP));
     }
-    final Beam beam = Beam.blocks(husk, Hand.MAIN_HAND, 16.0, 1.0F);
-    final Vec3d start = beam.leaving(husk, husk.getPos().add(0.0, 0.6, 1.1));
-    context.assertTrue(
-        Math.abs(start.getY() - husk.getY() - 1.0 - Beam.OFF_THE_SURFACE) < 1.0E-6
-            && start.getZ() > husk.getZ() + 0.5
-            && start.getZ() < husk.getZ() + 1.1,
-        "a barrel through a trapdoor starts its beam on top of it, not at " + start);
+    final Vec3d eye = husk.getCameraPosVec(1.0F);
+    for (final double ahead : List.of(5.0, 64.0)) {
+      final Vec3d start = aimed(husk, eye, ahead).leaving(husk, husk.getPos().add(0.0, 0.6, 1.1));
+      context.assertTrue(
+          Math.abs(start.getY() - husk.getY() - 1.0 - Beam.OFF_THE_SURFACE) < 1.0E-6
+              && start.getZ() > husk.getZ() + 0.5
+              && start.getZ() < husk.getZ() + 1.1,
+          "a barrel through a trapdoor starts its beam on top of it, not at " + start);
+    }
     context.complete();
   }
 
-  private static Beam pointBlank(final HuskEntity husk, final Vec3d eye, final double ahead) {
+  private static Beam aimed(final HuskEntity husk, final Vec3d eye, final double ahead) {
     return new Beam(
         eye, MuzzlePoints.drawn(husk, Hand.MAIN_HAND, 1.0F), eye.add(0.0, 0.0, ahead), null, husk);
   }
@@ -355,12 +357,10 @@ public final class GunEffectsGameTest implements FabricGameTest {
     final Vec3d eye = husk.getCameraPosVec(1.0F);
     final Vec3d past = eye.add(-0.4, -0.2, 0.8);
     context.assertTrue(
-        pointBlank(husk, eye, 0.4)
-            .leaving(husk, past)
-            .isInRange(eye.add(-0.19, -0.095, 0.38), 1E-6),
+        aimed(husk, eye, 0.4).leaving(husk, past).isInRange(eye.add(-0.19, -0.095, 0.38), 1E-6),
         "a barrel past the target starts its beam just short of the target");
     context.assertEquals(
-        pointBlank(husk, eye, 0.0).leaving(husk, past), eye, "the start inside the target");
+        aimed(husk, eye, 0.0).leaving(husk, past), eye, "the start inside the target");
     context.complete();
   }
 
