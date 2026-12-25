@@ -135,6 +135,9 @@ class ConfigCommandTreeTest {
   void help() throws CommandSyntaxException {
     assertEquals(2, target.run(player, "test_mod"));
     assertEquals(4, target.run(operator, "test_mod help"));
+    assertTrue(
+        operator.feedback().get(2).startsWith("/test_mod <section> <key> <new_value> "),
+        operator.feedback().get(2));
   }
 
   @Test
@@ -197,14 +200,18 @@ class ConfigCommandTreeTest {
 
   static Stream<Arguments> numbers() {
     return Stream.of(
-        Arguments.of("delay", IntegerArgumentType.integer()),
-        Arguments.of("chance", DoubleArgumentType.doubleArg()));
+        Arguments.of("delay", plain(IntegerArgumentType.integer())),
+        Arguments.of("chance", plain(DoubleArgumentType.doubleArg())));
+  }
+
+  private static <T> CommandNode<TestTarget.Source> plain(final ArgumentType<T> type) {
+    return RequiredArgumentBuilder.<TestTarget.Source, T>argument("value", type).build();
   }
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("numbers")
   @DisplayName("a number is not merged with a plain value from one of the game's commands")
-  void numbersStayApart(final String setting, final ArgumentType<?> type) {
+  void numbersStayApart(final String setting, final CommandNode<TestTarget.Source> plain) {
     final CommandNode<TestTarget.Source> number =
         target
             .dispatcher
@@ -212,14 +219,7 @@ class ConfigCommandTreeTest {
             .getChildren()
             .iterator()
             .next();
-    assertNotEquals(
-        RequiredArgumentBuilder.<TestTarget.Source, Object>argument("value", cast(type)).build(),
-        number.createBuilder().executes(null).build());
-  }
-
-  @SuppressWarnings("unchecked")
-  private static ArgumentType<Object> cast(final ArgumentType<?> type) {
-    return (ArgumentType<Object>) type;
+    assertNotEquals(plain, number.createBuilder().executes(null).build());
   }
 
   private static TestSpecs verbSpecs() {
