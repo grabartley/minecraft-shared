@@ -22,7 +22,7 @@ Shared code and build tooling for the Fabric mods Dogs Unleashed, Hardwired, Hei
 | `common` | Plain Java | Code with no Minecraft classes: rules, maths and data formats, built the same for every Minecraft line |
 | `gradle-plugin` | Build | The Gradle plugin every mod builds with, including the no-comments check, and the reusable mod CI and release workflows. See [docs/releasing.md](docs/releasing.md#building-a-mod-with-the-plugin) |
 | `structures-tool` | Build | The structure template tools a mod uses to write its structure files at build time: NBT, JSON, templates, jigsaws and the write and check runs. See [docs/structures-tool.md](docs/structures-tool.md) |
-| `test-support` | Build | The JUnit setup the plugin adds to every mod's unit tests, so a test runs with the game class loader as its context loader. See [docs/releasing.md](docs/releasing.md#building-a-mod-with-the-plugin) |
+| `test-support` | Build | The JUnit setup the plugin adds to every mod's unit tests, so a test runs with the game class loader as its context loader. Its `src/minecraft/java` folder holds the extension that starts Minecraft for this repo's own unit tests, and is not in the jar. See [docs/releasing.md](docs/releasing.md#building-a-mod-with-the-plugin) |
 
 A runtime module is a small Fabric mod that a mod nests in its own jar with Loom's `include`. A test module is a small Fabric mod that only a mod's gametests load, and it is never nested in a jar. A build module runs only while a mod is built and never ships in a jar.
 

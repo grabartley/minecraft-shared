@@ -3,6 +3,7 @@ package com.grahambartley.shared.testserver.menus;
 import com.grahambartley.shared.gametest.ClientActions;
 import com.grahambartley.shared.gametest.TestPlayerItems;
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.grahambartley.shared.menus.api.RecipeStation;
 import com.grahambartley.shared.menus.recipe.FillGridPayload;
 import com.grahambartley.shared.testserver.gametest.PlayerArena;
 import java.util.HashMap;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -26,6 +28,7 @@ public final class RecipePanelGameTest implements FabricGameTest {
 
   private static final BlockPos BENCH = PlayerArena.STAND.north(2);
   private static final Identifier PICKAXE = Identifier.ofVanilla("wooden_pickaxe");
+  private static final Identifier NOT_LISTED = Identifier.ofVanilla("stone");
 
   @GameTest(
       templateName = PlayerArena.TEMPLATE,
@@ -126,6 +129,56 @@ public final class RecipePanelGameTest implements FabricGameTest {
     context.assertTrue(
         gridCounts(player).equals(List.of(0, 0, 0, 0, 2, 0, 0, 0, 0)), "the diamonds stay put");
     context.assertTrue(held(player).equals(before), "every item is still there");
+    TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "RecipePanelGameTest.aRecipeTheStationDoesNotListDoesNothing")
+  public void aRecipeTheStationDoesNotListDoesNothing(final TestContext context) {
+    final ServerPlayerEntity player = atBench(context);
+    give(player, new ItemStack(Items.COBBLESTONE, 9));
+    context.assertTrue(
+        context.getWorld().getRecipeManager().get(NOT_LISTED).isPresent(), "the recipe is real");
+
+    click(player, NOT_LISTED, false);
+
+    context.assertTrue(gridCounts(player).stream().allMatch(count -> count == 0), "empty grid");
+    context.assertEquals(9, player.getInventory().count(Items.COBBLESTONE), "cobblestone kept");
+    TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "RecipePanelGameTest.aPlayerWithNoStationOpenMovesNothing")
+  public void aPlayerWithNoStationOpenMovesNothing(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.join(context, PlayerArena.STAND);
+    give(player, new ItemStack(Items.OAK_PLANKS, 7), new ItemStack(Items.STICK, 5));
+
+    click(player, PICKAXE, false);
+
+    context.assertFalse(RecipeStation.fill(player, PICKAXE, false), "nothing to fill");
+    context.assertEquals(7, player.getInventory().count(Items.OAK_PLANKS), "planks kept");
+    context.assertEquals(5, player.getInventory().count(Items.STICK), "sticks kept");
+    context.assertTrue(
+        player.playerScreenHandler.getCraftingInput().isEmpty(), "their own grid is empty");
+    TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "RecipePanelGameTest.aSpectatorOrAPlayerOutOfReachMovesNothing")
+  public void aSpectatorOrAPlayerOutOfReachMovesNothing(final TestContext context) {
+    final ServerPlayerEntity player = atBench(context);
+    give(player, new ItemStack(Items.OAK_PLANKS, 7), new ItemStack(Items.STICK, 5));
+
+    player.changeGameMode(GameMode.SPECTATOR);
+    context.assertFalse(RecipeStation.fill(player, PICKAXE, false), "a spectator only looks");
+    player.changeGameMode(GameMode.SURVIVAL);
+    context.setBlockState(BENCH, Blocks.AIR);
+    context.assertFalse(RecipeStation.fill(player, PICKAXE, false), "the bench is gone");
+
+    context.assertTrue(gridCounts(player).stream().allMatch(count -> count == 0), "empty grid");
     TestPlayers.finish(context, player);
   }
 

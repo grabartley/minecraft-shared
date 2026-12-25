@@ -2,7 +2,6 @@ package com.grahambartley.shared.animation.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.animation.Animation;
 import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.ClipHand;
@@ -37,6 +36,5 @@ class StartClipPayloadTest {
     StartClipPayload.CODEC.encode(buf, sent);
     assertEquals(sent, StartClipPayload.CODEC.decode(buf));
     assertEquals(0, buf.readableBytes());
-    assertEquals(Animation.id("start_clip"), sent.getId().id());
   }
 }

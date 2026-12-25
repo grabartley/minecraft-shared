@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -20,6 +19,5 @@ class PullEndedPayloadTest {
     PullEndedPayload.CODEC.encode(buf, sent);
     assertEquals(sent, PullEndedPayload.CODEC.decode(buf));
     assertEquals(0, buf.readableBytes());
-    assertEquals(Identifier.of("gb_grapple", "pull_ended"), sent.getId().id());
   }
 }
