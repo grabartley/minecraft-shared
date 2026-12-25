@@ -135,7 +135,7 @@ record TreePainter(Pen pen, TabView view, List<SkillSpot> spots, int scroll) {
         skill.skill().icon(),
         spot.x() + inset,
         spot.y() + inset,
-        skill.state() == SkillState.LOCKED ? DIM : 1.0F);
+        skill.state() == SkillView.State.LOCKED ? DIM : 1.0F);
     pips(spot, skill.rank(), skill.skill().maxRank());
   }
 

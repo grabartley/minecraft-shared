@@ -7,12 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class PressedPowerTest {
+class SkillScreenTest {
 
   @Test
   @DisplayName("A shaky click stays a click and a real move starts a drag")
   void moved() {
-    final PressedPower pressed = new PressedPower(id("dash"), 100, 50);
+    final SkillScreen.PressedPower pressed = new SkillScreen.PressedPower(id("dash"), 100, 50);
     assertFalse(pressed.isMovedTo(100, 50));
     assertFalse(pressed.isMovedTo(102, 48));
     assertTrue(pressed.isMovedTo(103, 53));

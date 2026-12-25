@@ -71,7 +71,7 @@ public final class PowerCasting {
       return Optional.of(PowerRefusal.NO_POWER);
     }
     final Attempt attempt = found.get();
-    final Optional<PowerRefusal> unable = PowerRules.ableToAct(player);
+    final Optional<PowerRefusal> unable = ableToAct(player);
     if (unable.isPresent()) {
       return unable;
     }
@@ -80,7 +80,7 @@ public final class PowerCasting {
     }
     final List<PowerAim> again = again(attempt);
     if (!again.isEmpty()) {
-      final Optional<PowerRefusal> refusal = PowerRules.refusal(again);
+      final Optional<PowerRefusal> refusal = refusal(again);
       if (refusal.isEmpty()) {
         again.forEach(PowerAim::run);
       }
@@ -100,16 +100,16 @@ public final class PowerCasting {
   }
 
   private static Optional<PowerRefusal> finish(final Attempt attempt) {
-    return PowerRules.ableToAct(attempt.player()).or(() -> carryOut(attempt, true));
+    return ableToAct(attempt.player()).or(() -> carryOut(attempt, true));
   }
 
   private static Optional<PowerRefusal> carryOut(final Attempt attempt, final boolean now) {
-    final Optional<PowerRefusal> refusal = PowerRules.first(checks(attempt));
+    final Optional<PowerRefusal> refusal = first(checks(attempt));
     if (refusal.isPresent()) {
       return refusal;
     }
     final List<PowerAim> aims = aims(attempt);
-    final Optional<PowerRefusal> aimRefusal = PowerRules.refusal(aims);
+    final Optional<PowerRefusal> aimRefusal = refusal(aims);
     if (aimRefusal.isPresent()) {
       return aimRefusal;
     }
@@ -241,5 +241,20 @@ public final class PowerCasting {
                       new Attempt(
                           player, owner, owner.isFree(player, id), use, perEffect, choices));
             });
+  }
+
+  static Optional<PowerRefusal> ableToAct(final ServerPlayerEntity player) {
+    if (player.isSpectator()) {
+      return Optional.of(PowerRefusal.SPECTATOR);
+    }
+    return player.isAlive() ? Optional.empty() : Optional.of(PowerRefusal.DEAD);
+  }
+
+  static Optional<PowerRefusal> first(final Stream<Supplier<Optional<PowerRefusal>>> checks) {
+    return checks.map(Supplier::get).flatMap(Optional::stream).findFirst();
+  }
+
+  static Optional<PowerRefusal> refusal(final List<PowerAim> aims) {
+    return aims.stream().map(PowerAim::refusal).flatMap(Optional::stream).findFirst();
   }
 }

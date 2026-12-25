@@ -1,7 +1,6 @@
 package com.grahambartley.shared.skills.client.mixin;
 
 import com.grahambartley.shared.skills.client.bar.PowerBarHud;
-import com.grahambartley.shared.skills.client.bar.SubtitleMove;
 import com.grahambartley.shared.skills.client.bar.SubtitleStack;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -35,7 +34,7 @@ abstract class SubtitlesHudMixin {
       @Local(argsOnly = true) final DrawContext context,
       @Local(ordinal = 0) final int line,
       @Local(ordinal = 1) final int textWidth) {
-    final SubtitleMove move =
+    final SubtitleStack.Move move =
         PowerBarHud.clearing(
             context, SubtitleStack.drawnAt(x, y, line, textWidth, audibleEntries.size()));
     translate.call(matrices, x - move.left(), y - move.up(), z);

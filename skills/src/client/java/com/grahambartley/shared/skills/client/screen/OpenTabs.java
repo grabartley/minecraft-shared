@@ -133,4 +133,25 @@ public record OpenTabs(List<SkillTab> tabs, Optional<Text> refusal) {
     }
     return TabView.bands(player, tab).isEmpty() ? Optional.of(CLOSED) : Optional.empty();
   }
+
+  static final class ScreenKey {
+
+    private boolean pressed;
+    private boolean repeated;
+
+    void press() {
+      pressed = true;
+    }
+
+    void repeat() {
+      repeated = true;
+    }
+
+    boolean takesEffect() {
+      final boolean onlyHeld = repeated && !pressed;
+      pressed = false;
+      repeated = false;
+      return !onlyHeld;
+    }
+  }
 }
