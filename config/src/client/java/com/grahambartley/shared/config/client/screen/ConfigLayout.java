@@ -3,6 +3,9 @@ package com.grahambartley.shared.config.client.screen;
 public final class ConfigLayout {
 
   public static final int HEADER_HEIGHT = 33;
+  public static final int SEARCH_HEADER_HEIGHT = 48;
+  public static final int SEARCH_GAP = 4;
+  public static final int MAX_SEARCH_WIDTH = 200;
   public static final int BUTTON_BAR_HEIGHT = 33;
   public static final int MESSAGE_HEIGHT = 12;
   public static final int MAX_MESSAGE_LINES = 2;
@@ -30,6 +33,10 @@ public final class ConfigLayout {
 
   public static int rowWidth(final int screenWidth) {
     return Math.min(MAX_ROW_WIDTH, screenWidth - 2 * (SIDE_MARGIN + SCROLLBAR_SPACE));
+  }
+
+  public static int searchWidth(final int screenWidth) {
+    return Math.min(MAX_SEARCH_WIDTH, rowWidth(screenWidth));
   }
 
   public static int messageWidth(final int screenWidth) {

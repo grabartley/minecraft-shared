@@ -1,9 +1,12 @@
 package com.grahambartley.shared.config;
 
+import com.grahambartley.shared.config.api.ConfigSpec;
 import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 
@@ -27,6 +30,9 @@ public final class TestSpecs {
   public final DeclaredSetting<List<Identifier>> items =
       DeclaredSetting.identifierList(
           "items", RegistryKeys.ITEM, List.of(Identifier.ofVanilla("torch")));
+  public final DeclaredSetting<Map<Identifier, Boolean>> blocks =
+      DeclaredSetting.identifierFlags(
+          "blocks", RegistryKeys.BLOCK, Map.of(Identifier.ofVanilla("barrel"), false));
   public final DeclaredSetting<Boolean> secret = DeclaredSetting.bool("secret", false).hidden();
   public final DeclaredSetting<Integer> radius =
       DeclaredSetting.integer("radius", 16, 1, 10000).unit(SettingUnit.BLOCKS).restartRequired();
@@ -40,9 +46,15 @@ public final class TestSpecs {
   }
 
   public TestSpecs(final String modId) {
+    this(modId, builder -> {});
+  }
+
+  public TestSpecs(final String modId, final Consumer<ConfigSpec.Builder> options) {
+    final DeclaredSpec.Builder builder = DeclaredSpec.builder(modId);
+    options.accept(builder);
     this.spec =
-        DeclaredSpec.builder(modId)
-            .section("general", enabled, delay, low, high, chance, mode, items, secret)
+        builder
+            .section("general", enabled, delay, low, high, chance, mode, items, blocks, secret)
             .section("world", radius)
             .clientSection("visuals", particles, volume)
             .build();

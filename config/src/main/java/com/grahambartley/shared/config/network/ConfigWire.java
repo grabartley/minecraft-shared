@@ -23,6 +23,7 @@ public final class ConfigWire {
   private static final byte FRACTION = 2;
   private static final byte WORD = 3;
   private static final byte IDS = 4;
+  private static final byte FLAGS = 5;
 
   private ConfigWire() {}
 
@@ -90,6 +91,17 @@ public final class ConfigWire {
         buf.writeVarInt(ids.value().size());
         ids.value().forEach(id -> buf.writeString(id.toString(), MAX_IDENTIFIER));
       }
+      case WireValue.Flags flags -> {
+        buf.writeByte(FLAGS);
+        buf.writeVarInt(flags.value().size());
+        flags
+            .value()
+            .forEach(
+                (id, on) -> {
+                  buf.writeString(id.toString(), MAX_IDENTIFIER);
+                  buf.writeBoolean(on);
+                });
+      }
     }
   }
 
@@ -101,6 +113,7 @@ public final class ConfigWire {
       case FRACTION -> new WireValue.Fraction(buf.readDouble());
       case WORD -> new WireValue.Word(buf.readString(MAX_WORD));
       case IDS -> ids(buf);
+      case FLAGS -> flags(buf);
       default -> throw new IllegalArgumentException("Unknown value tag " + tag);
     };
   }
@@ -109,13 +122,28 @@ public final class ConfigWire {
     final int count = size(buf.readVarInt(), MAX_IDS);
     final List<Identifier> ids = new ArrayList<>(count);
     for (int index = 0; index < count; index++) {
-      final Identifier id = Identifier.tryParse(buf.readString(MAX_IDENTIFIER));
-      if (id == null) {
-        throw new IllegalArgumentException("Bad identifier");
-      }
-      ids.add(id);
+      ids.add(id(buf));
     }
     return new WireValue.Ids(ids);
+  }
+
+  private static WireValue flags(final PacketByteBuf buf) {
+    final int count = size(buf.readVarInt(), MAX_IDS);
+    final Map<Identifier, Boolean> flags = new LinkedHashMap<>();
+    for (int index = 0; index < count; index++) {
+      if (flags.put(id(buf), buf.readBoolean()) != null) {
+        throw new IllegalArgumentException("An identifier is there twice");
+      }
+    }
+    return new WireValue.Flags(flags);
+  }
+
+  private static Identifier id(final PacketByteBuf buf) {
+    final Identifier id = Identifier.tryParse(buf.readString(MAX_IDENTIFIER));
+    if (id == null) {
+      throw new IllegalArgumentException("Bad identifier");
+    }
+    return id;
   }
 
   private static int size(final int size, final int max) {

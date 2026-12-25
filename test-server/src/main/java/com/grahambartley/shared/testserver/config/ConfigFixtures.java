@@ -4,6 +4,7 @@ import com.grahambartley.shared.config.api.ConfigSpec;
 import com.grahambartley.shared.config.api.Setting;
 import com.grahambartley.shared.config.api.SettingUnit;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
@@ -27,11 +28,14 @@ public final class ConfigFixtures implements ModInitializer {
   public static final Setting<Access> ACCESS = Setting.choice("access", Access.OWNER_ONLY);
   public static final Setting<List<Identifier>> ITEMS =
       Setting.identifierList("items", RegistryKeys.ITEM, List.of(Identifier.ofVanilla("torch")));
+  public static final Setting<Map<Identifier, Boolean>> BLOCKS =
+      Setting.identifierFlags(
+          "blocks", RegistryKeys.BLOCK, Map.of(Identifier.ofVanilla("barrel"), false));
   public static final Setting<Boolean> PARTICLES = Setting.bool("particles", true);
 
   public static final ConfigSpec SPEC =
       ConfigSpec.builder(MOD_ID)
-          .section("general", ENABLED, DELAY, RADIUS, CHANCE, ACCESS, ITEMS)
+          .section("general", ENABLED, DELAY, RADIUS, CHANCE, ACCESS, ITEMS, BLOCKS)
           .clientSection("visuals", PARTICLES)
           .build();
 

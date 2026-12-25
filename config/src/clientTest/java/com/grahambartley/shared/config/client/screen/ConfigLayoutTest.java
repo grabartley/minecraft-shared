@@ -74,6 +74,9 @@ class ConfigLayoutTest {
         "a heading and two full rows show at once");
     assertTrue(ConfigLayout.tooltipWidth(width) <= ConfigLayout.MAX_TOOLTIP_WIDTH);
     assertTrue(ConfigLayout.tooltipWidth(width) <= width / 2);
+    assertTrue(
+        ConfigLayout.searchWidth(width) <= width - 2 * ConfigLayout.SIDE_MARGIN,
+        "search box inside the margins");
   }
 
   @Test

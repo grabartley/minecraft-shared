@@ -2,6 +2,7 @@ package com.grahambartley.shared.config.api;
 
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.registry.Registry;
@@ -37,6 +38,13 @@ public interface Setting<T> {
       final RegistryKey<? extends Registry<?>> registry,
       final List<Identifier> defaultValue) {
     return DeclaredSetting.identifierList(key, registry, defaultValue);
+  }
+
+  static Setting<Map<Identifier, Boolean>> identifierFlags(
+      final String key,
+      final RegistryKey<? extends Registry<?>> registry,
+      final Map<Identifier, Boolean> defaultValue) {
+    return DeclaredSetting.identifierFlags(key, registry, defaultValue);
   }
 
   Setting<T> unit(SettingUnit unit);

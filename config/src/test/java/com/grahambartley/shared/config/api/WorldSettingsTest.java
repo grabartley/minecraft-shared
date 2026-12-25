@@ -40,7 +40,7 @@ class WorldSettingsTest {
   }
 
   @Test
-  @DisplayName("a client setting has no world value")
+  @DisplayName("a client setting has no world value or world listener")
   void refusesAClientSetting() {
     final Setting<Boolean> particles = Setting.bool("particles", true);
     ConfigSpec.builder("world_settings_client")
@@ -48,5 +48,25 @@ class WorldSettingsTest {
         .build()
         .register();
     assertThrows(IllegalArgumentException.class, () -> WorldSettings.value(particles));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> WorldSettings.onChange(particles, (server, value) -> {}));
+  }
+
+  @Test
+  @DisplayName("a client setting is refused as one before its spec is registered")
+  void refusesAClientSettingOfAnUnregisteredSpec() {
+    final Setting<Boolean> sparks = Setting.bool("sparks", true);
+    ConfigSpec.builder("world_settings_unregistered").clientSection("visuals", sparks).build();
+    assertThrows(IllegalArgumentException.class, () -> WorldSettings.value(sparks));
+  }
+
+  @Test
+  @DisplayName("a setting outside every registered spec is refused with the reason")
+  void refusesAnUnregisteredSetting() {
+    final Setting<Boolean> loose = Setting.bool("loose", true);
+    assertThrows(IllegalStateException.class, () -> WorldSettings.value(loose));
+    assertThrows(
+        IllegalStateException.class, () -> WorldSettings.onChange(loose, (server, value) -> {}));
   }
 }

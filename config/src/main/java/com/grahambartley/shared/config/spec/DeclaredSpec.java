@@ -1,6 +1,7 @@
 package com.grahambartley.shared.config.spec;
 
 import com.grahambartley.shared.config.ConfigRegistry;
+import com.grahambartley.shared.config.api.CommandLayout;
 import com.grahambartley.shared.config.api.ConfigSection;
 import com.grahambartley.shared.config.api.ConfigSpec;
 import com.grahambartley.shared.config.api.LegacyReader;
@@ -12,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -21,6 +23,7 @@ public final class DeclaredSpec implements ConfigSpec {
   static final Pattern MOD_ID = Pattern.compile("[a-z][a-z0-9_.-]*");
   public static final int DEFAULT_SCHEMA_VERSION = 1;
   public static final String SCHEMA_VERSION_KEY = "schemaVersion";
+  public static final String EVERY_SETTING = "all";
 
   private final String modId;
   private final List<DeclaredSection> sections;
@@ -29,6 +32,8 @@ public final class DeclaredSpec implements ConfigSpec {
   private final String clientFile;
   private final String commandRoot;
   private final List<String> commandAliases;
+  private final Optional<String> commandGroup;
+  private final CommandLayout commandLayout;
   private final String clientCommandRoot;
   private final String langPrefix;
   private final int schemaVersion;
@@ -43,6 +48,8 @@ public final class DeclaredSpec implements ConfigSpec {
     this.clientFile = builder.clientFile != null ? builder.clientFile : modId + "/client.json";
     this.commandRoot = builder.commandRoot != null ? builder.commandRoot : modId;
     this.commandAliases = List.copyOf(builder.commandAliases);
+    this.commandGroup = Optional.ofNullable(builder.commandGroup);
+    this.commandLayout = builder.commandLayout;
     this.clientCommandRoot =
         builder.clientCommandRoot != null ? builder.clientCommandRoot : commandRoot + "client";
     this.schemaVersion = builder.schemaVersion;
@@ -146,6 +153,14 @@ public final class DeclaredSpec implements ConfigSpec {
     return commandAliases;
   }
 
+  public Optional<String> commandGroup() {
+    return commandGroup;
+  }
+
+  public CommandLayout commandLayout() {
+    return commandLayout;
+  }
+
   @Override
   public String clientCommandRoot() {
     return clientCommandRoot;
@@ -185,6 +200,8 @@ public final class DeclaredSpec implements ConfigSpec {
     private String worldFile;
     private String clientFile;
     private String commandRoot;
+    private String commandGroup;
+    private CommandLayout commandLayout = CommandLayout.SECTIONS;
     private String clientCommandRoot;
     private String langPrefix;
     private int schemaVersion = DEFAULT_SCHEMA_VERSION;
@@ -229,6 +246,22 @@ public final class DeclaredSpec implements ConfigSpec {
     public Builder commandRoot(final String root, final String... aliases) {
       this.commandRoot = root;
       this.commandAliases.addAll(List.of(aliases));
+      return this;
+    }
+
+    @Override
+    public Builder commandGroup(final String name) {
+      if (!DeclaredSection.ID.matcher(name).matches()) {
+        throw new IllegalArgumentException(
+            "Command group '" + name + "' must match " + DeclaredSection.ID);
+      }
+      this.commandGroup = name;
+      return this;
+    }
+
+    @Override
+    public Builder commandLayout(final CommandLayout layout) {
+      this.commandLayout = Objects.requireNonNull(layout, "layout");
       return this;
     }
 
@@ -307,8 +340,25 @@ public final class DeclaredSpec implements ConfigSpec {
               .ifPresent(moved -> claim(section.client() ? clientPaths : worldPaths, moved.path()));
         }
       }
+      if (commandLayout == CommandLayout.VERBS) {
+        checkVerbKeys();
+      }
       if (sections.isEmpty()) {
         throw new IllegalArgumentException("A config spec needs at least one section");
+      }
+    }
+
+    private void checkVerbKeys() {
+      final Set<String> keys = new HashSet<>(Set.of(EVERY_SETTING));
+      for (final DeclaredSection section : sections) {
+        for (final DeclaredSetting<?> setting : section.settings()) {
+          if (!section.client() && !keys.add(setting.key())) {
+            throw new IllegalArgumentException(
+                "DeclaredSetting '"
+                    + setting.id()
+                    + "' needs a key of its own, because commands name it without its section");
+          }
+        }
       }
     }
 

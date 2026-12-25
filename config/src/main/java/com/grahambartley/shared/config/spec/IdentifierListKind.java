@@ -25,6 +25,7 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry)
     implements SettingKind<List<Identifier>> {
 
   public static final String NONE = "none";
+  static final String BETWEEN_IDS = "[,\\s]+";
 
   public static List<Identifier> of(final Collection<Identifier> ids) {
     return ids.stream().distinct().sorted().toList();
@@ -75,7 +76,11 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry)
 
   @Override
   public Optional<Text> problem(final List<Identifier> value, final SettingUnit unit) {
-    return value.size() > ConfigWire.MAX_IDS
+    return tooMany(value.size());
+  }
+
+  static Optional<Text> tooMany(final int count) {
+    return count > ConfigWire.MAX_IDS
         ? Optional.of(Text.translatable(Config.key("reason.too_many"), ConfigWire.MAX_IDS))
         : Optional.empty();
   }
@@ -87,7 +92,7 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry)
       return Optional.of(List.of());
     }
     final List<Identifier> ids = new ArrayList<>();
-    for (final String part : trimmed.split("[,\\s]+")) {
+    for (final String part : trimmed.split(BETWEEN_IDS)) {
       final Identifier id = part.isEmpty() ? null : Identifier.tryParse(part);
       if (id == null) {
         return Optional.empty();

@@ -6,12 +6,16 @@ import com.grahambartley.shared.config.api.Setting;
 import com.grahambartley.shared.config.api.SettingUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
@@ -24,6 +28,7 @@ public final class DeclaredSetting<T> implements Setting<T> {
   private final T defaultValue;
   private final List<Rule> rules = new ArrayList<>();
   private final List<Consumer<T>> listeners = new ArrayList<>();
+  private final List<BiConsumer<MinecraftServer, T>> worldListeners = new CopyOnWriteArrayList<>();
   private SettingUnit unit = SettingUnit.NONE;
   private boolean restartRequired;
   private boolean hidden;
@@ -78,6 +83,13 @@ public final class DeclaredSetting<T> implements Setting<T> {
       final RegistryKey<? extends Registry<?>> registry,
       final List<Identifier> defaultValue) {
     return new DeclaredSetting<>(key, new IdentifierListKind(registry), defaultValue);
+  }
+
+  public static DeclaredSetting<Map<Identifier, Boolean>> identifierFlags(
+      final String key,
+      final RegistryKey<? extends Registry<?>> registry,
+      final Map<Identifier, Boolean> defaultValue) {
+    return new DeclaredSetting<>(key, new IdentifierFlagsKind(registry), defaultValue);
   }
 
   @Override
@@ -255,14 +267,25 @@ public final class DeclaredSetting<T> implements Setting<T> {
     return (T) value;
   }
 
+  public void onWorldChange(final BiConsumer<MinecraftServer, T> listener) {
+    worldListeners.add(listener);
+  }
+
   public void changed(final Object value) {
     final T typed = cast(value);
-    for (final Consumer<T> listener : listeners) {
-      try {
-        listener.accept(typed);
-      } catch (RuntimeException error) {
-        Config.LOGGER.error("A change listener of '{}' failed", id(), error);
-      }
+    listeners.forEach(listener -> tell(() -> listener.accept(typed)));
+  }
+
+  public void changed(final MinecraftServer server, final Object value) {
+    final T typed = cast(value);
+    worldListeners.forEach(listener -> tell(() -> listener.accept(server, typed)));
+  }
+
+  private void tell(final Runnable listener) {
+    try {
+      listener.run();
+    } catch (RuntimeException error) {
+      Config.LOGGER.error("A change listener of '{}' failed", id(), error);
     }
   }
 

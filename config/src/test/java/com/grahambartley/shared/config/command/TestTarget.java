@@ -1,5 +1,6 @@
 package com.grahambartley.shared.config.command;
 
+import com.grahambartley.shared.config.api.CommandLayout;
 import com.grahambartley.shared.config.edit.ConfigEdits;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.spec.DeclaredSection;
@@ -8,9 +9,11 @@ import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.value.SettingValues;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.Suggestion;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -28,16 +31,31 @@ final class TestTarget implements CommandTarget<TestTarget.Source> {
 
   private final DeclaredSpec spec;
   private SettingValues values;
-  final CommandDispatcher<Source> dispatcher = new CommandDispatcher<>();
+  final CommandDispatcher<Source> dispatcher;
 
   TestTarget(final DeclaredSpec spec) {
+    this(spec, new CommandDispatcher<>());
+  }
+
+  TestTarget(final DeclaredSpec spec, final CommandDispatcher<Source> dispatcher) {
     this.spec = spec;
+    this.dispatcher = dispatcher;
     this.values = SettingValues.defaults(spec.worldSettings());
     new ConfigCommandTree<>(this).register(dispatcher, spec.commandAliases());
   }
 
   int run(final Source source, final String command) throws CommandSyntaxException {
     return dispatcher.execute(command, source);
+  }
+
+  List<String> suggestions(final Source source, final String typed) {
+    return dispatcher
+        .getCompletionSuggestions(dispatcher.parse(typed, source))
+        .join()
+        .getList()
+        .stream()
+        .map(Suggestion::getText)
+        .toList();
   }
 
   SettingValues current() {
@@ -52,6 +70,16 @@ final class TestTarget implements CommandTarget<TestTarget.Source> {
   @Override
   public String root() {
     return spec.commandRoot();
+  }
+
+  @Override
+  public Optional<String> group() {
+    return spec.commandGroup();
+  }
+
+  @Override
+  public CommandLayout layout() {
+    return spec.commandLayout();
   }
 
   @Override

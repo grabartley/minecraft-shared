@@ -19,6 +19,10 @@ public final class SyncedSettings {
     return SyncedConfigs.values(ConfigRegistry.require(setting)).get(setting);
   }
 
+  public static boolean received(final ConfigSpec spec) {
+    return SyncedConfigs.synced(Declared.spec(spec));
+  }
+
   public static ConfigValues values(final ConfigSpec spec) {
     return SyncedConfigs.values(Declared.spec(spec));
   }

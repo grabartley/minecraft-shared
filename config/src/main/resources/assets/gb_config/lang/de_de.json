@@ -12,6 +12,7 @@
   "gb_config.hint.range": "%s, Standard %s",
   "gb_config.hint.default": "Standard %s",
   "gb_config.list.none": "Keine",
+  "gb_config.list.default": "Standard",
   "gb_config.list.chosen": "%s ausgewählt",
   "gb_config.reason.setting": "%s: %s",
   "gb_config.reason.range": "Muss %s sein",
@@ -38,6 +39,7 @@
   "gb_config.command.help.reset": "Einen Abschnitt oder eine Einstellung zurücksetzen",
   "gb_config.command.unknown_choice": "%s ist keine Option. Optionen: %s",
   "gb_config.command.unreadable_ids": "%s konnte nicht als Liste von IDs gelesen werden",
+  "gb_config.command.unusable_flags": "%s konnte nicht verwendet werden. Gib jede ID einmal mit true oder false an, zum Beispiel minecraft:chest=true",
   "gb_config.screen.no_world": "Welteinstellungen erscheinen, wenn du in einer Welt bist",
   "gb_config.screen.reset": "Zurücksetzen"
 }

@@ -1,7 +1,9 @@
 package com.grahambartley.shared.config.client.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.config.api.ConfigSpec;
 import com.grahambartley.shared.config.api.Setting;
@@ -47,5 +49,17 @@ class SyncedSettingsTest {
   @DisplayName("client settings are never read from the synced copy")
   void refusesAClientSetting() {
     assertThrows(IllegalArgumentException.class, () -> SyncedSettings.value(PARTICLES));
+  }
+
+  @Test
+  @DisplayName("a spec is received once the server has sent it, until the player leaves")
+  void received() {
+    assertFalse(SyncedSettings.received(SPEC));
+    SyncedConfigs.accept(
+        new WireBatch(
+            "synced_settings_test", 0, true, Map.of("general.delay", new WireValue.Whole(80))));
+    assertTrue(SyncedSettings.received(SPEC));
+    SyncedConfigs.clear();
+    assertFalse(SyncedSettings.received(SPEC));
   }
 }

@@ -61,11 +61,12 @@ class SettingControlsTest {
   }
 
   @Test
-  @DisplayName("bool toggles, choice cycles and a list opens its own screen")
+  @DisplayName("bool toggles, choice cycles and ids open their own screen")
   void kinds() {
     assertEquals(SettingControls.Choice.TOGGLE, SettingControls.Choice.of(specs.enabled.kind()));
     assertEquals(SettingControls.Choice.CYCLE, SettingControls.Choice.of(specs.mode.kind()));
     assertEquals(SettingControls.Choice.LIST, SettingControls.Choice.of(specs.items.kind()));
+    assertEquals(SettingControls.Choice.LIST, SettingControls.Choice.of(specs.blocks.kind()));
   }
 
   @Test

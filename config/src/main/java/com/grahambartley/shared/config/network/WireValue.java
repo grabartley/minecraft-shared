@@ -1,6 +1,7 @@
 package com.grahambartley.shared.config.network;
 
 import java.util.List;
+import java.util.Map;
 import net.minecraft.util.Identifier;
 
 public sealed interface WireValue {
@@ -17,6 +18,13 @@ public sealed interface WireValue {
 
     public Ids {
       value = List.copyOf(value);
+    }
+  }
+
+  record Flags(Map<Identifier, Boolean> value) implements WireValue {
+
+    public Flags {
+      value = Map.copyOf(value);
     }
   }
 }

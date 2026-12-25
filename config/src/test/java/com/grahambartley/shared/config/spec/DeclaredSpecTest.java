@@ -5,11 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.config.TestSpecs;
+import com.grahambartley.shared.config.api.CommandLayout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class DeclaredSpecTest {
 
@@ -23,6 +27,8 @@ class DeclaredSpecTest {
     assertEquals("test_modclient", spec.clientCommandRoot());
     assertEquals("config.test_mod.title", spec.titleKey());
     assertEquals(DeclaredSpec.DEFAULT_SCHEMA_VERSION, spec.schemaVersion());
+    assertEquals(Optional.empty(), spec.commandGroup());
+    assertEquals(CommandLayout.SECTIONS, spec.commandLayout());
   }
 
   @Test
@@ -33,7 +39,7 @@ class DeclaredSpecTest {
         List.of("visuals", "general", "world"),
         specs.spec.sections().stream().map(DeclaredSection::id).toList());
     assertEquals(List.of(specs.particles, specs.volume), specs.spec.clientSettings());
-    assertEquals(9, specs.spec.worldSettings().size());
+    assertEquals(10, specs.spec.worldSettings().size());
     assertEquals(Optional.of(specs.radius), specs.spec.setting("world.radius"));
   }
 
@@ -46,6 +52,8 @@ class DeclaredSpecTest {
             .worldFile("dogs.json")
             .clientFile("dogs-client.json")
             .commandRoot("dogsunleashed", "du")
+            .commandGroup("config")
+            .commandLayout(CommandLayout.VERBS)
             .clientCommandRoot("duc")
             .langPrefix("dogs.config")
             .schemaVersion(3)
@@ -54,6 +62,8 @@ class DeclaredSpecTest {
     assertEquals("dogs-client.json", spec.clientFile());
     assertEquals("dogsunleashed", spec.commandRoot());
     assertEquals(List.of("du"), spec.commandAliases());
+    assertEquals(Optional.of("config"), spec.commandGroup());
+    assertEquals(CommandLayout.VERBS, spec.commandLayout());
     assertEquals("duc", spec.clientCommandRoot());
     assertEquals("dogs.config.a.x", spec.setting("a.x").orElseThrow().langStem());
     assertEquals(3, spec.schemaVersion());
@@ -103,6 +113,21 @@ class DeclaredSpecTest {
     assertThrows(IllegalArgumentException.class, () -> DeclaredSpec.builder("m").build());
     assertThrows(IllegalArgumentException.class, () -> DeclaredSpec.builder("Bad Id"));
     assertThrows(IllegalArgumentException.class, () -> DeclaredSpec.builder("m").schemaVersion(0));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", "config admin", "Config", "1st"})
+  @DisplayName("a command group nobody could type is refused")
+  void refusesABadCommandGroup(final String name) {
+    final DeclaredSpec.Builder builder = DeclaredSpec.builder("m");
+    assertThrows(IllegalArgumentException.class, () -> builder.commandGroup(name));
+  }
+
+  @Test
+  @DisplayName("a missing command layout is refused")
+  void refusesNoCommandLayout() {
+    final DeclaredSpec.Builder builder = DeclaredSpec.builder("m");
+    assertThrows(NullPointerException.class, () -> builder.commandLayout(null));
   }
 
   @Test
@@ -175,7 +200,7 @@ class DeclaredSpecTest {
     assertTrue(keys.contains("config.test_mod.general.delay.description"));
     assertTrue(keys.contains("config.test_mod.general.mode.owner_only"));
     assertTrue(keys.contains("config.test_mod.general.mode.everyone"));
-    assertEquals(1 + 3 * 2 + 11 * 2 + 2, keys.size());
+    assertEquals(1 + 3 * 2 + 12 * 2 + 2, keys.size());
   }
 
   @Test
@@ -186,6 +211,32 @@ class DeclaredSpecTest {
     present.remove("config.test_mod.general.delay.description");
     assertEquals(
         List.of("config.test_mod.general.delay.description"), specs.spec.missingLangKeys(present));
+  }
+
+  @Test
+  @DisplayName("the verb layout needs every world key to be its own and none to be called all")
+  void verbKeys() {
+    final Supplier<DeclaredSpec.Builder> sameKey =
+        () ->
+            DeclaredSpec.builder("m")
+                .section("a", DeclaredSetting.bool("x", true))
+                .section("b", DeclaredSetting.bool("x", true));
+    sameKey.get().build();
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> sameKey.get().commandLayout(CommandLayout.VERBS).build());
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            DeclaredSpec.builder("m")
+                .section("a", DeclaredSetting.bool("all", true))
+                .commandLayout(CommandLayout.VERBS)
+                .build());
+    DeclaredSpec.builder("m")
+        .section("a", DeclaredSetting.bool("x", true))
+        .clientSection("b", DeclaredSetting.bool("x", true))
+        .commandLayout(CommandLayout.VERBS)
+        .build();
   }
 
   private static void assertOverlap(final String message, final DeclaredSpec.Builder builder) {

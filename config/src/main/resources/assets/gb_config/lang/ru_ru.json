@@ -12,6 +12,7 @@
   "gb_config.hint.range": "%s, по умолчанию %s",
   "gb_config.hint.default": "По умолчанию %s",
   "gb_config.list.none": "Нет",
+  "gb_config.list.default": "По умолчанию",
   "gb_config.list.chosen": "Выбрано: %s",
   "gb_config.reason.setting": "%s: %s",
   "gb_config.reason.range": "Допустимо %s",
@@ -38,6 +39,7 @@
   "gb_config.command.help.reset": "Сбросить раздел или одну настройку",
   "gb_config.command.unknown_choice": "%s не является вариантом. Варианты: %s",
   "gb_config.command.unreadable_ids": "Не удалось прочитать %s как список ID",
+  "gb_config.command.unusable_flags": "Не удалось использовать %s. Укажите каждый ID один раз с true или false, например minecraft:chest=true",
   "gb_config.screen.no_world": "Настройки мира появятся, когда вы будете в мире",
   "gb_config.screen.reset": "Сбросить"
 }

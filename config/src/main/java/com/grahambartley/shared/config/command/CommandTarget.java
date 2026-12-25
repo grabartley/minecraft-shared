@@ -1,5 +1,6 @@
 package com.grahambartley.shared.config.command;
 
+import com.grahambartley.shared.config.api.CommandLayout;
 import com.grahambartley.shared.config.edit.EditOutcome;
 import com.grahambartley.shared.config.spec.DeclaredSection;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
@@ -7,6 +8,7 @@ import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.value.SettingValues;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -18,6 +20,18 @@ public interface CommandTarget<S> {
   DeclaredSpec spec();
 
   String root();
+
+  default Optional<String> group() {
+    return Optional.empty();
+  }
+
+  default CommandLayout layout() {
+    return CommandLayout.SECTIONS;
+  }
+
+  default String path() {
+    return "/" + root() + group().map(name -> " " + name).orElse("");
+  }
 
   List<DeclaredSection> sections();
 

@@ -31,13 +31,17 @@ class ValueArgumentsTest {
     assertEquals(
         StringArgumentType.StringType.GREEDY_PHRASE,
         ((StringArgumentType) ValueArguments.type(specs.items.kind())).getType());
+    assertEquals(
+        StringArgumentType.StringType.GREEDY_PHRASE,
+        ((StringArgumentType) ValueArguments.type(specs.blocks.kind())).getType());
   }
 
   @Test
-  @DisplayName("only choices and lists offer suggestions")
+  @DisplayName("only choices, id lists and id flags offer suggestions")
   void suggestions() {
     assertTrue(ValueArguments.suggestions(target, specs.mode).isPresent());
     assertTrue(ValueArguments.suggestions(target, specs.items).isPresent());
+    assertTrue(ValueArguments.suggestions(target, specs.blocks).isPresent());
     assertTrue(ValueArguments.suggestions(target, specs.delay).isEmpty());
   }
 }

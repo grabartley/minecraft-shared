@@ -30,7 +30,6 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
 
 public final class ConfigScreen extends Screen {
 
@@ -220,9 +219,9 @@ public final class ConfigScreen extends Screen {
     clearAndInit();
   }
 
-  private void openList(final DeclaredSetting<List<Identifier>> setting) {
+  private <T> void openList(final DeclaredSetting<T> setting) {
     client.setScreen(
-        new IdentifierListScreen(
+        new IdentifierListScreen<>(
             this,
             setting,
             draft.get(setting),
