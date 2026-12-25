@@ -179,7 +179,7 @@ public final class ConfigGameTest implements FabricGameTest {
         WorldSettings.value(ConfigFixtures.ENCHANTMENTS), expected, "allowing none is refused");
     context.assertEquals(
         chat(ReceivedPackets.take(editor)).stream().map(Text::getString).toList(),
-        List.of("Could not read none as a list of ids"),
+        List.of("Could not read none as a list of ids. Use all to allow everything"),
         "the refusal the editor reads");
 
     ClientActions.command(editor, "gb_test_server general enchantments all");

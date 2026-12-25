@@ -31,6 +31,18 @@ class ScreenLinksTest {
   }
 
   @Test
+  @DisplayName("a link needs a label, a description and the text on its button")
+  void missingLangKeys() {
+    assertEquals(
+        List.of("m.link.description", "m.link.button"),
+        ScreenLink.missingLangKeys("m.link", List.of("m.link", "m.other.button")));
+    assertEquals(
+        List.of(),
+        ScreenLink.missingLangKeys(
+            "m.link", List.of("m.link", "m.link.description", "m.link.button")));
+  }
+
+  @Test
   @DisplayName("a mod cannot register the same link twice")
   void refusesARepeat() {
     final DeclaredSpec linked = spec("repeated");

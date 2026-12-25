@@ -129,7 +129,7 @@ class ConfigFileTest {
     final ConfigFile.LoadResult result = file().load();
     assertEquals(defaults().with(specs.enabled, false), result.values());
     assertEquals(1, result.warnings().size());
-    assertTrue(result.warnings().getFirst().contains("'general.delay' has the wrong type"));
+    assertTrue(result.warnings().getFirst().contains("'general.delay' cannot be read"));
     assertTrue(result.needsWrite());
     assertFalse(result.locked());
   }

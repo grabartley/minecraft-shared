@@ -7,9 +7,9 @@ import com.grahambartley.shared.config.spec.DecimalKind;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.IdentifierFlagsKind;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
-import com.grahambartley.shared.config.spec.IdentifierListKind.WhenEmpty;
 import com.grahambartley.shared.config.spec.IntegerKind;
 import com.grahambartley.shared.config.spec.SettingKind;
+import com.grahambartley.shared.config.spec.WhenEmpty;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -161,9 +161,12 @@ final class ValueArguments {
     }
     return Text.translatable(
         Config.key(
-            setting.kind() instanceof IdentifierFlagsKind
-                ? "command.unusable_flags"
-                : "command.unreadable_ids"),
+            switch (setting.kind()) {
+              case IdentifierFlagsKind flags -> "command.unusable_flags";
+              case IdentifierListKind list when list.whenEmpty() == WhenEmpty.ALLOWS_ALL ->
+                  "command.unreadable_allow_list";
+              default -> "command.unreadable_ids";
+            }),
         text);
   }
 

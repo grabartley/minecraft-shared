@@ -56,6 +56,7 @@
   "gb_config.command.help.reset": "Réinitialiser une section ou un paramètre",
   "gb_config.command.unknown_choice": "%s n'est pas une option. Options : %s",
   "gb_config.command.unreadable_ids": "Impossible de lire %s comme une liste d'identifiants",
+  "gb_config.command.unreadable_allow_list": "Impossible de lire %s comme une liste d'identifiants. Utilise all pour tout autoriser",
   "gb_config.command.unusable_flags": "Impossible d'utiliser %s. Indique chaque identifiant une seule fois avec true ou false, par exemple minecraft:chest=true",
   "gb_config.screen.no_world": "Les paramètres du monde s'affichent quand tu es dans un monde",
   "gb_config.screen.reset": "Réinitialiser"

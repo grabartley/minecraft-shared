@@ -4,7 +4,6 @@ import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.api.ConfigValues;
 import com.grahambartley.shared.config.api.Setting;
 import com.grahambartley.shared.config.api.SettingUnit;
-import com.grahambartley.shared.config.spec.IdentifierListKind.WhenEmpty;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

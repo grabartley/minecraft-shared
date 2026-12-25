@@ -5,7 +5,6 @@ import com.google.gson.JsonObject;
 import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.config.network.ConfigWire;
 import com.grahambartley.shared.config.network.WireValue;
-import com.grahambartley.shared.config.spec.IdentifierListKind.WhenEmpty;
 import com.grahambartley.shared.config.value.Figures;
 import java.util.ArrayList;
 import java.util.Collections;

@@ -93,8 +93,8 @@ World settings live in `<world>/<modid>/server-config.json`. Client settings liv
 - Saves are atomic: the module writes a temporary file and moves it over the real one.
 - A missing file is written with the defaults.
 - A file that does not parse, or whose root is not an object, is kept as `<name>.broken.<timestamp>.json`, and the defaults load with a warning.
-- A key with the wrong JSON type loads that setting's default, with a warning that names it. A boolean must be a JSON boolean. For a whole number setting, a number with an exponent too extreme to read, such as `1e2147483649`, counts as the wrong type.
-- An `identifierList` or `identifierAllowList` is a JSON array of ids, and an `identifierFlags` is a JSON object of ids to `true` or `false`. An entry of the object that cannot be read is dropped with a warning that names it, and the rest is kept. When the object gives one id both `true` and `false`, the first one counts and the warning names the other. An id with nothing after its colon is dropped from both, with a warning.
+- A key with the wrong JSON type loads that setting's default, with a warning that names it and the default. A boolean must be a JSON boolean. For a whole number setting, a number with an exponent too extreme to read, such as `1e2147483649`, counts as the wrong type.
+- An `identifierList` or `identifierAllowList` is a JSON array of ids, and an `identifierFlags` is a JSON object of ids to `true` or `false`. An entry of the object that cannot be read is dropped with a warning that names it, and the rest is kept. An `identifierAllowList` does the same with its entries, so one bad entry never lifts the restriction. If it holds entries and none can be read, the setting's default loads instead, with a warning. An `identifierList` with an entry that cannot be read loads its default. When the object gives one id both `true` and `false`, the first one counts and the warning names the other. An id with nothing after its colon is dropped from any of them, with a warning.
 - A number out of range is clamped on load, and a decimal off its step is snapped to the nearest step, with a warning. A bad file never stops a world from loading.
 - A file that breaks a rule with a repair is repaired on load, after every value is in its own range. A warning names each setting that changed, with both values. A repair counts only if its rule then holds, every value is in its range and on its step, and no other rule that held is broken. If not, or if the repair fails with an error, a warning says so and the values load as they are. A broken rule with no repair also loads as it is, and only edits are checked against it.
 - A file with a newer `schemaVersion` than the mod knows loads the defaults and is never overwritten, so an older mod cannot destroy a newer mod's settings. Edits are refused until the mod is updated. A `schemaVersion` that cannot be read as a number counts as missing.
@@ -204,6 +204,7 @@ ScreenLink.register(MyModConfig.SPEC, "config.mymod.style", MyStyleScreen::new);
 - The row needs three lang keys: `config.mymod.style` is its label, `config.mymod.style.description` its description and `config.mymod.style.button` the text on its button.
 - The opener is given the config screen as the parent to go back to. Edits that are not saved are still there when the player comes back.
 - Register it once, in the client entrypoint.
+- A link shows only on the screen of the spec it is registered for. A mod that shows the [settings of other modules](#settings-of-other-modules) does not show their links.
 
 ### Settings Of Other Modules
 
@@ -249,6 +250,8 @@ Each spec needs these keys, under `config.<modid>` unless the mod sets another p
 | `config.<modid>.<section>.<key>.description` | A setting's description |
 | `config.<modid>.<section>.<key>.<option>` | Each option of a choice, in lower case |
 
+A [link to another screen](#links-to-other-screens) needs its own three keys on top.
+
 The shared wording, such as hint lines, footer buttons, reasons and the no-world line, lives once in the module's own lang files, in 7 languages. A mod rewords any of it by adding the same keys to its own `assets/gb_config/lang/` files.
 
 ## Testing A Mod's Settings
@@ -256,6 +259,7 @@ The shared wording, such as hint lines, footer buttons, reasons and the no-world
 | Call | What a test checks with it |
 | --- | --- |
 | `SPEC.missingLangKeys(keys)` | Lists every lang key the spec needs that `keys` does not hold. A mod runs it over its own lang file to find a setting with no label or description. |
+| `ScreenLink.missingLangKeys(langKey, keys)` | The same for a [link to another screen](#links-to-other-screens), whose keys the spec does not know about. It is client code, so it goes in a client test. |
 | `ConfigFiles.loadWorld(SPEC, worldRoot)`, `ConfigFiles.loadClient(SPEC, configDir)` | Loads the spec's file from a folder exactly as the game does and returns its `ConfigValues`. The file is written if it is missing, and saved again if loading had to change it. A unit test puts an old settings file in a temporary folder and checks that every value is kept. |
 | `SPEC.worldFile()`, `clientFile()`, `commandRoot()`, `clientCommandRoot()` | The names the mod's players rely on |
 | `SPEC.worldSettings()` | Lists every world setting of the spec, so a test can go through them all and a setting added later is covered too |

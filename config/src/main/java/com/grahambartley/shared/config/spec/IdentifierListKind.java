@@ -8,6 +8,7 @@ import com.grahambartley.shared.config.network.ConfigWire;
 import com.grahambartley.shared.config.network.WireValue;
 import com.grahambartley.shared.config.value.Figures;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -47,18 +48,33 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry, Wh
     if (!json.isJsonArray()) {
       return Optional.empty();
     }
-    final List<Identifier> ids = new ArrayList<>();
+    final Entries entries = read(json);
+    final boolean readable =
+        whenEmpty == WhenEmpty.ALLOWS_ALL
+            ? entries.unusable().isEmpty() || !entries.ids().isEmpty()
+            : entries.unusable().isEmpty();
+    return readable ? Optional.of(List.copyOf(entries.ids())) : Optional.empty();
+  }
+
+  @Override
+  public List<String> unusable(final JsonElement json) {
+    return read(json).unusable();
+  }
+
+  private Entries read(final JsonElement json) {
+    final Entries entries = new Entries(new ArrayList<>(), new ArrayList<>());
     for (final JsonElement entry : json.getAsJsonArray()) {
-      if (!entry.isJsonPrimitive() || !entry.getAsJsonPrimitive().isString()) {
-        return Optional.empty();
+      final Identifier id =
+          entry.isJsonPrimitive() && entry.getAsJsonPrimitive().isString()
+              ? Identifier.tryParse(entry.getAsString())
+              : null;
+      if (id == null || (whenEmpty == WhenEmpty.ALLOWS_ALL && !named(id))) {
+        entries.unusable().add(entry.toString());
+      } else {
+        entries.ids().add(id);
       }
-      final Identifier id = Identifier.tryParse(entry.getAsString());
-      if (id == null) {
-        return Optional.empty();
-      }
-      ids.add(id);
     }
-    return Optional.of(List.copyOf(ids));
+    return entries;
   }
 
   @Override
@@ -98,18 +114,21 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry, Wh
     if (trimmed.equals(whenEmpty.word())) {
       return Optional.of(List.of());
     }
-    if (whenEmpty == WhenEmpty.ALLOWS_ALL && trimmed.equals(WhenEmpty.HOLDS_NONE.word())) {
-      return Optional.empty();
-    }
     final List<Identifier> ids = new ArrayList<>();
     for (final String part : trimmed.split(BETWEEN_IDS)) {
-      final Identifier id = part.isEmpty() ? null : Identifier.tryParse(part);
+      final Identifier id =
+          part.isEmpty() || wordOfAnAllowList(part) ? null : Identifier.tryParse(part);
       if (id == null) {
         return Optional.empty();
       }
       ids.add(id);
     }
     return Optional.of(of(ids));
+  }
+
+  private boolean wordOfAnAllowList(final String part) {
+    return whenEmpty == WhenEmpty.ALLOWS_ALL
+        && Arrays.stream(WhenEmpty.values()).map(WhenEmpty::word).anyMatch(part::equals);
   }
 
   @Override
@@ -142,24 +161,5 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry, Wh
     return value instanceof WireValue.Ids ids ? Optional.of(of(ids.value())) : Optional.empty();
   }
 
-  public enum WhenEmpty {
-    HOLDS_NONE("none"),
-    ALLOWS_ALL("all");
-
-    private final String word;
-
-    WhenEmpty(final String word) {
-      this.word = word;
-    }
-
-    public String word() {
-      return word;
-    }
-
-    public Text chosen(final int count) {
-      return count == 0
-          ? Text.translatable(Config.key("list." + word))
-          : Text.translatable(Config.key("list.chosen"), count);
-    }
-  }
+  private record Entries(List<Identifier> ids, List<String> unusable) {}
 }

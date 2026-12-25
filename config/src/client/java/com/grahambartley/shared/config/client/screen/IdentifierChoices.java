@@ -4,7 +4,7 @@ import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.IdentifierFlagsKind;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
-import com.grahambartley.shared.config.spec.IdentifierListKind.WhenEmpty;
+import com.grahambartley.shared.config.spec.WhenEmpty;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;

@@ -6,7 +6,6 @@ import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.TestLanguage;
 import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.config.network.WireValue;
-import com.grahambartley.shared.config.spec.IdentifierListKind.WhenEmpty;
 import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import java.util.Optional;
@@ -140,7 +139,33 @@ class IdentifierListKindTest {
         Arguments.of("all", Optional.of(List.of())),
         Arguments.of(" all ", Optional.of(List.of())),
         Arguments.of("none", Optional.empty()),
+        Arguments.of("none,", Optional.empty()),
+        Arguments.of("all,", Optional.empty()),
+        Arguments.of("all torch", Optional.empty()),
+        Arguments.of("torch,none", Optional.empty()),
+        Arguments.of("minecraft:all", Optional.of(List.of(Identifier.ofVanilla("all")))),
         Arguments.of("torch stone", Optional.of(List.of(STONE, TORCH))));
+  }
+
+  @ParameterizedTest(name = "{0} reads as {1} and drops {2}")
+  @MethodSource("allowListFiles")
+  @DisplayName("an allow list keeps the ids it can read and never empties into allowing everything")
+  void allowListJson(
+      final String json, final Optional<List<Identifier>> read, final List<String> dropped) {
+    assertEquals(read, allowList.fromJson(JsonParser.parseString(json)));
+    assertEquals(dropped, allowList.unusable(JsonParser.parseString(json)));
+  }
+
+  static Stream<Arguments> allowListFiles() {
+    return Stream.of(
+        Arguments.of("[]", Optional.of(List.of()), List.of()),
+        Arguments.of("[\"torch\"]", Optional.of(List.of(TORCH)), List.of()),
+        Arguments.of(
+            "[\"Not Valid\", \"torch\", 1, \"minecraft:\"]",
+            Optional.of(List.of(TORCH)),
+            List.of("\"Not Valid\"", "1", "\"minecraft:\"")),
+        Arguments.of("[\"minecraft:\"]", Optional.empty(), List.of("\"minecraft:\"")),
+        Arguments.of("[\"Not Valid\"]", Optional.empty(), List.of("\"Not Valid\"")));
   }
 
   @Test

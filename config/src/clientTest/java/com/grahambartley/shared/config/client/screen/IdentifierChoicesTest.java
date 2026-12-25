@@ -156,6 +156,22 @@ class IdentifierChoicesTest {
     }
   }
 
+  @Test
+  @DisplayName("the button counts the chosen ids, or says all once everything is allowed")
+  void summaryCounts() {
+    final IdentifierChoices<List<Identifier>> allowed =
+        IdentifierChoices.of(allowList, List.of(CHEST));
+    assertEquals(Text.translatable("gb_config.list.chosen", 1), allowed.summary());
+    allowed.allowAll(true);
+    assertEquals(Text.translatable("gb_config.list.all"), allowed.summary());
+    assertEquals(
+        Text.translatable("gb_config.list.chosen", 2),
+        IdentifierChoices.of(list, List.of(CHEST, STONE)).summary());
+    assertEquals(
+        Text.translatable("gb_config.list.chosen", 3),
+        IdentifierChoices.of(flags, Map.of(CHEST, true, STONE, false, BARREL, true)).summary());
+  }
+
   @ParameterizedTest(name = "{1} in {0} uses {2}")
   @CsvSource({
     "minecraft:enchantment, minecraft:sharpness, enchantment.minecraft.sharpness",
