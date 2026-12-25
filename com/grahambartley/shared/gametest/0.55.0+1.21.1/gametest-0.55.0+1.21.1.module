@@ -1,0 +1,96 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.grahambartley.shared",
+    "module": "gametest",
+    "version": "0.55.0+1.21.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "gametest-0.55.0+1.21.1.jar",
+          "url": "gametest-0.55.0+1.21.1.jar",
+          "size": 37299,
+          "sha512": "9905ba71852f83e444561ddde4620a170fddd24722a3bc43f8bea6b70ea1d845ec60a08533b3e5e56888a83c727c3008cf4c22a60bb38804bf90c60d2ab79102",
+          "sha256": "c9981c61a9d1b76b2df5856b9209fc660bce9fc968f5f5002a66f25cc0db6264",
+          "sha1": "664263e0062544495f7905150cc2b7f1a1387923",
+          "md5": "4b11677c1cdac9dea1f1a42f4d417353"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "net.fabricmc",
+          "module": "fabric-loader",
+          "version": {
+            "requires": "0.20.1"
+          }
+        },
+        {
+          "group": "net.fabricmc.fabric-api",
+          "module": "fabric-api",
+          "version": {
+            "requires": "0.116.19+1.21.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "gametest-0.55.0+1.21.1.jar",
+          "url": "gametest-0.55.0+1.21.1.jar",
+          "size": 37299,
+          "sha512": "9905ba71852f83e444561ddde4620a170fddd24722a3bc43f8bea6b70ea1d845ec60a08533b3e5e56888a83c727c3008cf4c22a60bb38804bf90c60d2ab79102",
+          "sha256": "c9981c61a9d1b76b2df5856b9209fc660bce9fc968f5f5002a66f25cc0db6264",
+          "sha1": "664263e0062544495f7905150cc2b7f1a1387923",
+          "md5": "4b11677c1cdac9dea1f1a42f4d417353"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "gametest-0.55.0+1.21.1-sources.jar",
+          "url": "gametest-0.55.0+1.21.1-sources.jar",
+          "size": 18193,
+          "sha512": "e14568d9c02e5e2f66865990d357a3893e6095cd61d7b3520f31accfbf26dde16035f7b750eeb66477fe653a485a530d12722c8548c7eb0559bfbcb9e5e35b55",
+          "sha256": "e984be660ffa6d9156b59f0601a7a8d972d4c97131ebb9eef3a9713b9155406c",
+          "sha1": "6209f06e2d556cec3d2c81d59dff14b829cf5fe3",
+          "md5": "83bebdc3b7058eac4eb8e20afae107e4"
+        }
+      ]
+    }
+  ]
+}
