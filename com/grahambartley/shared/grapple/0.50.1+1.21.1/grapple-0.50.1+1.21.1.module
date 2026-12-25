@@ -1,0 +1,96 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.grahambartley.shared",
+    "module": "grapple",
+    "version": "0.50.1+1.21.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "grapple-0.50.1+1.21.1.jar",
+          "url": "grapple-0.50.1+1.21.1.jar",
+          "size": 77085,
+          "sha512": "c20ddd2197f3b1325700f126594ae5962e7db625b36dc470bf0f97a9fffbce341d34b2797e35f0fb2e7454b19a68467dd16250f82c3c03dc6690a0f3b0e9b76b",
+          "sha256": "082d72616ab8c73ae047ac4cae69acc79a3d40524532ee9cdf6e9becab1f2463",
+          "sha1": "38a8963496c85d3298a19774637cab15c78c6257",
+          "md5": "db004583ac81f49354bf6f14f0e8c10f"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "net.fabricmc",
+          "module": "fabric-loader",
+          "version": {
+            "requires": "0.20.1"
+          }
+        },
+        {
+          "group": "net.fabricmc.fabric-api",
+          "module": "fabric-api",
+          "version": {
+            "requires": "0.116.19+1.21.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "grapple-0.50.1+1.21.1.jar",
+          "url": "grapple-0.50.1+1.21.1.jar",
+          "size": 77085,
+          "sha512": "c20ddd2197f3b1325700f126594ae5962e7db625b36dc470bf0f97a9fffbce341d34b2797e35f0fb2e7454b19a68467dd16250f82c3c03dc6690a0f3b0e9b76b",
+          "sha256": "082d72616ab8c73ae047ac4cae69acc79a3d40524532ee9cdf6e9becab1f2463",
+          "sha1": "38a8963496c85d3298a19774637cab15c78c6257",
+          "md5": "db004583ac81f49354bf6f14f0e8c10f"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "grapple-0.50.1+1.21.1-sources.jar",
+          "url": "grapple-0.50.1+1.21.1-sources.jar",
+          "size": 28949,
+          "sha512": "77986a404c17a184ee2199906247f7bf2e64ea184a0a406bc5247455ca720a39df099a77a18bafaddfb13af827664f48c3e6daf8fdaaa8da80d206641beb446d",
+          "sha256": "f1db0741f4a57512bc3cc9483098c437eaba2ddc0efe8db9a5437b32895bb70f",
+          "sha1": "ce7f9ffccaed4e166ee9f7a6e5fa55874b807b70",
+          "md5": "3c62862211c64c4180a8a3ceaf25f3ab"
+        }
+      ]
+    }
+  ]
+}
