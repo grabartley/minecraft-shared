@@ -4,6 +4,7 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 	clientTestImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
 	testImplementation "org.mockito:mockito-core:${mockito_version}"
+	clientTestImplementation "org.mockito:mockito-core:${mockito_version}"
 	implementation project(path: ':controls', configuration: 'namedElements')
 	implementation project(path: ':config', configuration: 'namedElements')
 	implementation project(path: ':animation', configuration: 'namedElements')

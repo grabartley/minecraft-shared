@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class ClientPlayerInteractionManagerMixin {
 
   @Inject(method = "interactItem", at = @At("RETURN"))
-  private void gbGuns$raiseOffHand(
+  private void gbGuns$holdSprintForOffHand(
       final PlayerEntity player, final Hand hand, final CallbackInfoReturnable<ActionResult> info) {
-    GunInput.used(player, hand, info.getReturnValue());
+    GunInput.used(player, hand);
   }
 }

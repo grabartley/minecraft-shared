@@ -8,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class SprintHoldTest {
 
@@ -50,20 +51,29 @@ class SprintHoldTest {
     assertFalse(hold.holds(true, false));
   }
 
-  @ParameterizedTest(name = "gun up {0} ticks after the sprint, a gun in the main hand {1}")
-  @CsvSource({"1, false", "3, false", "4, true", "7, false", "3, true"})
-  @DisplayName("held use holds the sprint from the off hand gun's refused shot until it fires")
-  void offHandHolds(final int up, final boolean controls) {
+  @ParameterizedTest(name = "a gun in the main hand {0}")
+  @ValueSource(booleans = {true, false})
+  @DisplayName("held use holds the sprint for as long as the off hand gun is loaded")
+  void offHandHolds(final boolean controls) {
     final SprintHold hold = new SprintHold();
-    for (int tick = 0; tick < up; tick += GunInput.USE_COOLDOWN) {
-      hold.offHandUsed(true);
-      for (int left = 0; left < GunInput.USE_COOLDOWN; left++) {
-        hold.tick(controls, true, true);
-        assertTrue(hold.holds(controls, true));
-      }
-    }
-    hold.offHandUsed(false);
+    hold.offHandUsed(true);
+    hold.tick(controls, true, true);
+    assertTrue(hold.holds(controls, true));
+    hold.offHandUsed(true);
+    hold.tick(controls, true, true);
+    assertTrue(hold.holds(controls, true));
+    hold.tick(controls, true, false);
     assertFalse(hold.holds(controls, true));
+  }
+
+  @Test
+  @DisplayName("use that goes to anything else lets the sprint start again")
+  void offHandLeft() {
+    final SprintHold hold = new SprintHold();
+    hold.offHandUsed(true);
+    hold.offHandLeft();
+    hold.tick(false, false, true);
+    assertFalse(hold.holds(false, false));
   }
 
   @Test

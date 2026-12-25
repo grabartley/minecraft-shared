@@ -67,14 +67,14 @@ public final class GunInput {
     return pressed && (before || cleaning);
   }
 
-  public static void used(final PlayerEntity player, final Hand hand, final ActionResult result) {
+  public static void used(final PlayerEntity player, final Hand hand) {
     if (hand == Hand.OFF_HAND) {
-      HOLD.offHandUsed(result == ActionResult.FAIL && GunShooting.loaded(player, hand));
+      HOLD.offHandUsed(GunShooting.loaded(player, hand));
     }
   }
 
   public static boolean heldUse(final MinecraftClient client) {
-    HOLD.offHandUsed(false);
+    HOLD.offHandLeft();
     if (useSpent) {
       return true;
     }
