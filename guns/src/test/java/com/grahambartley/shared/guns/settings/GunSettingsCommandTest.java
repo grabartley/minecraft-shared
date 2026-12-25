@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import net.minecraft.server.command.CommandOutput;

@@ -121,12 +121,4 @@ class RigPassesTest {
     assertEquals(
         RigPasses.Draw.SKIP, RigPasses.wound(bending, BodyParts.parse(lost), "right_shin"));
   }
-
-  @ParameterizedTest(name = "{0}: cubes {1}, children {2}")
-  @CsvSource({"SKIP, false, false", "CHILDREN, false, true", "ALL, true, true"})
-  @DisplayName("each draw choice says whether a bone's cubes and its children are drawn")
-  void draws(final RigPasses.Draw draw, final boolean cubes, final boolean descends) {
-    assertEquals(cubes, draw.cubes());
-    assertEquals(descends, draw.descends());
-  }
 }

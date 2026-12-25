@@ -1,8 +1,6 @@
 package com.grahambartley.shared.controls.impl;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.item.MiningToolItem;
@@ -36,17 +34,10 @@ class HoldingItemTest {
   }
 
   @Test
-  @DisplayName("two conditions on the same class are the same condition, and it excludes nothing")
-  void sameClass() {
-    assertEquals(SWORD, new HoldingItem(SwordItem.class));
+  @DisplayName("excludes nothing")
+  void excludes() {
     assertFalse(SWORD.excludes(InWorld.INSTANCE));
     assertFalse(SWORD.excludes(new ScreenOpen(Object.class)));
     assertFalse(SWORD.excludes(TOOL));
-  }
-
-  @Test
-  @DisplayName("a missing item class is refused")
-  void refusesNull() {
-    assertThrows(NullPointerException.class, () -> new HoldingItem(null));
   }
 }

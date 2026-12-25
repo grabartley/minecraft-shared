@@ -2,7 +2,6 @@ package com.grahambartley.shared.guns.fire;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.api.FireAction;
 import com.grahambartley.shared.guns.api.GunStat;
@@ -11,6 +10,7 @@ import com.grahambartley.shared.guns.data.GunEffects;
 import com.grahambartley.shared.guns.data.GunLooks;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.util.Identifier;

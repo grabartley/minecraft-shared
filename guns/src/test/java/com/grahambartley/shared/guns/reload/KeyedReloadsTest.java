@@ -2,8 +2,8 @@ package com.grahambartley.shared.guns.reload;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestItems;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.item.ItemStack;

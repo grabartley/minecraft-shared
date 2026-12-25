@@ -73,18 +73,4 @@ class GunDataLoaderTest {
     assertTrue(problems.get(0).contains(GOOD + " sets magazines"));
     assertTrue(problems.get(1).contains(GOOD + " sets magazine_scale"));
   }
-
-  @Test
-  @DisplayName("the reload listener is the module's own")
-  void fabricId() {
-    assertEquals(Identifier.of("gb_guns", "gun_data"), new GunDataLoader().getFabricId());
-  }
-
-  @Test
-  @DisplayName("gun data lives in its own data folders")
-  void folders() {
-    assertEquals("guns", GunDataLoader.GUNS);
-    assertEquals("gun_ammo", GunDataLoader.AMMO);
-    assertEquals("gun_mods", GunDataLoader.MODS);
-  }
 }

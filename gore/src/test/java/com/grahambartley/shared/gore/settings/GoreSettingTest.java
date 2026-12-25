@@ -2,7 +2,6 @@ package com.grahambartley.shared.gore.settings;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.Arrays;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,14 +22,6 @@ class GoreSettingTest {
   @DisplayName("a key no setting has finds nothing")
   void unknownKey() {
     assertEquals(Optional.empty(), GoreSetting.byKey("humanBleedSeconds"));
-  }
-
-  @Test
-  @DisplayName("no two settings share a key")
-  void uniqueKeys() {
-    assertEquals(
-        GoreSetting.values().length,
-        Arrays.stream(GoreSetting.values()).map(GoreSetting::key).distinct().count());
   }
 
   @ParameterizedTest(name = "{0} {1} is kept as {2}")

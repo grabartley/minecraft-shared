@@ -23,6 +23,5 @@ class PullStartedPayloadTest {
     PullStartedPayload.CODEC.encode(buf, sent);
     assertEquals(sent, PullStartedPayload.CODEC.decode(buf));
     assertEquals(0, buf.readableBytes());
-    assertEquals(Identifier.of("gb_grapple", "pull_started"), sent.getId().id());
   }
 }

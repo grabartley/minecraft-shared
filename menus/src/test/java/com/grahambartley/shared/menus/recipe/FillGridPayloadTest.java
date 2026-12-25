@@ -3,7 +3,7 @@ package com.grahambartley.shared.menus.recipe;
 import static com.grahambartley.shared.menus.TestRecipes.id;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.menus.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.DynamicRegistryManager;

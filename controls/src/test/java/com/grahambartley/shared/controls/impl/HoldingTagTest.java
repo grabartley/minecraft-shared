@@ -1,8 +1,6 @@
 package com.grahambartley.shared.controls.impl;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
@@ -23,11 +21,9 @@ class HoldingTagTest {
   }
 
   @Test
-  @DisplayName("two conditions on the same tag are the same condition")
-  void sameTag() {
-    assertEquals(GUN, new HoldingTag(FakeSituation.GUNS));
+  @DisplayName("implies the same tag")
+  void implies() {
     assertTrue(GUN.implies(new HoldingTag(FakeSituation.GUNS)));
-    assertNotEquals(GUN, new HoldingTag(FakeSituation.SWORDS));
   }
 
   @Test

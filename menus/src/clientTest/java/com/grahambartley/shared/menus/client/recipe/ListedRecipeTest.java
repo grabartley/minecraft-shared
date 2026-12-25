@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.menus.MinecraftBootstrapExtension;
 import com.grahambartley.shared.menus.api.StationGrid;
 import com.grahambartley.shared.menus.api.StationRecipe;
 import com.grahambartley.shared.menus.recipe.Stock;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;

@@ -4,9 +4,9 @@ import static com.grahambartley.shared.skills.TestData.id;
 import static com.grahambartley.shared.skills.TestData.parse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.skills.MinecraftBootstrapExtension;
 import com.grahambartley.shared.skills.SkillsModule;
 import com.grahambartley.shared.skills.api.SkillRank;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

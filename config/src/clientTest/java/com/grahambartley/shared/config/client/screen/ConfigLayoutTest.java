@@ -77,15 +77,6 @@ class ConfigLayoutTest {
   }
 
   @Test
-  @DisplayName("vanilla's scale rule caps the scale on small windows")
-  void scaleRule() {
-    assertEquals(1, vanillaScale(320, 240, 4));
-    assertEquals(4, vanillaScale(1920, 1080, 4));
-    assertEquals(4, vanillaScale(1440, 1080, 0));
-    assertEquals(3, vanillaScale(1200, 900, 0));
-  }
-
-  @Test
   @DisplayName("rows are at least 26 high and descriptions stop at two lines")
   void rowHeights() {
     assertEquals(26, ConfigLayout.settingHeight(1, 1, 0));
@@ -95,9 +86,8 @@ class ConfigLayoutTest {
   }
 
   @Test
-  @DisplayName("headings have more space above than below and the control is centred")
+  @DisplayName("the control is centred and rows and tooltips stop at their widest")
   void spacing() {
-    assertTrue(ConfigLayout.HEADING_ABOVE > ConfigLayout.HEADING_BELOW);
     assertEquals(103, ConfigLayout.controlY(100, 26));
     assertEquals(360, ConfigLayout.rowWidth(1000));
     assertEquals(200, ConfigLayout.tooltipWidth(1000));

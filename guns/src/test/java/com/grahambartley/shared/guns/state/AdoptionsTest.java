@@ -3,8 +3,8 @@ package com.grahambartley.shared.guns.state;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.api.LegacySettings;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.Map;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;

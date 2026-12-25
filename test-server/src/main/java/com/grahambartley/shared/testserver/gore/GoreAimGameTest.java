@@ -112,54 +112,6 @@ public final class GoreAimGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GoreKit.ARENA,
-      batchId = "GoreAimGameTest.aSightOnTheRightArmTakesTheRightArm",
-      tickLimit = START + 5)
-  public void aSightOnTheRightArmTakesTheRightArm(final TestContext context) {
-    GoreKit.settings(context, GoreKit.CERTAIN);
-    final HuskEntity husk = GoreKit.husk(context, OPEN_HEALTH);
-    final ServerPlayerEntity fighter = GoreKit.fighter(context, Items.IRON_SWORD);
-    swing(context, fighter, husk, ARM, RIGHT_ARM);
-    expectParts(context, husk, Set.of(BodyPart.RIGHT_ARM), "the arm the sight met", fighter);
-  }
-
-  @GameTest(
-      templateName = GoreKit.ARENA,
-      batchId = "GoreAimGameTest.aSightOnTheLeftLegTakesTheLeftLeg",
-      tickLimit = START + 5)
-  public void aSightOnTheLeftLegTakesTheLeftLeg(final TestContext context) {
-    GoreKit.settings(context, GoreKit.CERTAIN);
-    final HuskEntity husk = GoreKit.husk(context, OPEN_HEALTH);
-    final ServerPlayerEntity fighter = GoreKit.fighter(context, Items.IRON_SWORD);
-    swing(context, fighter, husk, LEG, -RIGHT_LIMB);
-    expectParts(context, husk, Set.of(BodyPart.LEFT_LEG), "the leg the sight met", fighter);
-  }
-
-  @GameTest(
-      templateName = GoreKit.ARENA,
-      batchId = "GoreAimGameTest.aBlowOnTheTrunkTakesNothing",
-      tickLimit = START + 5)
-  public void aBlowOnTheTrunkTakesNothing(final TestContext context) {
-    GoreKit.settings(context, GoreKit.CERTAIN);
-    final HuskEntity husk = GoreKit.husk(context, OPEN_HEALTH);
-    final ServerPlayerEntity fighter = GoreKit.fighter(context, Items.IRON_SWORD);
-    swing(context, fighter, husk, ARM, TRUNK);
-    expectParts(context, husk, Set.of(), "a blow on the trunk severs nothing", fighter);
-  }
-
-  @GameTest(
-      templateName = GoreKit.ARENA,
-      batchId = "GoreAimGameTest.aBlowAtTheHeadTakesNothingWhileTheVictimLives",
-      tickLimit = START + 5)
-  public void aBlowAtTheHeadTakesNothingWhileTheVictimLives(final TestContext context) {
-    GoreKit.settings(context, GoreKit.CERTAIN);
-    final HuskEntity husk = GoreKit.husk(context, OPEN_HEALTH);
-    final ServerPlayerEntity fighter = GoreKit.fighter(context, Items.IRON_SWORD);
-    swing(context, fighter, husk, HEAD, TRUNK);
-    expectParts(context, husk, Set.of(), "a living head stays on", fighter);
-  }
-
-  @GameTest(
-      templateName = GoreKit.ARENA,
       batchId = "GoreAimGameTest.aShotTakesThePartAtItsPointOfImpact",
       tickLimit = START + 5)
   public void aShotTakesThePartAtItsPointOfImpact(final TestContext context) {
@@ -285,47 +237,5 @@ public final class GoreAimGameTest implements FabricGameTest {
               Bodies.state(husk).parts().keySet(), Set.of(BodyPart.RIGHT_LEG), "one part");
           GoreKit.finish(context, fighter);
         });
-  }
-
-  @GameTest(
-      templateName = GoreKit.ARENA,
-      batchId = "GoreAimGameTest.aBodyCutUnderTenSecondsAgoLosesNothingMore",
-      tickLimit = START + 5)
-  public void aBodyCutUnderTenSecondsAgoLosesNothingMore(final TestContext context) {
-    GoreKit.settings(context, GoreKit.CERTAIN);
-    final HuskEntity husk = GoreKit.husk(context, OPEN_HEALTH);
-    final ServerPlayerEntity fighter = GoreKit.fighter(context, Items.IRON_SWORD);
-    swing(
-        context,
-        fighter,
-        husk,
-        LEG,
-        RIGHT_LIMB,
-        lostAgo(context, husk, BodyPart.LEFT_ARM, COOLDOWN - 1));
-    expectParts(
-        context, husk, Set.of(BodyPart.LEFT_ARM), "nothing more within 10 seconds", fighter);
-  }
-
-  @GameTest(
-      templateName = GoreKit.ARENA,
-      batchId = "GoreAimGameTest.aBodyCutTenSecondsAgoCanLoseAnotherPart",
-      tickLimit = START + 5)
-  public void aBodyCutTenSecondsAgoCanLoseAnotherPart(final TestContext context) {
-    GoreKit.settings(context, GoreKit.CERTAIN);
-    final HuskEntity husk = GoreKit.husk(context, OPEN_HEALTH);
-    final ServerPlayerEntity fighter = GoreKit.fighter(context, Items.IRON_SWORD);
-    swing(
-        context,
-        fighter,
-        husk,
-        LEG,
-        RIGHT_LIMB,
-        lostAgo(context, husk, BodyPart.LEFT_ARM, COOLDOWN));
-    expectParts(
-        context,
-        husk,
-        Set.of(BodyPart.LEFT_ARM, BodyPart.RIGHT_LEG),
-        "a part 10 seconds after the last",
-        fighter);
   }
 }

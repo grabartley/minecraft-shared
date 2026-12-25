@@ -72,7 +72,7 @@ class BleedingTest {
   void secondCutRestartsThePulse(final long second) {
     final BodyState body =
         BodyState.WHOLE.cut(BodyPart.LEFT_ARM, 100L, 1200).cut(BodyPart.RIGHT_LEG, second, 1200);
-    assertTrue(Bleeding.pulses(body.lastCutAt(), second + 60L, 3));
-    assertFalse(Bleeding.pulses(body.lastCutAt(), 160L, 3), "the first cut's pulse is gone");
+    assertTrue(Bleeding.pulses(body.pulseFrom(), second + 60L, 3));
+    assertFalse(Bleeding.pulses(body.pulseFrom(), 160L, 3), "the first cut's pulse is gone");
   }
 }

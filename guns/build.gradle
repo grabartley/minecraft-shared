@@ -8,3 +8,5 @@ dependencies {
 	implementation project(path: ':config', configuration: 'namedElements')
 	implementation project(path: ':animation', configuration: 'namedElements')
 }
+
+sourceSets.test.java.srcDir project(':test-support').file('src/minecraft/java')

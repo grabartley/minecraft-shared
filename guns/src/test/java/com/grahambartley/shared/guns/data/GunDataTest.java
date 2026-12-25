@@ -2,10 +2,10 @@ package com.grahambartley.shared.guns.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Map;

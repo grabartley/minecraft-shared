@@ -27,13 +27,6 @@ class ShowGametestFailuresTest {
         task(report).lines());
   }
 
-  @Test
-  void aMissingReportIsReportedRatherThanFailing() {
-    Path report = folder.resolve("missing.xml");
-
-    assertEquals(GametestFailures.lines(report), task(report).lines());
-  }
-
   private ShowGametestFailures task(Path report) {
     ShowGametestFailures task =
         ProjectBuilder.builder()

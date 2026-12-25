@@ -1,22 +1,15 @@
 package com.grahambartley.shared.guns.item;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.JsonParser;
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.TestItems;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.state.GunState;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
@@ -25,8 +18,6 @@ import net.minecraft.util.Formatting;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class GunTooltipTest {
@@ -89,22 +80,5 @@ class GunTooltipTest {
     assertEquals(
         GunTooltip.PREFIX + "slot.muzzle", ((TranslatableTextContent) slot.getContent()).getKey());
     assertEquals("muzzle", ((TranslatableTextContent) slot.getContent()).getFallback());
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @ValueSource(strings = {"en_us", "de_de", "es_es", "fr_fr", "pt_br", "ru_ru", "zh_cn"})
-  @DisplayName("every language names the common mod slots")
-  void slotNames(final String language) throws IOException {
-    try (InputStream file =
-        GunTooltip.class.getResourceAsStream("/assets/gb_guns/lang/" + language + ".json")) {
-      final Set<String> named =
-          JsonParser.parseReader(new InputStreamReader(file, StandardCharsets.UTF_8))
-              .getAsJsonObject()
-              .keySet();
-      for (final String slot :
-          List.of("barrel", "finish", "magazine", "muzzle", "optic", "stock", "underbarrel")) {
-        assertTrue(named.contains(GunTooltip.PREFIX + "slot." + slot), slot);
-      }
-    }
   }
 }

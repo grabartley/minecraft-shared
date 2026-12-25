@@ -4,7 +4,6 @@ import com.grahambartley.shared.journal.api.Journal;
 import com.grahambartley.shared.journal.api.JournalEvents;
 import com.grahambartley.shared.journal.api.JournalMigration;
 import com.grahambartley.shared.journal.api.Journals;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -43,10 +42,6 @@ public final class JournalFixtures implements ModInitializer {
 
   static Optional<Integer> toldShare(final ServerPlayerEntity player, final Journal journal) {
     return Optional.ofNullable(SHARES.getOrDefault(player.getUuid(), Map.of()).get(journal.id()));
-  }
-
-  static List<Journal> all() {
-    return List.of(FIELD_NOTES, BLUEPRINTS);
   }
 
   public static Identifier id(final String path) {

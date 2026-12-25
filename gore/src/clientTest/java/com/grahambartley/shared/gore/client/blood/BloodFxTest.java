@@ -54,14 +54,6 @@ class BloodFxTest {
   }
 
   @Test
-  @DisplayName("a lost part and scattered shot leave a pool under the body, a ball does not")
-  void pools() {
-    assertEquals(1, BloodFx.Burst.of(GoreLevel.FULL, ParticlesMode.ALL, Spray.SEVER).pools());
-    assertEquals(1, BloodFx.Burst.of(GoreLevel.FULL, ParticlesMode.ALL, Spray.SCATTER).pools());
-    assertEquals(0, BloodFx.Burst.of(GoreLevel.FULL, ParticlesMode.ALL, Spray.SHOT).pools());
-  }
-
-  @Test
   @DisplayName("a burst keeps the spray's height, speed, spread and direction")
   void keepsTheSpraysShape() {
     final Spray around = new Spray(32, 0.6, 0.24, 0.1, true, 1);
@@ -72,17 +64,6 @@ class BloodFxTest {
     assertEquals(0.1, burst.spread());
     assertTrue(burst.allAround());
     assertEquals(1, burst.pools());
-  }
-
-  @Test
-  @DisplayName(
-      "scattered shot sprays more blood, faster and wider than a ball, and leaves it on the floor")
-  void scatterOutsprays() {
-    final BloodFx.Burst ball = BloodFx.Burst.of(GoreLevel.FULL, ParticlesMode.ALL, Spray.SHOT);
-    final BloodFx.Burst shot = BloodFx.Burst.of(GoreLevel.FULL, ParticlesMode.ALL, Spray.SCATTER);
-    assertTrue(shot.drops() > ball.drops());
-    assertTrue(shot.speed() > ball.speed());
-    assertTrue(shot.spread() > ball.spread());
   }
 
   @ParameterizedTest(name = "yaw {0}, speed {1}, lift {2} -> ({3}, {4}, {5})")

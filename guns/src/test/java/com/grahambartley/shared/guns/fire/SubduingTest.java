@@ -7,10 +7,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunStats;
 import com.grahambartley.shared.guns.data.GunEffects;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

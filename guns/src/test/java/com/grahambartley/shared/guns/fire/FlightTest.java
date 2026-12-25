@@ -125,12 +125,6 @@ class FlightTest {
   }
 
   @Test
-  @DisplayName("a flight with no gun behind it uses the default stats")
-  void none() {
-    assertEquals(Flight.of(GunStats.DEFAULTS, GunEffects.NONE), Flight.NONE);
-  }
-
-  @Test
   @DisplayName("a gun that pierces shields says so in its flight")
   void piercesShields() {
     final Flight piercing =

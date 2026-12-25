@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import com.google.gson.JsonParser;
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;

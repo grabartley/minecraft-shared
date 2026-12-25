@@ -3,9 +3,9 @@ package com.grahambartley.shared.gore.settings;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.gore.MinecraftBootstrapExtension;
 import com.grahambartley.shared.gore.command.GoreCommand;
 import com.grahambartley.shared.gore.command.TestCommands;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;

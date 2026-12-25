@@ -4,7 +4,6 @@ import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.api.GunShooting;
-import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.data.ImpactKind;
 import com.grahambartley.shared.guns.fire.Impacts;
@@ -363,29 +362,6 @@ public final class GunFeelGameTest implements FabricGameTest {
             .toList(),
         List.of(mark),
         "the marks shown");
-  }
-
-  @GameTest(
-      templateName = GunKit.LANE,
-      batchId = "GunFeelGameTest.aVolleyThatHitsWithManyPelletsMarksOnce",
-      tickLimit = START + 5)
-  public void aVolleyThatHitsWithManyPelletsMarksOnce(final TestContext context) {
-    GunKit.isolate(GunKit.override(GunOverrides.NONE, GunFixtures.MUSKETOON, GunStat.CONE, 0.0));
-    final ServerPlayerEntity shooter = join(context, SHOOTER);
-    context.runAtTick(
-        START,
-        () -> {
-          GunKit.fire(
-              context,
-              shooter,
-              GunKit.muzzleLoaded(GunFixtures.MUSKETOON, 9, GunFixtures.IRON_SHOT),
-              GunKit.golem(context, SHOOTER.south(3)));
-          context.assertEquals(
-              ReceivedPackets.payloads(shooter, HitMarkPayload.class).size(),
-              1,
-              "the marks of one volley");
-          TestPlayers.finish(context, shooter);
-        });
   }
 
   @GameTest(

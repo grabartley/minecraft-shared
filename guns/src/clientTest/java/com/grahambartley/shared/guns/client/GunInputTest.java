@@ -3,9 +3,9 @@ package com.grahambartley.shared.guns.client;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestItems;
 import com.grahambartley.shared.guns.item.GunHolds;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;

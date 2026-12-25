@@ -5,10 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.menus.MinecraftBootstrapExtension;
 import com.grahambartley.shared.menus.TestStation;
 import com.grahambartley.shared.menus.api.StationIngredient;
 import com.grahambartley.shared.menus.recipe.StationSlots;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;

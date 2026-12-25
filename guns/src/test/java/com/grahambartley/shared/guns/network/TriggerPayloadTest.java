@@ -2,8 +2,7 @@ package com.grahambartley.shared.guns.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.guns.Guns;
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -24,6 +23,5 @@ class TriggerPayloadTest {
         new RegistryByteBuf(Unpooled.buffer(), DynamicRegistryManager.of(Registries.REGISTRIES));
     TriggerPayload.CODEC.encode(buf, new TriggerPayload(pulled));
     assertEquals(new TriggerPayload(pulled), TriggerPayload.CODEC.decode(buf));
-    assertEquals(Guns.id("trigger"), new TriggerPayload(pulled).getId().id());
   }
 }

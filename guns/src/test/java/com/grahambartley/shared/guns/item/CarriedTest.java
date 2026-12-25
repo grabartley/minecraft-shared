@@ -3,13 +3,13 @@ package com.grahambartley.shared.guns.item;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.TestItems;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.WaterRule;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import org.junit.jupiter.api.DisplayName;

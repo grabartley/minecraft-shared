@@ -26,15 +26,6 @@ public final class SurfaceSpotsGameTest implements FabricGameTest {
         FLOOR.up(3), Blocks.OAK_LEAVES.getDefaultState().with(LeavesBlock.PERSISTENT, true));
   }
 
-  @GameTest(templateName = EMPTY_STRUCTURE, batchId = "surface-solid", skyAccess = true)
-  public void aSolidFloorUnderTheSkyCanBeStoodOn(final TestContext context) {
-    context.setBlockState(FLOOR, Blocks.STONE);
-    context.assertTrue(
-        found(context).equals(Optional.of(context.getAbsolutePos(FLOOR.up()))),
-        "The block above the floor should be found");
-    context.complete();
-  }
-
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = "surface-leaves", skyAccess = true)
   public void theSurfaceUnderATreeIsTheGround(final TestContext context) {
     context.setBlockState(FLOOR, Blocks.STONE);
@@ -47,9 +38,11 @@ public final class SurfaceSpotsGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = EMPTY_STRUCTURE, batchId = "surface-shade", skyAccess = true)
-  public void shadeIsNotOpenGround(final TestContext context) {
+  public void aSolidFloorCanBeStoodOnInTheOpenButNotInTheShade(final TestContext context) {
     context.setBlockState(FLOOR, Blocks.STONE);
-    context.assertTrue(found(context).isPresent(), "The floor starts out in the open");
+    context.assertTrue(
+        found(context).equals(Optional.of(context.getAbsolutePos(FLOOR.up()))),
+        "The block above an open floor should be found");
     growLeaves(context);
     context.addInstantFinalTask(
         () -> context.assertTrue(found(context).isEmpty(), "Shade should not be stood in"));

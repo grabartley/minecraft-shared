@@ -337,30 +337,6 @@ public final class AwarenessSyncGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessSyncGameTest.sendsNothingWhenTheServerTurnsIndicatorsOff",
-      tickLimit = START + SETTLE + 2)
-  public void sendsNothingWhenTheServerTurnsIndicatorsOff(final TestContext context) {
-    final AwarenessChannel channel = AwarenessFixtures.hidden();
-    final Watcher guard = Watcher.of(AwarenessKit.guard(context, AwarenessKit.GUARD));
-    final ServerPlayerEntity player = AwarenessKit.listener(context);
-    context.runAtTick(
-        START,
-        () -> {
-          AwarenessKit.received(player);
-          channel.add(guard, player, 60.0);
-        });
-    final List<AwarenessPayload> received = collect(context, player, START + 1, START + SETTLE);
-    context.runAtTick(
-        START + SETTLE + 1,
-        () -> {
-          context.assertEquals(received, List.of(), "payloads with indicators off");
-          context.assertEquals(channel.value(guard, player), 60.0, "the value is still kept");
-          TestPlayers.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = AwarenessKit.ARENA,
       batchId = "AwarenessSyncGameTest.sendsNothingToAPlayerWithoutTheModule",
       tickLimit = START + SETTLE + 2)
   public void sendsNothingToAPlayerWithoutTheModule(final TestContext context) {

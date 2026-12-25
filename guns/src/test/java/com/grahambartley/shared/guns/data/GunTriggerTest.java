@@ -16,6 +16,9 @@ class GunTriggerTest {
       delimiter = '|',
       value = {
         "{} | SEMI | HOLD",
+        "{\"action\": \"semi\"} | SEMI | HOLD",
+        "{\"action\": \"burst\"} | BURST | HOLD",
+        "{\"action\": \"pump\"} | PUMP | HOLD",
         "{\"action\": \"bolt\"} | BOLT | HOLD",
         "{\"trigger_controls\": \"press\"} | SEMI | PRESS",
         "{\"action\": \"automatic\", \"trigger_controls\": \"hold\"} | AUTOMATIC | HOLD"

@@ -3,8 +3,8 @@ package com.grahambartley.shared.gore.command;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import com.grahambartley.shared.gore.MinecraftBootstrapExtension;
 import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;

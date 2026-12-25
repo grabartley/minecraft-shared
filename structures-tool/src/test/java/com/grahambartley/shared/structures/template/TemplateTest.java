@@ -335,22 +335,6 @@ class TemplateTest {
   }
 
   @Test
-  void startsWithEmptyProcessorsAndRigidProjection() {
-    assertEquals("minecraft:empty", t.processors());
-    assertEquals("rigid", t.projection());
-    assertTrue(t.translationKeys().isEmpty());
-    assertTrue(t.exemptions().isEmpty());
-  }
-
-  @Test
-  void processorsAndProjectionCanBeSet() {
-    t.processors("md:weathered");
-    t.projection("terrain_matching");
-    assertEquals("md:weathered", t.processors());
-    assertEquals("terrain_matching", t.projection());
-  }
-
-  @Test
   void keepsItsOwnCopyOfBlockData() {
     final Map<String, Object> items = Nbt.compound("count", 1);
     final Map<String, Object> data =

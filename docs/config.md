@@ -207,7 +207,7 @@ The shared wording, such as hint lines, footer buttons, reasons and the no-world
 
 | Call | What a test checks with it |
 | --- | --- |
-| `SPEC.missingLangKeys(keys)` | Lists every lang key the spec needs that `keys` does not hold. Each mod runs it in a unit test over its own lang file, so a new setting cannot ship without its label and description. |
+| `SPEC.missingLangKeys(keys)` | Lists every lang key the spec needs that `keys` does not hold. A mod runs it over its own lang file to find a setting with no label or description. |
 | `ConfigFiles.loadWorld(SPEC, worldRoot)`, `ConfigFiles.loadClient(SPEC, configDir)` | Loads the spec's file from a folder exactly as the game does and returns its `ConfigValues`. The file is written if it is missing, and saved again if loading had to change it. A unit test puts an old settings file in a temporary folder and checks that every value is kept. |
 | `SPEC.worldFile()`, `clientFile()`, `commandRoot()`, `clientCommandRoot()` | The names the mod's players rely on |
 | `WorldSettings.set(server, SETTING, value)` | Sets a world setting that a gametest needs |

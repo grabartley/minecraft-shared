@@ -5,11 +5,11 @@ import static com.grahambartley.shared.skills.TestData.learned;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import com.grahambartley.shared.skills.MinecraftBootstrapExtension;
 import com.grahambartley.shared.skills.TestData;
 import com.grahambartley.shared.skills.api.PointCurve;
 import com.grahambartley.shared.skills.api.PoolProgress;
 import com.grahambartley.shared.skills.api.SkillData;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

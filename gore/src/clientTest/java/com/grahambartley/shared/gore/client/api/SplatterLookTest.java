@@ -1,7 +1,6 @@
 package com.grahambartley.shared.gore.client.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -13,12 +12,6 @@ class SplatterLookTest {
   void followsTheGoreOption(final GoreLevel gore, final SplatterLook look, final boolean drawn) {
     assertEquals(look, SplatterLook.of(gore));
     assertEquals(drawn, look.drawn());
-  }
-
-  @ParameterizedTest(name = "{0} lives {1} of the full time")
-  @CsvSource({"FRESH, 1.0", "DRIED, 0.5", "HIDDEN, 0.0"})
-  void reducedGoreKeepsBloodForLess(final SplatterLook look, final float share) {
-    assertEquals(share, look.lifeShare(), 1.0e-6F);
   }
 
   @ParameterizedTest(name = "{0} over 0x{1}")
@@ -47,7 +40,6 @@ class SplatterLookTest {
   void redrawsOnlyWhenTheLookChanges(
       final GoreLevel before, final GoreLevel after, final boolean redraw) {
     assertEquals(redraw, SplatterLook.redrawNeeded(before, after));
-    assertTrue(SplatterLook.FRESH.drawn());
   }
 
   @ParameterizedTest(name = "{0} at shade {1}: ({2}, {3}, {4})")

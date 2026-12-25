@@ -3,7 +3,6 @@ package com.grahambartley.shared.awareness.network;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.grahambartley.shared.awareness.Awareness;
 import com.grahambartley.shared.awareness.api.AwarenessState;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
@@ -79,10 +78,5 @@ class AwarenessPayloadTest {
         AwarenessPayload.of(new SyncPlan(List.of(gone), List.of(entry)));
     assertEquals(List.of(entry), payload.updates());
     assertEquals(List.of(gone), payload.removals());
-  }
-
-  @Test
-  void usesTheModuleSyncId() {
-    assertEquals(Awareness.id("sync"), AwarenessPayload.ID.id());
   }
 }

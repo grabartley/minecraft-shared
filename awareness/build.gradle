@@ -2,5 +2,8 @@ description = 'Awareness of a player by a watcher: the value and its states, the
 
 dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+	testImplementation "org.mockito:mockito-core:${mockito_version}"
 	implementation project(path: ':config', configuration: 'namedElements')
 }
+
+sourceSets.test.java.srcDir project(':test-support').file('src/minecraft/java')

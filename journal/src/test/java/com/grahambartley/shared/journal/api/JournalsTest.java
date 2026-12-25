@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.grahambartley.shared.journal.MinecraftBootstrapExtension;
 import com.grahambartley.shared.journal.TestJournals;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;

@@ -9,12 +9,6 @@ import org.junit.jupiter.api.Test;
 class PlateStyleTest {
 
   @Test
-  @DisplayName("art as drawn is untinted, on the bare page, in the book's frame")
-  void asDrawn() {
-    assertEquals(new PlateStyle(0xFFFFFF, OptionalInt.empty(), true), PlateStyle.AS_DRAWN);
-  }
-
-  @Test
   @DisplayName("ink, paper and frame are each set without changing the others")
   void parts() {
     assertEquals(

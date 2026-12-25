@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.menus.MinecraftBootstrapExtension;
 import com.grahambartley.shared.menus.client.api.ChoiceListLayout;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.item.Item;

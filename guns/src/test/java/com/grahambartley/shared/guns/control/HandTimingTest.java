@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.TestItems;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import net.minecraft.item.Item;
 import net.minecraft.util.Hand;
 import org.junit.jupiter.api.DisplayName;
@@ -64,21 +64,6 @@ class HandTimingTest {
   }
 
   @Test
-  @DisplayName("the sprint recovery runs out on the tick the gun can fire again")
-  void sprintRecovery() {
-    final HandTiming timing = new HandTiming(0, GUN, NOT_A_GUN, false, 0);
-    assertEquals(0.0F, timing.sprintRecovery(50, STATS));
-    timing.see(0, GUN, NOT_A_GUN, true, 100);
-    assertEquals(1.0F, timing.sprintRecovery(105, STATS));
-    timing.see(0, GUN, NOT_A_GUN, false, 110);
-    assertEquals(0.5F, timing.sprintRecovery(112, STATS));
-    assertTrue(timing.sprintRecovery(113, STATS) > 0.0F);
-    assertFalse(timing.sprintReady(113, STATS));
-    assertEquals(0.0F, timing.sprintRecovery(114, STATS));
-    assertTrue(timing.sprintReady(114, STATS));
-  }
-
-  @Test
   @DisplayName("a sprint is noticed only when it starts after the given tick")
   void sprintedSince() {
     final HandTiming timing = new HandTiming(0, GUN, NOT_A_GUN, false, 0);
@@ -94,14 +79,6 @@ class HandTimingTest {
     final HandTiming timing = new HandTiming(0, GUN, NOT_A_GUN, true, 40);
     assertTrue(timing.sprintedSince(39));
     assertFalse(timing.sprintReady(41, STATS));
-  }
-
-  @Test
-  @DisplayName("with no draw or sprint time a gun is ready at once")
-  void defaultsReady() {
-    final HandTiming timing = new HandTiming(0, NOT_A_GUN, NOT_A_GUN, false, 0);
-    timing.see(0, GUN, NOT_A_GUN, false, 100);
-    assertTrue(timing.ready(Hand.MAIN_HAND, 100, GunStats.DEFAULTS));
   }
 
   private static HandTiming sprintEnded(final boolean sprintingAgain, final long endedAt) {

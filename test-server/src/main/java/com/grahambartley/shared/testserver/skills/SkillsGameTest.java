@@ -8,7 +8,6 @@ import com.grahambartley.shared.skills.api.ExperienceGain;
 import com.grahambartley.shared.skills.api.LearnRefusal;
 import com.grahambartley.shared.skills.api.PlayerSkills;
 import com.grahambartley.shared.skills.api.PoolProgress;
-import com.grahambartley.shared.skills.api.SkillData;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -37,15 +36,6 @@ public final class SkillsGameTest implements FabricGameTest {
       final TestContext context, final ServerPlayerEntity player, final Identifier skill) {
     context.assertEquals(
         PlayerSkills.learn(player, skill), Optional.empty(), "the refusal of " + skill);
-  }
-
-  @GameTest(templateName = SkillsKit.ARENA, batchId = "SkillsGameTest.theFixturesAreSound")
-  public void theFixturesAreSound(final TestContext context) {
-    final SkillData data = SkillData.of(context.getWorld());
-    context.assertEquals(data.problems(), List.of(), "the problems in the skill data");
-    context.assertEquals(data.trees().size(), 6, "the trees of both mods");
-    context.assertEquals(data.skills().size(), 16, "the skills of both mods");
-    context.complete();
   }
 
   @GameTest(

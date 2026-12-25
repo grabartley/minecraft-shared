@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class PowerBarPlaceTest {
 
@@ -42,23 +44,14 @@ class PowerBarPlaceTest {
         PowerBarPlace.besideHotbar().in(new PowerBarSpace(427, 240, 5, false, true)));
   }
 
-  @Test
-  @DisplayName("a raised place stands 3 pixels above what is taken at the bottom")
-  void raised() {
+  @ParameterizedTest
+  @CsvSource({"37, 298", "0, 338"})
+  @DisplayName("a raised place stands 3 pixels above what is taken and stays put while nothing is")
+  void raised(final int taken, final int y) {
     assertEquals(
-        new PowerBarSpot(417, 298, true),
+        new PowerBarSpot(417, y, true),
         PowerBarPlace.besideHotbar()
-            .raisedBy(() -> 37)
-            .in(new PowerBarSpace(640, 360, 5, false, false)));
-  }
-
-  @Test
-  @DisplayName("a raised place stays where it was while nothing is taken")
-  void notRaised() {
-    assertEquals(
-        new PowerBarSpot(417, 338, true),
-        PowerBarPlace.besideHotbar()
-            .raisedBy(() -> 0)
+            .raisedBy(() -> taken)
             .in(new PowerBarSpace(640, 360, 5, false, false)));
   }
 

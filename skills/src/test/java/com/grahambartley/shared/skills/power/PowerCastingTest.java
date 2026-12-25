@@ -3,9 +3,9 @@ package com.grahambartley.shared.skills.power;
 import static com.grahambartley.shared.skills.TestData.id;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.skills.MinecraftBootstrapExtension;
 import com.grahambartley.shared.skills.api.PowerAim;
 import com.grahambartley.shared.skills.api.PowerRefusal;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

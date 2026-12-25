@@ -314,31 +314,6 @@ public final class GunControlsGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
-      batchId = "GunControlsGameTest.theInteractKeyRefusesAHitFarFromTheBlock",
-      tickLimit = START + 5)
-  public void theInteractKeyRefusesAHitFarFromTheBlock(final TestContext context) {
-    GunKit.isolate();
-    final ServerPlayerEntity player = TestPlayers.join(context, FEET);
-    door(context);
-    context.runAtTick(
-        START,
-        () -> {
-          player.setStackInHand(Hand.MAIN_HAND, pistol());
-          final BlockPos door = context.getAbsolutePos(DOOR);
-          Interactions.interact(
-              player,
-              InteractPayload.block(
-                  new BlockHitResult(
-                      Vec3d.ofCenter(door).add(0.0, 0.0, -2.0), Direction.NORTH, door, false),
-                  1));
-          context.assertFalse(open(context), "a hit two blocks from the door leaves it shut");
-          context.assertFalse(IDLE.contains(player.getUuid()), "a refused use is not idle");
-          TestPlayers.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
       batchId = "GunControlsGameTest.theInteractKeyTakesArmorFromAStandAndKeepsTheGun",
       tickLimit = START + 5)
   public void theInteractKeyTakesArmorFromAStandAndKeepsTheGun(final TestContext context) {

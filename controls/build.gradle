@@ -4,3 +4,5 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 	clientTestImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
 }
+
+sourceSets.test.java.srcDir project(':test-support').file('src/minecraft/java')

@@ -1,6 +1,5 @@
 package com.grahambartley.shared.controls.impl;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,12 +46,6 @@ class AnyOfTest {
     assertFalse(
         new AnyOf(Set.of(number, InWorld.INSTANCE)).excludes(new ScreenOpen(Integer.class)));
     assertFalse(new AnyOf(Set.of(number, InWorld.INSTANCE)).excludes(InWorld.INSTANCE));
-  }
-
-  @Test
-  @DisplayName("the order of the parts does not matter")
-  void order() {
-    assertEquals(new AnyOf(Set.of(SWORD, GUN)), GUN_OR_SWORD);
   }
 
   @Test

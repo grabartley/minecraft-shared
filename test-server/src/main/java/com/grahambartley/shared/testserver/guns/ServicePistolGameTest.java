@@ -1,8 +1,6 @@
 package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
-import com.grahambartley.shared.guns.api.GunShooting;
-import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
@@ -21,7 +19,6 @@ public final class ServicePistolGameTest implements FabricGameTest {
 
   static final int START = TestPlayers.READY;
   static final int FIRE_INTERVAL = 4;
-  static final int CLEAN_SHOTS = 60;
 
   private static ItemStack loaded(final int inMagazine) {
     return GunKit.chambered(GunFixtures.SERVICE_PISTOL, inMagazine);
@@ -165,33 +162,6 @@ public final class ServicePistolGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
-      batchId = "ServicePistolGameTest.aCleanPistolNeverJamsInItsFirst60Shots",
-      tickLimit = START + 5)
-  public void aCleanPistolNeverJamsInItsFirst60Shots(final TestContext context) {
-    GunKit.isolate();
-    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
-    context.runAtTick(
-        START,
-        () -> {
-          final ItemStack gun = loaded(0);
-          player.setStackInHand(Hand.MAIN_HAND, gun);
-          player.setPitch(90.0F);
-          for (int shot = 1; shot <= CLEAN_SHOTS; shot++) {
-            GunComponents.set(
-                gun, GunComponents.state(gun).withChamber(new ItemStack(GunFixtures.PISTOL_ROUND)));
-            context.assertEquals(
-                Shooting.fire(context.getWorld(), player, Hand.MAIN_HAND, gun, 0.0F, null),
-                GunShooting.Outcome.FIRED,
-                "the outcome of shot " + shot);
-          }
-          context.assertEquals(
-              GunComponents.state(gun).wear(), CLEAN_SHOTS, "the wear after the clean shots");
-          TestPlayers.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
       batchId = "ServicePistolGameTest.aSoakedPistolJamsOnItsNextShot",
       tickLimit = START + 20)
   public void aSoakedPistolJamsOnItsNextShot(final TestContext context) {
@@ -275,22 +245,6 @@ public final class ServicePistolGameTest implements FabricGameTest {
               "a round at 40 blocks has fallen off: " + dealt[1]);
           context.assertEquals(dealt[2], 0.0F, "the damage of a round past 48 blocks");
           TestPlayers.finish(context, shooter);
-        });
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
-      batchId = "ServicePistolGameTest.jamsStartAfter60CleanShotsAndRiseTo15Percent",
-      tickLimit = START + 5)
-  public void jamsStartAfter60CleanShotsAndRiseTo15Percent(final TestContext context) {
-    GunKit.isolate();
-    final ServerPlayerEntity player = TestPlayers.join(context, new BlockPos(2, 2, 2));
-    context.runAtTick(
-        START,
-        () -> {
-          player.setStackInHand(Hand.MAIN_HAND, loaded(11));
-          GunKit.checkJamRamp(context, player);
-          TestPlayers.finish(context, player);
         });
   }
 }

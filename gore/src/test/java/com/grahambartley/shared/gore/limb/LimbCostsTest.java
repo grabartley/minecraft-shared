@@ -28,7 +28,7 @@ class LimbCostsTest {
     "MAIN_ARM REPLACED_ARM, 0, 0, -0.4, 0, 0, true"
   })
   @DisplayName(
-      "the shipped costs slow a one-legged body, drag a legless one, slow the off hand, and a replaced limb a little")
+      "the built-in costs slow a one-legged body, drag a legless one, slow the off hand, and a replaced limb a little")
   void total(
       final String losses,
       final float speed,

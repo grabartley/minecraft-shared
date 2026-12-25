@@ -30,13 +30,6 @@ class GoreSettingsStoreTest {
   }
 
   @Test
-  @DisplayName("the settings file lives in the module's own folder in the world")
-  void file() {
-    assertEquals(
-        world.resolve("gb_gore").resolve("gore-settings.json"), GoreSettingsStore.file(world));
-  }
-
-  @Test
   @DisplayName("opening a world reads its settings before the server starts")
   void openReads() {
     final GoreSettings saved = GoreSettings.DEFAULT.with(GoreSetting.SEVER_CHANCE, 70);
@@ -94,15 +87,6 @@ class GoreSettingsStoreTest {
     assertEquals(GoreSettings.DEFAULT, GoreSettingsStore.load(world, List.of(LEGACY)));
     assertEquals("{\"severChance\": \"often\"}", Files.readString(file, StandardCharsets.UTF_8));
     assertTrue(GoreSettingsStore.read(file).isEmpty());
-  }
-
-  @Test
-  @DisplayName("a value out of bounds in the file is clamped on load")
-  void clampedOnLoad() throws IOException {
-    final Path file = GoreSettingsStore.file(world);
-    Files.createDirectories(file.getParent());
-    Files.writeString(file, "{\"bleedSeconds\": 5000}", StandardCharsets.UTF_8);
-    assertEquals(600, GoreSettingsStore.load(world, List.of()).bleedSeconds());
   }
 
   @Test

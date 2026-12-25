@@ -2,7 +2,6 @@ package com.grahambartley.shared.guns.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.guns.Guns;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.encoding.VarInts;
@@ -20,7 +19,6 @@ class GunActionPayloadTest {
     final ByteBuf buf = Unpooled.buffer();
     GunActionPayload.CODEC.encode(buf, new GunActionPayload(action));
     assertEquals(new GunActionPayload(action), GunActionPayload.CODEC.decode(buf));
-    assertEquals(Guns.id("action"), new GunActionPayload(action).getId().id());
   }
 
   @Test

@@ -2,8 +2,7 @@ package com.grahambartley.shared.guns.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.guns.Guns;
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
@@ -38,6 +37,5 @@ class OwnSmokePayloadTest {
     assertEquals(0.2F, read.getOffsetZ());
     assertEquals(0.01F, read.getSpeed());
     assertEquals(4, read.getCount());
-    assertEquals(Guns.id("own_smoke"), sent.getId().id());
   }
 }

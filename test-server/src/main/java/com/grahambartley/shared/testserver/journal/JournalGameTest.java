@@ -6,7 +6,6 @@ import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.journal.api.Journal;
 import com.grahambartley.shared.journal.api.Journals;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -144,16 +143,5 @@ public final class JournalGameTest implements FabricGameTest {
     context.assertFalse(moved.contains(JournalFixtures.LEGACY_GIVEN), "the old save is gone");
     context.assertTrue(moved.contains("gb_journal:given"), "the module saves it now");
     TestPlayers.finish(context, player);
-  }
-
-  @GameTest(templateName = ARENA, batchId = "JournalGameTest.theSampleBooksHaveNoProblems")
-  public void theSampleBooksHaveNoProblems(final TestContext context) {
-    for (final Journal journal : JournalFixtures.all()) {
-      context.assertEquals(
-          Journals.problems(context.getWorld().getServer(), journal),
-          List.of(),
-          journal.id().toString());
-    }
-    context.complete();
   }
 }

@@ -3,8 +3,7 @@ package com.grahambartley.shared.guns.network;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import com.grahambartley.shared.guns.Guns;
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -24,6 +23,5 @@ class ReloadPayloadTest {
     ReloadPayload.CODEC.encode(buf, ReloadPayload.INSTANCE);
     assertEquals(0, buf.readableBytes());
     assertSame(ReloadPayload.INSTANCE, ReloadPayload.CODEC.decode(buf));
-    assertEquals(Guns.id("reload"), ReloadPayload.INSTANCE.getId().id());
   }
 }

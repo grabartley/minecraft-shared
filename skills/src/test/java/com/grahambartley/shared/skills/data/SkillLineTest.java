@@ -3,9 +3,9 @@ package com.grahambartley.shared.skills.data;
 import static com.grahambartley.shared.skills.TestData.id;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.skills.MinecraftBootstrapExtension;
 import com.grahambartley.shared.skills.TestData;
 import com.grahambartley.shared.skills.api.Skill;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;

@@ -2,7 +2,7 @@ package com.grahambartley.shared.gore.particle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.gore.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.OptionalDouble;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;

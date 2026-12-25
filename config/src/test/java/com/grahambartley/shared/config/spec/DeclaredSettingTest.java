@@ -22,17 +22,12 @@ class DeclaredSettingTest {
   }
 
   @Test
-  @DisplayName("a bad key or an invalid default is refused when declared")
+  @DisplayName("a bad key or an invalid or out of range default is refused when declared")
   void refusesBadDeclarations() {
     assertThrows(IllegalArgumentException.class, () -> DeclaredSetting.bool("9lives", true));
     assertThrows(IllegalArgumentException.class, () -> DeclaredSetting.bool("has space", true));
     assertThrows(
         IllegalArgumentException.class, () -> DeclaredSetting.decimal("x", 0.33, 0, 1, 0.1));
-  }
-
-  @Test
-  @DisplayName("an out of range default is refused, not clamped")
-  void refusesOutOfRangeDefault() {
     assertThrows(IllegalArgumentException.class, () -> DeclaredSetting.integer("x", 99, 0, 10));
   }
 
@@ -92,15 +87,5 @@ class DeclaredSettingTest {
             .onChange(heard::add);
     setting.changed(4);
     assertEquals(List.of(4), heard);
-  }
-
-  @Test
-  @DisplayName("change listeners hear the new value")
-  void listeners() {
-    final List<Integer> heard = new ArrayList<>();
-    final DeclaredSetting<Integer> setting =
-        DeclaredSetting.integer("x", 1, 0, 5).onChange(heard::add);
-    setting.changed(3);
-    assertEquals(List.of(3), heard);
   }
 }

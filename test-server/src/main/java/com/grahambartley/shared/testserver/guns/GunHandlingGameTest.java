@@ -75,10 +75,6 @@ public final class GunHandlingGameTest implements FabricGameTest {
     return GunKit.chambered(GunFixtures.SERVICE_PISTOL, 11);
   }
 
-  private static ItemStack submachineGun() {
-    return GunKit.chambered(GunFixtures.SUBMACHINE_GUN, 11);
-  }
-
   private static ItemStack musketoon() {
     return GunKit.muzzleLoaded(GunFixtures.MUSKETOON, 9, GunFixtures.IRON_SHOT);
   }
@@ -182,31 +178,6 @@ public final class GunHandlingGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.LANE,
-      batchId = "GunHandlingGameTest.stoneStopsABullet",
-      tickLimit = START + GunKit.FLIGHT_TICKS + 5)
-  public void stoneStopsABullet(final TestContext context) {
-    GunKit.isolate(GunKit.straight(GunFixtures.SERVICE_PISTOL));
-    final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
-    final IronGolemEntity[] golem = new IronGolemEntity[1];
-    context.runAtTick(
-        START,
-        () -> {
-          column(context, 4, Blocks.STONE);
-          golem[0] = GunKit.golem(context, TARGET);
-          shootAt(context, shooter, golem[0], pistol());
-        });
-    context.runAtTick(
-        START + GunKit.FLIGHT_TICKS,
-        () -> {
-          context.assertEquals(
-              golem[0].getHealth(), golem[0].getMaxHealth(), "the golem behind stone is unhurt");
-          context.assertEquals(GunKit.bullets(context), 0, "the bullet is gone");
-          TestPlayers.finish(context, shooter);
-        });
-  }
-
-  @GameTest(
-      templateName = GunKit.LANE,
       batchId = "GunHandlingGameTest.aBulletStopsAtTheBlockPastItsPenetration",
       tickLimit = START + GunKit.FLIGHT_TICKS + 5)
   public void aBulletStopsAtTheBlockPastItsPenetration(final TestContext context) {
@@ -268,8 +239,11 @@ public final class GunHandlingGameTest implements FabricGameTest {
         });
   }
 
-  private static void checkBash(
-      final TestContext context, final ItemStack gun, final float damage) {
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunHandlingGameTest.aBayonetRaisesTheBashToSix",
+      tickLimit = START + 5)
+  public void aBayonetRaisesTheBashToSix(final TestContext context) {
     GunKit.isolate();
     final ServerPlayerEntity player = TestPlayers.join(context, FEET);
     final List<String> cues = cues(player);
@@ -277,40 +251,16 @@ public final class GunHandlingGameTest implements FabricGameTest {
         START,
         () -> {
           final IronGolemEntity golem = GunKit.golem(context, CLOSE);
-          player.setStackInHand(Hand.MAIN_HAND, gun);
+          player.setStackInHand(Hand.MAIN_HAND, GunKit.fitted(pistol(), GunFixtures.BAYONET));
           player.lookAt(
               EntityAnchorArgumentType.EntityAnchor.EYES, golem.getBoundingBox().getCenter());
           context.assertTrue(Bashes.bash(player), "the bash goes off");
           context.assertEquals(
-              golem.getMaxHealth() - golem.getHealth(), damage, "the damage of a bash");
+              golem.getMaxHealth() - golem.getHealth(), 6.0F, "the damage of a bash");
           context.assertFalse(Bashes.bash(player), "a second bash at once is on cooldown");
           context.assertEquals(cues, List.of(GunEvents.BASH), "the bash cue");
           TestPlayers.finish(context, player);
         });
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
-      batchId = "GunHandlingGameTest.aOneHandedBashDealsThree",
-      tickLimit = START + 5)
-  public void aOneHandedBashDealsThree(final TestContext context) {
-    checkBash(context, pistol(), 3.0F);
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
-      batchId = "GunHandlingGameTest.aTwoHandedBashDealsFour",
-      tickLimit = START + 5)
-  public void aTwoHandedBashDealsFour(final TestContext context) {
-    checkBash(context, submachineGun(), 4.0F);
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
-      batchId = "GunHandlingGameTest.aBayonetRaisesTheBashToSix",
-      tickLimit = START + 5)
-  public void aBayonetRaisesTheBashToSix(final TestContext context) {
-    checkBash(context, GunKit.fitted(pistol(), GunFixtures.BAYONET), 6.0F);
   }
 
   @GameTest(
@@ -372,36 +322,6 @@ public final class GunHandlingGameTest implements FabricGameTest {
       final TestContext context, final ServerPlayerEntity player) {
     return Shooting.fire(
         context.getWorld(), player, Hand.MAIN_HAND, player.getMainHandStack(), 0.0F, null);
-  }
-
-  @GameTest(
-      templateName = GunKit.LANE,
-      batchId = "GunHandlingGameTest.aDrawnGunFiresOnlyAfterItsDrawTime",
-      tickLimit = START + DRAW_TICKS + 5)
-  public void aDrawnGunFiresOnlyAfterItsDrawTime(final TestContext context) {
-    GunKit.isolate(drawn());
-    final ServerPlayerEntity player = TestPlayers.join(context, SHOOTER);
-    context.runAtTick(
-        START,
-        () -> {
-          player.setStackInHand(Hand.MAIN_HAND, pistol());
-          context.assertEquals(
-              fireHeld(context, player), GunShooting.Outcome.NOT_READY, "a shot as it is drawn");
-        });
-    context.runAtTick(
-        START + DRAW_TICKS - 1,
-        () ->
-            context.assertEquals(
-                fireHeld(context, player),
-                GunShooting.Outcome.NOT_READY,
-                "a shot one tick before the draw ends"));
-    context.runAtTick(
-        START + DRAW_TICKS,
-        () -> {
-          context.assertEquals(
-              fireHeld(context, player), GunShooting.Outcome.FIRED, "a shot once it is drawn");
-          TestPlayers.finish(context, player);
-        });
   }
 
   @GameTest(

@@ -3,7 +3,7 @@ package com.grahambartley.shared.skills.bar;
 import static com.grahambartley.shared.skills.TestData.id;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.skills.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import io.netty.buffer.Unpooled;
 import java.util.Optional;
 import net.minecraft.network.RegistryByteBuf;

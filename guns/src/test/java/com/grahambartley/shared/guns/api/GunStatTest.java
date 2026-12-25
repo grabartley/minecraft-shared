@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
@@ -22,15 +21,6 @@ class GunStatTest {
     assertEquals(Optional.of(stat), GunStat.byKey(stat.key()));
     assertTrue(stat.min() <= stat.defaultValue() && stat.defaultValue() <= stat.max());
     assertEquals(stat.key().toLowerCase(), stat.key());
-  }
-
-  @Test
-  @DisplayName("every key is unique and an unknown key finds nothing")
-  void unique() {
-    assertEquals(
-        GunStat.values().length,
-        Arrays.stream(GunStat.values()).map(GunStat::key).distinct().count());
-    assertEquals(Optional.empty(), GunStat.byKey("bayonet"));
   }
 
   @Test

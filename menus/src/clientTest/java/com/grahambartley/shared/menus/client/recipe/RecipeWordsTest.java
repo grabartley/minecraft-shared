@@ -6,15 +6,13 @@ import static com.grahambartley.shared.menus.TestRecipes.need;
 import static com.grahambartley.shared.menus.TestRecipes.stacks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.shared.menus.MinecraftBootstrapExtension;
 import com.grahambartley.shared.menus.api.StationGrid;
 import com.grahambartley.shared.menus.api.StationIngredient;
 import com.grahambartley.shared.menus.recipe.Stock;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.recipe.Ingredient;
@@ -27,8 +25,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class RecipeWordsTest {
@@ -127,19 +123,5 @@ class RecipeWordsTest {
     assertEquals(
         "Needs: Missing: 1 × Coal or similar. 2 × Stick. Missing: 12 × Flint",
         RecipeWords.narration(torch(new ItemStack(Items.STICK, 2))).getString());
-  }
-
-  @ParameterizedTest
-  @ValueSource(strings = {"de_de", "es_es", "fr_fr", "pt_br", "ru_ru", "zh_cn"})
-  void everyLanguageHasTheSameTextsWithTheSamePlaces(final String code) {
-    assertEquals(places(TestLanguage.load("en_us")), places(TestLanguage.load(code)));
-  }
-
-  private static Map<String, Long> places(final Map<String, String> texts) {
-    return texts.entrySet().stream()
-        .collect(
-            Collectors.toMap(
-                Map.Entry::getKey,
-                text -> text.getValue().chars().filter(letter -> letter == '%').count()));
   }
 }

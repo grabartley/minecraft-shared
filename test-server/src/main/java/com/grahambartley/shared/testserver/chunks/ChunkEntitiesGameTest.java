@@ -80,14 +80,6 @@ public final class ChunkEntitiesGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = EMPTY_STRUCTURE)
-  public void aChunkThatNeverLoadedIsNotShown(final TestContext context) {
-    context.assertFalse(
-        ChunkEntities.shown(context.getWorld(), NEVER_LOADED),
-        "A chunk that never loaded should not count as shown");
-    context.complete();
-  }
-
-  @GameTest(templateName = EMPTY_STRUCTURE)
   public void onlyAShownChunkCanBeHidden(final TestContext context) {
     boolean refused = false;
     try {

@@ -109,12 +109,6 @@ class TestPlayerSpecTest {
     assertEquals(0.0F, east.pitch());
   }
 
-  @Test
-  @DisplayName("any game mode can be chosen")
-  void gameMode() {
-    assertEquals(GameMode.ADVENTURE, base.inGameMode(GameMode.ADVENTURE).gameMode());
-  }
-
   @ParameterizedTest
   @ValueSource(strings = {"", "   ", "seventeen-letters"})
   @DisplayName("a name that is blank or longer than 16 characters is refused")

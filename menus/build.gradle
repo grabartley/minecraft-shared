@@ -6,3 +6,5 @@ dependencies {
 	testImplementation "org.mockito:mockito-core:${mockito_version}"
 	clientTestImplementation "org.mockito:mockito-core:${mockito_version}"
 }
+
+sourceSets.test.java.srcDir project(':test-support').file('src/minecraft/java')

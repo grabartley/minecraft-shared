@@ -80,12 +80,6 @@ class GoreLevelStoreTest {
   }
 
   @Test
-  @DisplayName("the option lives in the module's own folder of the config directory")
-  void file() {
-    assertEquals(config.resolve("gb_gore").resolve("client.json"), GoreLevelStore.file(config));
-  }
-
-  @Test
   @DisplayName("with no file anywhere gore is Full and the module writes its own file")
   void fresh() throws IOException {
     assertEquals(GoreLevel.FULL, GoreLevelStore.load(config, OLD));

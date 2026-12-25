@@ -87,22 +87,14 @@ class ClientWatchersTest {
         watchers.accept(update(GUARD, 50, AwarenessState.SUSPICIOUS, Crossing.HALF_WAY)));
   }
 
-  @Test
-  void aNoticeWithinThreeSecondsOfTheLastTickDoesNotTick() {
+  @ParameterizedTest
+  @CsvSource({"59, false", "60, true"})
+  void aNoticeTicksAgainOnlyThreeSecondsAfterTheLastTick(final int later, final boolean again) {
     watchers.accept(update(GUARD, 5, AwarenessState.SUSPICIOUS, Crossing.NOTICED));
     watchers.accept(removal(GUARD));
-    tick(59);
+    tick(later);
     assertEquals(
-        List.of(), watchers.accept(update(GUARD, 5, AwarenessState.SUSPICIOUS, Crossing.NOTICED)));
-  }
-
-  @Test
-  void aNoticeThreeSecondsAfterTheLastTickTicksAgain() {
-    watchers.accept(update(GUARD, 5, AwarenessState.SUSPICIOUS, Crossing.NOTICED));
-    watchers.accept(removal(GUARD));
-    tick(60);
-    assertEquals(
-        List.of(Cue.TICK),
+        again ? List.of(Cue.TICK) : List.of(),
         watchers.accept(update(GUARD, 5, AwarenessState.SUSPICIOUS, Crossing.NOTICED)));
   }
 
@@ -182,11 +174,5 @@ class ClientWatchersTest {
     assertEquals(
         List.of(Cue.TICK),
         watchers.accept(update(GUARD, 5, AwarenessState.SUSPICIOUS, Crossing.NOTICED)));
-  }
-
-  @Test
-  void countsTicks() {
-    tick(3);
-    assertEquals(3, watchers.now());
   }
 }

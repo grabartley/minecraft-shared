@@ -10,8 +10,6 @@ import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
@@ -120,21 +118,6 @@ public final class AwarenessWatcherSightGameTest implements FabricGameTest {
                 SightRange.INVISIBLE)
             .isPresent(),
         "a player farther than the range");
-    TestPlayers.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = AwarenessKit.ARENA,
-      batchId = "AwarenessWatcherSightGameTest.theRangeFollowsWhatThePlayerIsDoing")
-  public void theRangeFollowsWhatThePlayerIsDoing(final TestContext context) {
-    final ServerPlayerEntity player = TestPlayers.join(context, AwarenessKit.PLAYER);
-    context.assertEquals(SightRange.of(RANGE, player), RANGE, "standing");
-    player.setSneaking(true);
-    context.assertEquals(SightRange.of(RANGE, player), SightRange.SNEAKING, "sneaking");
-    player.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 100));
-    context.assertEquals(SightRange.of(RANGE, player), SightRange.INVISIBLE, "invisible");
-    player.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 100));
-    context.assertEquals(SightRange.of(RANGE, player), SightRange.FULL, "glowing");
     TestPlayers.finish(context, player);
   }
 

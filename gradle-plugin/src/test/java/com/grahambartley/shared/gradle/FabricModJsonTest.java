@@ -11,24 +11,23 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class FabricModJsonTest {
 
   @TempDir private Path folder;
 
-  @Test
-  void readsTheIdAndName() throws IOException {
-    assertEquals(
-        new FabricModJson("heistcraft", "HeistCraft", false, false),
-        FabricModJson.read(write("{\"id\": \"heistcraft\", \"name\": \"HeistCraft\"}")));
-  }
-
-  @Test
-  void aModWithNoNameIsNamedAfterItsId() throws IOException {
-    assertEquals(
-        new FabricModJson("volley", "volley", false, false),
-        FabricModJson.read(write("{\"id\": \"volley\"}")));
+  @ParameterizedTest(name = "{0}")
+  @CsvSource(
+      quoteCharacter = '`',
+      value = {
+        "`{\"id\": \"heistcraft\", \"name\": \"HeistCraft\"}`, heistcraft, HeistCraft",
+        "`{\"id\": \"volley\"}`, volley, volley"
+      })
+  void readsTheIdAndTheNameOrTheIdWhenThereIsNoName(String json, String id, String name)
+      throws IOException {
+    assertEquals(new FabricModJson(id, name, false, false), FabricModJson.read(write(json)));
   }
 
   @Test
@@ -72,18 +71,14 @@ class FabricModJsonTest {
     assertTrue(error.getMessage().contains("has no id"), error.getMessage());
   }
 
-  @Test
-  void aFileThatIsNotAnObjectIsRefused() throws IOException {
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource(
+      quoteCharacter = '`',
+      value = {"`[1, 2]`, JSON object", "`{\"id\": `, not valid JSON"})
+  void aFileThatIsNotAJsonObjectIsRefused(String json, String reason) throws IOException {
     IllegalStateException error =
-        assertThrows(IllegalStateException.class, () -> FabricModJson.read(write("[1, 2]")));
-    assertTrue(error.getMessage().contains("JSON object"), error.getMessage());
-  }
-
-  @Test
-  void brokenJsonIsRefused() throws IOException {
-    IllegalStateException error =
-        assertThrows(IllegalStateException.class, () -> FabricModJson.read(write("{\"id\": ")));
-    assertTrue(error.getMessage().contains("not valid JSON"), error.getMessage());
+        assertThrows(IllegalStateException.class, () -> FabricModJson.read(write(json)));
+    assertTrue(error.getMessage().contains(reason), error.getMessage());
   }
 
   @Test

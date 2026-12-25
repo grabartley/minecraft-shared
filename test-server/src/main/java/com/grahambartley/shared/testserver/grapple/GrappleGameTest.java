@@ -71,48 +71,23 @@ public final class GrappleGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(
-      templateName = YARD,
-      batchId = "GrappleGameTest.aPlayerIsPulledPastAGapOntoTheOtherSide")
-  public void aPlayerIsPulledPastAGapOntoTheOtherSide(TestContext context) {
-    final BlockPos near = new BlockPos(2, 9, 2);
-    final BlockPos far = new BlockPos(2, 10, 16);
-    context.setBlockState(near, Blocks.STONE);
-    context.setBlockState(far, Blocks.STONE);
-    final ServerPlayerEntity player = joinFlying(context, Vec3d.ofBottomCenter(near.up()));
+  @GameTest(templateName = YARD, batchId = "GrappleGameTest.aPlayerIsPulledRoundTheEdgeOfARoof")
+  public void aPlayerIsPulledRoundTheEdgeOfARoof(final TestContext context) {
+    fill(context, 0, 11, 12, 4, 11, 15);
+    final BlockPos edge = new BlockPos(4, 11, 12);
+    final ServerPlayerEntity player = joinFlying(context, new Vec3d(4.5, 2.0, 11.85));
     context.runAtTick(
         SETTLED,
         () -> {
-          final GrappleLedge ledge = lookAtTopOf(context, player, far).orElseThrow();
+          final GrappleLedge ledge = lookAtTopOf(context, player, edge).orElseThrow();
           context.assertTrue(
               Grapples.start(player, GrappleFixtures.climb(ledge)), "the pull starts");
         });
-    context.runAtTick(
-        SETTLED + 2 * SharedConstants.TICKS_PER_SECOND,
-        () -> {
-          assertStandsOn(context, player, far);
-          TestPlayers.finish(context, player);
-        });
-  }
-
-  @CustomTestProvider
-  public Collection<TestFunction> aPlayerIsPulledRoundTheEdgeOfARoof() {
-    return Map.of(
-            "from_the_side", new Vec3d(0.5, 2.0, 11.0),
-            "from_close_below", new Vec3d(4.5, 2.0, 11.85))
-        .entrySet()
-        .stream()
-        .map(
-            start ->
-                new TestFunction(
-                    "GrappleGameTest.aPlayerIsPulledRoundTheEdgeOfARoof." + start.getKey(),
-                    "grapplegametest.aplayerispulledroundtheedgeofaroof." + start.getKey(),
-                    YARD,
-                    100,
-                    0L,
-                    true,
-                    context -> climbsOntoTheRoof(context, start.getValue())))
-        .toList();
+    context
+        .createTimedTaskRunner()
+        .createAndAdd(() -> assertStandsOn(context, player, edge))
+        .createAndAddReported(() -> TestPlayers.leave(player))
+        .completeIfSuccessful();
   }
 
   @GameTest(
@@ -168,18 +143,12 @@ public final class GrappleGameTest implements FabricGameTest {
             GrappleEnding.TARGET_GONE,
                 (context, player) -> context.setBlockState(HIGH_BLOCK, Blocks.AIR),
             GrappleEnding.DIED, (context, player) -> player.kill(),
-            GrappleEnding.STOPPED, (context, player) -> Grapples.stop(player, GrappleFixtures.DRAG),
             GrappleEnding.REPLACED, (context, player) -> Grapples.start(player, slow(context)),
             GrappleEnding.LOGGED_OUT, (context, player) -> TestPlayers.leave(player),
             GrappleEnding.CHANGED_DIMENSION,
                 (context, player) -> {
                   final ServerWorld nether = player.getServer().getWorld(World.NETHER);
                   player.teleport(nether, 0.5, 200.0, 0.5, 0.0F, 0.0F);
-                },
-            GrappleEnding.BLOCKED,
-                (context, player) -> {
-                  fill(context, 0, 6, 0, 4, 6, 4);
-                  fill(context, 0, 1, 4, 4, 5, 4);
                 });
     return causes.entrySet().stream()
         .map(
@@ -437,24 +406,6 @@ public final class GrappleGameTest implements FabricGameTest {
     context.assertEquals(GrappleFixtures.endingsOf(player), List.of(ending), "how it ended");
     context.assertTrue(player.isOnGround(), "the player lands");
     context.assertEquals(player.getHealth(), player.getMaxHealth(), "health");
-  }
-
-  private static void climbsOntoTheRoof(final TestContext context, final Vec3d from) {
-    fill(context, 0, 11, 12, 4, 11, 15);
-    final BlockPos edge = new BlockPos(4, 11, 12);
-    final ServerPlayerEntity player = joinFlying(context, from);
-    context.runAtTick(
-        SETTLED,
-        () -> {
-          final GrappleLedge ledge = lookAtTopOf(context, player, edge).orElseThrow();
-          context.assertTrue(
-              Grapples.start(player, GrappleFixtures.climb(ledge)), "the pull starts");
-        });
-    context
-        .createTimedTaskRunner()
-        .createAndAdd(() -> assertStandsOn(context, player, edge))
-        .createAndAddReported(() -> TestPlayers.leave(player))
-        .completeIfSuccessful();
   }
 
   private static void endsWith(

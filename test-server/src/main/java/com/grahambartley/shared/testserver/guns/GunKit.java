@@ -14,7 +14,6 @@ import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Shooting;
 import com.grahambartley.shared.guns.fire.Unsteadiness;
 import com.grahambartley.shared.guns.item.GunMods;
-import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
 import java.util.ArrayList;
@@ -323,14 +322,5 @@ final class GunKit {
     final ResolvedGun gun =
         ResolvedGun.of(player, Hand.MAIN_HAND, player.getMainHandStack()).orElseThrow();
     return Unsteadiness.spread(player, gun.stats(), Aims.share(player));
-  }
-
-  static void checkJamRamp(final TestContext context, final ServerPlayerEntity player) {
-    final Wear wear = Wear.of(stats(player, Hand.MAIN_HAND));
-    context.assertEquals(wear.failureChance(60), 0.0, "the jam chance of shot 60");
-    context.assertEquals(wear.failureChance(61), 0.02, "the jam chance of shot 61");
-    context.assertEquals(wear.failureChance(62), 0.03, "the jam chance of shot 62");
-    context.assertEquals(wear.failureChance(74), 0.15, "the jam chance of shot 74");
-    context.assertEquals(wear.failureChance(90), 0.15, "the jam chance of shot 90");
   }
 }

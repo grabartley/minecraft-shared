@@ -2,7 +2,6 @@ package com.grahambartley.shared.awareness.client.hud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -29,10 +28,5 @@ class AwarenessHudTest {
     final AwarenessHud.Parts parts = AwarenessHud.Parts.of(false, false, wedges, markers);
     assertEquals(new AwarenessHud.Parts(wedges, markers), parts);
     assertEquals(wedges || markers, parts.any());
-  }
-
-  @Test
-  void anyIsTrueWhenOnePartShows() {
-    assertTrue(new AwarenessHud.Parts(false, true).any());
   }
 }

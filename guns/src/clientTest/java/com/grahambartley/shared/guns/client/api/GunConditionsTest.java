@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.shared.controls.client.Conditions;
 import com.grahambartley.shared.controls.client.impl.ClientSituation;
-import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.api.GunItem;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import net.minecraft.item.ItemStack;
 import org.junit.jupiter.api.DisplayName;

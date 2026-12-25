@@ -4,7 +4,7 @@ import static com.grahambartley.shared.skills.TestData.id;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import com.grahambartley.shared.skills.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 import org.junit.jupiter.api.DisplayName;

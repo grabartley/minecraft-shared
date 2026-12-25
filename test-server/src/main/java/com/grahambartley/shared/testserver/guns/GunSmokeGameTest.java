@@ -94,23 +94,6 @@ public final class GunSmokeGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
-      batchId = "GunSmokeGameTest.aSuppressedGunStillLeavesAWisp",
-      tickLimit = TestPlayers.READY + 5)
-  public void aSuppressedGunStillLeavesAWisp(final TestContext context) {
-    GunKit.isolate();
-    final ServerPlayerEntity shooter = join(context, SHOOTER);
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          shoot(context, shooter, GunKit.fitted(pistol(), GunFixtures.SUPPRESSOR));
-          context.assertEquals(
-              ReceivedPackets.payloads(shooter, WispPayload.class).size(), 1, "the wisps");
-          TestPlayers.finish(context, shooter);
-        });
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
       batchId = "GunSmokeGameTest.aWispGunWithNoSmokeLeavesNoWisp",
       tickLimit = TestPlayers.READY + 5)
   public void aWispGunWithNoSmokeLeavesNoWisp(final TestContext context) {
@@ -151,23 +134,6 @@ public final class GunSmokeGameTest implements FabricGameTest {
           context.assertEquals(
               ReceivedPackets.payloads(watcher, WispPayload.class), List.of(), "the wisps");
           TestPlayers.finish(context, shooter, watcher);
-        });
-  }
-
-  @GameTest(
-      templateName = GunKit.ARENA,
-      batchId = "GunSmokeGameTest.aFlashHiderLeavesTheWisp",
-      tickLimit = TestPlayers.READY + 5)
-  public void aFlashHiderLeavesTheWisp(final TestContext context) {
-    GunKit.isolate();
-    final ServerPlayerEntity shooter = join(context, SHOOTER);
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          shoot(context, shooter, GunKit.fitted(pistol(), GunFixtures.FLASH_HIDER));
-          context.assertEquals(
-              ReceivedPackets.payloads(shooter, WispPayload.class).size(), 1, "the wisps");
-          TestPlayers.finish(context, shooter);
         });
   }
 

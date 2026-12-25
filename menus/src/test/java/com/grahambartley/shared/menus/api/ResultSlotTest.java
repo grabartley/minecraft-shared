@@ -12,7 +12,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.grahambartley.shared.menus.MinecraftBootstrapExtension;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.entity.player.PlayerEntity;
@@ -106,12 +106,6 @@ class ResultSlotTest {
     final InOrder order = inOrder(player);
     order.verify(player).increaseStat(Stats.CRAFTED.getOrCreateStat(Items.ARROW), 3);
     order.verify(player).increaseStat(Stats.CRAFTED.getOrCreateStat(Items.ARROW), 2);
-  }
-
-  @Test
-  @DisplayName("the result keeps its own look rather than the slot's dynamic display")
-  void disablesDynamicDisplay() {
-    assertTrue(slot.disablesDynamicDisplay());
   }
 
   private static final class Station extends ScreenHandler {

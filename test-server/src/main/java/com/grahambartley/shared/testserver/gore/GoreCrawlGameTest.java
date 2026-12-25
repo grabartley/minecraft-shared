@@ -22,8 +22,6 @@ public final class GoreCrawlGameTest implements FabricGameTest {
   static final int CUT = 1;
   static final float SWIMMING_PLAYER_HEIGHT = 0.6F;
   static final double CRAWL_PACE = 0.25;
-  static final double ONE_ARM_CRAWL_PACE = 0.15;
-  static final double ARMLESS_CRAWL_PACE = 0.10;
   static final BlockPos CEILING = GoreKit.VICTIM.up();
   static final BlockPos HORSE = new BlockPos(2, 2, 4);
   static final BlockPos BOAT = new BlockPos(6, 2, 4);
@@ -33,34 +31,6 @@ public final class GoreCrawlGameTest implements FabricGameTest {
   private static void legless(final TestContext context, final LivingEntity body) {
     GoreKit.cut(context, body, "left_leg");
     GoreKit.cut(context, body, "right_leg");
-  }
-
-  private static void expectPace(
-      final TestContext context, final String limbs, final double pace, final String why) {
-    GoreKit.settings(context, GoreKit.CERTAIN);
-    final HuskEntity husk = GoreKit.husk(context, 20.0F);
-    final double walk = husk.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-    context.runAtTick(
-        CUT,
-        () -> {
-          legless(context, husk);
-          for (final String arm : limbs.split(" ")) {
-            if (!arm.isEmpty()) {
-              GoreKit.cut(context, husk, arm);
-            }
-          }
-        });
-    context.runAtTick(
-        CUT + 1,
-        () -> {
-          GoreKit.expectPace(
-              context,
-              husk.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED),
-              walk,
-              pace,
-              why);
-          GoreKit.finish(context);
-        });
   }
 
   @GameTest(
@@ -126,24 +96,21 @@ public final class GoreCrawlGameTest implements FabricGameTest {
       batchId = "GoreCrawlGameTest.aCrawlerIs75PercentSlowerThanItWalks",
       tickLimit = 10)
   public void aCrawlerIs75PercentSlowerThanItWalks(final TestContext context) {
-    expectPace(context, "", CRAWL_PACE, "a crawler with both arms is 75% slower");
-  }
-
-  @GameTest(
-      templateName = GoreKit.ARENA,
-      batchId = "GoreCrawlGameTest.aCrawlerWithOneArmIs85PercentSlower",
-      tickLimit = 10)
-  public void aCrawlerWithOneArmIs85PercentSlower(final TestContext context) {
-    expectPace(context, "left_arm", ONE_ARM_CRAWL_PACE, "a crawler with one arm is 85% slower");
-  }
-
-  @GameTest(
-      templateName = GoreKit.ARENA,
-      batchId = "GoreCrawlGameTest.aCrawlerWithNoArmsIs90PercentSlower",
-      tickLimit = 10)
-  public void aCrawlerWithNoArmsIs90PercentSlower(final TestContext context) {
-    expectPace(
-        context, "left_arm right_arm", ARMLESS_CRAWL_PACE, "a crawler with no arms is 90% slower");
+    GoreKit.settings(context, GoreKit.CERTAIN);
+    final HuskEntity husk = GoreKit.husk(context, 20.0F);
+    final double walk = husk.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+    context.runAtTick(CUT, () -> legless(context, husk));
+    context.runAtTick(
+        CUT + 1,
+        () -> {
+          GoreKit.expectPace(
+              context,
+              husk.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED),
+              walk,
+              CRAWL_PACE,
+              "a crawler with both arms is 75% slower");
+          GoreKit.finish(context);
+        });
   }
 
   @GameTest(

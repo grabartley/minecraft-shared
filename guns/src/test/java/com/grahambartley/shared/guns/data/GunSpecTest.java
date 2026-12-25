@@ -124,6 +124,12 @@ class GunSpecTest {
             + " \"stats\": {\"true_range\": 40, \"spent_range\": 30},"
             + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"seat_round\"}]}",
         "no feed | {\"ammo\": \"a:b\", \"reload_steps\": [{\"name\": \"x\"}]}",
+        "unknown feed | {\"feed\": \"belt\", \"ammo\": \"a:b\","
+            + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"seat_round\"}]}",
+        "unknown hands | {\"feed\": \"muzzle\", \"hands\": \"three\", \"ammo\": \"a:b\","
+            + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"seat_round\"}]}",
+        "unknown failure | {\"feed\": \"muzzle\", \"failure\": \"burst\", \"ammo\": \"a:b\","
+            + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"seat_round\"}]}",
         "unknown action | {\"feed\": \"muzzle\", \"action\": \"lever\", \"ammo\": \"a:b\","
             + " \"reload_steps\": [{\"name\": \"x\", \"action\": \"seat_round\"}]}",
         "unknown trigger controls | {\"feed\": \"muzzle\", \"trigger_controls\": \"tap\","

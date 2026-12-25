@@ -3,11 +3,11 @@ package com.grahambartley.shared.skills.client.screen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.skills.MinecraftBootstrapExtension;
 import com.grahambartley.shared.skills.TestData;
 import com.grahambartley.shared.skills.api.SkillData;
 import com.grahambartley.shared.skills.client.api.SkillStroke;
 import com.grahambartley.shared.skills.client.screen.LineRoute.Piece;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
