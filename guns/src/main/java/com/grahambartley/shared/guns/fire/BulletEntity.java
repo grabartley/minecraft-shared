@@ -67,6 +67,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   private boolean knocked;
   private boolean onHead;
   private boolean tookLastHealth;
+  private boolean spent;
   @Nullable private HitMark mark;
   private final NearMisses misses = new NearMisses();
   @Nullable private GunEvents.Hit landing;
@@ -178,19 +179,24 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     final Vec3d before = getPos();
     struck = null;
     block = null;
+    endAtRange(before);
     super.tick();
     landOnBlock();
     if (getWorld() instanceof ServerWorld world) {
+      trace(world, before);
       feel(world, before);
     }
-    trace(before);
-    if (!getWorld().isClient() && outOfRange()) {
+    if (spent) {
       discard();
     }
   }
 
-  private boolean outOfRange() {
-    return flight.spent(getPos().distanceTo(origin));
+  private void endAtRange(final Vec3d before) {
+    final Vec3d end = before.add(getVelocity());
+    spent = !getWorld().isClient() && flight.spent(end.distanceTo(origin));
+    if (spent) {
+      setVelocity(flight.reach(origin, before, end).subtract(before));
+    }
   }
 
   private void landOnBlock() {
@@ -215,21 +221,30 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     }
     unchipped.clear();
     stoppedAt = Double.POSITIVE_INFINITY;
-    if (landed != null) {
-      impacts.block(landed.getBlockPos(), landed.getPos(), before);
-      landed = null;
+    final BlockHitResult stopped = landed;
+    landed = null;
+    if (stopped != null) {
+      impacts.block(stopped.getBlockPos(), stopped.getPos(), before);
     }
     impacts.water(before, reached());
     misses.leaveOut(getOwner());
-    misses.passed(
-        world, sounds.nearMiss(), before, List.of(reached()), !isRemoved() && !outOfRange());
+    misses.passed(world, sounds.nearMiss(), before, List.of(reached()), !isRemoved() && !spent);
+    if (stopped != null && getOwner() instanceof LivingEntity shooter) {
+      GunEvents.BLOCK_HIT
+          .invoker()
+          .stopped(
+              new GunEvents.BlockHit(shooter, stopped, origin, weaponOrEmpty(), getItemStack()));
+    }
   }
 
-  private void trace(final Vec3d before) {
-    if (flight.effects().tracer().isEmpty() || !(getWorld() instanceof ServerWorld world)) {
+  private void trace(final ServerWorld world, final Vec3d before) {
+    if (flight.effects().tracer().isEmpty()) {
       return;
     }
     final Vec3d end = reached();
+    if (end.equals(before)) {
+      return;
+    }
     final MuzzlePoints from = muzzle;
     muzzle = null;
     GunNetworking.tracer(
@@ -237,6 +252,11 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
         viewer -> from == null ? before : Muzzle.towards(before, from.seenBy(viewer), end),
         List.of(end),
         flight.effects().tracer().get());
+    if (getOwner() instanceof LivingEntity shooter) {
+      GunEvents.TRACER
+          .invoker()
+          .flew(new GunEvents.Tracer(shooter, weaponOrEmpty(), getItemStack(), before, end));
+    }
   }
 
   void tookLastHealth() {
@@ -370,10 +390,6 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
     }
     block = cast.hit();
     return block;
-  }
-
-  public boolean passedThrough(final BlockPos pos) {
-    return passed.contains(pos);
   }
 
   int passedBefore(final double travelled) {

@@ -13,6 +13,7 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
@@ -91,6 +92,12 @@ public final class GunEvents {
       @Nullable BlockPos block,
       List<LivingEntity> lit) {}
 
+  public record BlockHit(
+      LivingEntity shooter, BlockHitResult hit, Vec3d from, ItemStack gun, ItemStack round) {}
+
+  public record Tracer(
+      LivingEntity shooter, ItemStack gun, ItemStack round, Vec3d from, Vec3d to) {}
+
   @FunctionalInterface
   public interface Fired {
     void fired(Shot shot);
@@ -144,6 +151,16 @@ public final class GunEvents {
   @FunctionalInterface
   public interface Lighting {
     void lit(Light light);
+  }
+
+  @FunctionalInterface
+  public interface HittingBlock {
+    void stopped(BlockHit hit);
+  }
+
+  @FunctionalInterface
+  public interface Tracing {
+    void flew(Tracer tracer);
   }
 
   public enum Handling {
@@ -284,6 +301,26 @@ public final class GunEvents {
               light -> {
                 for (final Lighting listener : listeners) {
                   listener.lit(light);
+                }
+              });
+
+  public static final Event<HittingBlock> BLOCK_HIT =
+      EventFactory.createArrayBacked(
+          HittingBlock.class,
+          listeners ->
+              hit -> {
+                for (final HittingBlock listener : listeners) {
+                  listener.stopped(hit);
+                }
+              });
+
+  public static final Event<Tracing> TRACER =
+      EventFactory.createArrayBacked(
+          Tracing.class,
+          listeners ->
+              tracer -> {
+                for (final Tracing listener : listeners) {
+                  listener.flew(tracer);
                 }
               });
 

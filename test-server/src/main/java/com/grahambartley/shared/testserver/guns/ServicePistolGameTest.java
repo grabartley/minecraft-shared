@@ -1,6 +1,8 @@
 package com.grahambartley.shared.testserver.guns;
 
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
@@ -181,6 +183,31 @@ public final class ServicePistolGameTest implements FabricGameTest {
           context.assertTrue(state.chambered(), "the jammed round stays in the chamber");
           context.assertEquals(
               player.getMainHandStack().getDamage(), 0, "the shots fired by a jammed gun");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "ServicePistolGameTest.aSoakedPistolThatNeverFailsFires",
+      tickLimit = START + 20)
+  public void aSoakedPistolThatNeverFailsFires(final TestContext context) {
+    GunKit.isolate(
+        GunKit.override(GunOverrides.NONE, GunFixtures.SERVICE_PISTOL, GunStat.FAILURES, 0.0));
+    final BlockPos feet = new BlockPos(4, 2, 4);
+    GunKit.well(context, feet);
+    final ServerPlayerEntity player = TestPlayers.join(context, feet);
+    context.runAtTick(START, () -> player.setStackInHand(Hand.MAIN_HAND, loaded(11)));
+    context.runAtTick(
+        START + 10,
+        () -> {
+          context.assertTrue(
+              GunComponents.state(player.getMainHandStack()).soaked(), "the water soaks the gun");
+          GunKit.pull(player);
+          final GunState state = GunComponents.state(player.getMainHandStack());
+          context.assertFalse(state.jammed(), "the soaked gun jams");
+          context.assertFalse(state.soaked(), "the gun is still soaked after its shot");
+          context.assertEquals(state.wear(), 1, "the shots fired");
           TestPlayers.finish(context, player);
         });
   }

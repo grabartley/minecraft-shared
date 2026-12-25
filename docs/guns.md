@@ -115,7 +115,7 @@ An item field takes an item id, or a tag id starting with `#`.
 | `feed` | none | `muzzle`, `magazine` or `by_hand` |
 | `ammo` | none | The rounds the gun fires |
 | `charge` | none | What fills the charge, such as gunpowder. A gun with a charge spends it as its reload steps say |
-| `water` | `none` | `none`, `lose_round` (going under water washes out the chambered round) or `jam` (the next shot jams) |
+| `water` | `none` | `none`, `lose_round` (going under water washes out the chambered round) or `jam` (the next shot jams, unless `failures` is 0) |
 | `failure` | `misfire` | What a worn gun does when it fails: `misfire` (the round stays, the shot does not go) or `jam` |
 | `speedloader` | none | An item that, when carried, loads every empty chamber of a `by_hand` gun in one step taking `speedloader_reload_ticks`. The speedloader is kept |
 | `reload_steps` | none | The steps of a reload, in order |
@@ -233,7 +233,7 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `clean_shots` | 0 | Shots before the gun fouls |
 | `fouled_shots` | 0 | Shots while fouled before the gun chokes |
 | `fouled_reload_percent` | 0 | How much longer a fully fouled gun takes to reload |
-| `failures` | 1 | 1 lets a choked gun fail, 0 never fails |
+| `failures` | 1 | 1 lets a choked gun fail, 0 never fails, not even from water |
 | `failure_start` | 0 | Percent chance of failing on the first choked shot |
 | `failure_step` | 0 | Percent added for each choked shot after that |
 | `failure_max` | 100 | Highest percent chance of failing |
@@ -472,10 +472,14 @@ The gun and the parts have to be plain baked models. A gun drawn by code, with `
 | `MOD_REFUSED` | Hear a gun mod being refused, with the line shown to the player. It runs on the client and the server |
 | `IDLE_INTERACT` | Use the interact key when it finds nothing to use and the player holds no gun light, for example to switch a part of the mod's own gun |
 | `SUBDUED` | Hear a non-lethal shot leaving a mob or a player at 1 health, for example to knock a guard out. It gets the target and the damage source, and `GunShooting.hit(source)` gives the rest of the hit |
+| `BLOCK_HIT` | Hear a bullet or a pellet stopping on a block, for example to blow a lock off an iron door. It gets the shooter, the block hit, the point the shot left, the gun and the round. A block the shot passes through does not count, and by default that includes a wooden door (see `penetration`) |
+| `TRACER` | Hear where a tracer flies, for example to make a guard who sees it look for the shooter. It gets the shooter, the gun, the round and both ends of the stretch |
 | `BEAM` | Hear where a laser shines, for example to make guards look for its owner. It gets the holder, the hand, the gun, both ends of the beam, the entity it lands on, if any, and the creatures that can see it |
 | `LIGHT` | Hear what a gun light falls on. It gets the holder, the hand, the gun, both ends of the light, the block it lands on, if any, and the creatures it lights |
 
 `BEAM` and `LIGHT` run on the server every 5 ticks while the laser or the light is on. A creature sees a beam when part of it is within `seen_from` blocks, within 80 degrees to each side and 60 up or down of where the creature looks, and not behind a block. This is checked at the part of the beam nearest the creature and at points along it at most 4 blocks apart. A creature is lit when it is within the light's `range` and `cone` and not behind a block. Neither list holds the holder, spectators or armour stands.
+
+`BLOCK_HIT` and `TRACER` run on the server, and only for a living shooter. A volley calls them once for each pellet, after every pellet has landed, so a listener that changes a block does not change where the other pellets go. A shot ends at its `spent_range`: a block past it is never reported, and the last stretch of a tracer ends there. A block placed over a flying bullet counts like one in its way. A single bullet calls `TRACER` every tick with the stretch it flew in that tick, and each stretch starts where the last one ended.
 
 Do not add the entity from `LAUNCH` to the world. The module sets its owner, puts it at the shooter's eye, sends it off with the gun's `speed` and the shot's spread, and spawns it. The shot still uses the round and wears, kicks and sounds like any other, and `FIRED` gets the entity as its `projectile`. One entity replaces the whole shot, however many pellets the gun has. What it does in flight and when it lands is up to the mod: the gun's damage, range and `HIT` do not apply to it.
 

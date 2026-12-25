@@ -17,7 +17,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -70,6 +72,10 @@ class GunEventsTest {
     GunEvents.BEAM.register(beam -> heard("second beam " + beam.to()));
     GunEvents.LIGHT.register(light -> heard("first light " + light.block()));
     GunEvents.LIGHT.register(light -> heard("second light " + light.block()));
+    GunEvents.BLOCK_HIT.register(hit -> heard("first stopped " + hit.hit().getBlockPos()));
+    GunEvents.BLOCK_HIT.register(hit -> heard("second stopped " + hit.from()));
+    GunEvents.TRACER.register(tracer -> heard("first tracer " + tracer.from()));
+    GunEvents.TRACER.register(tracer -> heard("second tracer " + tracer.to()));
     GunEvents.MAY_HANDLE.register(
         (holder, gun, handling) -> !listening || handling != GunEvents.Handling.BASH);
     GunEvents.MAY_HANDLE.register(
@@ -207,6 +213,33 @@ class GunEventsTest {
             new GunEvents.Light(
                 null, Hand.MAIN_HAND, ItemStack.EMPTY, Vec3d.ZERO, Vec3d.ZERO, block, List.of()));
     assertEquals(List.of("first light " + block, "second light " + block), HEARD);
+  }
+
+  @Test
+  @DisplayName("every block hit listener hears where a shot stops in the order they registered")
+  void blockHit() {
+    final BlockPos block = new BlockPos(1, 2, 3);
+    GunEvents.BLOCK_HIT
+        .invoker()
+        .stopped(
+            new GunEvents.BlockHit(
+                null,
+                new BlockHitResult(Vec3d.ZERO, Direction.UP, block, false),
+                new Vec3d(4, 5, 6),
+                ItemStack.EMPTY,
+                ItemStack.EMPTY));
+    assertEquals(List.of("first stopped " + block, "second stopped (4.0, 5.0, 6.0)"), HEARD);
+  }
+
+  @Test
+  @DisplayName("every tracer listener hears both ends of a stretch in the order they registered")
+  void tracer() {
+    GunEvents.TRACER
+        .invoker()
+        .flew(
+            new GunEvents.Tracer(
+                null, ItemStack.EMPTY, ItemStack.EMPTY, new Vec3d(1, 2, 3), new Vec3d(4, 5, 6)));
+    assertEquals(List.of("first tracer (1.0, 2.0, 3.0)", "second tracer (4.0, 5.0, 6.0)"), HEARD);
   }
 
   @Test

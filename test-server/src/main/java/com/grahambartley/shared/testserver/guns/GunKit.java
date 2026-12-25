@@ -40,6 +40,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
 
 final class GunKit {
 
@@ -157,12 +158,25 @@ final class GunKit {
       final ItemStack gun,
       final LivingEntity target) {
     final float before = target.getHealth();
+    fireAt(context, shooter, gun, target);
+    return before - target.getHealth();
+  }
+
+  static void fire(
+      final TestContext context, final ServerPlayerEntity shooter, final ItemStack gun) {
+    fireAt(context, shooter, gun, null);
+  }
+
+  private static void fireAt(
+      final TestContext context,
+      final ServerPlayerEntity shooter,
+      final ItemStack gun,
+      @Nullable final LivingEntity target) {
     shooter.setStackInHand(Hand.MAIN_HAND, gun);
     context.assertEquals(
         Shooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, gun, 0.0F, target),
         GunShooting.Outcome.FIRED,
         "the outcome of a clean loaded shot");
-    return before - target.getHealth();
   }
 
   static List<Long> shotTicks(
