@@ -140,7 +140,8 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   }
 
   public static boolean piercesShields(final DamageSource source) {
-    return source.getSource() instanceof BulletEntity bullet && bullet.flight().piercesShields();
+    return source.getSource() instanceof BulletEntity bullet
+        && (bullet.flight().piercesShields() || bullet.getPierceLevel() > 0);
   }
 
   public static boolean nonLethal(final DamageSource source) {

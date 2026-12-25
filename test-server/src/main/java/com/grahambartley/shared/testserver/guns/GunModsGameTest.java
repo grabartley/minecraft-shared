@@ -10,6 +10,12 @@ import com.grahambartley.shared.guns.reload.KeyedReloads;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
 import com.grahambartley.shared.guns.state.Stacks;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -42,6 +48,21 @@ public final class GunModsGameTest implements FabricGameTest {
   static final double SUBSONIC_SHARE = 0.8;
   static final double ARROW_DAMAGE = 2.4;
   static final float ARROW_DAMAGE_ROUNDED_UP = 3.0F;
+
+  private static final Map<UUID, List<Boolean>> PIERCING = new ConcurrentHashMap<>();
+
+  static {
+    ServerLivingEntityEvents.ALLOW_DAMAGE.register(
+        (target, source, amount) -> {
+          PIERCING.computeIfPresent(
+              target.getUuid(),
+              (id, asked) -> {
+                asked.add(GunShooting.piercesShields(source));
+                return asked;
+              });
+          return true;
+        });
+  }
 
   private static ItemStack suppressed() {
     return GunKit.fitted(GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0), GunFixtures.SUPPRESSOR);
@@ -251,6 +272,7 @@ public final class GunModsGameTest implements FabricGameTest {
     final HuskEntity target = husk(context);
     target.setStackInHand(Hand.OFF_HAND, new ItemStack(Items.SHIELD));
     target.setCurrentHand(Hand.OFF_HAND);
+    PIERCING.put(target.getUuid(), new ArrayList<>());
     final float[] health = new float[3];
     context.runAtTick(
         START,
@@ -274,6 +296,10 @@ public final class GunModsGameTest implements FabricGameTest {
           context.assertTrue(
               Math.abs(health[1] - health[2] - THROUGH_NATURAL_ARMOUR) < FLOAT_ROUNDING,
               "an armour-piercing round goes through the shield: " + (health[1] - health[2]));
+          context.assertEquals(
+              PIERCING.remove(target.getUuid()),
+              List.of(false, true),
+              "whether each shot says it goes through shields");
           TestPlayers.finish(context, shooter);
         });
   }

@@ -81,6 +81,10 @@ public final class GunShooting {
     return source.getSource() instanceof BulletEntity bullet ? bullet.landing() : Optional.empty();
   }
 
+  public static boolean piercesShields(final DamageSource source) {
+    return BulletEntity.piercesShields(source);
+  }
+
   public static Optional<ItemStack> round(final Entity projectile) {
     return projectile instanceof BulletEntity bullet
         ? Optional.of(bullet.getItemStack().copy())
