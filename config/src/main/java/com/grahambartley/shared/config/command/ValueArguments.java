@@ -15,9 +15,12 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.StringRange;
+import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -46,6 +49,14 @@ final class ValueArguments {
   static <S> Optional<SuggestionProvider<S>> suggestions(
       final CommandTarget<S> target, final DeclaredSetting<?> setting) {
     return switch (setting.kind()) {
+      case IntegerKind integer ->
+          Optional.of(
+              (context, builder) ->
+                  figures(builder, integer.suggestions((Integer) setting.defaultValue())));
+      case DecimalKind decimal ->
+          Optional.of(
+              (context, builder) ->
+                  figures(builder, decimal.suggestions((Double) setting.defaultValue())));
       case ChoiceKind<?> choice ->
           Optional.of(
               (context, builder) ->
@@ -68,8 +79,21 @@ final class ValueArguments {
                     new BoolKind().suggestions().stream(),
                     builder.getRemaining().substring(split + 1));
               });
-      default -> Optional.empty();
+      case BoolKind bool -> Optional.empty();
     };
+  }
+
+  private static CompletableFuture<Suggestions> figures(
+      final SuggestionsBuilder builder, final List<String> lowestFirst) {
+    final StringRange range = StringRange.between(builder.getStart(), builder.getInput().length());
+    final String typed = builder.getRemaining();
+    return CompletableFuture.completedFuture(
+        new Suggestions(
+            range,
+            lowestFirst.stream()
+                .filter(figure -> figure.startsWith(typed) && !figure.equals(typed))
+                .map(figure -> new Suggestion(range, figure))
+                .toList()));
   }
 
   private static int lastPart(final String typed) {

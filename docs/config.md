@@ -56,7 +56,7 @@ A setting's id is `section.key`, for example `general.delay`. That one name is t
 | `identifierList` | Up to 4096 ids from one registry. Ids the registry does not have, such as those from a mod that is not loaded, are kept. | A button that shows how many are chosen and opens a [list](#lists-of-ids) with one ON/OFF row per id |
 | `identifierFlags` | Up to 4096 ids from one registry, each `true` or `false`, for a mod that decides by itself and lets a server overrule it for one id. An id that is not in the map keeps the mod's own answer. Ids the registry does not have are kept. | The same button and list, with Default, ON and OFF on each row |
 
-A default outside its range or off its step is refused when the setting is declared.
+A default outside its range, off its step, or holding an id with nothing after its colon is refused when the setting is declared.
 
 ### Options On A Setting
 
@@ -90,7 +90,7 @@ World settings live in `<world>/<modid>/server-config.json`. Client settings liv
 - A missing file is written with the defaults.
 - A file that does not parse, or whose root is not an object, is kept as `<name>.broken.<timestamp>.json`, and the defaults load with a warning.
 - A key with the wrong JSON type loads that setting's default, with a warning that names it. A boolean must be a JSON boolean.
-- An `identifierList` is a JSON array of ids, and an `identifierFlags` is a JSON object of ids to `true` or `false`. An entry of the object that cannot be read is dropped with a warning that names it, and the rest is kept. When the object gives one id both `true` and `false`, the first one counts and the warning names the other.
+- An `identifierList` is a JSON array of ids, and an `identifierFlags` is a JSON object of ids to `true` or `false`. An entry of the object that cannot be read is dropped with a warning that names it, and the rest is kept. When the object gives one id both `true` and `false`, the first one counts and the warning names the other. An id with nothing after its colon is dropped from both, with a warning.
 - A number out of range is clamped on load, and a decimal off its step is snapped to the nearest step, with a warning. A bad file never stops a world from loading.
 - A file with a newer `schemaVersion` than the mod knows loads the defaults and is never overwritten, so an older mod cannot destroy a newer mod's settings. Edits are refused until the mod is updated.
 - A section's `jsonKey` can change where its settings sit. An empty key puts them at the top of the file, and a dotted key such as `explosive.gunpowder` nests them deeper. Sections can share a key as long as no two settings land on the same path.
@@ -118,7 +118,7 @@ Each spec with world settings gets a command tree under its command root, which 
 | `/<root> <section> <key> <value>` | Operators | Sets a setting |
 | `/<root> reset <section> [key]` | Operators | Resets a section, or one setting, to the defaults |
 
-Set and reset are hidden from players who cannot run them. A choice takes the option's name, and suggests them. An id list takes ids separated by commas or spaces, or `none` for an empty list. An id map takes `id=true` or `id=false`, separated the same way, such as `minecraft:chest=true,minecraft:barrel=false`. It replaces the whole map, and an id given both `true` and `false` is refused.
+Set and reset are hidden from players who cannot run them. A number suggests its lowest, default and highest value. A choice takes the option's name, and suggests them. An id list takes ids separated by commas or spaces, or `none` for an empty list. An id map takes `id=true` or `id=false`, separated the same way, such as `minecraft:chest=true,minecraft:barrel=false`. It replaces the whole map, and an id given both `true` and `false` is refused. So is an id with nothing after its colon, such as `minecraft:`, in a list or a map.
 
 `commandGroup(name)` puts the whole tree under a word of its own, such as `/<root> config status`, so the root is free for the mod's other commands. The mod registers those on the same root as usual, in `CommandRegistrationCallback`. The module adds its commands after every mod's, so a `requires` on the mod's root stays in force and covers the settings commands too. An alias reaches every command on the root, the mod's own included, for the players the root is open to.
 

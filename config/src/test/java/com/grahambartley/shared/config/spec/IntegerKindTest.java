@@ -8,6 +8,7 @@ import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.TestLanguage;
 import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.config.network.WireValue;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -95,5 +96,13 @@ class IntegerKindTest {
   void wire() {
     assertEquals(Optional.of(7), kind.fromWire(kind.toWire(7)));
     assertEquals(Optional.empty(), kind.fromWire(new WireValue.Fraction(7)));
+  }
+
+  @Test
+  @DisplayName("the lowest, default and highest values are suggested once each")
+  void suggestions() {
+    assertEquals(List.of("1", "40", "600"), kind.suggestions(40));
+    assertEquals(List.of("1", "600"), kind.suggestions(1));
+    assertEquals(List.of("1", "600"), kind.suggestions(600));
   }
 }

@@ -66,6 +66,22 @@ class ConfigReaderTest {
   }
 
   @Test
+  @DisplayName("an id with nothing after its colon is dropped and logged, and the rest is kept")
+  void dropsNamelessIds() {
+    final ConfigReader reader = new ConfigReader(specs.spec.worldSections());
+    final SettingValues values =
+        reader.read(
+            json(
+                "{\"general\": {\"items\": [\"stone\", \"minecraft:\"],"
+                    + " \"blocks\": {\"chest\": true, \"minecraft:\": true}}}"));
+    assertEquals(List.of(Identifier.ofVanilla("stone")), values.get(specs.items));
+    assertEquals(Map.of(Identifier.ofVanilla("chest"), true), values.get(specs.blocks));
+    assertTrue(reader.changed());
+    assertTrue(reader.warnings().stream().anyMatch(w -> w.contains("general.items")));
+    assertTrue(reader.warnings().stream().anyMatch(w -> w.contains("general.blocks")));
+  }
+
+  @Test
   @DisplayName("the old key of a moved setting is dropped without a warning")
   void movedKeyIsQuiet() {
     final DeclaredSetting<Integer> radius =

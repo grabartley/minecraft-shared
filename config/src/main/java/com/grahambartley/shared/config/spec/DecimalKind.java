@@ -8,7 +8,9 @@ import com.grahambartley.shared.config.network.WireValue;
 import com.grahambartley.shared.config.value.Figures;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.text.Text;
 
 public record DecimalKind(double min, double max, double step) implements SettingKind<Double> {
@@ -99,6 +101,10 @@ public record DecimalKind(double min, double max, double step) implements Settin
   @Override
   public Text hint(final Double defaultValue, final SettingUnit unit, final String langStem) {
     return Figures.rangeHint(text(min), text(max), text(defaultValue), unit);
+  }
+
+  public List<String> suggestions(final Double defaultValue) {
+    return Stream.of(min, defaultValue, max).distinct().map(this::text).toList();
   }
 
   @Override

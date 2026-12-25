@@ -49,7 +49,10 @@ public record IdentifierFlagsKind(RegistryKey<? extends Registry<?>> registry)
             entry -> {
               final Identifier id = Identifier.tryParse(entry.getKey());
               final Optional<Boolean> on = FLAG.fromJson(entry.getValue());
-              if (id == null || on.isEmpty() || !add(entries.flags(), id, on.get())) {
+              if (id == null
+                  || !IdentifierListKind.named(id)
+                  || on.isEmpty()
+                  || !add(entries.flags(), id, on.get())) {
                 entries.unusable().add(entry.getKey());
               }
             });
@@ -71,18 +74,16 @@ public record IdentifierFlagsKind(RegistryKey<? extends Registry<?>> registry)
 
   @Override
   public Map<Identifier, Boolean> normalise(final Map<Identifier, Boolean> value) {
-    if (value.size() <= ConfigWire.MAX_IDS) {
-      return of(value);
-    }
     return of(
         of(value).entrySet().stream()
+            .filter(entry -> IdentifierListKind.named(entry.getKey()))
             .limit(ConfigWire.MAX_IDS)
             .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
   }
 
   @Override
   public Optional<Text> problem(final Map<Identifier, Boolean> value, final SettingUnit unit) {
-    return IdentifierListKind.tooMany(value.size());
+    return IdentifierListKind.problem(value.keySet());
   }
 
   @Override

@@ -6,8 +6,10 @@ import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.config.network.WireValue;
 import com.grahambartley.shared.config.value.Figures;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import net.minecraft.text.Text;
 
 public record IntegerKind(int min, int max) implements SettingKind<Integer> {
@@ -88,6 +90,10 @@ public record IntegerKind(int min, int max) implements SettingKind<Integer> {
   @Override
   public Text hint(final Integer defaultValue, final SettingUnit unit, final String langStem) {
     return Figures.rangeHint(text(min), text(max), text(defaultValue), unit);
+  }
+
+  public List<String> suggestions(final Integer defaultValue) {
+    return Stream.of(min, defaultValue, max).distinct().map(this::text).toList();
   }
 
   @Override

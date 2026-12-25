@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -70,9 +71,10 @@ class IdentifierFlagsKindTest {
   @DisplayName("an entry that cannot be read is left out and named, and the rest is kept")
   void unusableEntries() {
     final var json =
-        JsonParser.parseString("{\"chest\": true, \"Not Valid\": true, \"barrel\": 1}");
+        JsonParser.parseString(
+            "{\"chest\": true, \"Not Valid\": true, \"barrel\": 1, \"minecraft:\": true}");
     assertEquals(Optional.of(Map.of(CHEST, true)), kind.fromJson(json));
-    assertEquals(List.of("Not Valid", "barrel"), kind.unusable(json));
+    assertEquals(List.of("Not Valid", "barrel", "minecraft:"), kind.unusable(json));
   }
 
   @Test
@@ -141,6 +143,16 @@ class IdentifierFlagsKindTest {
     assertTrue(kind.problem(over, SettingUnit.NONE).isPresent());
     assertEquals(ConfigWire.MAX_IDS, kind.normalise(over).size());
     assertTrue(kind.problem(flags(ConfigWire.MAX_IDS), SettingUnit.NONE).isEmpty());
+  }
+
+  @Test
+  @DisplayName("an id with nothing after its colon is refused on edit and dropped on sync")
+  void namelessId() {
+    final Map<Identifier, Boolean> flags = Map.of(CHEST, true, Identifier.ofVanilla(""), true);
+    assertEquals(
+        Optional.of("The id minecraft: has no name after the colon"),
+        kind.problem(flags, SettingUnit.NONE).map(Text::getString));
+    assertEquals(Map.of(CHEST, true), kind.normalise(flags));
   }
 
   @Test

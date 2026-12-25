@@ -19,6 +19,7 @@
   "gb_config.reason.step": "Muss ein Vielfaches von %s sein",
   "gb_config.reason.not_a_number": "Muss eine Zahl sein",
   "gb_config.reason.too_many": "Darf höchstens %s Einträge haben",
+  "gb_config.reason.no_name": "Der ID %s fehlt ein Name nach dem Doppelpunkt",
   "gb_config.reason.read_only": "Nur Operatoren können Welteinstellungen ändern",
   "gb_config.reason.no_world": "Welteinstellungen lassen sich nur in einer Welt ändern",
   "gb_config.reason.newer_file": "Die Einstellungsdatei stammt von einer neueren Version und ist schreibgeschützt",
