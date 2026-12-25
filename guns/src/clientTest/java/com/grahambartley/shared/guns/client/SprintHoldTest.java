@@ -56,10 +56,10 @@ class SprintHoldTest {
   @DisplayName("held use holds the sprint for as long as the off hand gun is loaded")
   void offHandHolds(final boolean controls) {
     final SprintHold hold = new SprintHold();
-    hold.offHandUsed(true);
+    hold.offHand(true);
     hold.tick(controls, true, true);
     assertTrue(hold.holds(controls, true));
-    hold.offHandUsed(true);
+    hold.offHand(true);
     hold.tick(controls, true, true);
     assertTrue(hold.holds(controls, true));
     hold.tick(controls, true, false);
@@ -70,8 +70,8 @@ class SprintHoldTest {
   @DisplayName("use that goes to anything else lets the sprint start again")
   void offHandLeft() {
     final SprintHold hold = new SprintHold();
-    hold.offHandUsed(true);
-    hold.offHandLeft();
+    hold.offHand(true);
+    hold.offHand(false);
     hold.tick(false, false, true);
     assertFalse(hold.holds(false, false));
   }
@@ -80,7 +80,7 @@ class SprintHoldTest {
   @DisplayName("letting go of use lets the sprint start again")
   void offHandReleased() {
     final SprintHold hold = new SprintHold();
-    hold.offHandUsed(true);
+    hold.offHand(true);
     hold.tick(false, false, false);
     hold.tick(false, false, true);
     assertFalse(hold.holds(false, false));
@@ -91,7 +91,7 @@ class SprintHoldTest {
   void resets() {
     final SprintHold hold = new SprintHold();
     hold.pull();
-    hold.offHandUsed(true);
+    hold.offHand(true);
     hold.reset();
     assertFalse(hold.pulled());
     assertFalse(hold.holds(true, false));

@@ -434,6 +434,7 @@ public final class GunHandlingGameTest implements FabricGameTest {
     context.runAtTick(
         useAt,
         () -> {
+          context.assertTrue(player.isSprinting(), "the player sprints before use");
           useOffHand(player);
           context.assertFalse(player.isSprinting(), "use ends the sprint");
           context.assertEquals(

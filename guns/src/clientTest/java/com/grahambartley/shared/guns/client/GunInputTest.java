@@ -35,6 +35,32 @@ class GunInputTest {
 
   private final KeyBinding use = mock(KeyBinding.class);
 
+  private static MinecraftClient client(final ClientPlayerEntity player, final KeyBinding use) {
+    final GameOptions options = mock(GameOptions.class);
+    set(options, "useKey", use);
+    final MinecraftClient client = mock(MinecraftClient.class);
+    set(client, "options", options);
+    client.player = player;
+    return client;
+  }
+
+  private static void set(final Object owner, final String name, final Object value) {
+    try {
+      final Field field = owner.getClass().getField(name);
+      field.setAccessible(true);
+      field.set(owner, value);
+    } catch (final ReflectiveOperationException missing) {
+      throw new AssertionError(missing);
+    }
+  }
+
+  private static ClientPlayerEntity player() {
+    final ClientPlayerEntity player = mock(ClientPlayerEntity.class);
+    when(player.getMainHandStack()).thenReturn(ItemStack.EMPTY);
+    when(player.getOffHandStack()).thenReturn(ItemStack.EMPTY);
+    return player;
+  }
+
   private static LivingEntity holder() {
     return new ArmorStandEntity(EntityType.ARMOR_STAND, null);
   }
@@ -87,32 +113,6 @@ class GunInputTest {
     assertTrue(GunInput.playsSwap(holder, tool));
   }
 
-  private static MinecraftClient client(final ClientPlayerEntity player, final KeyBinding use) {
-    final GameOptions options = mock(GameOptions.class);
-    set(options, "useKey", use);
-    final MinecraftClient client = mock(MinecraftClient.class);
-    set(client, "options", options);
-    client.player = player;
-    return client;
-  }
-
-  private static void set(final Object owner, final String name, final Object value) {
-    try {
-      final Field field = owner.getClass().getField(name);
-      field.setAccessible(true);
-      field.set(owner, value);
-    } catch (final ReflectiveOperationException missing) {
-      throw new AssertionError(missing);
-    }
-  }
-
-  private static ClientPlayerEntity player() {
-    final ClientPlayerEntity player = mock(ClientPlayerEntity.class);
-    when(player.getMainHandStack()).thenReturn(ItemStack.EMPTY);
-    when(player.getOffHandStack()).thenReturn(ItemStack.EMPTY);
-    return player;
-  }
-
   @AfterEach
   void forget() {
     GunInput.reset();
@@ -147,8 +147,8 @@ class GunInputTest {
   }
 
   @Test
-  @DisplayName("held use that no longer reaches the off hand gun ends the hold")
-  void useGoesElsewhere() {
+  @DisplayName("each try of held use holds the sprint only if it reaches the off hand gun")
+  void eachTry() {
     final ClientPlayerEntity player = player();
     final MinecraftClient client = client(player, use);
     try (MockedStatic<GunShooting> shooting = mockStatic(GunShooting.class)) {
@@ -156,6 +156,8 @@ class GunInputTest {
       GunInput.used(player, Hand.OFF_HAND);
       assertFalse(GunInput.heldUse(client));
       assertFalse(GunInput.holdsSprint(client));
+      GunInput.used(player, Hand.OFF_HAND);
+      assertTrue(GunInput.holdsSprint(client));
     }
   }
 }
