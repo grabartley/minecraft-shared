@@ -41,6 +41,13 @@ public interface Setting<T> {
     return DeclaredSetting.identifierList(key, registry, defaultValue);
   }
 
+  static Setting<List<Identifier>> identifierAllowList(
+      final String key,
+      final RegistryKey<? extends Registry<?>> registry,
+      final List<Identifier> defaultValue) {
+    return DeclaredSetting.identifierAllowList(key, registry, defaultValue);
+  }
+
   static Setting<Map<Identifier, Boolean>> identifierFlags(
       final String key,
       final RegistryKey<? extends Registry<?>> registry,

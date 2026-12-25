@@ -1,5 +1,6 @@
 package com.grahambartley.shared.config.client.screen;
 
+import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.client.screen.IdentifierChoices.Choice;
 import com.grahambartley.shared.config.network.ConfigWire;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
@@ -9,11 +10,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.block.Block;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
+import net.minecraft.client.gui.widget.Positioner;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
@@ -43,6 +47,9 @@ public final class IdentifierListScreen<T> extends Screen {
   private TextFieldWidget search;
   private ThreePartsLayoutWidget layout;
   private ConfigListWidget list;
+  private SettingRow allowAll;
+  private TextWidget message;
+  private ButtonWidget done;
 
   public IdentifierListScreen(
       final Screen parent,
@@ -61,30 +68,35 @@ public final class IdentifierListScreen<T> extends Screen {
   protected void init() {
     final double scroll = list == null ? 0.0D : list.getScrollAmount();
     registry = registry();
-    layout =
-        new ThreePartsLayoutWidget(
-            this, ConfigLayout.SEARCH_HEADER_HEIGHT, ConfigLayout.BUTTON_BAR_HEIGHT);
+    final int footerHeight =
+        choices.canAllowAll() ? ConfigLayout.footerHeight() : ConfigLayout.BUTTON_BAR_HEIGHT;
+    layout = new ThreePartsLayoutWidget(this, ConfigLayout.SEARCH_HEADER_HEIGHT, footerHeight);
     header();
-    final int rowWidth = ConfigLayout.rowWidth(width);
     list =
         layout.addBody(
             new ConfigListWidget(
                 client,
                 width,
-                height - ConfigLayout.SEARCH_HEADER_HEIGHT - ConfigLayout.BUTTON_BAR_HEIGHT,
+                height - ConfigLayout.SEARCH_HEADER_HEIGHT - footerHeight,
                 ConfigLayout.SEARCH_HEADER_HEIGHT,
-                rowWidth));
-    rows.clear();
+                ConfigLayout.rowWidth(width)));
     if (ids == null) {
       ids = choices.rows(registry.stream().flatMap(IdentifierListKind::choices));
     }
-    ids.forEach(id -> rows.put(id, row(id, rowWidth)));
+    allowAll = choices.canAllowAll() ? allowAllRow() : null;
+    fillRows();
     footer();
     layout.forEachChild(this::addDrawableChild);
     layout.refreshPositions();
     list.position(width, layout);
     filter();
     list.setScrollAmount(scroll);
+    refresh();
+  }
+
+  private void fillRows() {
+    rows.clear();
+    ids.forEach(id -> rows.put(id, row(id)));
   }
 
   private void header() {
@@ -116,14 +128,37 @@ public final class IdentifierListScreen<T> extends Screen {
   }
 
   private void filter() {
-    list.show(
+    final Stream<SettingRow> found =
         rows.entrySet().stream()
             .filter(row -> IdentifierChoices.matches(searched, name(row.getKey()), row.getKey()))
-            .map(Map.Entry::getValue)
-            .toList());
+            .map(Map.Entry::getValue);
+    list.show(Stream.concat(Stream.ofNullable(allowAll), found).toList());
   }
 
-  private SettingRow row(final Identifier id, final int rowWidth) {
+  private SettingRow allowAllRow() {
+    final Text label = Text.translatable(Config.key("list.allow_all"));
+    final Text description = Text.translatable(Config.key("list.allow_all.description"));
+    final CyclingButtonWidget<Boolean> control =
+        CyclingButtonWidget.onOffBuilder(choices.allowsAll())
+            .omitKeyText()
+            .build(
+                0,
+                0,
+                ConfigLayout.CONTROL_WIDTH,
+                ConfigLayout.CONTROL_HEIGHT,
+                label,
+                (button, all) -> {
+                  choices.allowAll(all);
+                  fillRows();
+                  filter();
+                  refresh();
+                });
+    control.active = editable;
+    return settingRow(
+        new SettingRow.Parts(label, Text.empty(), description, List.of(description)), control);
+  }
+
+  private SettingRow row(final Identifier id) {
     final CyclingButtonWidget<Choice> control =
         CyclingButtonWidget.builder(Choice::text)
             .values(choices.options())
@@ -135,30 +170,56 @@ public final class IdentifierListScreen<T> extends Screen {
                 ConfigLayout.CONTROL_WIDTH,
                 ConfigLayout.CONTROL_HEIGHT,
                 name(id),
-                (button, choice) -> choices.set(id, choice));
-    control.active = editable;
+                (button, choice) -> {
+                  choices.set(id, choice);
+                  refresh();
+                });
+    control.active = editable && !choices.allowsAll();
+    return settingRow(
+        new SettingRow.Parts(name(id), Text.literal(id.toString()), Text.empty(), List.of()),
+        control);
+  }
+
+  private SettingRow settingRow(final SettingRow.Parts parts, final ClickableWidget control) {
     return new SettingRow(
         textRenderer,
-        new SettingRow.Parts(name(id), Text.literal(id.toString()), Text.empty(), List.of()),
+        parts,
         control,
         () -> false,
-        ConfigLayout.labelWidth(rowWidth),
+        ConfigLayout.labelWidth(ConfigLayout.rowWidth(width)),
         ConfigLayout.tooltipWidth(width),
         this::setTooltip);
   }
 
   private void footer() {
     final DirectionalLayoutWidget footer =
-        layout.addFooter(DirectionalLayoutWidget.horizontal().spacing(ConfigLayout.BUTTON_GAP));
+        layout.addFooter(DirectionalLayoutWidget.vertical().spacing(2));
+    message =
+        new TextWidget(
+                ConfigLayout.messageWidth(width),
+                ConfigLayout.MESSAGE_HEIGHT - 2,
+                Text.empty(),
+                textRenderer)
+            .setTextColor(TextRows.RED);
+    if (choices.canAllowAll()) {
+      footer.add(message);
+    }
+    final DirectionalLayoutWidget buttons =
+        footer.add(
+            DirectionalLayoutWidget.horizontal().spacing(ConfigLayout.BUTTON_GAP),
+            Positioner::alignHorizontalCenter);
     final int buttonWidth = ConfigLayout.buttonWidth(width);
-    footer.add(
+    buttons.add(
         ButtonWidget.builder(ScreenTexts.CANCEL, button -> close()).width(buttonWidth).build());
-    footer.add(
-                ButtonWidget.builder(ScreenTexts.DONE, button -> finish())
-                    .width(buttonWidth)
-                    .build())
-            .active =
-        editable;
+    done =
+        buttons.add(
+            ButtonWidget.builder(ScreenTexts.DONE, button -> finish()).width(buttonWidth).build());
+  }
+
+  private void refresh() {
+    final Optional<Text> problem = choices.problem();
+    message.setMessage(problem.orElse(Text.empty()));
+    done.active = editable && problem.isEmpty();
   }
 
   private void finish() {
@@ -189,7 +250,7 @@ public final class IdentifierListScreen<T> extends Screen {
       case Block block -> block.getName();
       case EntityType<?> type -> type.getName();
       case StatusEffect effect -> effect.getName();
-      case null, default -> Text.literal(id.toString());
+      case null, default -> IdentifierChoices.name(choices.registry(), id);
     };
   }
 }

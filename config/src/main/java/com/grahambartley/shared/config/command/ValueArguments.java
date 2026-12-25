@@ -7,6 +7,7 @@ import com.grahambartley.shared.config.spec.DecimalKind;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.IdentifierFlagsKind;
 import com.grahambartley.shared.config.spec.IdentifierListKind;
+import com.grahambartley.shared.config.spec.IdentifierListKind.WhenEmpty;
 import com.grahambartley.shared.config.spec.IntegerKind;
 import com.grahambartley.shared.config.spec.SettingKind;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -64,7 +65,14 @@ final class ValueArguments {
       case IdentifierListKind list ->
           Optional.of(
               (context, builder) ->
-                  lastPart(builder, ids(target, context, list.registry(), builder.getRemaining())));
+                  lastPart(
+                      builder,
+                      ids(
+                          target,
+                          context,
+                          list.registry(),
+                          list.whenEmpty(),
+                          builder.getRemaining())));
       case IdentifierFlagsKind flags ->
           Optional.of(
               (context, builder) -> {
@@ -72,7 +80,13 @@ final class ValueArguments {
                 final int last = lastPart(builder.getRemaining());
                 if (split < last) {
                   return lastPart(
-                      builder, ids(target, context, flags.registry(), builder.getRemaining()));
+                      builder,
+                      ids(
+                          target,
+                          context,
+                          flags.registry(),
+                          WhenEmpty.HOLDS_NONE,
+                          builder.getRemaining()));
                 }
                 return suggest(
                     builder.createOffset(builder.getStart() + split + 1),
@@ -113,10 +127,11 @@ final class ValueArguments {
       final CommandTarget<S> target,
       final CommandContext<S> context,
       final RegistryKey<? extends Registry<?>> registry,
+      final WhenEmpty whenEmpty,
       final String typed) {
     final Stream<String> ids =
         target.registryIds(context.getSource(), registry).map(Object::toString).sorted();
-    return lastPart(typed) == 0 ? Stream.concat(Stream.of(IdentifierListKind.NONE), ids) : ids;
+    return lastPart(typed) == 0 ? Stream.concat(Stream.of(whenEmpty.word()), ids) : ids;
   }
 
   static <S, T> Value<T> read(final CommandContext<S> context, final DeclaredSetting<T> setting) {

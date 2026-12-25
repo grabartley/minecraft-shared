@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.config.network.ConfigWire;
 import com.grahambartley.shared.config.network.WireValue;
+import com.grahambartley.shared.config.spec.IdentifierListKind.WhenEmpty;
 import com.grahambartley.shared.config.value.Figures;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -89,7 +90,7 @@ public record IdentifierFlagsKind(RegistryKey<? extends Registry<?>> registry)
   @Override
   public Optional<Map<Identifier, Boolean>> parse(final String text) {
     final String trimmed = text.strip();
-    if (trimmed.equals(IdentifierListKind.NONE)) {
+    if (trimmed.equals(WhenEmpty.HOLDS_NONE.word())) {
       return Optional.of(Map.of());
     }
     final Map<Identifier, Boolean> flags = new TreeMap<>();
@@ -107,14 +108,14 @@ public record IdentifierFlagsKind(RegistryKey<? extends Registry<?>> registry)
 
   @Override
   public String text(final Map<Identifier, Boolean> value) {
-    return value.isEmpty() ? IdentifierListKind.NONE : String.join(",", parts(value));
+    return value.isEmpty() ? WhenEmpty.HOLDS_NONE.word() : String.join(",", parts(value));
   }
 
   @Override
   public Text shown(
       final Map<Identifier, Boolean> value, final SettingUnit unit, final String langStem) {
     return value.isEmpty()
-        ? IdentifierListKind.chosen(0)
+        ? WhenEmpty.HOLDS_NONE.chosen(0)
         : Text.literal(String.join(", ", parts(value)));
   }
 
@@ -127,7 +128,7 @@ public record IdentifierFlagsKind(RegistryKey<? extends Registry<?>> registry)
   @Override
   public Text hint(
       final Map<Identifier, Boolean> defaultValue, final SettingUnit unit, final String langStem) {
-    return Figures.defaultHint(IdentifierListKind.chosen(defaultValue.size()));
+    return Figures.defaultHint(WhenEmpty.HOLDS_NONE.chosen(defaultValue.size()));
   }
 
   @Override

@@ -56,6 +56,7 @@ A section's name is one word that starts with a lower case letter, such as `gene
 | `decimal` | Numbers from `min` to `max` in multiples of `step` | The same as `integer`, counting steps |
 | `choice` | The constants of an enum | A button that cycles through the options in player words |
 | `identifierList` | Up to 4096 ids from one registry. Ids the registry does not have, such as those from a mod that is not loaded, are kept. | A button that shows how many are chosen and opens a [list](#lists-of-ids) with one ON/OFF row per id |
+| `identifierAllowList` | An `identifierList` that says what is allowed, where an empty list allows every id. It reads "All" when it is empty. | The same button and list, with an Allow all row on top |
 | `identifierFlags` | Up to 4096 ids from one registry, each `true` or `false`, for a mod that decides by itself and lets a server overrule it for one id. An id that is not in the map keeps the mod's own answer. Ids the registry does not have are kept. | The same button and list, with Default, ON and OFF on each row |
 
 A default outside its range, off its step, or holding an id with nothing after its colon is refused when the setting is declared.
@@ -93,7 +94,7 @@ World settings live in `<world>/<modid>/server-config.json`. Client settings liv
 - A missing file is written with the defaults.
 - A file that does not parse, or whose root is not an object, is kept as `<name>.broken.<timestamp>.json`, and the defaults load with a warning.
 - A key with the wrong JSON type loads that setting's default, with a warning that names it. A boolean must be a JSON boolean. For a whole number setting, a number with an exponent too extreme to read, such as `1e2147483649`, counts as the wrong type.
-- An `identifierList` is a JSON array of ids, and an `identifierFlags` is a JSON object of ids to `true` or `false`. An entry of the object that cannot be read is dropped with a warning that names it, and the rest is kept. When the object gives one id both `true` and `false`, the first one counts and the warning names the other. An id with nothing after its colon is dropped from both, with a warning.
+- An `identifierList` or `identifierAllowList` is a JSON array of ids, and an `identifierFlags` is a JSON object of ids to `true` or `false`. An entry of the object that cannot be read is dropped with a warning that names it, and the rest is kept. When the object gives one id both `true` and `false`, the first one counts and the warning names the other. An id with nothing after its colon is dropped from both, with a warning.
 - A number out of range is clamped on load, and a decimal off its step is snapped to the nearest step, with a warning. A bad file never stops a world from loading.
 - A file that breaks a rule with a repair is repaired on load, after every value is in its own range. A warning names each setting that changed, with both values. A repair counts only if its rule then holds, every value is in its range and on its step, and no other rule that held is broken. If not, or if the repair fails with an error, a warning says so and the values load as they are. A broken rule with no repair also loads as it is, and only edits are checked against it.
 - A file with a newer `schemaVersion` than the mod knows loads the defaults and is never overwritten, so an older mod cannot destroy a newer mod's settings. Edits are refused until the mod is updated. A `schemaVersion` that cannot be read as a number counts as missing.
@@ -122,7 +123,7 @@ Each spec with world settings gets a command tree under its command root, which 
 | `/<root> <section> <key> <new_value>` | Operators | Sets a setting |
 | `/<root> reset <section> [key]` | Operators | Resets a section, or one setting, to the defaults |
 
-Set and reset are hidden from players who cannot run them. A number suggests its lowest, default and highest value, or only the first two when it has no upper limit. The argument is called `new_value` because Minecraft sends a player only one of two arguments with the same name, the same type and the same arguments after them. `/gamerule` already has a whole number called `value` that suggests nothing, and `/attribute` has a decimal. A choice takes the option's name, and suggests them. An id list takes ids separated by commas or spaces, or `none` for an empty list. An id map takes `id=true` or `id=false`, separated the same way, such as `minecraft:chest=true,minecraft:barrel=false`. It replaces the whole map, and an id given both `true` and `false` is refused. So is an id with nothing after its colon, such as `minecraft:`, in a list or a map.
+Set and reset are hidden from players who cannot run them. A number suggests its lowest, default and highest value, or only the first two when it has no upper limit. The argument is called `new_value` because Minecraft sends a player only one of two arguments with the same name, the same type and the same arguments after them. `/gamerule` already has a whole number called `value` that suggests nothing, and `/attribute` has a decimal. A choice takes the option's name, and suggests them. An id list takes ids separated by commas or spaces, or `none` for an empty list. An allow list takes `all` for an empty list instead, and refuses `none`. An id map takes `id=true` or `id=false`, separated the same way, such as `minecraft:chest=true,minecraft:barrel=false`. It replaces the whole map, and an id given both `true` and `false` is refused. So is an id with nothing after its colon, such as `minecraft:`, in a list or a map.
 
 `commandGroup(name)` puts the whole tree under a word of its own, such as `/<root> config status`, so the root is free for the mod's other commands. The mod registers those on the same root as usual, in `CommandRegistrationCallback`. The module adds its commands after every mod's, so a `requires` on the mod's root stays in force and covers the settings commands too. An alias reaches every command on the root, the mod's own included, for the players the root is open to.
 
@@ -185,7 +186,24 @@ Before the client has heard from a server, `SyncedSettings` gives the defaults. 
 
 ### Lists Of Ids
 
-The button of an `identifierList` or `identifierFlags` setting opens a screen with one row per id in the registry. Rows are in order of id, and a map puts the ids it already holds first. A search box at the top finds rows by name or id. Done puts the choices in the draft, and nothing is saved until Done on the config screen.
+The button of an `identifierList`, `identifierAllowList` or `identifierFlags` setting opens a screen with one row per id in the registry. Rows are in order of id, and a map puts the ids it already holds first. A search box at the top finds rows by name or id. Done puts the choices in the draft, and nothing is saved until Done on the config screen.
+
+An `identifierAllowList` has an Allow all row above the ids. While it is ON, every id shows ON and cannot be changed. With it OFF, Done stays disabled until at least one id is ON, and a line above the buttons says so.
+
+Items, blocks, entity types and status effects show their own names. An entry of any other registry, a mod's own included, shows the lang key `<registry>.<namespace>.<path>`, such as `enchantment.minecraft.mending`. `<registry>` is the last part of the registry's path. An entry with no such key shows its id.
+
+### Links To Other Screens
+
+A mod with another screen of its own can open it from its config screen:
+
+```java
+ScreenLink.register(MyModConfig.SPEC, "config.mymod.style", MyStyleScreen::new);
+```
+
+- Each link is a row above the sections, in the order they were registered, whether or not a world is loaded.
+- The row needs three lang keys: `config.mymod.style` is its label, `config.mymod.style.description` its description and `config.mymod.style.button` the text on its button.
+- The opener is given the config screen as the parent to go back to. Edits that are not saved are still there when the player comes back.
+- Register it once, in the client entrypoint.
 
 ### Settings Of Other Modules
 

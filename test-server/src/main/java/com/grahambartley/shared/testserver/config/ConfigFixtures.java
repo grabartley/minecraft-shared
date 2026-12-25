@@ -31,13 +31,25 @@ public final class ConfigFixtures implements ModInitializer {
   public static final Setting<Map<Identifier, Boolean>> BLOCKS =
       Setting.identifierFlags(
           "blocks", RegistryKeys.BLOCK, Map.of(Identifier.ofVanilla("barrel"), false));
+  public static final Setting<List<Identifier>> ENCHANTMENTS =
+      Setting.identifierAllowList("enchantments", RegistryKeys.ENCHANTMENT, List.of());
   public static final Setting<Integer> NIGHT_DELAY =
       Setting.integer("respawnDays.night", 3, 1, Integer.MAX_VALUE).unit(SettingUnit.DAYS);
   public static final Setting<Boolean> PARTICLES = Setting.bool("particles", true);
 
   public static final ConfigSpec SPEC =
       ConfigSpec.builder(MOD_ID)
-          .section("general", ENABLED, DELAY, RADIUS, CHANCE, ACCESS, ITEMS, BLOCKS, NIGHT_DELAY)
+          .section(
+              "general",
+              ENABLED,
+              DELAY,
+              RADIUS,
+              CHANCE,
+              ACCESS,
+              ITEMS,
+              BLOCKS,
+              ENCHANTMENTS,
+              NIGHT_DELAY)
           .clientSection("visuals", PARTICLES)
           .build();
 

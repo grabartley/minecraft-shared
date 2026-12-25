@@ -21,10 +21,9 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry)
+public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry, WhenEmpty whenEmpty)
     implements SettingKind<List<Identifier>> {
 
-  public static final String NONE = "none";
   static final String BETWEEN_IDS = "[,\\s]+";
 
   public static List<Identifier> of(final Collection<Identifier> ids) {
@@ -96,8 +95,11 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry)
   @Override
   public Optional<List<Identifier>> parse(final String text) {
     final String trimmed = text.strip();
-    if (trimmed.equals(NONE)) {
+    if (trimmed.equals(whenEmpty.word())) {
       return Optional.of(List.of());
+    }
+    if (whenEmpty == WhenEmpty.ALLOWS_ALL && trimmed.equals(WhenEmpty.HOLDS_NONE.word())) {
+      return Optional.empty();
     }
     final List<Identifier> ids = new ArrayList<>();
     for (final String part : trimmed.split(BETWEEN_IDS)) {
@@ -113,27 +115,21 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry)
   @Override
   public String text(final List<Identifier> value) {
     return value.isEmpty()
-        ? NONE
+        ? whenEmpty.word()
         : value.stream().map(Identifier::toString).collect(Collectors.joining(","));
   }
 
   @Override
   public Text shown(final List<Identifier> value, final SettingUnit unit, final String langStem) {
     return value.isEmpty()
-        ? Text.translatable(Config.key("list.none"))
+        ? whenEmpty.chosen(0)
         : Text.literal(value.stream().map(Identifier::toString).collect(Collectors.joining(", ")));
   }
 
   @Override
   public Text hint(
       final List<Identifier> defaultValue, final SettingUnit unit, final String langStem) {
-    return Figures.defaultHint(chosen(defaultValue.size()));
-  }
-
-  public static Text chosen(final int count) {
-    return count == 0
-        ? Text.translatable(Config.key("list.none"))
-        : Text.translatable(Config.key("list.chosen"), count);
+    return Figures.defaultHint(whenEmpty.chosen(defaultValue.size()));
   }
 
   @Override
@@ -144,5 +140,26 @@ public record IdentifierListKind(RegistryKey<? extends Registry<?>> registry)
   @Override
   public Optional<List<Identifier>> fromWire(final WireValue value) {
     return value instanceof WireValue.Ids ids ? Optional.of(of(ids.value())) : Optional.empty();
+  }
+
+  public enum WhenEmpty {
+    HOLDS_NONE("none"),
+    ALLOWS_ALL("all");
+
+    private final String word;
+
+    WhenEmpty(final String word) {
+      this.word = word;
+    }
+
+    public String word() {
+      return word;
+    }
+
+    public Text chosen(final int count) {
+      return count == 0
+          ? Text.translatable(Config.key("list." + word))
+          : Text.translatable(Config.key("list.chosen"), count);
+    }
   }
 }

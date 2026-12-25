@@ -61,6 +61,8 @@ public final class ConfigGameTest implements FabricGameTest {
   private static final String OWN_ROOT = "ConfigGameTest.aModsOwnRootKeepsItsRequirement";
   private static final String DOTTED_KEY = "ConfigGameTest.aDottedKeyIsSetShownAndResetByCommand";
   private static final String RECEIVED = "ConfigGameTest.aModReadsTheSettingsItsPlayersHold";
+  private static final String ALLOW_LIST =
+      "ConfigGameTest.anAllowListChangedByCommandSavesAndSyncs";
   private static final BlockPos STAND = new BlockPos(0, 1, 0);
   private static final int REQUEST = 7;
   private static final String ANNOUNCEMENT = "Changed GB Test Server settings: Radius to 32 blocks";
@@ -146,6 +148,47 @@ public final class ConfigGameTest implements FabricGameTest {
         Map.of(ConfigFixtures.BLOCKS.id(), new WireValue.Flags(expected)),
         "the id map synced to a player");
     context.assertEquals(heard.get(), expected, "the id map the server's listener heard");
+    TestPlayers.finish(context, editor, watcher);
+  }
+
+  @GameTest(templateName = EMPTY_STRUCTURE, batchId = ALLOW_LIST)
+  public void anAllowListChangedByCommandSavesAndSyncs(final TestContext context) {
+    final MinecraftServer server = reset(context);
+    final ServerPlayerEntity editor = operator(context);
+    final ServerPlayerEntity watcher = watcher(context);
+    ReceivedPackets.take(editor);
+    ReceivedPackets.take(watcher);
+    final List<Identifier> expected = List.of(Identifier.ofVanilla("mending"));
+
+    ClientActions.command(editor, "gb_test_server general enchantments mending");
+
+    context.assertEquals(
+        WorldSettings.value(ConfigFixtures.ENCHANTMENTS), expected, "the allow list in memory");
+    context.assertEquals(
+        savedJson(server, ConfigFixtures.ENCHANTMENTS),
+        JsonParser.parseString("[\"minecraft:mending\"]"),
+        "the allow list in the file");
+    context.assertEquals(
+        synced(ReceivedPackets.take(watcher)),
+        Map.of(ConfigFixtures.ENCHANTMENTS.id(), new WireValue.Ids(expected)),
+        "the allow list synced to a player");
+
+    ReceivedPackets.take(editor);
+    ClientActions.command(editor, "gb_test_server general enchantments none");
+    context.assertEquals(
+        WorldSettings.value(ConfigFixtures.ENCHANTMENTS), expected, "allowing none is refused");
+    context.assertEquals(
+        chat(ReceivedPackets.take(editor)).stream().map(Text::getString).toList(),
+        List.of("Could not read none as a list of ids"),
+        "the refusal the editor reads");
+
+    ClientActions.command(editor, "gb_test_server general enchantments all");
+    context.assertEquals(
+        WorldSettings.value(ConfigFixtures.ENCHANTMENTS), List.of(), "every enchantment allowed");
+    context.assertEquals(
+        chat(ReceivedPackets.take(editor)).stream().map(Text::getString).toList(),
+        List.of("Set Enchantments to All"),
+        "the reply the editor reads");
     TestPlayers.finish(context, editor, watcher);
   }
 
@@ -341,6 +384,7 @@ public final class ConfigGameTest implements FabricGameTest {
     setToDefault(server, ConfigFixtures.RADIUS);
     setToDefault(server, ConfigFixtures.CHANCE);
     setToDefault(server, ConfigFixtures.BLOCKS);
+    setToDefault(server, ConfigFixtures.ENCHANTMENTS);
     setToDefault(server, ConfigFixtures.NIGHT_DELAY);
     return server;
   }

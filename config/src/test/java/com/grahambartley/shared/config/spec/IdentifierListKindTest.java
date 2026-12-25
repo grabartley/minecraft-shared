@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.TestLanguage;
 import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.config.network.WireValue;
+import com.grahambartley.shared.config.spec.IdentifierListKind.WhenEmpty;
 import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
 import java.util.Optional;
@@ -30,7 +31,10 @@ class IdentifierListKindTest {
   private static final Identifier STONE = Identifier.ofVanilla("stone");
   private static final Identifier TORCH = Identifier.ofVanilla("torch");
 
-  private final IdentifierListKind kind = new IdentifierListKind(RegistryKeys.ITEM);
+  private final IdentifierListKind kind =
+      new IdentifierListKind(RegistryKeys.ITEM, WhenEmpty.HOLDS_NONE);
+  private final IdentifierListKind allowList =
+      new IdentifierListKind(RegistryKeys.ITEM, WhenEmpty.ALLOWS_ALL);
 
   @BeforeAll
   static void language() {
@@ -122,5 +126,32 @@ class IdentifierListKindTest {
         kind.fromWire(new WireValue.Ids(List.of(TORCH, STONE, TORCH))));
     assertEquals(Optional.empty(), kind.fromWire(new WireValue.Word("torch")));
     assertEquals(new WireValue.Ids(List.of(STONE)), kind.toWire(List.of(STONE)));
+  }
+
+  @ParameterizedTest(name = "\"{0}\" reads as {1}")
+  @MethodSource("allowListWords")
+  @DisplayName("an allow list takes all for an empty list and refuses none")
+  void allowListParsing(final String typed, final Optional<List<Identifier>> read) {
+    assertEquals(read, allowList.parse(typed));
+  }
+
+  static Stream<Arguments> allowListWords() {
+    return Stream.of(
+        Arguments.of("all", Optional.of(List.of())),
+        Arguments.of(" all ", Optional.of(List.of())),
+        Arguments.of("none", Optional.empty()),
+        Arguments.of("torch stone", Optional.of(List.of(STONE, TORCH))));
+  }
+
+  @Test
+  @DisplayName("an empty allow list says it holds everything wherever it shows")
+  void allowListWording() {
+    assertEquals("all", allowList.text(List.of()));
+    assertEquals("All", allowList.shown(List.of(), SettingUnit.NONE, "x").getString());
+    assertEquals("Default All", allowList.hint(List.of(), SettingUnit.NONE, "x").getString());
+    assertEquals(
+        "minecraft:torch", allowList.shown(List.of(TORCH), SettingUnit.NONE, "x").getString());
+    assertEquals(
+        "Default 1 chosen", allowList.hint(List.of(TORCH), SettingUnit.NONE, "x").getString());
   }
 }

@@ -4,6 +4,7 @@ import com.grahambartley.shared.config.Config;
 import com.grahambartley.shared.config.api.ConfigValues;
 import com.grahambartley.shared.config.api.Setting;
 import com.grahambartley.shared.config.api.SettingUnit;
+import com.grahambartley.shared.config.spec.IdentifierListKind.WhenEmpty;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -83,7 +84,16 @@ public final class DeclaredSetting<T> implements Setting<T> {
       final String key,
       final RegistryKey<? extends Registry<?>> registry,
       final List<Identifier> defaultValue) {
-    return new DeclaredSetting<>(key, new IdentifierListKind(registry), defaultValue);
+    return new DeclaredSetting<>(
+        key, new IdentifierListKind(registry, WhenEmpty.HOLDS_NONE), defaultValue);
+  }
+
+  public static DeclaredSetting<List<Identifier>> identifierAllowList(
+      final String key,
+      final RegistryKey<? extends Registry<?>> registry,
+      final List<Identifier> defaultValue) {
+    return new DeclaredSetting<>(
+        key, new IdentifierListKind(registry, WhenEmpty.ALLOWS_ALL), defaultValue);
   }
 
   public static DeclaredSetting<Map<Identifier, Boolean>> identifierFlags(
