@@ -25,6 +25,7 @@ import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.thrown.SnowballEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -257,6 +258,29 @@ public final class GunApiGameTest implements FabricGameTest {
           context.assertEquals(GunContents.of(dry.getMainHandStack()).count(), 1, "the dry ball");
           context.assertTrue(wet.isSubmergedInWater(), "the other mob is under water");
           context.assertEquals(GunContents.of(wet.getMainHandStack()).count(), 0, "the wet ball");
+          context.complete();
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunApiGameTest.aMobKnowsTheGunOnItsBack",
+      tickLimit = START + 10)
+  public void aMobKnowsTheGunOnItsBack(final TestContext context) {
+    GunKit.isolate();
+    final HuskEntity mob = context.spawnEntity(EntityType.HUSK, new BlockPos(2, 2, 2));
+    mob.setAiDisabled(true);
+    mob.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+    final ItemStack slung = GunKit.muzzleLoaded(GunFixtures.MUSKETOON, 10, GunFixtures.IRON_SHOT);
+    context.runAtTick(
+        START,
+        () -> {
+          context.assertTrue(
+              GunShooting.ready(mob, Hand.OFF_HAND, slung), "the slung gun is ready");
+          context.assertEquals(
+              GunInfo.held(mob, Hand.OFF_HAND, slung).orElseThrow().stats().get(GunStat.CONE),
+              14.0,
+              "the cone it would have beside the sword");
           context.complete();
         });
   }

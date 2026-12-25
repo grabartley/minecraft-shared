@@ -1,5 +1,8 @@
 package com.grahambartley.shared.guns;
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import com.grahambartley.shared.guns.api.Feed;
 import com.grahambartley.shared.guns.api.FireAction;
 import com.grahambartley.shared.guns.api.GunStat;
@@ -13,13 +16,18 @@ import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.data.GunTrigger;
 import com.grahambartley.shared.guns.data.ItemMatch;
 import com.grahambartley.shared.guns.data.ReloadStep;
+import com.grahambartley.shared.guns.data.StatChange;
 import com.grahambartley.shared.guns.data.StatChanges;
 import com.grahambartley.shared.guns.data.StepAction;
 import com.grahambartley.shared.guns.data.WaterRule;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
 
 public final class TestGuns {
 
@@ -27,7 +35,39 @@ public final class TestGuns {
   public static final ItemMatch POWDER = ItemMatch.item(Identifier.ofVanilla("gunpowder"));
   public static final int PISTOL_CAPACITY = 12;
 
+  public static final StatChanges CROWDED = StatChanges.of(GunStat.CONE, StatChange.set(14));
+
   private TestGuns() {}
+
+  public static LivingEntity holder(final ItemStack main, final ItemStack off) {
+    final World world = mock(World.class);
+    final LivingEntity holder = mock(LivingEntity.class);
+    when(holder.getWorld()).thenReturn(world);
+    when(holder.getStackInHand(Hand.MAIN_HAND)).thenReturn(main);
+    when(holder.getStackInHand(Hand.OFF_HAND)).thenReturn(off);
+    return holder;
+  }
+
+  public static GunSpec crowdable(final Hands hands) {
+    final GunSpec base = servicePistol();
+    return new GunSpec(
+        hands,
+        base.trigger(),
+        base.feed(),
+        base.ammo(),
+        base.charge(),
+        base.speedloader(),
+        base.water(),
+        base.failure(),
+        base.steps(),
+        base.sounds(),
+        base.stats(),
+        CROWDED,
+        base.modSlots(),
+        base.repair(),
+        base.clips(),
+        base.looks());
+  }
 
   public static ReloadStep step(final String name, final StepAction action) {
     return new ReloadStep(

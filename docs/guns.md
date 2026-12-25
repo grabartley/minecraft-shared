@@ -494,6 +494,7 @@ A mob reloads only when it implements `GunHolder`, which gives the module a `Gun
 | --- | --- |
 | `of(world, gun)`, `of(world, id)` | The gun of a stack, or the gun with an id. Nothing when the stack is not a gun or has no data file |
 | `held(holder, hand)` | The gun in a hand, with the changes from its round, its gun mods, a full other hand and `STATS` applied |
+| `held(holder, hand, gun)` | The same for a gun in neither hand, such as one slung on a mob's back, as it would be in that hand |
 | `parse(id, json)` | Reads a data file with no world, for a mod's unit tests. Unit tests have no item tags, so `fires` and the like only match items the file names one by one |
 | `with(mods)` | The gun with the changes of some gun mods applied, for checking what mods do together. Pass every mod in one call, on a gun from `of` or `parse`: a second call starts from the changed stats, and a `held` gun already counts its own mods |
 
@@ -507,6 +508,7 @@ It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and 
 | --- | --- |
 | `fire(world, shooter, hand, leastSpread, target)` | Fires the gun in the hand and says what happened: `FIRED`, `MISFIRE`, `JAMMED`, `BLOCKED` or `NOT_READY`. `leastSpread` is the least the aim may stray, in degrees. `target` may be null, and then the shot goes where the shooter looks |
 | `ready(holder, hand)` | Whether the gun is loaded and works, and a player's pause between shots is over |
+| `ready(holder, hand, gun)` | The same for a gun in neither hand, as it would be in that hand. A player's draw pause counts from the item now in the hand, and drawing the gun starts it again |
 | `canReload(holder, hand)` | Whether the gun has room and the holder has rounds for it |
 | `startReload(holder, hand)` | Starts a reload and says whether it did. A jammed gun has to be cleared first: a mob does that by using the hand that holds it, with `setCurrentHand` |
 | `reloading(holder)`, `stopReloading(holder)` | Whether the holder is reloading, and stopping it. The gun keeps the steps already done |

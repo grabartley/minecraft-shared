@@ -5,15 +5,25 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
+import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.TestItems;
+import com.grahambartley.shared.guns.data.GunData;
+import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.Hand;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class GunInfoTest {
@@ -32,6 +42,11 @@ class GunInfoTest {
         "repair": "minecraft:iron_ingot"
       }
       """;
+
+  @AfterEach
+  void reset() {
+    GunDefinitions.loaded(GunData.EMPTY);
+  }
 
   @Test
   @DisplayName("a gun file reads as the gun it describes")
@@ -70,6 +85,24 @@ class GunInfoTest {
     assertEquals(3.5, gun.with(List.of(sight)).stats().get(GunStat.DAMAGE));
     assertEquals(7.0, gun.with(List.of(sight, barrel)).stats().get(GunStat.DAMAGE));
     assertEquals(7.0, gun.stats().get(GunStat.DAMAGE));
+  }
+
+  @ParameterizedTest(name = "a gun in neither hand, the other hand full {0}: cone {1}")
+  @CsvSource({"false, 0", "true, 14"})
+  @DisplayName("a gun in neither hand reads as it would in the hand asked about")
+  void heldOutOfHand(final boolean full, final double cone) {
+    GunDefinitions.loaded(
+        new GunData(
+            Map.of(TestItems.PISTOL_ID, TestGuns.crowdable(Hands.ONE)), Map.of(), Map.of()));
+    final LivingEntity holder =
+        TestGuns.holder(ItemStack.EMPTY, full ? new ItemStack(Items.TORCH) : ItemStack.EMPTY);
+    assertEquals(Optional.empty(), GunInfo.held(holder, Hand.MAIN_HAND));
+    assertEquals(
+        cone,
+        GunInfo.held(holder, Hand.MAIN_HAND, new ItemStack(TestItems.PISTOL))
+            .orElseThrow()
+            .stats()
+            .get(GunStat.CONE));
   }
 
   private static GunModInfo mod(final String slot, final String changes, final String onGuns) {
