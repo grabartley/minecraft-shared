@@ -1,0 +1,132 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.grahambartley.shared",
+    "module": "animation",
+    "version": "0.56.0+1.21.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "software.bernie.geckolib",
+          "module": "geckolib-fabric-1.21.1",
+          "version": {
+            "requires": "4.9.3"
+          },
+          "excludes": [
+            {
+              "group": "net.fabricmc.fabric-api",
+              "module": "*"
+            },
+            {
+              "group": "net.fabricmc",
+              "module": "*"
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "animation-0.56.0+1.21.1.jar",
+          "url": "animation-0.56.0+1.21.1.jar",
+          "size": 85542,
+          "sha512": "dd0f418dd7d768c229200cb0818f3b3a7c2d2f9b683a8c6b63b154c15dbc50a608a3ee396950c987f854f5e50934ee031e6581249a8c12e647a1187762838d72",
+          "sha256": "04a2f9c71988e3b4569acac5a6ed45e45787ba842382f918c696b47ba1ab1ed4",
+          "sha1": "ddcc04ccc5c4476715ce59f87346567cd8af5c8c",
+          "md5": "d3a5a7c79b269da480617530b0d82bfb"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "software.bernie.geckolib",
+          "module": "geckolib-fabric-1.21.1",
+          "version": {
+            "requires": "4.9.3"
+          },
+          "excludes": [
+            {
+              "group": "net.fabricmc.fabric-api",
+              "module": "*"
+            },
+            {
+              "group": "net.fabricmc",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "net.fabricmc",
+          "module": "fabric-loader",
+          "version": {
+            "requires": "0.20.1"
+          }
+        },
+        {
+          "group": "net.fabricmc.fabric-api",
+          "module": "fabric-api",
+          "version": {
+            "requires": "0.116.19+1.21.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "animation-0.56.0+1.21.1.jar",
+          "url": "animation-0.56.0+1.21.1.jar",
+          "size": 85542,
+          "sha512": "dd0f418dd7d768c229200cb0818f3b3a7c2d2f9b683a8c6b63b154c15dbc50a608a3ee396950c987f854f5e50934ee031e6581249a8c12e647a1187762838d72",
+          "sha256": "04a2f9c71988e3b4569acac5a6ed45e45787ba842382f918c696b47ba1ab1ed4",
+          "sha1": "ddcc04ccc5c4476715ce59f87346567cd8af5c8c",
+          "md5": "d3a5a7c79b269da480617530b0d82bfb"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "animation-0.56.0+1.21.1-sources.jar",
+          "url": "animation-0.56.0+1.21.1-sources.jar",
+          "size": 34490,
+          "sha512": "b966c99fe29e00ee7aab451ccbc8aa9b5343761ed4f44bc4c6efadf461a18db2f6ae957f73340c894f736ee0908bf490fcfdd2820ccf79809e7a256a3368b4da",
+          "sha256": "dc016792430148ec6cd75bd74b62f610094e437c4384b2e738ace7f252fcd6b3",
+          "sha1": "c17706e0b36524ccce3180d531afb7e302648cc9",
+          "md5": "cb8a21f1fd48b55e2bbe691f82db20d2"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd" xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <!-- This module was also published with a richer model, Gradle metadata,  -->
+  <!-- which should be used instead. Do not delete the following line which  -->
+  <!-- is to indicate to Gradle or any Gradle module metadata file consumer  -->
+  <!-- that they should prefer consuming it instead. -->
+  <!-- do_not_remove: published-with-gradle-metadata -->
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.grahambartley.shared</groupId>
+  <artifactId>structures-tool</artifactId>
+  <version>0.56.0+1.21.1</version>
+  <name>structures-tool</name>
+  <description>The structure template tools used while a mod is built.</description>
+  <url>https://github.com/grabartley/minecraft-shared</url>
+  <licenses>
+    <license>
+      <name>MIT</name>
+      <url>https://github.com/grabartley/minecraft-shared/blob/main/LICENSE</url>
+    </license>
+  </licenses>
+  <scm>
+    <connection>scm:git:https://github.com/grabartley/minecraft-shared.git</connection>
+    <url>https://github.com/grabartley/minecraft-shared</url>
+  </scm>
+  <properties>
+    <git.commit>68d343ebafd2f6863ede3192e19fc1420d85299e</git.commit>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>com.google.code.gson</groupId>
+      <artifactId>gson</artifactId>
+      <version>2.11.0</version>
+      <scope>compile</scope>
+    </dependency>
+  </dependencies>
+</project>
