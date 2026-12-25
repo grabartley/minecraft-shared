@@ -35,13 +35,9 @@ public final class GoreLevelStore {
   }
 
   public static Optional<Text> set(final GoreLevel next) {
-    return ClientSettings.set(GoreConfig.LEVEL, next);
-  }
-
-  public static void use(final GoreLevel next) {
-    if (set(next).isPresent()) {
-      changed(next);
-    }
+    final Optional<Text> refusal = ClientSettings.set(GoreConfig.LEVEL, next);
+    changed(next);
+    return refusal;
   }
 
   public static void changed(final GoreLevel next) {

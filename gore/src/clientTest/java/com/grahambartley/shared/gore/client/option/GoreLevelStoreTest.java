@@ -8,6 +8,7 @@ import com.grahambartley.shared.config.client.api.ClientSettings;
 import com.grahambartley.shared.gore.client.api.GoreClientEvents;
 import com.grahambartley.shared.gore.client.api.GoreConfig;
 import com.grahambartley.shared.gore.client.api.GoreLevel;
+import com.grahambartley.shared.gore.migration.Adoptions;
 import com.grahambartley.shared.gore.migration.Adoptions.LegacyClientLevel;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -68,35 +69,33 @@ class GoreLevelStoreTest {
   }
 
   @Test
-  @DisplayName("a level is set through the client settings, which may refuse it")
-  void sets() {
+  @DisplayName("a level that cannot be saved is reported and still used, and can be set back")
+  void setsUnsaved() {
     final Optional<Text> refusal = Optional.of(Text.literal("no"));
     try (MockedStatic<ClientSettings> settings = mockStatic(ClientSettings.class)) {
       settings.when(() -> ClientSettings.set(GoreConfig.LEVEL, GoreLevel.OFF)).thenReturn(refusal);
+      settings
+          .when(() -> ClientSettings.set(GoreConfig.LEVEL, GoreLevel.FULL))
+          .thenReturn(Optional.empty());
       assertEquals(refusal, GoreLevelStore.set(GoreLevel.OFF));
+      assertEquals(GoreLevel.OFF, GoreLevelStore.level());
+      assertEquals(Optional.empty(), GoreLevelStore.set(GoreLevel.FULL));
     }
     assertEquals(GoreLevel.FULL, GoreLevelStore.level());
+    assertEquals(List.of("full>off", "off>full"), CHANGES);
   }
 
   @Test
-  @DisplayName("a level that cannot be saved is still used until the game closes")
-  void usesUnsaved() {
-    try (MockedStatic<ClientSettings> settings = mockStatic(ClientSettings.class)) {
-      settings
-          .when(() -> ClientSettings.set(GoreConfig.LEVEL, GoreLevel.OFF))
-          .thenReturn(Optional.of(Text.literal("no")));
-      GoreLevelStore.use(GoreLevel.OFF);
-    }
-    assertEquals(GoreLevel.OFF, GoreLevelStore.level());
-    assertEquals(List.of("full>off"), CHANGES);
-  }
-
-  @Test
-  @DisplayName("an adopted level that cannot be written is still found")
-  void adoptsUnwritten() throws IOException {
-    put("first_mod/client-state.json", "{\"gore\": \"off\"}");
+  @DisplayName("loading uses a mod's old level even when the module's file cannot be written")
+  void loadsUnwritten() throws IOException {
+    Adoptions.addClientLevel(new LegacyClientLevel("load_test/client.json", "gore"));
+    put("load_test/client.json", "{\"gore\": \"reduced\"}");
     Files.writeString(config.resolve("gb_gore"), "a file where the folder goes");
-    assertEquals(Optional.of(GoreLevel.OFF), GoreLevelStore.adopt(config, OLD));
+    try (MockedStatic<ClientSettings> settings = mockStatic(ClientSettings.class)) {
+      settings.when(() -> ClientSettings.value(GoreConfig.LEVEL)).thenReturn(GoreLevel.FULL);
+      GoreLevelStore.load(config);
+    }
+    assertEquals(GoreLevel.REDUCED, GoreLevelStore.level());
   }
 
   @Test

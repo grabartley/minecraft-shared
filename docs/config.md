@@ -134,7 +134,7 @@ Set and reset are hidden from players who cannot run them. A number suggests its
 | `/<root> reset <key>` | Operators | Resets one setting to its default |
 | `/<root> reset all` | Operators | Resets every world setting to its default |
 
-In this layout two world settings cannot share a key, one key cannot start another (`mode` and `mode.gold`), and none can be or start with `all`. A mod with no commands to keep uses the standard layout, `CommandLayout.SECTIONS`. Client commands always use the standard layout, with no group.
+In this layout two world settings cannot share a key, one key cannot start another (`mode` and `mode.gold`), and none can have `all` as its first word. A mod with no commands to keep uses the standard layout, `CommandLayout.SECTIONS`. Client commands always use the standard layout, with no group.
 
 A value out of range, off its step or against a rule is refused with the same reason the screen shows. It is never clamped. Every change is announced to the other operators online as "Changed <mod> settings: <setting> to <value>".
 

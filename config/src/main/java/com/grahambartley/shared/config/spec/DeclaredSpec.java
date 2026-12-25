@@ -323,7 +323,7 @@ public final class DeclaredSpec implements ConfigSpec {
               section.client() ? clientPaths : worldPaths,
               JsonPath.of(section.jsonKey(), setting.jsonKey()));
         }
-        checkCommandWords(section.settings(), List.of());
+        checkCommandWords(List.of(section), List.of());
       }
       for (final DeclaredSection section : sections) {
         for (final DeclaredSetting<?> setting : section.settings()) {
@@ -333,34 +333,32 @@ public final class DeclaredSpec implements ConfigSpec {
         }
       }
       if (commandLayout == CommandLayout.VERBS) {
-        checkVerbKeys();
+        checkCommandWords(
+            sections.stream().filter(section -> !section.client()).toList(),
+            List.of(EVERY_SETTING));
       }
       if (sections.isEmpty()) {
         throw new IllegalArgumentException("A config spec needs at least one section");
       }
     }
 
-    private void checkVerbKeys() {
-      checkCommandWords(
-          sections.stream()
-              .filter(section -> !section.client())
-              .flatMap(section -> section.settings().stream())
-              .toList(),
-          List.of(JsonPath.of("", EVERY_SETTING)));
-    }
-
     private static void checkCommandWords(
-        final List<DeclaredSetting<?>> settings, final List<JsonPath> kept) {
-      final List<JsonPath> taken = new ArrayList<>(kept);
-      for (final DeclaredSetting<?> setting : settings) {
-        final JsonPath words = JsonPath.of("", setting.key());
-        for (final JsonPath other : taken) {
-          if (other.overlaps(words)) {
-            throw new IllegalArgumentException(
-                "Commands cannot tell setting '" + words + "' from '" + other + "'");
-          }
+        final List<DeclaredSection> sections, final List<String> kept) {
+      final Map<JsonPath, String> taken = new LinkedHashMap<>();
+      kept.forEach(word -> taken.put(new JsonPath(List.of(word)), word));
+      for (final DeclaredSection section : sections) {
+        for (final DeclaredSetting<?> setting : section.settings()) {
+          final JsonPath words = new JsonPath(setting.words());
+          final String id = section.id() + "." + setting.key();
+          taken.forEach(
+              (other, otherId) -> {
+                if (other.overlaps(words)) {
+                  throw new IllegalArgumentException(
+                      "Commands cannot tell setting '" + id + "' from '" + otherId + "'");
+                }
+              });
+          taken.put(words, id);
         }
-        taken.add(words);
       }
     }
 

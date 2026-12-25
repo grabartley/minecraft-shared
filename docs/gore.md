@@ -258,7 +258,7 @@ Each player picks how much gore they see: `full`, `reduced` or `off`. It changes
 
 The level is kept in `config/gb_gore/client.json`. It is a client setting of the [`config`](config.md) module, `GoreConfig.LEVEL`, so its file is read, checked and repaired by that module's rules. Read or set it once the client has started, since a mod's old level is adopted then. A player sets it in game with `/gorelevel <full|reduced|off>`, or with `/goreclient display gore <full|reduced|off>` like any other client setting.
 
-A mod with a settings screen on `config` passes `GoreConfig.SPEC` to it, as [Settings Of Other Modules](config.md#settings-of-other-modules) shows, and the level appears on it. A mod with a screen of its own reads and sets the level with `GoreOptions.level()` and `GoreOptions.set(level)`, which uses the level until the game closes even when it cannot be saved, labelled with the module's `gb_gore.client.gore` keys.
+A mod with a settings screen on `config` passes `GoreConfig.SPEC` to it, as [Settings Of Other Modules](config.md#settings-of-other-modules) shows, and the level appears on it. A mod with a screen of its own reads and sets the level with `GoreOptions.level()` and `GoreOptions.set(level)`, labelled with the module's `gb_gore.client.gore` keys. A level that cannot be saved, for example in a read-only folder, is still used until the game closes.
 
 ## Settings
 

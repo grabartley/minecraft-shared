@@ -11,6 +11,6 @@ public final class GoreOptions {
   }
 
   public static void set(final GoreLevel level) {
-    GoreLevelStore.use(level);
+    GoreLevelStore.set(level);
   }
 }
