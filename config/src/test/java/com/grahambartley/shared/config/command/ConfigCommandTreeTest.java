@@ -1,6 +1,7 @@
 package com.grahambartley.shared.config.command;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,7 +12,11 @@ import com.grahambartley.shared.config.api.CommandLayout;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
 import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import java.util.List;
@@ -130,6 +135,9 @@ class ConfigCommandTreeTest {
   void help() throws CommandSyntaxException {
     assertEquals(2, target.run(player, "test_mod"));
     assertEquals(4, target.run(operator, "test_mod help"));
+    assertTrue(
+        operator.feedback().get(2).startsWith("/test_mod <section> <key> <new_value> "),
+        operator.feedback().get(2));
   }
 
   @Test
@@ -188,6 +196,30 @@ class ConfigCommandTreeTest {
   @DisplayName("each kind suggests values that match what has been typed")
   void suggestions(final String typed, final List<String> expected) {
     assertEquals(expected, target.suggestions(operator, "test_mod " + typed));
+  }
+
+  static Stream<Arguments> numbers() {
+    return Stream.of(
+        Arguments.of("delay", plain(IntegerArgumentType.integer())),
+        Arguments.of("chance", plain(DoubleArgumentType.doubleArg())));
+  }
+
+  private static <T> CommandNode<TestTarget.Source> plain(final ArgumentType<T> type) {
+    return RequiredArgumentBuilder.<TestTarget.Source, T>argument("value", type).build();
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("numbers")
+  @DisplayName("a number is not merged with a plain value from one of the game's commands")
+  void numbersStayApart(final String setting, final CommandNode<TestTarget.Source> plain) {
+    final CommandNode<TestTarget.Source> number =
+        target
+            .dispatcher
+            .findNode(List.of("test_mod", "general", setting))
+            .getChildren()
+            .iterator()
+            .next();
+    assertNotEquals(plain, number.createBuilder().executes(null).build());
   }
 
   private static TestSpecs verbSpecs() {
