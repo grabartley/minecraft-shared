@@ -71,12 +71,37 @@ class ConfigReaderTest {
     assertTrue(reader.warnings().isEmpty());
   }
 
-  @Test
-  @DisplayName("a decimal off its step is snapped and logged")
-  void snapsDecimal() {
+  static Stream<Arguments> repairedValues() {
+    return Stream.of(
+        Arguments.of(
+            "{\"delay\": \"soon\"}",
+            40,
+            90.0,
+            "Setting 'general.delay' has the wrong type, so it uses its default"),
+        Arguments.of(
+            "{\"delay\": 99999}",
+            600,
+            90.0,
+            "Setting 'general.delay' was 99999, so it was brought to 600"),
+        Arguments.of(
+            "{\"chance\": 50.4}",
+            40,
+            50.5,
+            "Setting 'general.chance' was 50.4, so it was brought to 50.5"));
+  }
+
+  @ParameterizedTest
+  @MethodSource("repairedValues")
+  @DisplayName(
+      "a wrong type, a number out of range and a decimal off its step are repaired and logged")
+  void repairsValues(
+      final String general, final int delay, final double chance, final String warning) {
     final ConfigReader reader = new ConfigReader(specs.spec.worldSections());
-    assertEquals(50.5, reader.read(json("{\"general\": {\"chance\": 50.4}}")).get(specs.chance));
-    assertTrue(reader.warnings().stream().anyMatch(w -> w.contains("general.chance")));
+    final SettingValues values = reader.read(json("{\"general\": " + general + "}"));
+    assertEquals(delay, values.get(specs.delay));
+    assertEquals(chance, values.get(specs.chance));
+    assertTrue(reader.changed());
+    assertEquals(List.of(warning), reader.warnings());
   }
 
   @Test

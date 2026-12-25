@@ -15,9 +15,7 @@ public final class CustomRows {
   public static <T> void register(final DeclaredSetting<T> setting, final CustomRow<T> row) {
     if (!setting.usesCustomRow()) {
       throw new IllegalArgumentException(
-          "DeclaredSetting '"
-              + setting.id()
-              + "' must declare customRow() before a row is registered");
+          "Setting '" + setting.id() + "' must declare customRow() before a row is registered");
     }
     ROWS.put(setting, row);
   }
@@ -28,7 +26,7 @@ public final class CustomRows {
     final CustomRow<T> row = (CustomRow<T>) ROWS.get(setting);
     if (row == null) {
       throw new IllegalStateException(
-          "DeclaredSetting '" + setting.id() + "' has no custom row registered");
+          "Setting '" + setting.id() + "' has no custom row registered");
     }
     return row.create(
         new CustomRow.Draft<>() {

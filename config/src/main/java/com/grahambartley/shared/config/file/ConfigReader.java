@@ -61,8 +61,7 @@ final class ConfigReader {
     final Optional<T> read = setting.kind().fromJson(json.get());
     if (read.isEmpty()) {
       changed = true;
-      warnings.add(
-          "DeclaredSetting '" + setting.id() + "' has the wrong type, so it uses its default");
+      warnings.add("Setting '" + setting.id() + "' has the wrong type, so it uses its default");
       return setting.defaultValue();
     }
     final List<String> unusable = setting.kind().unusable(json.get());
@@ -75,7 +74,7 @@ final class ConfigReader {
     if (!normalised.equals(read.get())) {
       changed = true;
       warnings.add(
-          "DeclaredSetting '"
+          "Setting '"
               + setting.id()
               + "' was "
               + json.get()

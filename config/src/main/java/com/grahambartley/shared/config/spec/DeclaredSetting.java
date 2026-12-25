@@ -42,7 +42,7 @@ public final class DeclaredSetting<T> implements Setting<T> {
 
   private DeclaredSetting(final String key, final SettingKind<T> kind, final T defaultValue) {
     if (!KEY.matcher(key).matches()) {
-      throw new IllegalArgumentException("DeclaredSetting key '" + key + "' must match " + KEY);
+      throw new IllegalArgumentException("Setting key '" + key + "' must match " + KEY);
     }
     this.key = key;
     this.kind = kind;
@@ -164,7 +164,7 @@ public final class DeclaredSetting<T> implements Setting<T> {
     open();
     if (!JsonPath.KEY.matcher(value).matches()) {
       throw new IllegalArgumentException(
-          "DeclaredSetting JSON key '" + value + "' must be dot separated keys");
+          "Setting JSON key '" + value + "' must be dot separated keys");
     }
     this.jsonKey = value;
     return this;
@@ -185,7 +185,7 @@ public final class DeclaredSetting<T> implements Setting<T> {
 
   private void open() {
     if (section != null) {
-      throw new IllegalStateException("DeclaredSetting '" + id() + "' already belongs to a spec");
+      throw new IllegalStateException("Setting '" + id() + "' already belongs to a spec");
     }
   }
 
