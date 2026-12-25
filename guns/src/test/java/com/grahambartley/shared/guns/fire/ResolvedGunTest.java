@@ -3,8 +3,6 @@ package com.grahambartley.shared.guns.fire;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.TestItems;
@@ -30,7 +28,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,7 +45,6 @@ class ResolvedGunTest {
       StatChanges.of(GunStat.HEARD_AT, StatChange.set(12));
   private static final Identifier GUN = Identifier.of("test", "gun");
   private static final Identifier RIFLE = Identifier.of("test", "rifle");
-  private static final StatChanges CROWDED = StatChanges.of(GunStat.CONE, StatChange.set(14));
 
   private static final GunEffects TRACER =
       new GunEffects(
@@ -82,27 +78,6 @@ class ResolvedGunTest {
         Optional.of(smoke));
   }
 
-  private static GunSpec crowdable(final Hands hands) {
-    final GunSpec base = TestGuns.servicePistol();
-    return new GunSpec(
-        hands,
-        base.trigger(),
-        base.feed(),
-        base.ammo(),
-        base.charge(),
-        base.speedloader(),
-        base.water(),
-        base.failure(),
-        base.steps(),
-        base.sounds(),
-        base.stats(),
-        CROWDED,
-        base.modSlots(),
-        base.repair(),
-        base.clips(),
-        base.looks());
-  }
-
   private static GunData data() {
     return new GunData(
         Map.of(),
@@ -133,11 +108,11 @@ class ResolvedGunTest {
             .withChamber(new ItemStack(Items.IRON_NUGGET))
             .withMods(Map.of("muzzle", new ItemStack(TestItems.SUPPRESSOR)));
     assertEquals(
-        List.of(SUBSONIC, SUPPRESSED, CROWDED),
-        ResolvedGun.changes(data(), GUN, crowdable(Hands.ONE), state, true));
+        List.of(SUBSONIC, SUPPRESSED, TestGuns.CROWDED),
+        ResolvedGun.changes(data(), GUN, TestGuns.crowdable(Hands.ONE), state, true));
     assertEquals(
         List.of(SUBSONIC, SUPPRESSED),
-        ResolvedGun.changes(data(), GUN, crowdable(Hands.ONE), state, false));
+        ResolvedGun.changes(data(), GUN, TestGuns.crowdable(Hands.ONE), state, false));
   }
 
   @Test
@@ -147,7 +122,7 @@ class ResolvedGunTest {
         GunState.EMPTY.withMods(Map.of("muzzle", new ItemStack(TestItems.SUPPRESSOR)));
     assertEquals(
         List.of(SUPPRESSED_ON_A_RIFLE),
-        ResolvedGun.changes(data(), RIFLE, crowdable(Hands.ONE), state, false));
+        ResolvedGun.changes(data(), RIFLE, TestGuns.crowdable(Hands.ONE), state, false));
   }
 
   @ParameterizedTest(name = "a gun in the {0}, the other hand full {1}: cone {2}")
@@ -160,14 +135,12 @@ class ResolvedGunTest {
   @DisplayName("a held gun takes its crowded changes only while the other hand is full")
   void crowdedByTheOtherHand(final Hand hand, final boolean full, final double cone) {
     GunDefinitions.loaded(
-        new GunData(Map.of(TestItems.PISTOL_ID, crowdable(Hands.ONE)), Map.of(), Map.of()));
+        new GunData(
+            Map.of(TestItems.PISTOL_ID, TestGuns.crowdable(Hands.ONE)), Map.of(), Map.of()));
     final ItemStack gun = new ItemStack(TestItems.PISTOL);
-    final World world = mock(World.class);
-    final LivingEntity holder = mock(LivingEntity.class);
-    when(holder.getWorld()).thenReturn(world);
-    when(holder.getStackInHand(hand)).thenReturn(gun);
-    when(holder.getStackInHand(ResolvedGun.other(hand)))
-        .thenReturn(full ? new ItemStack(Items.TORCH) : ItemStack.EMPTY);
+    final ItemStack other = full ? new ItemStack(Items.TORCH) : ItemStack.EMPTY;
+    final LivingEntity holder =
+        hand == Hand.MAIN_HAND ? TestGuns.holder(gun, other) : TestGuns.holder(other, gun);
     final ResolvedGun resolved = ResolvedGun.of(holder, hand, gun).orElseThrow();
     assertEquals(full, resolved.crowded());
     assertEquals(cone, resolved.stats().get(GunStat.CONE));
@@ -177,7 +150,8 @@ class ResolvedGunTest {
   @DisplayName("an empty gun with no mods has no changes")
   void noChanges() {
     assertTrue(
-        ResolvedGun.changes(data(), GUN, crowdable(Hands.ONE), GunState.EMPTY, false).isEmpty());
+        ResolvedGun.changes(data(), GUN, TestGuns.crowdable(Hands.ONE), GunState.EMPTY, false)
+            .isEmpty());
   }
 
   @Test
@@ -211,8 +185,8 @@ class ResolvedGunTest {
   @DisplayName("only a two handed gun is blocked by a full other hand")
   void blocked() {
     final Identifier id = Identifier.of("test", "gun");
-    final GunSpec oneHanded = crowdable(Hands.ONE);
-    final GunSpec twoHanded = crowdable(Hands.TWO);
+    final GunSpec oneHanded = TestGuns.crowdable(Hands.ONE);
+    final GunSpec twoHanded = TestGuns.crowdable(Hands.TWO);
     assertTrue(new ResolvedGun(id, twoHanded, twoHanded.stats(), GunEffects.NONE, true).blocked());
     assertFalse(
         new ResolvedGun(id, twoHanded, twoHanded.stats(), GunEffects.NONE, false).blocked());

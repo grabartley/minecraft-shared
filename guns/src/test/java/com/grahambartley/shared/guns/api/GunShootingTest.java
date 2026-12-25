@@ -1,0 +1,73 @@
+package com.grahambartley.shared.guns.api;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import com.grahambartley.shared.guns.TestGuns;
+import com.grahambartley.shared.guns.TestItems;
+import com.grahambartley.shared.guns.data.GunData;
+import com.grahambartley.shared.guns.data.GunDefinitions;
+import com.grahambartley.shared.guns.data.GunSpec;
+import com.grahambartley.shared.guns.state.GunComponents;
+import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
+import java.util.Map;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.util.Hand;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+@ExtendWith(MinecraftBootstrapExtension.class)
+class GunShootingTest {
+
+  @AfterEach
+  void reset() {
+    GunDefinitions.loaded(GunData.EMPTY);
+  }
+
+  private static ItemStack gun(final GunSpec spec, final GunState state) {
+    GunDefinitions.loaded(new GunData(Map.of(TestItems.PISTOL_ID, spec), Map.of(), Map.of()));
+    final ItemStack gun = new ItemStack(TestItems.PISTOL);
+    GunComponents.set(gun, state);
+    return gun;
+  }
+
+  @ParameterizedTest(name = "loaded {0}, jammed {1}, reload steps done {2}: ready {3}")
+  @CsvSource({
+    "true, false, 0, true",
+    "false, false, 0, false",
+    "true, true, 0, false",
+    "true, false, 2, false"
+  })
+  @DisplayName("a gun in neither hand is ready once it is loaded, working and rammed")
+  void readyOutOfHand(
+      final boolean loaded, final boolean jammed, final int steps, final boolean ready) {
+    final GunState state =
+        GunState.EMPTY
+            .withChamber(loaded ? new ItemStack(Items.IRON_NUGGET) : ItemStack.EMPTY)
+            .withJammed(jammed)
+            .withProgress(steps);
+    final ItemStack gun = gun(TestGuns.wheellock(), state);
+    final LivingEntity holder = TestGuns.holder(ItemStack.EMPTY, ItemStack.EMPTY);
+    assertFalse(GunShooting.ready(holder, Hand.OFF_HAND));
+    assertEquals(ready, GunShooting.ready(holder, Hand.OFF_HAND, gun));
+  }
+
+  @ParameterizedTest(name = "a {0} handed gun, the other hand full {1}: ready {2}")
+  @CsvSource({"ONE, false, true", "ONE, true, true", "TWO, false, true", "TWO, true, false"})
+  @DisplayName("a two handed gun in neither hand is not ready while the other hand is full")
+  void readyBesideAFullHand(final Hands hands, final boolean full, final boolean ready) {
+    final ItemStack gun =
+        gun(
+            TestGuns.crowdable(hands),
+            GunState.EMPTY.withChamber(new ItemStack(Items.IRON_NUGGET)));
+    final LivingEntity holder =
+        TestGuns.holder(full ? new ItemStack(Items.TORCH) : ItemStack.EMPTY, ItemStack.EMPTY);
+    assertEquals(ready, GunShooting.ready(holder, Hand.OFF_HAND, gun));
+  }
+}
