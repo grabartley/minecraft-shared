@@ -8,6 +8,7 @@ import com.google.gson.JsonParser;
 import com.grahambartley.shared.config.TestLanguage;
 import com.grahambartley.shared.config.api.SettingUnit;
 import com.grahambartley.shared.config.network.WireValue;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -96,5 +97,13 @@ class DecimalKindTest {
   void wire() {
     assertEquals(Optional.of(0.25), kind.fromWire(kind.toWire(0.25)));
     assertEquals(Optional.empty(), kind.fromWire(new WireValue.Whole(1)));
+  }
+
+  @Test
+  @DisplayName("the lowest, default and highest values are suggested once each")
+  void suggestions() {
+    final DecimalKind chance = new DecimalKind(0.0, 100.0, 0.5);
+    assertEquals(List.of("0", "90.5", "100"), chance.suggestions(90.5));
+    assertEquals(List.of("0", "100"), chance.suggestions(100.0));
   }
 }

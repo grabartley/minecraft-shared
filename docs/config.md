@@ -56,7 +56,7 @@ A setting's id is `section.key`, for example `general.delay`. That one name is t
 | `identifierList` | Up to 4096 ids from one registry. Ids the registry does not have, such as those from a mod that is not loaded, are kept. | A button that shows how many are chosen and opens a [list](#lists-of-ids) with one ON/OFF row per id |
 | `identifierFlags` | Up to 4096 ids from one registry, each `true` or `false`, for a mod that decides by itself and lets a server overrule it for one id. An id that is not in the map keeps the mod's own answer. Ids the registry does not have are kept. | The same button and list, with Default, ON and OFF on each row |
 
-A default outside its range or off its step is refused when the setting is declared.
+A default outside its range, off its step, or holding an id with nothing after its colon is refused when the setting is declared.
 
 ### Options On A Setting
 

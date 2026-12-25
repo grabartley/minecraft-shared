@@ -90,6 +90,20 @@ class ConfigCommandTreeTest {
   }
 
   @Test
+  @DisplayName("an id with nothing after its colon is refused and nothing changes")
+  void refusesNamelessIds() throws CommandSyntaxException {
+    assertEquals(0, target.run(operator, "test_mod general items minecraft:"));
+    assertEquals(0, target.run(operator, "test_mod general blocks minecraft:=true"));
+    assertEquals(
+        List.of(
+            "config.test_mod.general.items: The id minecraft: has no name after the colon",
+            "config.test_mod.general.blocks: The id minecraft: has no name after the colon"),
+        operator.errors());
+    assertEquals(specs.items.defaultValue(), target.current().get(specs.items));
+    assertEquals(specs.blocks.defaultValue(), target.current().get(specs.blocks));
+  }
+
+  @Test
   @DisplayName("players can show and list settings but cannot set or reset them")
   void playersReadOnly() throws CommandSyntaxException {
     target.run(player, "test_mod general delay");

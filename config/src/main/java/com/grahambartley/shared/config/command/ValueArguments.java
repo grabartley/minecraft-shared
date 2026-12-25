@@ -20,6 +20,7 @@ import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -51,17 +52,11 @@ final class ValueArguments {
       case IntegerKind integer ->
           Optional.of(
               (context, builder) ->
-                  figures(
-                      builder,
-                      Stream.of(integer.min(), setting.defaultValue(), integer.max())
-                          .map(String::valueOf)));
+                  figures(builder, integer.suggestions((Integer) setting.defaultValue())));
       case DecimalKind decimal ->
           Optional.of(
               (context, builder) ->
-                  figures(
-                      builder,
-                      Stream.of(decimal.min(), (Double) setting.defaultValue(), decimal.max())
-                          .map(decimal::text)));
+                  figures(builder, decimal.suggestions((Double) setting.defaultValue())));
       case ChoiceKind<?> choice ->
           Optional.of(
               (context, builder) ->
@@ -89,14 +84,13 @@ final class ValueArguments {
   }
 
   private static CompletableFuture<Suggestions> figures(
-      final SuggestionsBuilder builder, final Stream<String> lowestFirst) {
+      final SuggestionsBuilder builder, final List<String> lowestFirst) {
     final StringRange range = StringRange.between(builder.getStart(), builder.getInput().length());
     final String typed = builder.getRemaining();
     return CompletableFuture.completedFuture(
         new Suggestions(
             range,
-            lowestFirst
-                .distinct()
+            lowestFirst.stream()
                 .filter(figure -> figure.startsWith(typed) && !figure.equals(typed))
                 .map(figure -> new Suggestion(range, figure))
                 .toList()));

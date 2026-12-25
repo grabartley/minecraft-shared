@@ -146,12 +146,13 @@ class IdentifierFlagsKindTest {
   }
 
   @Test
-  @DisplayName("an id with nothing after its colon is refused on edit")
+  @DisplayName("an id with nothing after its colon is refused on edit and dropped on sync")
   void namelessId() {
+    final Map<Identifier, Boolean> flags = Map.of(CHEST, true, Identifier.ofVanilla(""), true);
     assertEquals(
         Optional.of("The id minecraft: has no name after the colon"),
-        kind.problem(Map.of(CHEST, true, Identifier.ofVanilla(""), true), SettingUnit.NONE)
-            .map(Text::getString));
+        kind.problem(flags, SettingUnit.NONE).map(Text::getString));
+    assertEquals(Map.of(CHEST, true), kind.normalise(flags));
   }
 
   @Test
