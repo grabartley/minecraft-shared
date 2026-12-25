@@ -3,8 +3,8 @@
   <groupId>com.grahambartley.shared</groupId>
   <artifactId>common</artifactId>
   <versioning>
-    <latest>0.54.0+1.21.1</latest>
-    <release>0.54.0+1.21.1</release>
+    <latest>0.54.1+1.21.1</latest>
+    <release>0.54.1+1.21.1</release>
     <versions>
       <version>0.1.0+1.21.1</version>
       <version>0.2.0+1.21.1</version>
@@ -75,7 +75,8 @@
       <version>0.53.1+1.21.1</version>
       <version>0.53.2+1.21.1</version>
       <version>0.54.0+1.21.1</version>
+      <version>0.54.1+1.21.1</version>
     </versions>
-    <lastUpdated>20261225115730</lastUpdated>
+    <lastUpdated>20261225120915</lastUpdated>
   </versioning>
 </metadata>
