@@ -87,11 +87,19 @@ class FlightTest {
     assertEquals(1.0, Flight.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().headDamage());
   }
 
-  @ParameterizedTest(name = "{0} blocks passed: {1}")
-  @CsvSource({"0, 9", "1, 7.2", "2, 5.76"})
+  @ParameterizedTest(name = "{0} damage, {1} blocks passed: {2}")
+  @CsvSource({
+    "9, 0, 9",
+    "9, 1, 7.2",
+    "9, 2, 5.76",
+    "10, 0, 10",
+    "10, 1, 8",
+    "10, 2, 6.4",
+    "10, -1, 10"
+  })
   @DisplayName("a ball loses the gun's penetration loss through each block it passes")
-  void throughBlocks(final int passed, final double left) {
-    assertEquals(left, PISTOL.throughBlocks(9.0, passed), 1.0E-9);
+  void throughBlocks(final double damage, final int passed, final double left) {
+    assertEquals(left, PISTOL.throughBlocks(damage, passed), 1.0E-9);
   }
 
   @Test
@@ -129,5 +137,65 @@ class FlightTest {
         Flight.of(new GunStats(Map.of(GunStat.PIERCES_SHIELDS, 1.0)), GunEffects.NONE);
     assertTrue(piercing.piercesShields());
     assertFalse(PISTOL.piercesShields());
+  }
+
+  private static Flight flight(
+      final double unarmoured,
+      final double armoured,
+      final double armourShare,
+      final double penetrationLoss) {
+    return new Flight(
+        10,
+        16,
+        0,
+        32,
+        0.01,
+        unarmoured,
+        armoured,
+        armourShare,
+        1,
+        1,
+        false,
+        2,
+        penetrationLoss,
+        GunEffects.NONE);
+  }
+
+  @ParameterizedTest(name = "loss {0}: {1}")
+  @CsvSource({"0, 10", "1, 0", "2, 0", "-1, 10"})
+  @DisplayName("the loss is kept between nothing and everything")
+  void clampedLoss(final double loss, final double left) {
+    assertEquals(left, flight(1, 1, 1, loss).throughBlocks(10.0, 1), 1.0E-9);
+  }
+
+  @ParameterizedTest(name = "{0} damage, armoured {1}: {4}")
+  @CsvSource({
+    "10, false, 1.0, 0.5, 10.0",
+    "10, true, 1.0, 0.5, 5.0",
+    "10, false, 0.8, 1.2, 8.0",
+    "10, true, 0.8, 1.2, 12.0"
+  })
+  @DisplayName("a round deals its unarmoured or armoured share by what the target wears")
+  void onArmour(
+      final double damage,
+      final boolean worn,
+      final double unarmoured,
+      final double armoured,
+      final double dealt) {
+    assertEquals(dealt, flight(unarmoured, armoured, 1, 0).onArmour(damage, worn), 1.0E-9);
+  }
+
+  @ParameterizedTest(name = "armour share {0}: change {1}")
+  @CsvSource({"0.25, -0.75", "0.5, -0.5", "0, -1", "-0.5, -1", "0.99, -0.01"})
+  @DisplayName("a piercing round scales the target's armour down to its share for the hit")
+  void armourChange(final double share, final double change) {
+    assertEquals(change, flight(1, 1, share, 0).armourChange().orElseThrow(), 1.0E-9);
+  }
+
+  @ParameterizedTest(name = "armour share {0}")
+  @CsvSource({"1", "1.5"})
+  @DisplayName("a round that counts all of the armour leaves it alone")
+  void fullShare(final double share) {
+    assertEquals(Optional.empty(), flight(1, 1, share, 0).armourChange());
   }
 }

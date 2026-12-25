@@ -22,7 +22,7 @@ record GunAssembly(List<Part> parts, Map<Identifier, Identifier> textures, Vec3d
     Vec3d barrelMove = Vec3d.ZERO;
     Vec3d muzzleMove = Vec3d.ZERO;
     for (final Map.Entry<String, GunModModel> mod : mods.entrySet()) {
-      final SlotPlace place = model.slots().get(mod.getKey());
+      final GunModel.SlotPlace place = model.slots().get(mod.getKey());
       if (place != null) {
         final Vec3d moved = mod.getValue().on(gun).muzzleMove();
         muzzleMove = muzzleMove.add(moved);
@@ -30,8 +30,8 @@ record GunAssembly(List<Part> parts, Map<Identifier, Identifier> textures, Vec3d
       }
     }
     final List<Part> parts = new ArrayList<>();
-    for (final Map.Entry<String, SlotPlace> slot : model.slots().entrySet()) {
-      final SlotPlace place = slot.getValue();
+    for (final Map.Entry<String, GunModel.SlotPlace> slot : model.slots().entrySet()) {
+      final GunModel.SlotPlace place = slot.getValue();
       final Vec3d move =
           place.at().subtract(MIDDLE).add(place.onMuzzle() ? barrelMove : Vec3d.ZERO);
       final GunModModel mod = mods.get(slot.getKey());

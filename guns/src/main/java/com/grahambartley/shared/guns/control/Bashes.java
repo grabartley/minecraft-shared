@@ -8,7 +8,6 @@ import com.grahambartley.shared.guns.fire.Rays;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Ticks;
 import com.grahambartley.shared.guns.item.HeldGuns;
-import com.grahambartley.shared.guns.rule.BashRule;
 import com.grahambartley.shared.guns.state.PerHolder;
 import java.util.Optional;
 import net.minecraft.entity.Entity;
@@ -21,6 +20,8 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 
 public final class Bashes {
+
+  private static final int COOLDOWN_TICKS = 20;
 
   private static final PerHolder<ServerPlayerEntity, Long> LAST = new PerHolder<>();
 
@@ -36,7 +37,7 @@ public final class Bashes {
       return false;
     }
     final long now = player.getServerWorld().getTime();
-    if (!BashRule.ready(now, LAST.get(player).orElse(Ticks.NEVER))) {
+    if (!ready(now, LAST.get(player).orElse(Ticks.NEVER))) {
       return false;
     }
     LAST.put(player, now);
@@ -51,6 +52,10 @@ public final class Bashes {
                     player.getDamageSources().playerAttack(player),
                     (float) gun.get().stats().get(GunStat.BASH_DAMAGE)));
     return true;
+  }
+
+  static boolean ready(final long now, final long lastBash) {
+    return now - lastBash >= COOLDOWN_TICKS;
   }
 
   static Optional<LivingEntity> target(final ServerPlayerEntity player) {

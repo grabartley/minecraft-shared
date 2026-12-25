@@ -8,6 +8,7 @@ import com.grahambartley.shared.guns.MinecraftBootstrapExtension;
 import java.util.List;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BundleContentsComponent;
+import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -43,7 +44,7 @@ class CarriedSupplyTest {
     for (int slot = 0; slot < inventory.size(); slot++) {
       count += ball(inventory.getStack(slot)) ? inventory.getStack(slot).getCount() : 0;
     }
-    for (final ItemStack held : AmmoCarriers.contents(pouch)) {
+    for (final ItemStack held : CarriedSupply.contents(pouch)) {
       count += held.getCount();
     }
     return count;
@@ -56,7 +57,7 @@ class CarriedSupplyTest {
     final PlayerInventory inventory = inventory(new ItemStack(Items.IRON_NUGGET, 5));
     final CarriedSupply supply = new CarriedSupply(inventory, List.of(pouch), false);
     supply.take(CarriedSupplyTest::ball).orElseThrow();
-    assertEquals(2, AmmoCarriers.contents(pouch).getFirst().getCount());
+    assertEquals(2, CarriedSupply.contents(pouch).getFirst().getCount());
     assertEquals(5, inventory.getStack(0).getCount());
   }
 
@@ -122,5 +123,65 @@ class CarriedSupplyTest {
     assertTrue(ItemStack.areEqual(new ItemStack(Items.IRON_NUGGET), first));
     assertEquals(2, balls(inventory, ItemStack.EMPTY));
     assertTrue(supply.first(stack -> stack.isOf(Items.CLOCK)).isEmpty());
+  }
+
+  private static ItemStack bundle(final ItemStack... held) {
+    final ItemStack bundle = new ItemStack(Items.BUNDLE);
+    bundle.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(held)));
+    return bundle;
+  }
+
+  private static ItemStack box(final ItemStack... held) {
+    final ItemStack box = new ItemStack(Items.SHULKER_BOX);
+    box.set(DataComponentTypes.CONTAINER, ContainerComponent.fromStacks(List.of(held)));
+    return box;
+  }
+
+  @Test
+  @DisplayName("a carrier with nothing inside holds nothing")
+  void emptyCarrier() {
+    assertTrue(CarriedSupply.contents(new ItemStack(Items.STICK)).isEmpty());
+  }
+
+  @Test
+  @DisplayName("a bundle shows copies of what it holds")
+  void bundleContents() {
+    final ItemStack bundle = bundle(new ItemStack(Items.IRON_NUGGET, 3));
+    final List<ItemStack> contents = CarriedSupply.contents(bundle);
+    assertEquals(1, contents.size());
+    contents.getFirst().setCount(1);
+    assertEquals(3, CarriedSupply.contents(bundle).getFirst().getCount());
+  }
+
+  @Test
+  @DisplayName("taking from a bundle takes one and drops stacks that run out")
+  void takesFromBundle() {
+    final ItemStack bundle =
+        bundle(new ItemStack(Items.GUNPOWDER, 1), new ItemStack(Items.IRON_NUGGET, 2));
+    final ItemStack taken = CarriedSupply.takeOne(bundle, 0);
+    assertEquals(Items.GUNPOWDER, taken.getItem());
+    assertEquals(1, taken.getCount());
+    final List<ItemStack> left = CarriedSupply.contents(bundle);
+    assertEquals(1, left.size());
+    assertEquals(2, left.getFirst().getCount());
+  }
+
+  @Test
+  @DisplayName("taking from a container takes one and keeps its slots")
+  void takesFromContainer() {
+    final ItemStack box = box(new ItemStack(Items.IRON_NUGGET, 2), new ItemStack(Items.GUNPOWDER));
+    assertEquals(Items.GUNPOWDER, CarriedSupply.takeOne(box, 1).getItem());
+    assertEquals(2, CarriedSupply.contents(box).getFirst().getCount());
+    assertTrue(
+        CarriedSupply.contents(box).stream().noneMatch(stack -> stack.isOf(Items.GUNPOWDER)));
+  }
+
+  @Test
+  @DisplayName("taking from a slot that is out of range gives nothing")
+  void outOfRange() {
+    final ItemStack bundle = bundle(new ItemStack(Items.IRON_NUGGET));
+    assertTrue(CarriedSupply.takeOne(bundle, -1).isEmpty());
+    assertTrue(CarriedSupply.takeOne(bundle, 1).isEmpty());
+    assertEquals(1, CarriedSupply.contents(bundle).getFirst().getCount());
   }
 }

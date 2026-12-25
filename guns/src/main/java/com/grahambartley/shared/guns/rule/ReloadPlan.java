@@ -10,10 +10,9 @@ import com.grahambartley.shared.guns.state.GunState;
 import com.grahambartley.shared.guns.state.Stacks;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.SharedConstants;
 
 public final class ReloadPlan {
-
-  static final int TICKS_A_SECOND = 20;
 
   private ReloadPlan() {}
 
@@ -92,12 +91,13 @@ public final class ReloadPlan {
   }
 
   public static int stepTicks(final float totalSeconds, final double stretch, final int steps) {
-    final double total = Math.max(0.0, totalSeconds) * TICKS_A_SECOND * Math.max(1.0, stretch);
+    final double total =
+        Math.max(0.0, totalSeconds) * SharedConstants.TICKS_PER_SECOND * Math.max(1.0, stretch);
     return Math.max(1, (int) Math.round(total / Math.max(1, steps)));
   }
 
   public static float seconds(final int ticks) {
-    return ticks / (float) TICKS_A_SECOND;
+    return ticks / (float) SharedConstants.TICKS_PER_SECOND;
   }
 
   public static boolean stepEnds(final int usedTicks, final int stepTicks) {

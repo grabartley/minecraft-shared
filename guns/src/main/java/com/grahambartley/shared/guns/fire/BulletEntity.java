@@ -4,7 +4,6 @@ import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.data.FeelSounds;
 import com.grahambartley.shared.guns.network.GunNetworking;
-import com.grahambartley.shared.guns.rule.ArmourRule;
 import com.grahambartley.shared.guns.rule.Falloff;
 import com.grahambartley.shared.guns.rule.HitMark;
 import com.grahambartley.shared.guns.rule.HitZone;
@@ -270,8 +269,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
         onHead = HitZone.head(living.getBoundingBox(), getPos(), getPos().add(getVelocity()));
         damage = flight.onPart(damage, onHead);
       }
-      damage =
-          ArmourRule.typed(damage, living.getArmor() > 0, flight.unarmoured(), flight.armoured());
+      damage = flight.onArmour(damage, living.getArmor() > 0);
     }
     try {
       land(hit, at, damage);
@@ -342,7 +340,7 @@ public class BulletEntity extends PersistentProjectileEntity implements FlyingIt
   }
 
   private List<EntityAttributeInstance> sharedArmour(final LivingEntity target) {
-    final Optional<Double> change = ArmourRule.shareChange(flight.armourShare());
+    final Optional<Double> change = flight.armourChange();
     if (change.isEmpty()) {
       return List.of();
     }

@@ -13,6 +13,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
@@ -46,6 +47,45 @@ final class FlyingCasings {
   private record Waiting(CasingPayload payload, int ticks) {}
 
   private record Flying(CasingFlight flight, ItemStack stack, Identifier sound, float yaw) {}
+
+  private record FadingVertices(VertexConsumer inner, float alpha) implements VertexConsumer {
+
+    @Override
+    public VertexConsumer vertex(final float x, final float y, final float z) {
+      inner.vertex(x, y, z);
+      return this;
+    }
+
+    @Override
+    public VertexConsumer color(final int red, final int green, final int blue, final int opacity) {
+      inner.color(red, green, blue, Math.round(opacity * alpha));
+      return this;
+    }
+
+    @Override
+    public VertexConsumer texture(final float u, final float v) {
+      inner.texture(u, v);
+      return this;
+    }
+
+    @Override
+    public VertexConsumer overlay(final int u, final int v) {
+      inner.overlay(u, v);
+      return this;
+    }
+
+    @Override
+    public VertexConsumer light(final int u, final int v) {
+      inner.light(u, v);
+      return this;
+    }
+
+    @Override
+    public VertexConsumer normal(final float x, final float y, final float z) {
+      inner.normal(x, y, z);
+      return this;
+    }
+  }
 
   private static final List<Waiting> WAITING = new ArrayList<>();
   private static final Deque<Flying> FLYING = new ArrayDeque<>();

@@ -2,13 +2,15 @@ package com.grahambartley.shared.guns.effect;
 
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.data.GunEffects;
-import com.grahambartley.shared.guns.rule.LightSpot;
+import com.grahambartley.shared.guns.rule.Segment;
 import com.grahambartley.shared.guns.rule.Sight;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
@@ -17,6 +19,8 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
 public final class GunLights {
+
+  private static final double STEP = 0.25;
 
   private static Map<ServerWorld, Map<BlockPos, Lit>> wanted = new HashMap<>();
   private static Map<ServerWorld, Map<BlockPos, Lit>> placed = new HashMap<>();
@@ -28,7 +32,7 @@ public final class GunLights {
       return;
     }
     final Beam beam = Beam.blocks(holder, hand, light.range(), 1.0F);
-    LightSpot.find(holder.getEyePos(), beam.to(), pos -> GunLightBlock.fits(world, pos))
+    spot(holder.getEyePos(), beam.to(), pos -> GunLightBlock.fits(world, pos))
         .ifPresent(pos -> want(world, pos, new Lit(holder, light.level())));
     if (HeldEffects.reports(holder)) {
       GunEvents.LIGHT
@@ -43,6 +47,11 @@ public final class GunLights {
                   beam.block(),
                   lit(holder, light)));
     }
+  }
+
+  static Optional<BlockPos> spot(final Vec3d eye, final Vec3d end, final Predicate<BlockPos> free) {
+    final List<Vec3d> points = Segment.points(eye, end, STEP);
+    return points.reversed().stream().map(BlockPos::ofFloored).distinct().filter(free).findFirst();
   }
 
   private static List<LivingEntity> lit(final LivingEntity holder, final GunEffects.Light light) {

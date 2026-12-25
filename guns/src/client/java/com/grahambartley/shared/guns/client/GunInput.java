@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.client;
 
+import com.grahambartley.shared.guns.api.GunItem;
 import com.grahambartley.shared.guns.client.mixin.ClientPlayerInteractionManagerAccessor;
 import com.grahambartley.shared.guns.client.mixin.ClientWorldAccessor;
 import com.grahambartley.shared.guns.client.mixin.MinecraftClientAccessor;
@@ -15,6 +16,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.PendingUpdateManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
@@ -26,7 +29,8 @@ public final class GunInput {
   static final int USE_COOLDOWN = 4;
 
   private static final SprintHold HOLD = new SprintHold();
-  private static final CleaningPress CLEANING = new CleaningPress();
+
+  private static boolean useSpent;
 
   private GunInput() {}
 
@@ -39,9 +43,11 @@ public final class GunInput {
   }
 
   public static void beforeInput(final MinecraftClient client) {
-    CLEANING.tick(
-        client.options.useKey.isPressed(),
-        client.player != null && GunHolds.is(client.player, GunHolds.Hold.CLEAN));
+    useSpent =
+        spent(
+            useSpent,
+            client.options.useKey.isPressed(),
+            client.player != null && GunHolds.is(client.player, GunHolds.Hold.CLEAN));
     if (!controls(client)) {
       return;
     }
@@ -55,8 +61,12 @@ public final class GunInput {
     }
   }
 
+  static boolean spent(final boolean before, final boolean pressed, final boolean cleaning) {
+    return pressed && (before || cleaning);
+  }
+
   public static boolean heldUse(final MinecraftClient client) {
-    if (CLEANING.spent()) {
+    if (useSpent) {
       return true;
     }
     if (!controls(client)) {
@@ -64,6 +74,10 @@ public final class GunInput {
     }
     use(client, false);
     return true;
+  }
+
+  public static boolean playsSwap(final LivingEntity holder, final ItemStack used) {
+    return !(used.getItem() instanceof GunItem) && !GunHolds.is(holder, GunHolds.Hold.CLEAN);
   }
 
   static void tick(final MinecraftClient client) {
@@ -91,7 +105,7 @@ public final class GunInput {
 
   static void interact(final MinecraftClient client) {
     if (!controls(client)) {
-      if (InteractKey.offHandLight()) {
+      if (GunKeys.offHandLight()) {
         send(InteractPayload.NOTHING);
       }
       return;

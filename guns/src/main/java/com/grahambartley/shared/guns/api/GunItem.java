@@ -3,9 +3,11 @@ package com.grahambartley.shared.guns.api;
 import com.grahambartley.shared.guns.data.GunDefinitions;
 import com.grahambartley.shared.guns.data.GunSpec;
 import com.grahambartley.shared.guns.item.Carried;
-import com.grahambartley.shared.guns.item.GunClicks;
 import com.grahambartley.shared.guns.item.GunTooltip;
 import com.grahambartley.shared.guns.item.GunUse;
+import com.grahambartley.shared.guns.item.ModDrops;
+import com.grahambartley.shared.guns.reload.Charging;
+import com.grahambartley.shared.guns.reload.HandLoading;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -128,7 +130,14 @@ public class GunItem extends RangedWeaponItem {
       final ClickType click,
       final PlayerEntity player,
       final StackReference cursorReference) {
-    return GunClicks.click(player, stack, cursor, slot, click, cursorReference);
+    if (cursor.isEmpty() || !slot.canTakePartial(player)) {
+      return false;
+    }
+    if (click == ClickType.RIGHT
+        && (Charging.fill(player, stack, cursor) || HandLoading.fill(player, stack, cursor))) {
+      return true;
+    }
+    return ModDrops.drop(player, stack, cursor, cursorReference);
   }
 
   @Override
