@@ -2,6 +2,8 @@ package com.grahambartley.shared.journal.book;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.grahambartley.shared.journal.JournalModule;
+import com.grahambartley.shared.journal.api.Journal;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.UncheckedIOException;
@@ -16,11 +18,12 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.InvalidIdentifierException;
 import net.minecraft.util.JsonHelper;
 
-final class BookFiles {
+public final class BookFiles {
 
   private static final String JSON = ".json";
   private static final Map<Identifier, Book> BOOKS = new ConcurrentHashMap<>();
@@ -107,6 +110,18 @@ final class BookFiles {
       return JsonHelper.deserialize(reader, lenient);
     } catch (final IOException unreadable) {
       throw new UncheckedIOException(unreadable);
+    }
+  }
+
+  public static List<String> problems(final MinecraftServer server, final Journal journal) {
+    return of(journal.id()).problems(id -> server.getAdvancementLoader().get(id) != null);
+  }
+
+  public static void logProblems(final MinecraftServer server) {
+    for (final Journal journal : RegisteredJournals.all()) {
+      for (final String problem : problems(server, journal)) {
+        JournalModule.LOGGER.warn("Journal {}: {}", journal.id(), problem);
+      }
     }
   }
 }

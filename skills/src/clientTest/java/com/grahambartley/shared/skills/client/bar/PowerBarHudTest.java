@@ -9,14 +9,14 @@ import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class ShownBarTest {
+class PowerBarHudTest {
 
   private static final Identifier POWER = Identifier.of("test", "power");
   private static final SkillPool POOL =
       SkillPool.builder(Identifier.of("test", "shown_bar"), new PointCurve(10, 0.0)).register();
 
   private static int slots(final PowerBar bar) {
-    return new ShownBar(POOL, 1, 1, bar).slots();
+    return new PowerBarHud.ShownBar(POOL, 1, 1, bar).slots();
   }
 
   @Test

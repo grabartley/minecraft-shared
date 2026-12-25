@@ -19,12 +19,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class RecipeFitTest {
 
-  private static final CellRoom FULL_STACKS = (cell, stack) -> stack.getMaxCount();
+  private static final RecipeFit.CellRoom FULL_STACKS = (cell, stack) -> stack.getMaxCount();
   private static final StationIngredient ANY_PLANK = need(1, Items.OAK_PLANKS, Items.BIRCH_PLANKS);
   private static final StationIngredient OAK = need(1, Items.OAK_PLANKS);
 
   private static RecipeFit fit(
-      final List<StationIngredient> cells, final CellRoom room, final ItemStack... held) {
+      final List<StationIngredient> cells, final RecipeFit.CellRoom room, final ItemStack... held) {
     return new RecipeFit(cells, Stock.of(stacks(held)), room);
   }
 

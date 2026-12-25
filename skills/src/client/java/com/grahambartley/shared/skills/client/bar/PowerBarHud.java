@@ -1,15 +1,21 @@
 package com.grahambartley.shared.skills.client.bar;
 
+import com.grahambartley.shared.skills.api.PlayerPowers;
+import com.grahambartley.shared.skills.api.PowerBar;
+import com.grahambartley.shared.skills.api.SkillPool;
 import com.grahambartley.shared.skills.client.api.PowerBarLook;
 import com.grahambartley.shared.skills.client.api.PowerBarSpace;
 import com.grahambartley.shared.skills.client.api.PowerBarSpot;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.AttackIndicator;
 import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Arm;
 
 public final class PowerBarHud {
@@ -29,11 +35,12 @@ public final class PowerBarHud {
     visible(client).ifPresent(bar -> draw(context, client, bar));
   }
 
-  public static SubtitleMove clearing(final DrawContext context, final SubtitleStack subtitles) {
+  public static SubtitleStack.Move clearing(
+      final DrawContext context, final SubtitleStack subtitles) {
     final MinecraftClient client = MinecraftClient.getInstance();
     return visible(client)
         .map(bar -> subtitles.clearOf(spot(context, client, bar), bar.slots(), bar.pages() > 1))
-        .orElse(SubtitleMove.NONE);
+        .orElse(SubtitleStack.Move.NONE);
   }
 
   private static Optional<ShownBar> visible(final MinecraftClient client) {
@@ -71,5 +78,26 @@ public final class PowerBarHud {
         slots,
         !rightHanded && !client.player.getOffHandStack().isEmpty(),
         rightHanded && client.options.getAttackIndicator().getValue() == AttackIndicator.HOTBAR);
+  }
+
+  record ShownBar(SkillPool page, int number, int pages, PowerBar bar) {
+
+    static Optional<ShownBar> of(final PlayerEntity player) {
+      final List<SkillPool> pages = PlayerPowers.pages(player);
+      return PowerKeys.page(pages)
+          .map(
+              page ->
+                  new ShownBar(
+                      page, pages.indexOf(page) + 1, pages.size(), PlayerPowers.bar(player, page)))
+          .filter(shown -> shown.slots() > 0);
+    }
+
+    int slots() {
+      return IntStream.range(0, PowerBar.SLOTS)
+          .filter(slot -> bar.get(slot).isPresent())
+          .map(slot -> slot + 1)
+          .max()
+          .orElse(0);
+    }
   }
 }

@@ -12,12 +12,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
-class GivenAdoptionTest {
+class GivenAdoptionsTest {
 
   @Test
   @DisplayName("saved names become the ids of their journals and unknown names are dropped")
   void books() {
-    final GivenAdoption adoption = new GivenAdoption(null, Map.of("notes", TestJournals.NOTEBOOK));
+    final GivenAdoptions.Adoption adoption =
+        new GivenAdoptions.Adoption(null, Map.of("notes", TestJournals.NOTEBOOK));
     assertEquals(Set.of(TestJournals.NOTEBOOK.id()), adoption.books(List.of("notes", "long_gone")));
     assertEquals(Set.of(), adoption.books(List.of()));
   }

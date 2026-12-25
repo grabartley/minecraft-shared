@@ -27,7 +27,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class GridFillTest {
 
-  private static final CellRoom FULL_STACKS = (cell, stack) -> stack.getMaxCount();
+  private static final RecipeFit.CellRoom FULL_STACKS = (cell, stack) -> stack.getMaxCount();
   private static final List<StationIngredient> TORCH =
       List.of(need(1, Items.COAL), need(1, Items.STICK));
   private static final List<ItemStack> EMPTY_GRID = stacks(ItemStack.EMPTY, ItemStack.EMPTY);

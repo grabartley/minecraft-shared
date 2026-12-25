@@ -18,7 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
-class PowerRulesTest {
+class PowerCastingTest {
 
   private final List<String> asked = new ArrayList<>();
 
@@ -34,7 +34,7 @@ class PowerRulesTest {
   void inOrder() {
     assertEquals(
         Optional.of(new PowerRefusal(id("second"))),
-        PowerRules.first(
+        PowerCasting.first(
             Stream.of(check("first", false), check("second", true), check("third", true))));
     assertEquals(List.of("first", "second"), asked);
   }
@@ -43,8 +43,8 @@ class PowerRulesTest {
   @DisplayName("Nothing is refused when no check refuses")
   void allPass() {
     assertEquals(
-        Optional.empty(), PowerRules.first(Stream.of(check("a", false), check("b", false))));
-    assertEquals(Optional.empty(), PowerRules.refusal(List.of(PowerAim.ready(() -> {}))));
+        Optional.empty(), PowerCasting.first(Stream.of(check("a", false), check("b", false))));
+    assertEquals(Optional.empty(), PowerCasting.refusal(List.of(PowerAim.ready(() -> {}))));
   }
 
   @Test
@@ -52,17 +52,18 @@ class PowerRulesTest {
   void oneEffect() {
     assertEquals(
         Optional.of(PowerRefusal.BUSY),
-        PowerRules.refusal(List.of(PowerAim.ready(() -> {}), PowerAim.refused(PowerRefusal.BUSY))));
+        PowerCasting.refusal(
+            List.of(PowerAim.ready(() -> {}), PowerAim.refused(PowerRefusal.BUSY))));
   }
 
   @Test
   @DisplayName("Only a living player who is not a spectator can act")
   void ableToAct() {
     final ServerPlayerEntity player = Mockito.mock(ServerPlayerEntity.class);
-    assertEquals(Optional.of(PowerRefusal.DEAD), PowerRules.ableToAct(player));
+    assertEquals(Optional.of(PowerRefusal.DEAD), PowerCasting.ableToAct(player));
     Mockito.when(player.isAlive()).thenReturn(true);
-    assertEquals(Optional.empty(), PowerRules.ableToAct(player));
+    assertEquals(Optional.empty(), PowerCasting.ableToAct(player));
     Mockito.when(player.isSpectator()).thenReturn(true);
-    assertEquals(Optional.of(PowerRefusal.SPECTATOR), PowerRules.ableToAct(player));
+    assertEquals(Optional.of(PowerRefusal.SPECTATOR), PowerCasting.ableToAct(player));
   }
 }

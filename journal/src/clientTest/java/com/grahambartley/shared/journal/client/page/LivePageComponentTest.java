@@ -94,8 +94,15 @@ class LivePageComponentTest {
   }
 
   @ParameterizedTest(name = "{0}, {1}")
+  @DisplayName("a click reaches the page up to its far edges")
+  @CsvSource({"100, 50", "215.5, 205.5"})
+  void edges(final double x, final double y) {
+    assertTrue(opened().mouseClicked(BOOK, x, y, 0));
+  }
+
+  @ParameterizedTest(name = "{0}, {1}")
   @DisplayName("a click off the page never reaches it")
-  @CsvSource({"99, 60", "216, 60", "110, 49", "110, 206", "12, 40"})
+  @CsvSource({"99.5, 60", "216, 60", "110, 49.5", "110, 206", "12, 40"})
   void outside(final double x, final double y) {
     final LivePageComponent component = opened();
     assertFalse(component.mouseClicked(BOOK, x, y, 0));

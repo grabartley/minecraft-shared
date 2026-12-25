@@ -12,7 +12,7 @@ public record GridFill(List<ItemStack> inventory, List<ItemStack> grid) {
       final List<ItemStack> inventory,
       final List<ItemStack> grid,
       final List<StationIngredient> cells,
-      final CellRoom room,
+      final RecipeFit.CellRoom room,
       final boolean asManyAsFit) {
     final List<ItemStack> held = copies(inventory);
     for (final ItemStack returning : copies(grid)) {

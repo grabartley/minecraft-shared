@@ -88,4 +88,10 @@ public final class RecipeFit {
         .mapToObj(kind -> new Option(kind, room.most(cell, stock.kinds().get(kind))))
         .toList();
   }
+
+  @FunctionalInterface
+  public interface CellRoom {
+
+    int most(int cell, ItemStack stack);
+  }
 }

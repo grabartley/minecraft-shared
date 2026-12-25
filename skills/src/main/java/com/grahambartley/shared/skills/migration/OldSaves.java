@@ -1,6 +1,7 @@
 package com.grahambartley.shared.skills.migration;
 
 import com.grahambartley.shared.skills.SkillsModule;
+import com.grahambartley.shared.skills.api.LearnedSkill;
 import com.grahambartley.shared.skills.api.OldSkills;
 import com.grahambartley.shared.skills.api.PoolProgress;
 import com.grahambartley.shared.skills.api.SkillPool;
@@ -12,6 +13,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -98,8 +101,7 @@ public final class OldSaves {
         codec,
         player ->
             old -> {
-              final Map<SkillPool, PoolProgress> merged =
-                  OldProgress.merge(player, convert.apply(old));
+              final Map<SkillPool, PoolProgress> merged = merge(player, convert.apply(old));
               return () -> SkillProgress.put(player, merged);
             });
   }
@@ -149,5 +151,34 @@ public final class OldSaves {
         Forgetting.save(player, pool, Forgetting.upgrade(progress, pool.revision()));
       }
     }
+  }
+
+  private static Map<SkillPool, PoolProgress> merge(
+      final ServerPlayerEntity player, final Map<SkillPool, PoolProgress> old) {
+    final Map<SkillPool, PoolProgress> merged = new HashMap<>(old);
+    merged.replaceAll(
+        (pool, progress) ->
+            SkillProgress.all(player).containsKey(pool.id())
+                ? merge(SkillProgress.get(player, pool), progress)
+                : progress);
+    return merged;
+  }
+
+  static PoolProgress merge(final PoolProgress current, final PoolProgress old) {
+    final List<LearnedSkill> learned = new ArrayList<>();
+    old.learned().stream()
+        .filter(rank -> old.rank(rank.skill()) >= current.rank(rank.skill()))
+        .forEach(learned::add);
+    current.learned().stream()
+        .filter(rank -> current.rank(rank.skill()) > old.rank(rank.skill()))
+        .forEach(learned::add);
+    final PoolProgress merged =
+        old.withEarned(old.earned() + current.earned())
+            .withGiven(old.given() + current.given())
+            .withExperience(old.experience() + current.experience())
+            .withLearned(learned)
+            .withNotes(current.notes().withMissingFrom(old.notes()))
+            .withRevision(Math.min(old.revision(), current.revision()));
+    return current.bar().map(merged::withBar).orElse(merged);
   }
 }
