@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.reload;
 
+import com.grahambartley.shared.guns.api.Fouling;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunHolder;
 import com.grahambartley.shared.guns.api.GunStat;
@@ -129,7 +130,7 @@ public final class Reloader {
       return false;
     }
     GunComponents.set(gun, next.get());
-    final boolean fouled = Wear.of(stats).stage(state.wear()) != Wear.Stage.CLEAN;
+    final boolean fouled = Fouling.of(stats, state.wear()) != Fouling.CLEAN;
     GunNoise.play(
         holder,
         step.name().equals(ReloadStep.CHARGE) ? spec.sounds().charge() : step.sound(fouled));

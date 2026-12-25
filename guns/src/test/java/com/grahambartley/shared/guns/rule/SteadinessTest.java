@@ -35,11 +35,11 @@ class SteadinessTest {
     assertEquals(share, Steadiness.shakenShare(settled, settle), 1.0E-9);
   }
 
-  @ParameterizedTest(name = "moved share {0}: {1}")
+  @ParameterizedTest(name = "share {0}: {1}")
   @CsvSource({"0, 3", "1, 6", "0.5, 4.5", "2, 6", "-1, 3"})
-  @DisplayName("from the hip, spread runs from the hip spread to the moving spread")
-  void hip(final double movedShare, final double spread) {
-    assertEquals(spread, Steadiness.hip(3, 6, movedShare), 1.0E-9);
+  @DisplayName("spread settles evenly from the moving spread to the still spread")
+  void settling(final double share, final double spread) {
+    assertEquals(spread, Steadiness.settling(3, 6, share), 1.0E-9);
   }
 
   @ParameterizedTest(name = "aimed {0}, hip {1}, walking {2}: {3}")
@@ -53,14 +53,7 @@ class SteadinessTest {
   @DisplayName("walking while aimed doubles the aimed spread, never past the hip spread")
   void walkingAimed(
       final double aimed, final double hip, final boolean walking, final double spread) {
-    assertEquals(spread, Steadiness.aimed(aimed, hip, 6, walking, 0), 1.0E-9);
-  }
-
-  @ParameterizedTest(name = "shaken share {0}: {1}")
-  @CsvSource({"0, 1", "1, 6", "0.5, 3.5"})
-  @DisplayName("while aimed, jumping or a fresh hit moves the spread toward the moving spread")
-  void shakenAimed(final double shakenShare, final double spread) {
-    assertEquals(spread, Steadiness.aimed(1, 3, 6, false, shakenShare), 1.0E-9);
+    assertEquals(spread, Steadiness.walking(aimed, hip, walking), 1.0E-9);
   }
 
   @ParameterizedTest(name = "aimed share {0}: {1}")

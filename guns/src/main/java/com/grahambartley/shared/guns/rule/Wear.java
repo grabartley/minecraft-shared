@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.rule;
 
+import com.grahambartley.shared.guns.api.Fouling;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 
@@ -12,12 +13,6 @@ public record Wear(
     int failureStep,
     int failureMax) {
 
-  public enum Stage {
-    CLEAN,
-    FOULED,
-    CHOKED
-  }
-
   public static Wear of(final GunStats stats) {
     return new Wear(
         stats.integer(GunStat.CLEAN_SHOTS),
@@ -29,15 +24,15 @@ public record Wear(
         stats.integer(GunStat.FAILURE_MAX));
   }
 
-  public Stage stage(final int shots) {
+  public Fouling fouling(final int shots) {
     if (shots <= cleanShots) {
-      return Stage.CLEAN;
+      return Fouling.CLEAN;
     }
-    return shots <= cleanShots + fouledShots ? Stage.FOULED : Stage.CHOKED;
+    return shots <= cleanShots + fouledShots ? Fouling.FOULED : Fouling.CHOKED;
   }
 
   public double reloadStretch(final int shots) {
-    if (stage(shots) == Stage.CLEAN || fouledShots <= 0) {
+    if (fouling(shots) == Fouling.CLEAN || fouledShots <= 0) {
       return 1.0;
     }
     final double share = Math.min(1.0, (shots - cleanShots) / (double) fouledShots);
@@ -61,7 +56,7 @@ public record Wear(
   }
 
   public double failureChance(final int nextShot) {
-    if (!failures || stage(nextShot) != Stage.CHOKED) {
+    if (!failures || fouling(nextShot) != Fouling.CHOKED) {
       return 0.0;
     }
     final int into = nextShot - cleanShots - fouledShots - 1;

@@ -15,21 +15,6 @@ class WearTest {
   private static final Wear PISTOL = new Wear(10, 8, 33, true, 10, 10, 60);
   private static final Wear SERVICE = new Wear(60, 0, 0, true, 2, 1, 15);
 
-  @ParameterizedTest(name = "shot {0}: {1}")
-  @CsvSource({
-    "0, CLEAN",
-    "1, CLEAN",
-    "10, CLEAN",
-    "11, FOULED",
-    "18, FOULED",
-    "19, CHOKED",
-    "40, CHOKED"
-  })
-  @DisplayName("ten shots are clean, the next eight fouled, and the rest choked")
-  void stages(final int shots, final Wear.Stage stage) {
-    assertEquals(stage, PISTOL.stage(shots));
-  }
-
   @ParameterizedTest(name = "shot {0} at {1}%: {2}")
   @CsvSource({
     "10, 33, 1.0",

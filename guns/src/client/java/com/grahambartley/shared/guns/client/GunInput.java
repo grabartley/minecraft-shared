@@ -1,6 +1,7 @@
 package com.grahambartley.shared.guns.client;
 
 import com.grahambartley.shared.guns.api.GunItem;
+import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.client.mixin.ClientPlayerInteractionManagerAccessor;
 import com.grahambartley.shared.guns.client.mixin.ClientWorldAccessor;
 import com.grahambartley.shared.guns.client.mixin.MinecraftClientAccessor;
@@ -17,6 +18,7 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.PendingUpdateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -65,7 +67,14 @@ public final class GunInput {
     return pressed && (before || cleaning);
   }
 
+  public static void used(final PlayerEntity player, final Hand hand) {
+    if (hand == Hand.OFF_HAND) {
+      HOLD.offHand(GunShooting.loaded(player, hand));
+    }
+  }
+
   public static boolean heldUse(final MinecraftClient client) {
+    HOLD.offHand(false);
     if (useSpent) {
       return true;
     }
@@ -85,7 +94,12 @@ public final class GunInput {
     if (HOLD.pulled() && (!controls || !client.options.attackKey.isPressed())) {
       trigger(false);
     }
-    HOLD.tick(controls, controls && ready(client));
+    HOLD.tick(
+        controls,
+        controls && ready(client),
+        client.player != null
+            && client.options.useKey.isPressed()
+            && GunShooting.loaded(client.player, Hand.OFF_HAND));
   }
 
   static void reset() {

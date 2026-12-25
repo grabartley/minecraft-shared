@@ -8,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class SprintHoldTest {
 
@@ -32,9 +33,9 @@ class SprintHoldTest {
     final SprintHold hold = new SprintHold();
     hold.pull();
     hold.release();
-    hold.tick(true, false);
+    hold.tick(true, false, false);
     assertTrue(hold.holds(true, false));
-    hold.tick(true, true);
+    hold.tick(true, true, false);
     assertFalse(hold.holds(true, true));
     assertFalse(hold.holds(true, false));
   }
@@ -46,8 +47,43 @@ class SprintHoldTest {
     hold.pull();
     hold.release();
     assertFalse(hold.holds(false, false));
-    hold.tick(false, false);
+    hold.tick(false, false, false);
     assertFalse(hold.holds(true, false));
+  }
+
+  @ParameterizedTest(name = "a gun in the main hand {0}")
+  @ValueSource(booleans = {true, false})
+  @DisplayName("held use holds the sprint for as long as the off hand gun is loaded")
+  void offHandHolds(final boolean controls) {
+    final SprintHold hold = new SprintHold();
+    hold.offHand(true);
+    hold.tick(controls, true, true);
+    assertTrue(hold.holds(controls, true));
+    hold.offHand(true);
+    hold.tick(controls, true, true);
+    assertTrue(hold.holds(controls, true));
+    hold.tick(controls, true, false);
+    assertFalse(hold.holds(controls, true));
+  }
+
+  @Test
+  @DisplayName("use that goes to anything else lets the sprint start again")
+  void offHandLeft() {
+    final SprintHold hold = new SprintHold();
+    hold.offHand(true);
+    hold.offHand(false);
+    hold.tick(false, false, true);
+    assertFalse(hold.holds(false, false));
+  }
+
+  @Test
+  @DisplayName("letting go of use lets the sprint start again")
+  void offHandReleased() {
+    final SprintHold hold = new SprintHold();
+    hold.offHand(true);
+    hold.tick(false, false, false);
+    hold.tick(false, false, true);
+    assertFalse(hold.holds(false, false));
   }
 
   @Test
@@ -55,6 +91,7 @@ class SprintHoldTest {
   void resets() {
     final SprintHold hold = new SprintHold();
     hold.pull();
+    hold.offHand(true);
     hold.reset();
     assertFalse(hold.pulled());
     assertFalse(hold.holds(true, false));

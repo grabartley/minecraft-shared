@@ -108,6 +108,7 @@ public final class GunUse {
       }
       return TypedActionResult.fail(stack);
     }
+    user.setSprinting(false);
     if (!GunReadiness.ready(user, hand, resolved.stats())) {
       return TypedActionResult.fail(stack);
     }

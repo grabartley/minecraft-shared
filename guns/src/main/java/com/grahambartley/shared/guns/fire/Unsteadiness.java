@@ -15,6 +15,7 @@ public final class Unsteadiness {
       int hurtTime,
       long hurtAt,
       boolean walking,
+      long walkedAt,
       long movedAt,
       long shakenAt) {}
 
@@ -51,6 +52,7 @@ public final class Unsteadiness {
             holder.hurtTime,
             hurtAt,
             walking,
+            walking ? now : before == null ? Ticks.NEVER : before.walkedAt(),
             walking || shaken ? now : before.movedAt(),
             shaken ? now : before.shakenAt()));
   }
@@ -68,19 +70,29 @@ public final class Unsteadiness {
     final double moving = stats.get(GunStat.MOVING_SPREAD);
     final double hip =
         Blooms.hip(
-            Steadiness.hip(
+            Steadiness.settling(
                 stats.get(GunStat.HIP_SPREAD),
                 moving,
                 Steadiness.shakenShare(seen.tick() - seen.movedAt(), settle)),
             Blooms.current(holder, stats, now),
             moving);
     final double aimed =
-        Steadiness.aimed(
-            stats.get(GunStat.AIMED_SPREAD),
-            stats.get(GunStat.HIP_SPREAD),
+        Steadiness.settling(
+            onFoot(
+                stats,
+                seen.walking(),
+                Steadiness.shakenShare(seen.tick() - seen.walkedAt(), settle)),
             moving,
-            seen.walking(),
             Steadiness.shakenShare(seen.tick() - seen.shakenAt(), settle));
     return Steadiness.spread(hip, aimed, aimShare);
+  }
+
+  private static double onFoot(
+      final GunStats stats, final boolean walking, final double walkedShare) {
+    final double still = stats.get(GunStat.AIMED_SPREAD);
+    final double moving = stats.get(GunStat.AIMED_MOVING_SPREAD);
+    return moving > 0.0
+        ? Steadiness.settling(still, moving, walkedShare)
+        : Steadiness.walking(still, stats.get(GunStat.HIP_SPREAD), walking);
   }
 }

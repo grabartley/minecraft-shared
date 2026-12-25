@@ -22,18 +22,12 @@ public final class Steadiness {
     return settleTicks <= 0 ? 0.0 : Math.max(0.0, 1.0 - ticksSettled / (double) settleTicks);
   }
 
-  public static double hip(final double hip, final double moving, final double movedShare) {
-    return Blend.between(hip, moving, movedShare);
+  public static double settling(final double still, final double moving, final double share) {
+    return Blend.between(still, moving, share);
   }
 
-  public static double aimed(
-      final double aimed,
-      final double hip,
-      final double moving,
-      final boolean walking,
-      final double shakenShare) {
-    final double still = walking ? Math.max(aimed, Math.min(2.0 * aimed, hip)) : aimed;
-    return Blend.between(still, moving, shakenShare);
+  public static double walking(final double aimed, final double hip, final boolean walking) {
+    return walking ? Math.max(aimed, Math.min(2.0 * aimed, hip)) : aimed;
   }
 
   public static float spread(final double hip, final double aimed, final double aimShare) {

@@ -38,7 +38,7 @@ With a gun in the main hand, attack fires it and use aims down the sights. Neith
 - A gun with `trigger_controls` set to `press` clears a jam with one press, with nothing held. Attack clicks and starts clearing the main hand gun, and use does the same for the gun in the other hand. The clear takes `clear_ticks`, and pressing again does not start it over or speed it up. Switching item, dying or dropping the gun stops it and leaves the gun jammed. Each hand clears on its own, so both can clear at once. With one gun, in the main hand, use aims even while it is jammed.
 - A held use counts as one press, so an automatic gun that jams while use is held is not cleared until the player lets go and presses again. Attack clears a jam even while the gun is cooling down or the other hand is full. Use on the gun in the other hand does nothing until the cooldown is over.
 - With `press`, the first use on an empty gun in the other hand clicks and the second starts the reload, as attack does for the main hand. If its `key_reloads` is 0, the second use reloads it for as long as use is held.
-- A gun drawn from the hotbar or swapped into a hand cannot fire for `draw_ticks`. While sprinting, and for `sprint_to_fire_ticks` after, the gun is lowered and cannot fire or aim. In first person it drops into a low ready, turned across the body, and comes back up over that time. Pulling the trigger in that time fires the gun as soon as it is ready, unless the player starts sprinting again first. Pressing attack or use stops a sprint so the gun can come up.
+- A gun drawn from the hotbar or swapped into a hand cannot fire for `draw_ticks`. While sprinting, and for `sprint_to_fire_ticks` after, the gun is lowered and cannot fire or aim. In first person it drops into a low ready, turned across the body, and comes back up over that time. Pulling the trigger in that time fires the gun as soon as it is ready, unless the player starts sprinting again first. Pressing attack stops a sprint so the gun can come up, and so does use on a loaded gun in the other hand: hold it until that gun fires. While use is held and that gun is loaded, the sprint key cannot start another sprint.
 - Each hip shot adds `bloom` to the spread, up to the moving spread. Aiming holds bloom back by how far the sights are up. Bloom fades by `bloom_recovery` degrees a second.
 - Each shot kicks the view sideways by up to `side_recoil` of the upward kick, either way, and both kicks settle back. Sneaking scales the kick by `sneak_recoil`.
 - Aimed through a scope with a zoom of 4 or more, the view sways in a slow figure of eight by `sway` degrees. Holding the sprint key holds the breath, since an aiming player cannot sprint, and stops the sway for up to `breath_ticks`. After that, after letting go, or after leaving the scope, the breath cannot be held again for `breath_recovery_ticks`.
@@ -120,7 +120,7 @@ An item field takes an item id, or a tag id starting with `#`.
 | `reload_steps` | none | The steps of a reload, in order |
 | `sounds` | none | Sound ids for `shot`, `far_shot`, `suppressed_shot`, `click`, `misfire`, `jam`, `unjam`, `cycle`, `charge`, `clean` and `interrupt`. Players far from a shot hear `far_shot` blended in by distance. A suppressed gun plays `suppressed_shot` and no far sound. The same block holds the [feel sounds](#feel-sounds), which have defaults |
 | `flash_texture` | the module's own | The picture of the muzzle flash, as a full path such as `my_mod:textures/effect/flash.png` |
-| `barrel` | none | Where the barrel ends on the gun's model, as `[x, y, z]` in model pixels, 16 to a block. The flash, the wisp of smoke and a laser's beam start there in first and third person, and move with a fitted mod that [moves the muzzle](#drawing-gun-mods). Without it they start where the muzzle usually is, ahead of the hand |
+| `barrel` | none | Where the barrel ends on the gun's model, as `[x, y, z]` in model pixels, 16 to a block. The flash, the wisp of smoke and a laser's beam start there in first and third person. They start on the model drawn in the hand, even when a mod draws a different one there than in the inventory. They move with a fitted mod that [moves the muzzle](#drawing-gun-mods), if the drawn model shows fitted mods. Without it they start where the muzzle usually is, ahead of the hand |
 | `casing` | none | The item drawn as this gun's spent [casing](#casings). A gun with none throws nothing out |
 | `effects` | none | What the gun does besides its stats, before its round and mods add theirs, as [Effects](#effects) says |
 | `clips` | none | The clip for each thing a player does with the gun, as [Clips](#clips) says |
@@ -199,8 +199,9 @@ Every number is a stat, so rounds, mods, the crowded changes and server override
 | `spent_range` | 32 | Blocks after which the shot is gone |
 | `cone` | 0 | Degrees from the aim that pellets of one shot may stray, as a half angle |
 | `hip_spread` | 0 | Degrees of spread when settled and not aiming |
-| `aimed_spread` | 0 | Degrees of spread when settled and fully aimed. Walking while aimed doubles it, up to the hip spread |
-| `moving_spread` | 0 | Degrees of spread when moving, in the air or just hit. Moving does not unsettle an aimed shot, but the air and a hit do |
+| `aimed_spread` | 0 | Degrees of spread when settled and fully aimed. Walking while aimed doubles it, up to the hip spread, unless `aimed_moving_spread` is set |
+| `aimed_moving_spread` | 0 | Above 0, degrees of spread when moving while fully aimed. It settles back to `aimed_spread` over `settle_ticks`. Set it to `moving_spread` for a gun that aiming does not steady on the move |
+| `moving_spread` | 0 | Degrees of spread when moving, in the air or just hit. Aiming does not steady a gun in the air or just after a hit, but moving on foot while aimed uses `aimed_spread` and `aimed_moving_spread` instead |
 | `settle_ticks` | 10 | Ticks to settle from moving spread back to hip or aimed spread |
 | `shaken_ticks` | 20 | Ticks after being hurt that count as shaken |
 | `zoom` | 1.25 | How much aiming zooms the view, reached as the aim comes up |
@@ -502,13 +503,16 @@ It gives the gun's `id`, `hands`, `action`, `feed`, `stats` and `modSlots`, and 
 
 `GunModInfo` says what a gun mod's data file holds: its `slot`, whether it `describes` a stack and what it is `wornInto`. `of(world, mod)` finds a stack's file, and `parse(json)` reads one with no world.
 
+`Fouling.of(stats, wear)` says whether a gun with those stats is `CLEAN`, `FOULED` or `CHOKED` after that much wear, such as for a tooltip.
+
 `GunShooting` works a gun from code, such as a mob's attack goal. Call it on the server:
 
 | Method | What it does |
 | --- | --- |
 | `fire(world, shooter, hand, leastSpread, target)` | Fires the gun in the hand and says what happened: `FIRED`, `MISFIRE`, `JAMMED`, `BLOCKED` or `NOT_READY`. `leastSpread` is the least the aim may stray, in degrees. `target` may be null, and then the shot goes where the shooter looks |
-| `ready(holder, hand)` | Whether the gun is loaded and works, and a player's pause between shots is over |
+| `ready(holder, hand)` | Whether the gun is loaded and works, and a player has it up after a draw or a sprint. It does not wait for the pause between shots |
 | `ready(holder, hand, gun)` | The same for a gun in neither hand, as it would be in that hand. A player's draw pause counts from the item now in the hand, and drawing the gun starts it again |
+| `loaded(holder, hand)` | Whether a pull of the trigger would fire the gun once the holder has it up. It is the same as `ready`, but does not wait for a sprint or the draw. It gives the same answer on the client |
 | `canReload(holder, hand)` | Whether the gun has room and the holder has rounds for it |
 | `startReload(holder, hand)` | Starts a reload and says whether it did. A jammed gun has to be cleared first: a mob does that by using the hand that holds it, with `setCurrentHand` |
 | `reloading(holder)`, `stopReloading(holder)` | Whether the holder is reloading, and stopping it. The gun keeps the steps already done |
