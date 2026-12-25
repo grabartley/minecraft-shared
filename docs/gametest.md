@@ -1,6 +1,6 @@
 # Gametest
 
-The `gametest` module (mod id `gb_gametest`) makes players for gametests. Each player is a real server player connected to the test server, so packets, screen handlers, networking channels and attachments behave as they do in a game. Every mod builds its test players with it, so they all behave the same way.
+The `gametest` module (mod id `gb_gametest`) makes players for gametests. Each player is a real server player connected to the test server, so packets, screen handlers, networking channels and attachments behave as they do in a game. Every mod builds its test players with it, so they all behave the same way. It also runs the tasks a gametest schedules [on time and in order](#scheduled-tasks).
 
 It is for gametests only. A mod never nests it in its jar, and `verifyNoBundledMods` fails a mod jar that does.
 
@@ -137,10 +137,12 @@ A player made with Minecraft's own mock player methods is not connected through 
 
 ## Scheduled Tasks
 
-With the module loaded, every task a test schedules with `runAtTick`, `waitAndRun` or `runAtEveryTick` runs on the tick it asked for, and tasks due on the same tick run in the order the test scheduled them. There is nothing to call.
+With the module loaded, a task scheduled for a later tick with `runAtTick`, `waitAndRun` or `runAtEveryTick` runs on that tick, and tasks due on the same tick run in the order the test scheduled them. There is nothing to call.
 
-Minecraft keeps the tasks in a hash map and walks it while they run. When a task schedules another one, as a polling loop does, the walk can end before it reaches a task that is due, and that task runs ticks late. The module keeps the tasks in a list in order, so none is skipped. A task must not schedule itself again with a wait of 0, since the walk would never end.
+Minecraft keeps the tasks in a hash map and walks it while they run. When a task schedules another one, as a polling loop does, the walk can end before it reaches a task that is due, and that task runs ticks late. The module keeps the tasks in order and puts added ones at the end, so a walk reaches every task it started with.
+
+A task that another task schedules for the current tick, or an earlier one, runs on the next tick. Give each task its own `Runnable`, since Minecraft holds one tick for each: scheduling the same object again replaces its first tick.
 
 ## What Stays In A Mod
 
-Helpers about a mod's own content stay in that mod: its payload readers, its mobs and items, and anything named after one of its features. This module only does what every mod's test players need.
+Helpers about a mod's own content stay in that mod: its payload readers, its mobs and items, and anything named after one of its features. This module only does what every mod's gametests need.
