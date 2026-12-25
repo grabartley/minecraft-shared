@@ -3,13 +3,16 @@ package com.grahambartley.shared.guns.settings;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.LegacySettings;
 import com.grahambartley.shared.guns.data.GunData;
 import com.grahambartley.shared.guns.data.GunOverrides;
-import com.grahambartley.shared.guns.data.GunSpec;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.util.Identifier;
 
 final class LegacyReading {
 
@@ -24,22 +27,49 @@ final class LegacyReading {
     if (found == null || !found.isJsonObject()) {
       return into;
     }
-    final JsonObject values = found.getAsJsonObject();
+    final Map<String, Double> numbers = numbers(found.getAsJsonObject());
     GunOverrides overrides = into;
     for (final Map.Entry<String, List<LegacySettings.Target>> key : settings.keys().entrySet()) {
-      final Optional<Double> value = number(values.get(key.getKey()));
-      if (value.isEmpty()) {
+      final Double value = numbers.get(key.getKey());
+      if (value == null) {
         continue;
       }
       for (final LegacySettings.Target target : key.getValue()) {
-        final Optional<GunSpec> spec = data.gun(target.gun());
-        final double moved = target.stat().clamp(value.get() * target.scale());
-        if (spec.isPresent() && spec.get().stats().get(target.stat()) != moved) {
-          overrides = overrides.with(target.gun(), target.stat(), moved);
-        }
+        overrides = moved(overrides, data, target.gun(), target.stat(), value * target.scale());
       }
     }
+    for (final LegacySettings.Computed computed : settings.computed()) {
+      overrides =
+          moved(
+              overrides,
+              data,
+              computed.gun(),
+              computed.stat(),
+              computed.value().applyAsDouble(numbers));
+    }
     return overrides;
+  }
+
+  private static GunOverrides moved(
+      final GunOverrides overrides,
+      final GunData data,
+      final Identifier gun,
+      final GunStat stat,
+      final double value) {
+    final double clamped = stat.clamp(value);
+    return data.gun(gun).filter(spec -> spec.stats().get(stat) != clamped).isPresent()
+        ? overrides.with(gun, stat, clamped)
+        : overrides;
+  }
+
+  private static Map<String, Double> numbers(final JsonObject values) {
+    final Map<String, Double> numbers = new HashMap<>();
+    values
+        .entrySet()
+        .forEach(
+            entry ->
+                number(entry.getValue()).ifPresent(value -> numbers.put(entry.getKey(), value)));
+    return Collections.unmodifiableMap(numbers);
   }
 
   private static Optional<Double> number(final JsonElement element) {

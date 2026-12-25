@@ -558,6 +558,20 @@ GunMigration.adoptSettings(
 			"pistolReloadSeconds", List.of(new Target(WHEELLOCK, GunStat.RELOAD_TICKS, 20)))));
 ```
 
+A stat that several old keys decided together is worked out by a function. It gets every number in the old section, with an on or off value as 1 or 0. A key the file leaves out is missing from the map, so give its old default:
+
+```java
+new LegacySettings(
+	"nightborn/server-config.json",
+	"gear",
+	Map.of(),
+	List.of(
+		new Computed(
+			WHEELLOCK,
+			GunStat.FAILURE_MAX,
+			old -> old.getOrDefault("misfireStart", 10.0) + (old.getOrDefault("chokedShots", 6.0) - 1) * 10)));
+```
+
 ## Settings
 
 Each player has two settings of their own, in the config screen or with `/gunsclient`, such as `/gunsclient controls cameraShake 50`. They are kept in `config/gb_guns/client.json` and never sent to the server:
