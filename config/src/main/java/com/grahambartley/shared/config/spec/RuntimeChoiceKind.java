@@ -65,8 +65,10 @@ public record RuntimeChoiceKind() implements SettingKind<String> {
 
   public String typed(final String text, final List<String> names) {
     final String spaced = StringUtils.normalizeSpace(text);
+    if (spaced.equals(UNSET_WORD) || names.contains(text)) {
+      return text;
+    }
     return names.stream()
-        .filter(name -> !spaced.equals(UNSET_WORD))
         .filter(name -> StringUtils.normalizeSpace(name).equals(spaced))
         .findFirst()
         .orElse(text);

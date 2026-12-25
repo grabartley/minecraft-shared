@@ -48,7 +48,7 @@ public final class ConfigSync {
           resolved.refusal().get().getString());
       return Optional.empty();
     }
-    final SettingValues base = batch.full() ? SettingValues.defaults(scope) : held;
+    final SettingValues base = batch.full() ? spec.worldDefaults() : held;
     return Optional.of(base.withRaw(normalised(resolved.values())));
   }
 

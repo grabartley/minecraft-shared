@@ -230,14 +230,15 @@ public final class ConfigCommandTree<S> {
     final String root = target.path();
     final boolean keysOnly = target.layout() == CommandLayout.KEYS;
     final String setting = root + (keysOnly ? " <key>" : " <section> <key>");
-    lines.add(usage(root + " status", "command.help.status"));
+    lines.add(usage(root + " " + DeclaredSection.STATUS, "command.help.status"));
     lines.add(usage(setting, "command.help.show"));
     if (target.canEdit(context.getSource())) {
       lines.add(usage(setting + " <" + ValueArguments.VALUE + ">", "command.help.set"));
       lines.add(
           keysOnly
-              ? usage(root + " reset [key]", "command.help.reset_keys")
-              : usage(root + " reset <section> [key]", "command.help.reset"));
+              ? usage(root + " " + DeclaredSection.RESET + " [key]", "command.help.reset_keys")
+              : usage(
+                  root + " " + DeclaredSection.RESET + " <section> [key]", "command.help.reset"));
     }
     lines.forEach(line -> target.feedback(context.getSource(), line));
     return lines.size();

@@ -80,13 +80,17 @@ class RuntimeChoiceKindTest {
   @CsvSource({
     "USB Audio,'USB  Audio '",
     "'USB  Audio ','USB  Audio '",
+    "Line In,Line In",
+    "'Line  In','Line  In'",
     "Webcam,Webcam",
     "webcam,webcam",
     "default,default"
   })
   @DisplayName("typed text that differs from a known name only in its spaces is that name")
   void typedName(final String text, final String value) {
-    assertEquals(value, kind.typed(text, List.of("USB  Audio ", "Webcam", " default")));
+    assertEquals(
+        value,
+        kind.typed(text, List.of("USB  Audio ", "Line  In", "Line In", "Webcam", " default")));
   }
 
   @Test

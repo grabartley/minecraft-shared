@@ -19,10 +19,10 @@ public final class DerivedValues<R> implements Supplier<R> {
   public R get() {
     final ConfigValues now = values.get();
     final Built<R> known = last;
-    if (known != null && known.from().equals(now)) {
+    if (known != null && known.from() == now) {
       return known.result();
     }
-    final R result = build.apply(now);
+    final R result = known != null && known.from().equals(now) ? known.result() : build.apply(now);
     last = new Built<>(now, result);
     return result;
   }
