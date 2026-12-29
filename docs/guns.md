@@ -55,6 +55,7 @@ A mod whose own key should win over reload when there is nothing to reload adds 
 
 - A reload takes rounds of the type the gun last held first, then any other type that fits. The last round loaded is the first one fired.
 - A gun reloaded with a round still chambered keeps it, so a pistol with a `capacity` of 12 can hold 13. A gun with no `chamber` step, such as a revolver, counts its chamber in its capacity.
+- A muzzle loaded gun starts a reload only with a round to load, or to ram one that is already seated.
 - With a gun in each hand, one press reloads the main hand gun and then the other.
 - Firing a gun that is ready breaks off its reload, and so does attacking with the other hand or taking the gun out of the hand. Sprinting breaks off a reload started with the key, while holding use to reload stops the sprint instead. The gun keeps the steps already done, so the next reload carries on from where it stopped.
 - Pressing the key when nothing can be reloaded clicks. Pressing it again during a reload does nothing, and neither does holding use, so a reload always takes its full time.

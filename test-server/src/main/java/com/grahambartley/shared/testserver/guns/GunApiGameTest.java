@@ -168,13 +168,11 @@ public final class GunApiGameTest implements FabricGameTest {
       tickLimit = START + 5)
   public void theShotThatBreaksAGunIsHeardWithTheGun(final TestContext context) {
     GunKit.isolate();
-    final HuskEntity shooter = context.spawnEntity(EntityType.HUSK, new BlockPos(2, 2, 2));
-    shooter.setAiDisabled(true);
+    final HuskEntity shooter = GunKit.husk(context, new BlockPos(2, 2, 2), 0.0F);
     final ItemStack gun = GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0);
     gun.setDamage(gun.getMaxDamage() - 1);
     shooter.setStackInHand(Hand.MAIN_HAND, gun);
-    final List<ItemStack> heard = new ArrayList<>();
-    LAST_SHOT.put(shooter.getUuid(), heard);
+    final List<ItemStack> heard = GunKit.listen(LAST_SHOT, shooter);
     context.runAtTick(
         START,
         () -> {
