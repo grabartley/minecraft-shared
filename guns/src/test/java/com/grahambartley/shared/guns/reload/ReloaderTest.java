@@ -297,4 +297,31 @@ class ReloaderTest {
     assertTrue(
         Reloader.worthwhile(spec, spec.stats(), GunState.EMPTY.withFeed(TestItems.feed(3)), none));
   }
+
+  @ParameterizedTest(name = "steps done {0}, ball seated {1}, balls carried {2}, free {3}: {4}")
+  @CsvSource({
+    "0, false, 0, false, false",
+    "1, false, 0, false, false",
+    "0, false, 1, false, true",
+    "1, false, 1, false, true",
+    "0, false, 0, true, true",
+    "2, true, 0, false, true"
+  })
+  @DisplayName("a muzzle loader is worth reloading with a ball to seat or one already seated")
+  void worthwhileMuzzle(
+      final int progress,
+      final boolean seated,
+      final int carried,
+      final boolean free,
+      final boolean worthwhile) {
+    final GunSpec spec = TestGuns.wheellock();
+    final GunState state =
+        GunState.EMPTY
+            .withCharge(5)
+            .withChamber(seated ? balls(1) : ItemStack.EMPTY)
+            .withProgress(progress);
+    final TestSupply supply =
+        carried == 0 ? new TestSupply(free) : new TestSupply(free, balls(carried));
+    assertEquals(worthwhile, Reloader.worthwhile(spec, spec.stats(), state, supply));
+  }
 }

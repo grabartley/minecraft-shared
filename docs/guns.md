@@ -55,6 +55,7 @@ A mod whose own key should win over reload when there is nothing to reload adds 
 
 - A reload takes rounds of the type the gun last held first, then any other type that fits. The last round loaded is the first one fired.
 - A gun reloaded with a round still chambered keeps it, so a pistol with a `capacity` of 12 can hold 13. A gun with no `chamber` step, such as a revolver, counts its chamber in its capacity.
+- A muzzle loaded gun starts a reload only with a round to load, or to ram one that is already seated.
 - With a gun in each hand, one press reloads the main hand gun and then the other.
 - Firing a gun that is ready breaks off its reload, and so does attacking with the other hand or taking the gun out of the hand. Sprinting breaks off a reload started with the key, while holding use to reload stops the sprint instead. The gun keeps the steps already done, so the next reload carries on from where it stopped.
 - Pressing the key when nothing can be reloaded clicks. Pressing it again during a reload does nothing, and neither does holding use, so a reload always takes its full time.
@@ -462,7 +463,7 @@ The gun and the parts have to be plain baked models. A gun drawn by code, with `
 
 | Event | Use |
 | --- | --- |
-| `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile. `tracer` says whether the round was a tracer. `stats` holds the final stats the gun fired with, after its round, its mods and every `STATS` listener, and `heardAt` is the `heard_at` among them. Read those rather than the gun in the hand, which is worn by then and gone if the shot broke it |
+| `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile. `tracer` says whether the round was a tracer. `stats` holds the final stats the gun fired with, after its round, its mods and every `STATS` listener, and `heardAt` is the `heard_at` among them. Read those rather than the gun, whose mods are worn by then. The gun takes its own wear after `FIRED`, so the shot that breaks it is still heard with it |
 | `LAUNCH` | Fire an entity of the mod's own, such as a harpoon or a flare, in place of the bullet. A listener gets the shooter, the hand, the gun, the round and the final stats, and returns a `ProjectileEntity`, or nothing to leave the shot alone. The first listener to return one wins |
 | `HIT` | Change the damage of a hit, for headshots, silver against vampires or a server wide damage scale |
 | `CUE` | Add an effect of the mod's own, such as a moving part on the gun's model, to a shot, a misfire, a jam, a clear, a cleaning, a reload step, an inspect or a bash |

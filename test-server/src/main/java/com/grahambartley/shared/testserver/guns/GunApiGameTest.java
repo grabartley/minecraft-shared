@@ -41,6 +41,7 @@ public final class GunApiGameTest implements FabricGameTest {
   private static final Map<UUID, List<GunEvents.Hit>> HITS = new ConcurrentHashMap<>();
 
   private static final Map<UUID, List<GunEvents.Shot>> LAUNCHED = new ConcurrentHashMap<>();
+  private static final Map<UUID, List<ItemStack>> LAST_SHOT = new ConcurrentHashMap<>();
 
   static {
     GunEvents.FIRED.register(
@@ -64,6 +65,10 @@ public final class GunApiGameTest implements FabricGameTest {
                   shots.add(shot);
                   return shots;
                 }));
+    GunEvents.CUE.register(
+        (holder, hand, action) ->
+            GunKit.heard(LAST_SHOT, holder, holder.getStackInHand(hand).copy()));
+    GunEvents.FIRED.register(shot -> GunKit.heard(LAST_SHOT, shot.shooter(), shot.gun().copy()));
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
         (victim, source, dealt, taken, blocked) -> hear(source));
     ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> hear(source));
@@ -153,6 +158,34 @@ public final class GunApiGameTest implements FabricGameTest {
               "it flies at the gun's speed");
           context.assertEquals(GunKit.bullets(context), 0, "the bullets in the air");
           context.assertEquals(GunContents.of(gun).count(), 1, "the rounds left in the gun");
+          context.complete();
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunApiGameTest.theShotThatBreaksAGunIsHeardWithTheGun",
+      tickLimit = START + 5)
+  public void theShotThatBreaksAGunIsHeardWithTheGun(final TestContext context) {
+    GunKit.isolate();
+    final HuskEntity shooter = GunKit.husk(context, new BlockPos(2, 2, 2), 0.0F);
+    final ItemStack gun = GunKit.chambered(GunFixtures.SERVICE_PISTOL, 0);
+    gun.setDamage(gun.getMaxDamage() - 1);
+    shooter.setStackInHand(Hand.MAIN_HAND, gun);
+    final List<ItemStack> heard = GunKit.listen(LAST_SHOT, shooter);
+    context.runAtTick(
+        START,
+        () -> {
+          context.assertEquals(
+              GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, null),
+              GunShooting.Outcome.FIRED,
+              "the outcome of the last shot");
+          LAST_SHOT.remove(shooter.getUuid());
+          context.assertTrue(shooter.getMainHandStack().isEmpty(), "the shot breaks the gun");
+          context.assertEquals(heard.size(), 2, "the cue and the shot heard");
+          context.assertTrue(
+              heard.stream().allMatch(seen -> seen.isOf(GunFixtures.SERVICE_PISTOL)),
+              "both are heard with the gun");
           context.complete();
         });
   }

@@ -322,10 +322,12 @@ public final class Reloader {
 
   static boolean worthwhile(
       final GunSpec spec, final GunStats stats, final GunState state, final GunSupply supply) {
-    return !spec.cycles()
-        || ReloadPlan.racks(spec, state)
-        || ReloadPlan.insertable(spec, stats, state) > 0
-            && (supply.free() || supply.has(rounds(spec)));
+    final boolean supplied = supply.free() || supply.has(rounds(spec));
+    if (!spec.cycles()) {
+      return state.chambered() || supplied;
+    }
+    return ReloadPlan.racks(spec, state)
+        || ReloadPlan.insertable(spec, stats, state) > 0 && supplied;
   }
 
   private static Predicate<ItemStack> rounds(final GunSpec spec) {
