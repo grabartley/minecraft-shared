@@ -99,7 +99,6 @@ public final class Shooting {
       GunNoise.play(shooter, spec.sounds().cycle());
     }
     GunMods.wear(gun, GunDefinitions.of(world));
-    gun.damage(1, shooter, LivingEntity.getSlotForHand(hand));
     report(world, shooter, hand, muzzle, resolved.get());
     Casings.shot(shooter, hand, spec, stats);
     kick(shooter, aim, stats);
@@ -117,6 +116,7 @@ public final class Shooting {
                 stats.get(GunStat.HEARD_AT),
                 resolved.get().effects().tracer().isPresent(),
                 stats));
+    gun.damage(1, shooter, LivingEntity.getSlotForHand(hand));
     return GunShooting.Outcome.FIRED;
   }
 

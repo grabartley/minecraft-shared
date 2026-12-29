@@ -462,7 +462,7 @@ The gun and the parts have to be plain baked models. A gun drawn by code, with `
 
 | Event | Use |
 | --- | --- |
-| `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile. `tracer` says whether the round was a tracer. `stats` holds the final stats the gun fired with, after its round, its mods and every `STATS` listener, and `heardAt` is the `heard_at` among them. Read those rather than the gun in the hand, which is worn by then and gone if the shot broke it |
+| `FIRED` | Hear every shot, for example to raise a heist's heat. A volley whose pellets all miss has no projectile. `tracer` says whether the round was a tracer. `stats` holds the final stats the gun fired with, after its round, its mods and every `STATS` listener, and `heardAt` is the `heard_at` among them. Read those rather than the gun, whose mods are worn by then. The gun takes its own wear after `FIRED`, so the shot that breaks it is still heard with it |
 | `LAUNCH` | Fire an entity of the mod's own, such as a harpoon or a flare, in place of the bullet. A listener gets the shooter, the hand, the gun, the round and the final stats, and returns a `ProjectileEntity`, or nothing to leave the shot alone. The first listener to return one wins |
 | `HIT` | Change the damage of a hit, for headshots, silver against vampires or a server wide damage scale |
 | `CUE` | Add an effect of the mod's own, such as a moving part on the gun's model, to a shot, a misfire, a jam, a clear, a cleaning, a reload step, an inspect or a bash |
