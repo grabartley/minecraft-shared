@@ -11,34 +11,39 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class MuzzleTest {
 
-  @ParameterizedTest(name = "{3}, pitch {0}, yaw {1}, right arm {2}: {4}, {5}, {6}")
+  @ParameterizedTest(name = "{3}, pitch {0}, yaw {1}, right arm {2}, aimed {4}: {5}, {6}, {7}")
   @CsvSource({
-    "0, 0, true, UPRIGHT, -0.35, -0.35, 1.1",
-    "0, 0, false, UPRIGHT, 0.35, -0.35, 1.1",
-    "0, 90, true, UPRIGHT, -1.1, -0.35, -0.35",
-    "0, 180, true, UPRIGHT, 0.35, -0.35, -1.1",
-    "0, -90, false, UPRIGHT, 1.1, -0.35, -0.35",
-    "90, 0, true, UPRIGHT, -0.35, -1.45, 0",
-    "0, 0, true, CRAWLING, -0.35, 0.2, 1.1",
-    "0, -90, false, CRAWLING, 1.1, 0.2, -0.35",
-    "90, 0, true, CRAWLING, -0.35, -0.9, 0",
-    "0, 0, true, SWIMMING, -0.35, 0.2, 1.1",
-    "90, 0, true, SWIMMING, -0.35, -1.5, 0.6",
-    "-90, 0, true, SWIMMING, -0.35, 0.7, -0.6",
-    "90, 90, true, SWIMMING, -0.6, -1.5, -0.35"
+    "0, 0, true, UPRIGHT, 0, -0.35, -0.35, 1.1",
+    "0, 0, false, UPRIGHT, 0, 0.35, -0.35, 1.1",
+    "0, 90, true, UPRIGHT, 0, -1.1, -0.35, -0.35",
+    "0, 180, true, UPRIGHT, 0, 0.35, -0.35, -1.1",
+    "0, -90, false, UPRIGHT, 0, 1.1, -0.35, -0.35",
+    "90, 0, true, UPRIGHT, 0, -0.35, -1.45, 0",
+    "0, 0, true, UPRIGHT, 0.5, -0.175, -0.25, 1.1",
+    "0, 0, false, UPRIGHT, 1, 0, -0.15, 1.1",
+    "0, 90, true, UPRIGHT, 1, -1.1, -0.15, 0",
+    "0, 0, true, CRAWLING, 0, -0.35, 0.2, 1.1",
+    "0, -90, false, CRAWLING, 0, 1.1, 0.2, -0.35",
+    "90, 0, true, CRAWLING, 0, -0.35, -0.9, 0",
+    "0, 0, true, SWIMMING, 0, -0.35, 0.2, 1.1",
+    "90, 0, true, SWIMMING, 0, -0.35, -1.5, 0.6",
+    "-90, 0, true, SWIMMING, 0, -0.35, 0.7, -0.6",
+    "90, 90, true, SWIMMING, 0, -0.6, -1.5, -0.35"
   })
   @DisplayName(
       "the muzzle sits ahead of the shooter and out to the side of the gun hand, below the eyes"
-          + " of one who stands, above the eyes of one who crawls, and tilts with a swimmer")
+          + " of one who stands, above the eyes of one who crawls, tilts with a swimmer and moves to"
+          + " the middle and up with an aimed gun")
   void offset(
       final float pitch,
       final float yaw,
       final boolean rightArm,
       final Muzzle.Stance stance,
+      final double aimed,
       final double x,
       final double y,
       final double z) {
-    final Vec3d muzzle = Muzzle.offset(pitch, yaw, rightArm, stance);
+    final Vec3d muzzle = Muzzle.offset(pitch, yaw, rightArm, stance, aimed);
     assertEquals(x, muzzle.x, 1.0E-4);
     assertEquals(y, muzzle.y, 1.0E-4);
     assertEquals(z, muzzle.z, 1.0E-4);

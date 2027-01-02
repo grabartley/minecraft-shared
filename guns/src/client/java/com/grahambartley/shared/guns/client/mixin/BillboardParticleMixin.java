@@ -5,7 +5,6 @@ import com.grahambartley.shared.guns.client.OwnSmokeParticle;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.particle.BillboardParticle;
-import net.minecraft.client.particle.LavaEmberParticle;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexConsumer;
@@ -56,7 +55,7 @@ abstract class BillboardParticleMixin extends Particle implements OwnSmokePartic
 
   @Unique
   private boolean gbGuns$inTheWay(final Camera camera, final float tickDelta) {
-    if ((Object) this instanceof LavaEmberParticle || !OwnSmoke.aiming()) {
+    if (!OwnSmoke.aiming()) {
       return false;
     }
     final Quaternionf facing = new Quaternionf();

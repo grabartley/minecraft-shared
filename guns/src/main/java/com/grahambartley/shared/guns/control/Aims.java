@@ -39,8 +39,12 @@ public final class Aims {
     return AIMS.get(player).map(AimState::raising).orElse(false);
   }
 
+  public static void follow(final PlayerEntity player, final AimState aim) {
+    AIMS.put(player, aim);
+  }
+
   public static void tick() {
-    AIMS.keepIf(Aims::advanced);
+    AIMS.keepIf((player, aim) -> player.getWorld().isClient() || advanced(player, aim));
   }
 
   private static boolean advanced(final PlayerEntity player, final AimState aim) {

@@ -83,7 +83,7 @@ public final class GunsClient implements ClientModInitializer {
     ClientTickEvents.END_CLIENT_TICK.register(
         client -> {
           if (client.player != null) {
-            GunReadiness.watch(client.player);
+            client.world.getPlayers().forEach(GunReadiness::watch);
             Cleaning.watch(client.player);
           }
           ViewKick.tick(client.player);

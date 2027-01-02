@@ -9,6 +9,7 @@ public final class Muzzle {
 
   public static final double REACH = 1.1;
   static final double DROP = 0.35;
+  static final double AIMED_RISE = 0.2;
   static final double LYING_EYES = 0.4;
   static final double LYING_BARREL = 0.6;
   static final double SIDE = 0.35;
@@ -22,11 +23,16 @@ public final class Muzzle {
   private Muzzle() {}
 
   public static Vec3d offset(
-      final float pitch, final float yaw, final boolean rightArm, final Stance stance) {
+      final float pitch,
+      final float yaw,
+      final boolean rightArm,
+      final Stance stance,
+      final double aimed) {
     return Vec3d.fromPolar(pitch, yaw)
         .multiply(REACH)
         .add(rise(pitch, yaw, stance))
-        .add(right(yaw).multiply(rightArm ? SIDE : -SIDE));
+        .add(0.0, AIMED_RISE * aimed, 0.0)
+        .add(right(yaw).multiply((rightArm ? SIDE : -SIDE) * (1.0 - aimed)));
   }
 
   private static Vec3d rise(final float pitch, final float yaw, final Stance stance) {

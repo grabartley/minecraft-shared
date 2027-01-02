@@ -121,7 +121,7 @@ An item field takes an item id, or a tag id starting with `#`.
 | `reload_steps` | none | The steps of a reload, in order |
 | `sounds` | none | Sound ids for `shot`, `far_shot`, `suppressed_shot`, `click`, `misfire`, `jam`, `unjam`, `cycle`, `charge`, `clean` and `interrupt`. Players far from a shot hear `far_shot` blended in by distance. A suppressed gun plays `suppressed_shot` and no far sound. The same block holds the [feel sounds](#feel-sounds), which have defaults |
 | `flash_texture` | the module's own | The picture of the muzzle flash, as a full path such as `my_mod:textures/effect/flash.png` |
-| `barrel` | none | Where the barrel ends on the gun's model, as `[x, y, z]` in model pixels, 16 to a block. The flash, the wisp of smoke and a laser's beam start there in first and third person. They start on the model drawn in the hand, even when a mod draws a different one there than in the inventory. They move with a fitted mod that [moves the muzzle](#drawing-gun-mods), if the drawn model shows fitted mods. Without it they start where the muzzle usually is, ahead of the hand |
+| `barrel` | none | Where the barrel ends on the gun's model, as `[x, y, z]` in model pixels, 16 to a block. The flash, the wisp of smoke and a laser's beam start there in first and third person. They start on the model drawn in the hand, even when a mod draws a different one there than in the inventory. They move with a fitted mod that [moves the muzzle](#drawing-gun-mods), if the drawn model shows fitted mods. Without it they start where the muzzle usually is, ahead of the hand, and in the holder's own view that point moves to the middle of the screen and up as they aim |
 | `casing` | none | The item drawn as this gun's spent [casing](#casings). A gun with none throws nothing out |
 | `effects` | none | What the gun does besides its stats, before its round and mods add theirs, as [Effects](#effects) says |
 | `clips` | the module's own | The clip for each thing a player does with the gun, as [Clips](#clips) says |
@@ -176,7 +176,7 @@ To change a clip for every gun that does not name its own, put a file in a resou
 
 In first person the built-in aimed clips move the gun 8 pixels to the middle of the screen and 1 pixel up from where its model's `firstperson_righthand` display puts it. Set the display so that the sights meet the crosshair after that move.
 
-A `magazine` gun plays `partial_reload` or `empty_reload` over the whole reload. A gun with any other `feed` plays a clip over each step: its `clear` clip for a `chamber` step and its `load_round` clip for the rest, the charge included. If the gun names the clip for the reload it starts, `partial_reload` with a round chambered or `empty_reload` without, that plays over the whole reload instead. With either, a step that names a `clip` of its own plays that.
+A `magazine` gun plays `partial_reload` or `empty_reload` over the whole reload. A gun with any other `feed` plays a clip over each step: its `clear` clip for a `chamber` step and its `load_round` clip for the rest, the charge included. If the gun names the clip for the reload it starts, `partial_reload` with a round chambered or `empty_reload` without, that plays over the whole reload instead. With either, a step that names a `clip` of its own plays that. A reload clip it cuts short does not start again, and one does not start at all when the first step names a `clip`, so name one for every step that comes after.
 
 Using a gun never plays the game's item swap movement, in either hand, so it cannot cut across a clip. Putting the gun away, or stopping a reload, a clear or a cleaning, blends its clip out. A dry click, an inspection or a bash does not cut into any of those: the clip that is playing carries on. A bash then swings the arm as the game does, so the blow still shows.
 
@@ -351,7 +351,7 @@ A gun has its own effects, those of its chambered round and those of every fitte
 
 A gun light and a laser work in either hand, for players and for mobs.
 
-A player who crawls or swims holds the gun up in front of their face, so their shots and gun lights start there. Smoke, sparks, tracers and thrown cases do too, and so do the points that `BEAM` and `LIGHT` give. The game draws a gun low and to the side in the first person view, so the shooter, and anyone spectating through their eyes, sees them start at that lower point instead. The server can't tell when a shooter has switched to the third person view, so they still see puffs of smoke, sparks and tracers from the lower point there. A wisp of smoke and a laser's beam start at the gun as each player sees it, in every pose. Without a `barrel`, a crawling player's beam starts in front of their face too. For everything else, mobs always use the standing start point.
+A player who crawls or swims holds the gun up in front of their face, so their shots and gun lights start there. Smoke, sparks, tracers and thrown cases do too, and so do the points that `BEAM` and `LIGHT` give. The game draws a gun low and to the side in the first person view, so the shooter, and anyone spectating through their eyes, sees them start at that lower point instead, or just under the middle of the screen once the shooter aims. The server can't tell when a shooter has switched to the third person view, so they still see puffs of smoke, sparks and tracers from the lower point there. A wisp of smoke and a laser's beam start at the gun as each player sees it, in every pose. Without a `barrel`, a crawling player's beam starts in front of their face too. For everything else, mobs always use the standing start point.
 
 ## Gun Feel
 
@@ -360,7 +360,7 @@ Every gun gets these with no extra data, apart from casings, which need an item 
 | Effect | What it does | How a gun changes or drops it |
 | --- | --- | --- |
 | Muzzle flash | A flash at the end of the barrel for 2 ticks, seen within 128 blocks, that also lights the blocks around it. It never covers the screen, however close | `flash_texture`, `barrel` and `flash_size`. `flash` at 0 or `suppressed` at 1 drops it |
-| Muzzle smoke | Smoke at the muzzle, seen within 32 blocks. While a shooter aims in first person, none of the smoke from their own gun is drawn over the middle third of their screen, by width and by height. Others still see it | `smoke` and [`muzzle_smoke`](#effects). `smoke` at 0 drops it |
+| Muzzle smoke | Smoke at the muzzle, seen within 32 blocks. While a shooter aims in first person, none of the smoke or sparks from their own gun are drawn over the middle third of their screen, by width and by height. Others still see it | `smoke` and [`muzzle_smoke`](#effects). `smoke` at 0 drops it |
 | Casings | A casing leaves the gun, bounces, clinks and lies for 3 seconds, then fades | `casing`. Leave it out for none |
 | Impacts | A sound and particles that suit the block | `impacts` |
 | Hit mark | A mark on the crosshair for 6 ticks and a sound, for the shooter only | `hit`, `headshot` and `kill` |

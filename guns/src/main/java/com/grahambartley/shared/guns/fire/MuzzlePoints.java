@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.fire;
 
+import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.rule.Muzzle;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -56,8 +57,8 @@ public record MuzzlePoints(LivingEntity holder, Vec3d onBody, Vec3d inOwnView) {
     final boolean rightArm = Muzzle.rightArm(holder.getMainArm(), hand);
     return new MuzzlePoints(
         holder,
-        eye.add(Muzzle.offset(pitch, yaw, rightArm, stance(holder))),
-        eye.add(Muzzle.offset(pitch, yaw, rightArm, Muzzle.Stance.UPRIGHT)));
+        eye.add(Muzzle.offset(pitch, yaw, rightArm, stance(holder), 0.0)),
+        eye.add(Muzzle.offset(pitch, yaw, rightArm, Muzzle.Stance.UPRIGHT, Aims.share(holder))));
   }
 
   private static Muzzle.Stance stance(final LivingEntity holder) {
