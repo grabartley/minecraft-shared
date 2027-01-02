@@ -175,7 +175,7 @@ Client settings get their own command root, `/<root>client` by default, that run
 ## Sync
 
 - When a player joins, the server sends every world setting. After that it sends only the settings that changed.
-- The client keeps its own copy of the synced values and clears it on disconnect. It never writes the server's copy, because both share one JVM in singleplayer.
+- The client keeps its own copy of the synced values and clears it when the player leaves. It never writes the server's copy, because both share one JVM in singleplayer.
 - A screen edit sends only the settings the player changed. The server checks who sent it, applies the whole batch at once so the order of dependent edits does not matter, saves, syncs, and answers accepted or refused with a reason.
 - An edit that does not decode, holds a number that is not finite, or names an unknown setting is refused whole. Every refused sender is sent the current values again.
 - Sizes are capped before they are read.

@@ -57,7 +57,13 @@ public final class SeveredPieces {
   public static void register() {
     ClientTickEvents.END_WORLD_TICK.register(SeveredPieces::tick);
     WorldRenderEvents.AFTER_ENTITIES.register(SeveredPieceRenderer::render);
-    ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
+    ClientPlayConnectionEvents.INIT.register((handler, client) -> clear());
+    ClientTickEvents.END_CLIENT_TICK.register(
+        client -> {
+          if (client.world == null) {
+            clear();
+          }
+        });
   }
 
   public static void blow(final Entity entity, final float yaw) {

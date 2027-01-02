@@ -70,11 +70,12 @@ class SyncedConfigsTest {
   }
 
   @Test
-  @DisplayName("listeners hear each sync and the reset on disconnect")
+  @DisplayName("listeners hear each sync and a clear that drops synced values")
   void listeners() {
     final List<String> heard = new ArrayList<>();
     final Runnable stop = SyncedConfigs.listen(heard::add);
     SyncedConfigs.accept(new WireBatch("synced_test", 0, true, Map.of()));
+    SyncedConfigs.clear();
     SyncedConfigs.clear();
     stop.run();
     SyncedConfigs.accept(new WireBatch("synced_test", 0, true, Map.of()));

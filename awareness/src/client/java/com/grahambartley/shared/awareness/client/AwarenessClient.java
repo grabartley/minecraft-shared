@@ -9,28 +9,22 @@ import com.grahambartley.shared.awareness.client.track.ClientWatchers;
 import com.grahambartley.shared.awareness.network.AwarenessPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.world.ClientWorld;
 
 public final class AwarenessClient implements ClientModInitializer {
 
   private static final ClientWatchers WATCHERS = new ClientWatchers();
   private static final AwarenessSoundPlayer SOUNDS = new AwarenessSoundPlayer();
-  private static ClientWorld lastWorld;
 
   @Override
   public void onInitializeClient() {
     ClientPlayNetworking.registerGlobalReceiver(
-        AwarenessPayload.ID,
-        (payload, context) -> {
-          followWorld(context.client());
-          SOUNDS.play(WATCHERS.accept(payload));
-        });
-    ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
+        AwarenessPayload.ID, (payload, context) -> SOUNDS.play(WATCHERS.accept(payload)));
+    ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> reset());
     ClientTickEvents.END_CLIENT_TICK.register(AwarenessClient::tick);
     WorldRenderEvents.END.register(ProjectionCapture::capture);
     HudRenderCallback.EVENT.register(
@@ -38,8 +32,11 @@ public final class AwarenessClient implements ClientModInitializer {
   }
 
   private static void tick(final MinecraftClient client) {
-    followWorld(client);
-    if (client.world == null || client.player == null) {
+    if (client.world == null) {
+      reset();
+      return;
+    }
+    if (client.player == null) {
       return;
     }
     client.getProfiler().push(Awareness.MOD_ID);
@@ -52,13 +49,6 @@ public final class AwarenessClient implements ClientModInitializer {
         WATCHERS.now());
     SOUNDS.tone(WATCHERS.toneOn(), WATCHERS.now());
     client.getProfiler().pop();
-  }
-
-  private static void followWorld(final MinecraftClient client) {
-    if (client.world != lastWorld) {
-      lastWorld = client.world;
-      reset();
-    }
   }
 
   private static void reset() {
