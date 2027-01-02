@@ -89,25 +89,24 @@ Both refuse a scratch folder that is the same as, inside or above the folder the
 
 NBT files count as the same when their contents match after unzipping, so a different gzip header is not a difference. A shipped NBT file that cannot be unzipped counts as different. Every other file must match byte for byte.
 
-## Moving A Mod Onto The Module
+## Moving HeistCraft Onto The Module
 
-HeistCraft and Nightborn each have their own copy of this code under `tools/`. Moving one onto the module is separate work in that mod's repo:
+Nightborn's generator runs on the module. HeistCraft has its own copy of this code under `tools/`, and moving it onto the module is separate work in its repo:
 
-1. Add the repository and dependency above to the generator's project and delete the mod's copies of the classes in [What Is In It](#what-is-in-it). HeistCraft's `tools/door-model` also uses the JSON classes from `tools/common`, so it moves to the module in the same change, or `tools/common` stays until it does.
+1. Add the repository and dependency above to the generator's project and delete HeistCraft's copies of the classes in [What Is In It](#what-is-in-it). `tools/door-model` also uses the JSON classes from `tools/common`, so it moves to the module in the same change, or `tools/common` stays until it does.
 2. Make the code changes in the table below.
-3. Replace the mod's write and check runner with `GeneratedFiles`.
+3. Replace its write and check runner with `GeneratedFiles`.
 4. Run the generator's write task and commit what changes.
 
-| Mod code | Module code |
+| HeistCraft code | Module code |
 | --- | --- |
 | `new Template(path, x, y, z)` | `new Template(namespace, path, x, y, z)` |
-| HeistCraft's `Template.EMPTY_POOL` | `Template.EMPTY` |
-| HeistCraft's `BlockState.NAMESPACE` | A `heistcraft:` constant kept in the mod, or `template.qualify(id)` for an id |
-| HeistCraft's `loreKeys()` and `addLoreKeys(...)` | `translationKeys()` and `addTranslationKeys(...)` |
-| HeistCraft's `Fixture.at(kind, pos)` and `Fixture(kind, pos, facing, metal, width, height)` | `Fixture.at(kind, pos, block)` and `Fixture(kind, pos, block, facing, material, width, height)`. The mod's map from fixture kind to block stays in the mod |
+| `Template.EMPTY_POOL` | `Template.EMPTY` |
+| `BlockState.NAMESPACE` | A `heistcraft:` constant kept in the mod, or `template.qualify(id)` for an id |
+| `loreKeys()` and `addLoreKeys(...)` | `translationKeys()` and `addTranslationKeys(...)` |
+| `Fixture.at(kind, pos)` and `Fixture(kind, pos, facing, metal, width, height)` | `Fixture.at(kind, pos, block)` and `Fixture(kind, pos, block, facing, material, width, height)`. The mod's map from fixture kind to block stays in the mod |
 | Static `Connections.connect(t)` | `connections.connect(t)` on the mod's own `Connections.withPartialBlocks(...)` |
 | Static `TemplateSaver.save(t, out)` | `saver.save(t, out)` on one `new TemplateSaver(connections)` |
-| Nightborn's `jigsaw(x, y, z, orientation, name, target, pool, finalState, joint)` | `jigsaw(x, y, z, facing, name, target, pool, finalState, joint, top, 0)`. Nightborn's `up_north` is facing `up` with top `north`, and `east_up` is facing `east` |
-| `Template.replace`, `BlockState.withProps` and `NbtList.of` | Not carried over. Only the mods' own tests used them |
+| `Template.replace`, `BlockState.withProps` and `NbtList.of` | Not carried over. Only the mod's own tests used them |
 
-For HeistCraft, step 4 rewrites 4 files, the `hall_a` and `hall_b` templates of the customs house in `cold` and `temperate`. Their jigsaws' final states gain the `minecraft:` namespace. Nothing changes in game. Nightborn's files do not change.
+Step 4 rewrites 4 files, the `hall_a` and `hall_b` templates of the customs house in `cold` and `temperate`. Their jigsaws' final states gain the `minecraft:` namespace. Nothing changes in game.
