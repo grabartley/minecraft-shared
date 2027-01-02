@@ -89,7 +89,7 @@ RuntimeOptions.register(MyModConfig.MICROPHONE, Microphones::names);
 | `moved(oldSection, oldKey)` | Reads the old key, which can be dotted, when the new one is missing from the file. The next save drops the old key. |
 | `hidden()` | Kept in the file and the commands, but not shown on the screen or in `status`. |
 | `onChange(listener)` | Runs after an edit changes the value: on the server for a world setting, on the player's machine for a client setting. A listener that needs the server uses [`WorldSettings.onChange`](#reading-values). |
-| `customRow()` | Marks the rare setting the standard controls cannot show. The mod's client code then registers a widget for it with `CustomRow.register(setting, draft -> widget)`. The widget reads the value being edited with `draft.value()` and changes it with `draft.set(value)`. |
+| `customRow()` | Marks the rare setting the standard controls cannot show. The mod's client code then registers a widget for it with `CustomRow.register(setting, draft -> widget)`. The widget reads the value being edited with `draft.value()` and changes it with `draft.set(value)`. For a player who cannot edit the setting, the screen sets the widget's `active` to false, and greys out its text if it is a `TextFieldWidget`. A widget that holds other widgets passes `active` on to them itself. |
 | `jsonKey(key)`, `langKey(key)` | Keep an old mod's names. See [Keeping An Old Mod's Names](#keeping-an-old-mods-names). |
 
 ## Files
