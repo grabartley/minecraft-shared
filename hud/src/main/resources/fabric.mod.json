@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "${modId}",
   "version": "${version}",
-  "description": "Parts drawn over the world: a ring round the crosshair that fills while a player holds a key.",
+  "description": "Parts drawn over the world: a ring round the crosshair that fills while a player holds a key, and stingers, a short burst of animation and music for a big moment.",
   "authors": [
     "Vit\u00f3ria Vedana",
     "Graham Bartley"
@@ -13,6 +13,17 @@
   },
   "license": "MIT",
   "environment": "*",
+  "entrypoints": {
+    "client": [
+      "com.grahambartley.shared.hud.client.HudClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "gb_hud.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=${loaderVersion}",
     "minecraft": "~1.21.1",
