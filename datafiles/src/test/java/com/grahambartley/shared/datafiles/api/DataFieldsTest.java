@@ -9,11 +9,15 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class DataFieldsTest {
 
@@ -81,6 +85,53 @@ class DataFieldsTest {
             .error()
             .orElseThrow()
             .message());
+  }
+
+  static Stream<Arguments> mixedMistakes() {
+    final Codec<List<Lamp>> lamps = Lamp.CODEC.listOf();
+    final Codec<List<Integer>> two =
+        DataFields.required("lights", Codec.intRange(0, 15).listOf())
+            .codec()
+            .validate(
+                lights ->
+                    lights.size() == 2
+                        ? DataResult.success(lights)
+                        : DataResult.error(() -> "needs two lights", lights));
+    return Stream.of(
+        Arguments.of(
+            lamps,
+            "[{\"light\":99},7]",
+            List.of("lamp: light: Value 99 outside of range [0:15]", "lamp: Not a JSON object: 7")),
+        Arguments.of(
+            lamps,
+            "[7,{\"light\":99}]",
+            List.of("lamp: light: Value 99 outside of range [0:15]", "lamp: Not a JSON object: 7")),
+        Arguments.of(
+            two,
+            "{\"lights\":[99]}",
+            List.of("lamp: lights: Value 99 outside of range [0:15]", "lamp: needs two lights")),
+        Arguments.of(
+            Codec.either(Codec.INT, Lamp.CODEC),
+            "{\"light\":99}",
+            List.of(
+                "lamp: Failed to parse either", "lamp: light: Value 99 outside of range [0:15]")));
+  }
+
+  @ParameterizedTest(name = "{1}")
+  @MethodSource("mixedMistakes")
+  @DisplayName("a mistake of the object itself has its path beside one of a field in it")
+  void mixedMistakesHaveTheirPaths(
+      final Codec<?> codec, final String json, final List<String> errors) {
+    final String message =
+        DataFields.required("lamp", codec)
+            .codec()
+            .parse(JsonOps.INSTANCE, JsonParser.parseString("{\"lamp\":" + json + "}"))
+            .error()
+            .orElseThrow()
+            .message();
+    assertTrue(message.startsWith("lamp: "), message);
+    errors.forEach(error -> assertTrue(message.contains(error), message));
+    assertFalse(message.contains("lamp: lamp:"), message);
   }
 
   @ParameterizedTest(name = "{0}")

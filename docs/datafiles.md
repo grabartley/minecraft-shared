@@ -38,7 +38,7 @@ Skipped lamp somepack:street in file/somepack: light: Value 16 outside of range 
 Skipped lamp somepack:street in file/somepack: light: this field is missing
 ```
 
-A field inside a field is named with the whole path, such as `bulb: light: ...`, and a file with several mistakes lists each with its own path. An entry of a list or a map is not numbered, only the field that holds the list is named.
+A field inside a field is named with the whole path, such as `bulb: light: ...`, and a file with several mistakes lists each with its own path. An entry of a list or a map is not numbered, only the field that holds the list is named. Make every field with `DataFields`, as a mistake in a plain `fieldOf` only names the field around it.
 
 ## Reading Files Without A Folder
 
