@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class StanceTest {
 
-  @ParameterizedTest(name = "sprinting {0}, aimed {1}, walking {2}, steady {3}, empty {4}: {5}")
+  @ParameterizedTest(name = "lowered {0}, aimed {1}, walking {2}, steady {3}, empty {4}: {5}")
   @CsvSource({
     "false, false, false, false, false, HIP_IDLE",
     "false, true, false, false, false, AIMED_IDLE",
@@ -23,12 +23,12 @@ class StanceTest {
   })
   @DisplayName("how the gun is held picks its pose")
   void pose(
-      final boolean sprinting,
+      final boolean lowered,
       final boolean aimed,
       final boolean walking,
       final boolean steady,
       final boolean empty,
       final GunClip clip) {
-    assertEquals(clip, new Stance(sprinting, aimed, walking, steady, empty).pose());
+    assertEquals(clip, new Stance(lowered, aimed, walking, steady, empty).pose());
   }
 }

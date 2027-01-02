@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
+import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.api.Feed;
 import com.grahambartley.shared.guns.api.FireAction;
@@ -243,5 +244,39 @@ class GunSpecTest {
 
   private static GunSpec worked(final GunSpec spec, final FireAction action) {
     return TestGuns.reshaped(spec, action, spec.water(), spec.modSlots());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "a magazine gun has one clip for the whole reload, MAGAZINE, INSERT_ROUND, false, false,",
+    "a round put in by hand, BY_HAND, INSERT_ROUND, false, false, gb_guns:two_handed#load_round",
+    "a step of a muzzle loader, MUZZLE, SEAT_ROUND, false, false, gb_guns:two_handed#load_round",
+    "a rack works the action, BY_HAND, CHAMBER, false, false, gb_guns:two_handed#clear",
+    "a step that names its clip, BY_HAND, INSERT_ROUND, true, false, test:gun#step",
+    "a gun that names a reload clip, BY_HAND, INSERT_ROUND, false, true,"
+  })
+  @DisplayName("the clip a reload step plays")
+  void stepClip(
+      final String why,
+      final Feed feed,
+      final StepAction action,
+      final boolean stepNames,
+      final boolean gunNames,
+      final String expected) {
+    final Clip own = new Clip(Identifier.of("test", "gun"), "step");
+    final GunSpec base = TestGuns.crowdable(Hands.TWO);
+    final GunSpec spec =
+        TestGuns.clipped(
+            TestGuns.fedBy(base, feed),
+            gunNames ? new GunClips(Map.of(GunClip.PARTIAL_RELOAD, own)) : GunClips.NONE);
+    final ReloadStep step =
+        new ReloadStep(
+            "step",
+            action,
+            false,
+            Optional.empty(),
+            Optional.empty(),
+            stepNames ? Optional.of(own) : Optional.empty());
+    assertEquals(Optional.ofNullable(expected), spec.clip(step).map(Clip::toString));
   }
 }

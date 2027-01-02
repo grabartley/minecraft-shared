@@ -1,5 +1,6 @@
 package com.grahambartley.shared.guns.data;
 
+import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.guns.api.Feed;
 import com.grahambartley.shared.guns.api.FireAction;
 import com.grahambartley.shared.guns.api.GunStat;
@@ -100,6 +101,18 @@ public record GunSpec(
         repair,
         clips,
         looks);
+  }
+
+  public Clip clip(final GunClip clip) {
+    return clips.of(clip, hands);
+  }
+
+  public Optional<Clip> clip(final ReloadStep step) {
+    if (step.clip().isPresent() || feed == Feed.MAGAZINE || clips.nameReload()) {
+      return step.clip();
+    }
+    return Optional.of(
+        step.action() == StepAction.CHAMBER ? clip(GunClip.CLEAR) : GunClips.loadRound(hands));
   }
 
   public GunEffects effects() {

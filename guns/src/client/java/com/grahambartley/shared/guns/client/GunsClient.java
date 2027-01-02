@@ -77,7 +77,6 @@ public final class GunsClient implements ClientModInitializer {
           ClientAim.reset();
           GunInput.reset();
           ScopeSway.reset();
-          LoweredGun.reset();
           AmmoCounter.reset();
           resetFeel();
         });
@@ -93,7 +92,6 @@ public final class GunsClient implements ClientModInitializer {
           ClientAim.tick(client);
           ScopeSway.tick(client);
           GunClipPlayer.tick(client);
-          LoweredGun.tick(client);
           AmmoCounter.tick(client);
           RefusalLine.tick(client);
           TracerLines.tick(client);

@@ -155,7 +155,7 @@ public final class Reloader {
       final ItemStack gun,
       final ResolvedGun resolved,
       final ReloadStep first) {
-    if (first.clip().isPresent()) {
+    if (resolved.spec().clip(first).isPresent()) {
       playStep(holder, hand, gun, resolved, first);
       return;
     }
@@ -176,14 +176,17 @@ public final class Reloader {
       final ItemStack gun,
       final ResolvedGun resolved,
       final ReloadStep step) {
-    if (step.clip().isPresent()) {
-      GunActions.play(
-          holder,
-          hand,
-          reloadClip(gun),
-          step.clip(),
-          stepTicks(holder, gun, resolved.spec(), resolved.stats()));
-    }
+    resolved
+        .spec()
+        .clip(step)
+        .ifPresent(
+            clip ->
+                GunActions.play(
+                    holder,
+                    hand,
+                    reloadClip(gun),
+                    clip,
+                    stepTicks(holder, gun, resolved.spec(), resolved.stats())));
   }
 
   private static GunClip reloadClip(final ItemStack gun) {

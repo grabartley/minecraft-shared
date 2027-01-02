@@ -3,10 +3,10 @@ package com.grahambartley.shared.guns.clip;
 import com.grahambartley.shared.guns.data.GunClip;
 
 public record Stance(
-    boolean sprinting, boolean aimed, boolean walking, boolean steady, boolean empty) {
+    boolean lowered, boolean aimed, boolean walking, boolean steady, boolean empty) {
 
   GunClip pose() {
-    if (sprinting) {
+    if (lowered) {
       return GunClip.SPRINT;
     }
     if (aimed && steady) {

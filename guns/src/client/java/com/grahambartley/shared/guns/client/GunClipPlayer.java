@@ -7,8 +7,7 @@ import com.grahambartley.shared.guns.clip.ClipOutput;
 import com.grahambartley.shared.guns.clip.GunStances;
 import com.grahambartley.shared.guns.data.GunClip;
 import com.grahambartley.shared.guns.data.GunData;
-import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.ReloadStep;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.client.MinecraftClient;
@@ -43,16 +42,9 @@ final class GunClipPlayer {
             .flatMap(
                 gun ->
                     Stream.concat(
-                        gun.clips().authored().values().stream(),
-                        gun.steps().stream().map(ReloadStep::clip).flatMap(Optional::stream)))
+                        Arrays.stream(GunClip.values()).map(gun::clip),
+                        gun.steps().stream().map(gun::clip).flatMap(Optional::stream)))
             .distinct()
             .toList());
-  }
-
-  static boolean sprints(final GunSpec gun) {
-    return gun.clips()
-        .find(GunClip.SPRINT)
-        .filter(clip -> ClientClips.seconds(clip).isPresent())
-        .isPresent();
   }
 }

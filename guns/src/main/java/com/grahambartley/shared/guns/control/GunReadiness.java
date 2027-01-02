@@ -48,11 +48,9 @@ public final class GunReadiness {
     return watched(player).sprintReady(player.getWorld().getTime(), stats);
   }
 
-  public static float sprintRecovery(final LivingEntity holder, final GunStats stats) {
-    if (!(holder instanceof PlayerEntity player)) {
-      return 0.0F;
-    }
-    return watched(player).sprintRecovery(player.getWorld().getTime(), stats);
+  public static boolean lowered(
+      final PlayerEntity player, final GunStats stats, final int raiseTicks) {
+    return watched(player).lowered(player.getWorld().getTime(), stats, raiseTicks);
   }
 
   public static boolean sprintedSince(final PlayerEntity player, final long tick) {

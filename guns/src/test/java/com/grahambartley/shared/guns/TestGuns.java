@@ -192,6 +192,46 @@ public final class TestGuns {
         looks);
   }
 
+  public static GunSpec clipped(final GunSpec base, final GunClips clips) {
+    return new GunSpec(
+        base.hands(),
+        base.trigger(),
+        base.feed(),
+        base.ammo(),
+        base.charge(),
+        base.speedloader(),
+        base.water(),
+        base.failure(),
+        base.steps(),
+        base.sounds(),
+        base.stats(),
+        base.crowded(),
+        base.modSlots(),
+        base.repair(),
+        clips,
+        base.looks());
+  }
+
+  public static GunSpec fedBy(final GunSpec base, final Feed feed) {
+    return new GunSpec(
+        base.hands(),
+        base.trigger(),
+        feed,
+        base.ammo(),
+        base.charge(),
+        base.speedloader(),
+        base.water(),
+        base.failure(),
+        base.steps(),
+        base.sounds(),
+        base.stats(),
+        base.crowded(),
+        base.modSlots(),
+        base.repair(),
+        base.clips(),
+        base.looks());
+  }
+
   public static GunSpec mendedWith(final GunSpec base, final ItemMatch repair) {
     return new GunSpec(
         base.hands(),
