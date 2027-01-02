@@ -51,6 +51,7 @@ public final class BloodFx {
 
   static final int POOL_REACH = 2;
   static final float REDUCED_SHARE = 0.5F;
+  static final float FEWER_PARTICLES_SHARE = 0.5F;
 
   private BloodFx() {}
 
@@ -77,13 +78,20 @@ public final class BloodFx {
   }
 
   static boolean loneDropDrawn(final GoreLevel gore, final float roll) {
-    return SplatterLook.of(gore).drawn() && (gore == GoreLevel.FULL || roll < REDUCED_SHARE);
+    return roll < share(gore);
+  }
+
+  private static float share(final GoreLevel gore) {
+    return switch (gore) {
+      case FULL -> 1.0F;
+      case REDUCED -> REDUCED_SHARE;
+      case OFF -> 0.0F;
+    };
   }
 
   static int share(final GoreLevel gore, final ParticlesMode particles, final int drops) {
-    final int quarters =
-        (gore == GoreLevel.FULL ? 2 : 1) * (particles == ParticlesMode.ALL ? 2 : 1);
-    return Math.max(1, drops * quarters / 4);
+    final float byParticles = particles == ParticlesMode.ALL ? 1.0F : FEWER_PARTICLES_SHARE;
+    return Math.max(1, (int) (drops * share(gore) * byParticles));
   }
 
   public static Vec3d velocity(final float yawDegrees, final double speed, final double lift) {
