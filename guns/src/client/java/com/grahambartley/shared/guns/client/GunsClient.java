@@ -70,18 +70,12 @@ public final class GunsClient implements ClientModInitializer {
     ClientPlayNetworking.registerGlobalReceiver(
         ShakePayload.ID, (payload, context) -> CameraShake.add(payload.shake()));
     ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> resetFeel());
-    ClientPlayConnectionEvents.DISCONNECT.register(
-        (handler, client) -> {
-          GunDefinitions.client(GunData.EMPTY);
-          ViewKick.reset();
-          ClientAim.reset();
-          GunInput.reset();
-          ScopeSway.reset();
-          AmmoCounter.reset();
-          resetFeel();
-        });
+    ClientPlayConnectionEvents.INIT.register((handler, client) -> forgetServer());
     ClientTickEvents.END_CLIENT_TICK.register(
         client -> {
+          if (client.world == null) {
+            forgetServer();
+          }
           if (client.player != null) {
             client.world.getPlayers().forEach(GunReadiness::watch);
             Cleaning.watch(client.player);
@@ -102,6 +96,16 @@ public final class GunsClient implements ClientModInitializer {
           HitMarker.tick(client);
           CameraShake.tick(client);
         });
+  }
+
+  private static void forgetServer() {
+    GunDefinitions.client(GunData.EMPTY);
+    ViewKick.reset();
+    ClientAim.reset();
+    GunInput.reset();
+    ScopeSway.reset();
+    AmmoCounter.reset();
+    resetFeel();
   }
 
   private static void resetFeel() {

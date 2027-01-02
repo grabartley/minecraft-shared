@@ -37,6 +37,15 @@ Everything a mod needs is in the API: types, events, registration, every type th
 
 `verifyApiSignatures`, part of each module's `check`, reads the built jar and fails when a public or protected class, method or field in an API package names a library type outside the API packages: as a parameter, return or field type, a generic argument, a supertype or a thrown type. It runs `ApiSignatures` from `gradle-plugin`. A new module is covered without any extra step.
 
+#### Client State
+
+What a client holds about a server is cleared on the client thread, never from Fabric's `ClientPlayConnectionEvents.DISCONNECT`. That event runs on the network thread when a connection closes, while the client thread may be reading the same state. Handing the clear to `client.execute` does not help, because `MinecraftClient.disconnect` can throw queued tasks away.
+
+A module clears its state at two points instead:
+
+- On a client tick with no world, so nothing is held at the title screen.
+- On `ClientPlayConnectionEvents.INIT`, or on `ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE` for state tied to one world, such as decals. Both run before anything the next server sends while the player joins, so a join that is too quick for a tick carries nothing over and loses nothing.
+
 ### Test Modules
 
 A test module is a small Fabric mod that only a mod's gametests use, such as `gametest`, which makes the test players. A mod puts it on its compile classpath and its dev runs, never nests it and never lists it under `depends`, as [Gametest](gametest.md#adding-it-to-a-mod) shows. The plugin's `verifyNoBundledMods` fails a mod jar that nests it.

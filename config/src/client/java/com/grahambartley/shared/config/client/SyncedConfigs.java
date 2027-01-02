@@ -38,6 +38,9 @@ public final class SyncedConfigs {
   }
 
   public static void clear() {
+    if (VALUES.isEmpty()) {
+      return;
+    }
     VALUES.clear();
     LISTENERS.forEach(listener -> listener.accept(""));
   }

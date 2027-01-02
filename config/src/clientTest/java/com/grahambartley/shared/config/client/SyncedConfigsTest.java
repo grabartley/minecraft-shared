@@ -50,6 +50,16 @@ class SyncedConfigsTest {
   }
 
   @Test
+  @DisplayName("a clear drops synced values, so the spec reads defaults again")
+  void cleared() {
+    SyncedConfigs.accept(
+        new WireBatch("synced_test", 0, true, Map.of("general.delay", new WireValue.Whole(80))));
+    SyncedConfigs.clear();
+    assertFalse(SyncedConfigs.synced(SPECS.spec));
+    assertEquals(40, SyncedConfigs.values(SPECS.spec).get(SPECS.delay));
+  }
+
+  @Test
   @DisplayName("unknown ids are ignored, out of range values are clamped, bad batches are dropped")
   void tolerant() {
     SyncedConfigs.accept(
@@ -70,11 +80,12 @@ class SyncedConfigsTest {
   }
 
   @Test
-  @DisplayName("listeners hear each sync and the reset on disconnect")
+  @DisplayName("listeners hear each sync and a clear that drops synced values")
   void listeners() {
     final List<String> heard = new ArrayList<>();
     final Runnable stop = SyncedConfigs.listen(heard::add);
     SyncedConfigs.accept(new WireBatch("synced_test", 0, true, Map.of()));
+    SyncedConfigs.clear();
     SyncedConfigs.clear();
     stop.run();
     SyncedConfigs.accept(new WireBatch("synced_test", 0, true, Map.of()));
