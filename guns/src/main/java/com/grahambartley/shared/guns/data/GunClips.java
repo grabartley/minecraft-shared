@@ -14,8 +14,6 @@ public record GunClips(Map<GunClip, Clip> named) {
   public static final Codec<GunClips> CODEC =
       Codec.unboundedMap(GunClip.CODEC, Clip.CODEC).xmap(GunClips::new, GunClips::named);
 
-  private static final String LOAD_ROUND = "load_round";
-
   public GunClips {
     named = Map.copyOf(named);
   }
@@ -25,12 +23,8 @@ public record GunClips(Map<GunClip, Clip> named) {
     return own == null ? builtIn(hands, clip.asString()) : own;
   }
 
-  boolean nameReload() {
-    return named.containsKey(GunClip.PARTIAL_RELOAD) || named.containsKey(GunClip.EMPTY_RELOAD);
-  }
-
-  static Clip loadRound(final Hands hands) {
-    return builtIn(hands, LOAD_ROUND);
+  boolean names(final GunClip clip) {
+    return named.containsKey(clip);
   }
 
   private static Clip builtIn(final Hands hands, final String name) {

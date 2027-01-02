@@ -58,7 +58,6 @@ class GunClipsTest {
     for (final GunClip clip : GunClip.values()) {
       assertEquals(builtIn(file, clip.asString()), GunClips.NONE.of(clip, hands));
     }
-    assertEquals(builtIn(file, "load_round"), GunClips.loadRound(hands));
   }
 
   @ParameterizedTest(name = "naming {0}")

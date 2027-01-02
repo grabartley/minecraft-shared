@@ -90,6 +90,7 @@ public final class GunActionClipsGameTest implements FabricGameTest {
         () -> {
           send(player, new GunActionPayload(GunActionPayload.Action.INSPECT));
           send(player, new GunActionPayload(GunActionPayload.Action.BASH));
+          context.assertTrue(player.handSwinging, "the bash swings the arm over the reload");
           checkAction(context, player, "empty_reload", RELOAD_STEPS * STEP_TICKS);
           context.assertEquals(
               clips(watcher, player, ACTION), List.of("empty_reload"), "what others were shown");

@@ -20,6 +20,7 @@ import com.grahambartley.shared.guns.rule.ReloadPlan;
 import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.guns.state.PerHolder;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -31,6 +32,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 
 public final class Reloader {
+
+  private static final PerHolder<LivingEntity, GunClip> BEGUN = new PerHolder<>();
 
   private Reloader() {}
 
@@ -155,18 +158,16 @@ public final class Reloader {
       final ItemStack gun,
       final ResolvedGun resolved,
       final ReloadStep first) {
-    if (resolved.spec().clip(first).isPresent()) {
+    final GunClip reload = reloadClip(gun);
+    BEGUN.put(holder, reload);
+    if (resolved.spec().clip(first, reload).isPresent()) {
       playStep(holder, hand, gun, resolved, first);
       return;
     }
     if (holder instanceof ServerPlayerEntity player) {
       final int stepTicks = stepTicks(holder, gun, resolved.spec(), resolved.stats());
       GunActions.play(
-          holder,
-          hand,
-          resolved.spec(),
-          reloadClip(gun),
-          stepTicks * stepsLeft(player, gun, resolved));
+          holder, hand, resolved.spec(), reload, stepTicks * stepsLeft(player, gun, resolved));
     }
   }
 
@@ -176,15 +177,16 @@ public final class Reloader {
       final ItemStack gun,
       final ResolvedGun resolved,
       final ReloadStep step) {
+    final GunClip reload = BEGUN.get(holder).orElseGet(() -> reloadClip(gun));
     resolved
         .spec()
-        .clip(step)
+        .clip(step, reload)
         .ifPresent(
             clip ->
                 GunActions.play(
                     holder,
                     hand,
-                    reloadClip(gun),
+                    reload,
                     clip,
                     stepTicks(holder, gun, resolved.spec(), resolved.stats())));
   }

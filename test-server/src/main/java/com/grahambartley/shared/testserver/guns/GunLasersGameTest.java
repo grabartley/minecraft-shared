@@ -158,4 +158,33 @@ public final class GunLasersGameTest implements FabricGameTest {
           TestPlayers.finish(context, player);
         });
   }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunLasersGameTest.aLaserIsHiddenWhileItsHolderSprints",
+      tickLimit = START + 2 * EVENT_WINDOW + 5)
+  public void aLaserIsHiddenWhileItsHolderSprints(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player =
+        TestPlayers.join(context, TestPlayerSpec.at(SHOOTER).facing(Direction.SOUTH));
+    final List<GunEvents.Beam> beams = GunKit.listen(BEAMS, player);
+    context.runAtTick(
+        START,
+        () -> {
+          player.setSprinting(true);
+          player.setStackInHand(Hand.MAIN_HAND, GunKit.pistolFitted(GunFixtures.LASER_SIGHT));
+        });
+    context.runAtTick(
+        START + EVENT_WINDOW,
+        () -> {
+          context.assertTrue(beams.isEmpty(), "no laser from a lowered gun");
+          player.setSprinting(false);
+        });
+    context.runAtTick(
+        START + 2 * EVENT_WINDOW,
+        () -> {
+          context.assertFalse(beams.isEmpty(), "the laser is back with the gun up");
+          TestPlayers.finish(context, player);
+        });
+  }
 }

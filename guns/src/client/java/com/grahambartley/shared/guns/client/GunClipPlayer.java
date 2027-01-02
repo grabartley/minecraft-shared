@@ -7,6 +7,7 @@ import com.grahambartley.shared.guns.clip.ClipOutput;
 import com.grahambartley.shared.guns.clip.GunStances;
 import com.grahambartley.shared.guns.data.GunClip;
 import com.grahambartley.shared.guns.data.GunData;
+import com.grahambartley.shared.guns.data.ReloadStep;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -43,7 +44,7 @@ final class GunClipPlayer {
                 gun ->
                     Stream.concat(
                         Arrays.stream(GunClip.values()).map(gun::clip),
-                        gun.steps().stream().map(gun::clip).flatMap(Optional::stream)))
+                        gun.steps().stream().map(ReloadStep::clip).flatMap(Optional::stream)))
             .distinct()
             .toList());
   }

@@ -88,7 +88,7 @@ public final class GunStances {
                     gun.stats().integer(GunStat.DRAW_TICKS),
                     HeldGuns.aimTicks(gun),
                     new Stance(
-                        GunReadiness.lowered(player, gun.stats(), HandStance.RAISE_TICKS),
+                        GunReadiness.lowered(player, gun.stats()),
                         aimed,
                         walking,
                         steady,

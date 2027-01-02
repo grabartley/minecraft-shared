@@ -107,12 +107,12 @@ public record GunSpec(
     return clips.of(clip, hands);
   }
 
-  public Optional<Clip> clip(final ReloadStep step) {
-    if (step.clip().isPresent() || feed == Feed.MAGAZINE || clips.nameReload()) {
+  public Optional<Clip> clip(final ReloadStep step, final GunClip reload) {
+    if (step.clip().isPresent() || feed == Feed.MAGAZINE || clips.names(reload)) {
       return step.clip();
     }
     return Optional.of(
-        step.action() == StepAction.CHAMBER ? clip(GunClip.CLEAR) : GunClips.loadRound(hands));
+        clip(step.action() == StepAction.CHAMBER ? GunClip.CLEAR : GunClip.LOAD_ROUND));
   }
 
   public GunEffects effects() {

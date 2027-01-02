@@ -24,10 +24,10 @@ final class LaserLines {
 
   static void draw(final WorldRenderContext context, final VertexConsumer buffer) {
     for (final Entity entity : context.world().getEntities()) {
-      if (entity instanceof LivingEntity holder && LaserBeams.shown(holder)) {
+      if (entity instanceof LivingEntity holder) {
         for (final Hand hand : Hand.values()) {
           final Optional<GunEffects.Laser> laser = HeldEffects.of(holder, hand).laser();
-          if (laser.isPresent()) {
+          if (laser.isPresent() && LaserBeams.shown(holder, hand)) {
             draw(context, buffer, holder, hand, laser.get());
           }
         }

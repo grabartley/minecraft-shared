@@ -3,6 +3,7 @@ package com.grahambartley.shared.guns.clip;
 import com.grahambartley.shared.animation.api.ClipHand;
 import com.grahambartley.shared.animation.api.ClipPlay;
 import com.grahambartley.shared.guns.api.GunChannels;
+import com.grahambartley.shared.guns.control.GunReadiness;
 import com.grahambartley.shared.guns.data.GunClip;
 import com.grahambartley.shared.guns.data.GunSpec;
 import java.util.Optional;
@@ -11,8 +12,6 @@ import net.minecraft.util.Hand;
 final class HandStance {
 
   record Held(GunSpec gun, ClipHand grip, int drawTicks, int aimTicks, Stance stance) {}
-
-  static final int RAISE_TICKS = 3;
 
   private final Hand hand;
   private Optional<ClipPlay> pose = Optional.empty();
@@ -46,7 +45,7 @@ final class HandStance {
   private ClipPlay pose(final Held held) {
     final ClipPlay play =
         ClipPlay.held(held.gun().clip(held.stance().pose()), GunChannels.pose(hand))
-            .blending(RAISE_TICKS, RAISE_TICKS)
+            .blending(GunReadiness.RAISE_TICKS, GunReadiness.RAISE_TICKS)
             .with(held.grip());
     return held.stance().lowered() ? play : play.followingLook();
   }

@@ -19,6 +19,7 @@ public enum GunClip implements StringIdentifiable {
   AIMED_FIRE("aimed_fire"),
   PARTIAL_RELOAD("partial_reload"),
   EMPTY_RELOAD("empty_reload"),
+  LOAD_ROUND("load_round"),
   DRY_CLICK("dry_click"),
   JAM("jam"),
   CLEAR("clear"),

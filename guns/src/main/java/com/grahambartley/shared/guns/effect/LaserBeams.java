@@ -1,7 +1,9 @@
 package com.grahambartley.shared.guns.effect;
 
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.control.GunReadiness;
 import com.grahambartley.shared.guns.data.GunEffects;
+import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.rule.Segment;
 import com.grahambartley.shared.guns.rule.Sight;
 import java.util.List;
@@ -17,12 +19,16 @@ public final class LaserBeams {
 
   private LaserBeams() {}
 
-  public static boolean shown(final LivingEntity holder) {
-    return holder.isAlive() && !holder.isSpectator() && !holder.isSprinting();
+  public static boolean shown(final LivingEntity holder, final Hand hand) {
+    return holder.isAlive()
+        && !holder.isSpectator()
+        && ResolvedGun.of(holder, hand, holder.getStackInHand(hand))
+            .filter(gun -> !GunReadiness.lowered(holder, gun.stats()))
+            .isPresent();
   }
 
   static void tick(final LivingEntity holder, final Hand hand, final GunEffects.Laser laser) {
-    if (!HeldEffects.reports(holder) || !shown(holder)) {
+    if (!HeldEffects.reports(holder) || !shown(holder, hand)) {
       return;
     }
     final Beam beam = Beam.first(holder, hand, laser.range(), 1.0F);
