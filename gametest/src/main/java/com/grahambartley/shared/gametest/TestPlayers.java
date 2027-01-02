@@ -73,7 +73,7 @@ public final class TestPlayers {
           JoinedPlayers.forget(profile.getId());
         });
     if (spec.isOperator()) {
-      op(server.getPlayerManager(), profile);
+      op(server.getPlayerManager(), profile, OPERATOR_LEVEL);
     }
     ConnectedClientData data = ConnectedClientData.createDefault(profile, false);
     ServerPlayerEntity player =
@@ -95,10 +95,16 @@ public final class TestPlayers {
   public static void setOperator(ServerPlayerEntity player, boolean operator) {
     PlayerManager players = player.getServer().getPlayerManager();
     if (operator) {
-      op(players, player.getGameProfile());
+      op(players, player.getGameProfile(), OPERATOR_LEVEL);
     } else {
       deop(players, player.getGameProfile());
     }
+    players.sendCommandTree(player);
+  }
+
+  public static void setOperatorLevel(ServerPlayerEntity player, int level) {
+    PlayerManager players = player.getServer().getPlayerManager();
+    op(players, player.getGameProfile(), level);
     players.sendCommandTree(player);
   }
 
@@ -135,10 +141,9 @@ public final class TestPlayers {
     return NAME_PREFIX + joinedCount;
   }
 
-  private static void op(PlayerManager players, GameProfile profile) {
+  private static void op(PlayerManager players, GameProfile profile, int level) {
     ServerConfigListAccessor ops = (ServerConfigListAccessor) players.getOpList();
-    ops.getEntriesByKey()
-        .put(ops.keyOf(profile), new OperatorEntry(profile, OPERATOR_LEVEL, false));
+    ops.getEntriesByKey().put(ops.keyOf(profile), new OperatorEntry(profile, level, false));
   }
 
   private static void deop(PlayerManager players, GameProfile profile) {
