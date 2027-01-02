@@ -10,6 +10,8 @@ import net.minecraft.util.Hand;
 
 public final class GunReadiness {
 
+  public static final int RAISE_TICKS = 3;
+
   private static final PerHolder<PlayerEntity, HandTiming> SEEN = new PerHolder<>();
 
   private GunReadiness() {}
@@ -48,11 +50,11 @@ public final class GunReadiness {
     return watched(player).sprintReady(player.getWorld().getTime(), stats);
   }
 
-  public static float sprintRecovery(final LivingEntity holder, final GunStats stats) {
+  public static boolean lowered(final LivingEntity holder, final GunStats stats) {
     if (!(holder instanceof PlayerEntity player)) {
-      return 0.0F;
+      return holder.isSprinting();
     }
-    return watched(player).sprintRecovery(player.getWorld().getTime(), stats);
+    return watched(player).lowered(player.getWorld().getTime(), stats, RAISE_TICKS);
   }
 
   public static boolean sprintedSince(final PlayerEntity player, final long tick) {

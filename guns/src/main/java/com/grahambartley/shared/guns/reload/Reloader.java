@@ -20,6 +20,7 @@ import com.grahambartley.shared.guns.rule.ReloadPlan;
 import com.grahambartley.shared.guns.rule.Wear;
 import com.grahambartley.shared.guns.state.GunComponents;
 import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.guns.state.PerHolder;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -31,6 +32,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 
 public final class Reloader {
+
+  private static final PerHolder<LivingEntity, GunClip> BEGUN = new PerHolder<>();
 
   private Reloader() {}
 
@@ -92,6 +95,7 @@ public final class Reloader {
   }
 
   public static void ended(final LivingEntity holder) {
+    BEGUN.remove(holder);
     GunNetworking.reloadStep(holder, ReloadStepPayload.ENDED);
     GunActions.end(holder, GunClip.PARTIAL_RELOAD);
     GunActions.end(holder, GunClip.EMPTY_RELOAD);
@@ -143,7 +147,10 @@ public final class Reloader {
     showStep(holder, hand, gun, resolved.get(), usedTicks);
     final boolean goesOn = available(left.getFirst(), spec, stats, next.get(), supply.get());
     if (goesOn) {
-      playStep(holder, hand, gun, resolved.get(), left.getFirst());
+      BEGUN
+          .get(holder)
+          .ifPresent(
+              reload -> playStep(holder, hand, gun, resolved.get(), left.getFirst(), reload));
     }
     GunEvents.CUE.invoker().cued(holder, hand, left.getFirst().name());
     return goesOn;
@@ -155,18 +162,16 @@ public final class Reloader {
       final ItemStack gun,
       final ResolvedGun resolved,
       final ReloadStep first) {
-    if (first.clip().isPresent()) {
-      playStep(holder, hand, gun, resolved, first);
+    final GunClip reload = reloadClip(gun);
+    BEGUN.put(holder, reload);
+    if (resolved.spec().clip(first, reload).isPresent()) {
+      playStep(holder, hand, gun, resolved, first, reload);
       return;
     }
     if (holder instanceof ServerPlayerEntity player) {
       final int stepTicks = stepTicks(holder, gun, resolved.spec(), resolved.stats());
       GunActions.play(
-          holder,
-          hand,
-          resolved.spec(),
-          reloadClip(gun),
-          stepTicks * stepsLeft(player, gun, resolved));
+          holder, hand, resolved.spec(), reload, stepTicks * stepsLeft(player, gun, resolved));
     }
   }
 
@@ -175,15 +180,19 @@ public final class Reloader {
       final Hand hand,
       final ItemStack gun,
       final ResolvedGun resolved,
-      final ReloadStep step) {
-    if (step.clip().isPresent()) {
-      GunActions.play(
-          holder,
-          hand,
-          reloadClip(gun),
-          step.clip(),
-          stepTicks(holder, gun, resolved.spec(), resolved.stats()));
-    }
+      final ReloadStep step,
+      final GunClip reload) {
+    resolved
+        .spec()
+        .clip(step, reload)
+        .ifPresent(
+            clip ->
+                GunActions.play(
+                    holder,
+                    hand,
+                    reload,
+                    clip,
+                    stepTicks(holder, gun, resolved.spec(), resolved.stats())));
   }
 
   private static GunClip reloadClip(final ItemStack gun) {

@@ -6,9 +6,11 @@ import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.ClipHand;
 import com.grahambartley.shared.animation.api.ClipPlay;
+import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.api.GunChannels;
 import com.grahambartley.shared.guns.data.GunClip;
 import com.grahambartley.shared.guns.data.GunClips;
+import com.grahambartley.shared.guns.data.GunSpec;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -27,10 +29,13 @@ class HandStanceTest {
   private static final Stance HIP = new Stance(false, false, false, false, false);
   private static final Stance AIMED = new Stance(false, true, false, false, false);
   private static final Stance SPRINTING = new Stance(true, false, false, false, false);
-  private static final GunClips ALL =
-      new GunClips(
-          Arrays.stream(GunClip.values())
-              .collect(Collectors.toMap(Function.identity(), HandStanceTest::clip)));
+  private static final int RAISE_TICKS = 3;
+  private static final GunSpec GUN =
+      TestGuns.clipped(
+          TestGuns.servicePistol(),
+          new GunClips(
+              Arrays.stream(GunClip.values())
+                  .collect(Collectors.toMap(Function.identity(), HandStanceTest::clip))));
 
   private final List<ClipPlay> started = new ArrayList<>();
   private final List<ClipChannel> stopped = new ArrayList<>();
@@ -52,12 +57,13 @@ class HandStanceTest {
     return new Clip(Identifier.of("test", "pistol"), clip.asString());
   }
 
-  private static Optional<HandStance.Held> held(final GunClips clips, final Stance how) {
-    return Optional.of(new HandStance.Held(clips, ClipHand.MAIN, DRAW_TICKS, AIM_TICKS, how));
+  private static Optional<HandStance.Held> held(final Stance how) {
+    return Optional.of(new HandStance.Held(GUN, ClipHand.MAIN, DRAW_TICKS, AIM_TICKS, how));
   }
 
   private static ClipPlay pose(final GunClip clip) {
     return ClipPlay.held(clip(clip), GunChannels.pose(Hand.MAIN_HAND))
+        .blending(RAISE_TICKS, RAISE_TICKS)
         .with(ClipHand.MAIN)
         .followingLook();
   }
@@ -69,7 +75,7 @@ class HandStanceTest {
   }
 
   private void settle(final Stance how) {
-    stance.follow(held(ALL, how), true, output);
+    stance.follow(held(how), true, output);
     started.clear();
     stopped.clear();
   }
@@ -77,7 +83,7 @@ class HandStanceTest {
   @Test
   @DisplayName("a drawn gun is held at the hip and plays its draw over the draw time")
   void draws() {
-    stance.follow(held(ALL, HIP), true, output);
+    stance.follow(held(HIP), true, output);
     assertEquals(List.of(pose(GunClip.HIP_IDLE), move(GunClip.DRAW, DRAW_TICKS)), started);
     assertEquals(List.of(), stopped);
   }
@@ -86,7 +92,7 @@ class HandStanceTest {
   @DisplayName("holding the gun the same way starts nothing again")
   void unchanged() {
     settle(HIP);
-    stance.follow(held(ALL, HIP), false, output);
+    stance.follow(held(HIP), false, output);
     assertEquals(List.of(), started);
     assertEquals(List.of(), stopped);
   }
@@ -95,9 +101,9 @@ class HandStanceTest {
   @DisplayName("raising and lowering the aim each play once over the aim time")
   void aims() {
     settle(HIP);
-    stance.follow(held(ALL, AIMED), false, output);
-    stance.follow(held(ALL, AIMED), false, output);
-    stance.follow(held(ALL, HIP), false, output);
+    stance.follow(held(AIMED), false, output);
+    stance.follow(held(AIMED), false, output);
+    stance.follow(held(HIP), false, output);
     assertEquals(
         List.of(
             pose(GunClip.AIMED_IDLE),
@@ -111,10 +117,11 @@ class HandStanceTest {
   @DisplayName("a gun lowered for a sprint does not follow the look")
   void sprints() {
     settle(HIP);
-    stance.follow(held(ALL, SPRINTING), false, output);
+    stance.follow(held(SPRINTING), false, output);
     assertEquals(
         List.of(
             ClipPlay.held(clip(GunClip.SPRINT), GunChannels.pose(Hand.MAIN_HAND))
+                .blending(RAISE_TICKS, RAISE_TICKS)
                 .with(ClipHand.MAIN)),
         started);
   }
@@ -140,26 +147,18 @@ class HandStanceTest {
   @DisplayName("drawing a second gun cuts what the first was doing")
   void swaps() {
     settle(AIMED);
-    stance.follow(held(ALL, HIP), true, output);
+    stance.follow(held(HIP), true, output);
     assertEquals(
         List.of(GunChannels.move(Hand.MAIN_HAND), GunChannels.action(Hand.MAIN_HAND)), stopped);
     assertEquals(List.of(pose(GunClip.HIP_IDLE), move(GunClip.DRAW, DRAW_TICKS)), started);
   }
 
   @Test
-  @DisplayName("a gun with no clips plays nothing")
-  void noClips() {
-    stance.follow(held(GunClips.NONE, HIP), true, output);
-    stance.follow(held(GunClips.NONE, AIMED), false, output);
-    assertEquals(List.of(), started);
-  }
-
-  @Test
   @DisplayName(
       "a gun with no draw time draws at the clip's own length, and one that aims at once plays no clip for it")
   void instantMoves() {
-    stance.follow(Optional.of(new HandStance.Held(ALL, ClipHand.MAIN, 0, 0, HIP)), true, output);
-    stance.follow(Optional.of(new HandStance.Held(ALL, ClipHand.MAIN, 0, 0, AIMED)), false, output);
+    stance.follow(Optional.of(new HandStance.Held(GUN, ClipHand.MAIN, 0, 0, HIP)), true, output);
+    stance.follow(Optional.of(new HandStance.Held(GUN, ClipHand.MAIN, 0, 0, AIMED)), false, output);
     assertEquals(
         List.of(pose(GunClip.HIP_IDLE), move(GunClip.DRAW, 0), pose(GunClip.AIMED_IDLE)), started);
   }

@@ -117,33 +117,32 @@ class HandTimingTest {
     assertEquals(ready, sprintEnded(sprinting, endedAt).sprintReady(now, stats));
   }
 
-  @ParameterizedTest(name = "sprinting {0}, now {1}, ended {2}, delay {3}: {4}")
+  @ParameterizedTest(name = "sprinting {0}, now {1}, ended {2}, delay {3}, raised in {4}: {5}")
   @CsvSource({
-    "true, 200, 0, 4, 1.0",
-    "false, 100, 100, 4, 1.0",
-    "false, 101, 100, 4, 0.75",
-    "false, 103, 100, 4, 0.25",
-    "false, 104, 100, 4, 0.0",
-    "false, 150, 100, 4, 0.0",
-    "false, 100, 100, 0, 0.0"
+    "true, 200, 0, 8, 3, true",
+    "false, 100, 100, 8, 3, true",
+    "false, 104, 100, 8, 3, true",
+    "false, 105, 100, 8, 3, false",
+    "false, 150, 100, 8, 3, false",
+    "false, 100, 100, 2, 3, false"
   })
-  @DisplayName(
-      "the share of the sprint to fire time still to run falls to nothing as the gun is ready")
-  void sprintRecoveryShare(
+  @DisplayName("a gun stays lowered after a sprint until it is time to raise it for the next shot")
+  void lowered(
       final boolean sprinting,
       final long now,
       final long endedAt,
       final int sprintToFire,
-      final float recovery) {
+      final int raiseTicks,
+      final boolean lowered) {
     final GunStats stats = GunStats.DEFAULTS.with(GunStat.SPRINT_TO_FIRE_TICKS, sprintToFire);
-    assertEquals(recovery, sprintEnded(sprinting, endedAt).sprintRecovery(now, stats), 1.0E-6F);
+    assertEquals(lowered, sprintEnded(sprinting, endedAt).lowered(now, stats, raiseTicks));
   }
 
   @Test
-  @DisplayName("a holder that never sprinted has nothing to recover from")
+  @DisplayName("a holder that never sprinted is ready and not lowered")
   void neverSprinted() {
     final HandTiming timing = new HandTiming(0, GUN, NOT_A_GUN, false, 0);
-    assertEquals(0.0F, timing.sprintRecovery(100, STATS));
+    assertFalse(timing.lowered(100, STATS, 3));
     assertTrue(timing.sprintReady(100, STATS));
   }
 

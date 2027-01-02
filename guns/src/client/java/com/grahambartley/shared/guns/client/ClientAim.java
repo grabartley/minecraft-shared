@@ -3,6 +3,7 @@ package com.grahambartley.shared.guns.client;
 import com.grahambartley.shared.config.client.api.ClientSettings;
 import com.grahambartley.shared.guns.api.GunsConfig;
 import com.grahambartley.shared.guns.control.AimState;
+import com.grahambartley.shared.guns.control.Aims;
 import com.grahambartley.shared.guns.network.AimPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
@@ -57,6 +58,7 @@ public final class ClientAim {
       raising = false;
       return;
     }
+    Aims.follow(player, state);
     if (state.wanted()
         && (!GunInput.controls(client) || !aimToggle() && !client.options.useKey.isPressed())) {
       want(false);

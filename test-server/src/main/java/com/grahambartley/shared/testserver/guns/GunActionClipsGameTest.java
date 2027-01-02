@@ -30,6 +30,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
 public final class GunActionClipsGameTest implements FabricGameTest {
@@ -39,10 +40,13 @@ public final class GunActionClipsGameTest implements FabricGameTest {
   private static final int RELOAD_STEPS = 3;
   private static final int STEP_TICKS = 11;
   private static final int ROUND_TICKS = 12;
+  private static final int INSERT_OR_RACK_TICKS = 6;
+  private static final int MUZZLE_RELOAD_TICKS = 30;
   private static final int CLEAR_TICKS = 20;
   private static final int CLEANING_TICKS = 60;
   private static final BlockPos SHOOTER = new BlockPos(2, 2, 2);
   private static final BlockPos WATCHER = new BlockPos(4, 2, 2);
+  private static final Identifier TWO_HANDED = Identifier.of("gb_guns", "two_handed");
   private static final ClipChannel ACTION = GunChannels.action(Hand.MAIN_HAND);
 
   private static void send(final ServerPlayerEntity player, final CustomPayload payload) {
@@ -87,6 +91,7 @@ public final class GunActionClipsGameTest implements FabricGameTest {
         () -> {
           send(player, new GunActionPayload(GunActionPayload.Action.INSPECT));
           send(player, new GunActionPayload(GunActionPayload.Action.BASH));
+          context.assertTrue(player.handSwinging, "the bash swings the arm over the reload");
           checkAction(context, player, "empty_reload", RELOAD_STEPS * STEP_TICKS);
           context.assertEquals(
               clips(watcher, player, ACTION), List.of("empty_reload"), "what others were shown");
@@ -192,17 +197,97 @@ public final class GunActionClipsGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
-      batchId = "GunActionClipsGameTest.aBashWithNoClipSwingsTheArm",
-      tickLimit = START + 5)
-  public void aBashWithNoClipSwingsTheArm(final TestContext context) {
+      batchId = "GunActionClipsGameTest.othersSeeTheBuiltInClipsOfAGunThatNamesNone",
+      tickLimit = START + 20)
+  public void othersSeeTheBuiltInClipsOfAGunThatNamesNone(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity player = join(context, SHOOTER);
+    final ServerPlayerEntity watcher = join(context, WATCHER);
+    context.runAtTick(
+        START,
+        () -> player.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.BURST_RIFLE, 5)));
+    context.runAtTick(START + 5, () -> send(player, new AimPayload(true)));
+    context.runAtTick(
+        START + 10, () -> send(player, new GunActionPayload(GunActionPayload.Action.BASH)));
+    context.runAtTick(
+        START + 15,
+        () -> {
+          context.assertEquals(
+              clips(watcher, player, GunChannels.pose(Hand.MAIN_HAND)),
+              List.of("hip_idle", "aimed_idle"),
+              "the poses others see");
+          context.assertEquals(
+              clips(watcher, player, GunChannels.move(Hand.MAIN_HAND)),
+              List.of("draw", "aim_in"),
+              "the moves others see");
+          context.assertEquals(
+              clips(watcher, player, ACTION), List.of("bash"), "the action others see");
+          context.assertEquals(
+              action(player).clip().set(), TWO_HANDED, "the file of a two-handed gun's clips");
+          TestPlayers.finish(context, player, watcher);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunActionClipsGameTest.aBuiltInClipPlaysForEachRoundAndForTheRack",
+      tickLimit = START + 5 * INSERT_OR_RACK_TICKS)
+  public void aBuiltInClipPlaysForEachRoundAndForTheRack(final TestContext context) {
     GunKit.isolate();
     final ServerPlayerEntity player = join(context, SHOOTER);
     context.runAtTick(
         START,
         () -> {
-          player.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.BURST_RIFLE, 5));
-          send(player, new GunActionPayload(GunActionPayload.Action.BASH));
-          context.assertTrue(player.handSwinging, "the arm swings");
+          player.setStackInHand(
+              Hand.MAIN_HAND, GunKit.gun(GunFixtures.PUMP_SHOTGUN, GunState.EMPTY));
+          player.getInventory().insertStack(new ItemStack(GunFixtures.IRON_SHOT, 2));
+          pressReload(player);
+        });
+    context.runAtTick(
+        START + INSERT_OR_RACK_TICKS / 2,
+        () -> checkAction(context, player, "load_round", INSERT_OR_RACK_TICKS));
+    context.runAtTick(
+        START + 4 * INSERT_OR_RACK_TICKS,
+        () -> {
+          context.assertEquals(
+              clips(player, player, ACTION),
+              List.of("load_round", "load_round", "clear"),
+              "a clip for each of two rounds, then the rack");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunActionClipsGameTest.aNamedReloadClipPlaysOnPastTheRoundBeingSeated",
+      tickLimit = START + 2 * MUZZLE_RELOAD_TICKS)
+  public void aNamedReloadClipPlaysOnPastTheRoundBeingSeated(final TestContext context) {
+    GunKit.isolate(
+        GunKit.override(
+            GunOverrides.NONE,
+            GunFixtures.WHEELLOCK_PISTOL,
+            GunStat.RELOAD_TICKS,
+            MUZZLE_RELOAD_TICKS));
+    final ServerPlayerEntity player = join(context, SHOOTER);
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(
+              Hand.MAIN_HAND,
+              GunKit.gun(GunFixtures.WHEELLOCK_PISTOL, GunState.EMPTY.withCharge(20)));
+          player.getInventory().insertStack(new ItemStack(GunFixtures.IRON_BALL));
+          GunKit.press(player, Hand.MAIN_HAND);
+        });
+    context.runAtTick(
+        START + MUZZLE_RELOAD_TICKS + 10,
+        () -> {
+          final GunState loaded = GunComponents.state(player.getMainHandStack());
+          context.assertTrue(
+              loaded.chambered() && loaded.progress() == 0, "the ball is seated and rammed");
+          context.assertEquals(
+              clips(player, player, ACTION),
+              List.of("empty_reload"),
+              "one clip over the whole reload");
           TestPlayers.finish(context, player);
         });
   }

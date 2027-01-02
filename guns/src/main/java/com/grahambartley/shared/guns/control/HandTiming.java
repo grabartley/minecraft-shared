@@ -54,13 +54,8 @@ final class HandTiming {
     return !sprinting && now - sprintEndedAt >= stats.integer(GunStat.SPRINT_TO_FIRE_TICKS);
   }
 
-  float sprintRecovery(final long now, final GunStats stats) {
-    if (sprinting) {
-      return 1.0F;
-    }
-    final int sprintToFire = stats.integer(GunStat.SPRINT_TO_FIRE_TICKS);
-    final long left = sprintToFire - (now - sprintEndedAt);
-    return left <= 0 ? 0.0F : (float) left / sprintToFire;
+  boolean lowered(final long now, final GunStats stats, final int raiseTicks) {
+    return !sprintReady(now + raiseTicks, stats);
   }
 
   boolean sprintedSince(final long tick) {

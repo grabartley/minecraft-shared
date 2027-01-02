@@ -11,6 +11,9 @@
     {"name": "seat", "action": "seat_round"},
     {"name": "ram"}
   ],
+  "clips": {
+    "empty_reload": "gb_test_server:service_pistol#empty_reload"
+  },
   "stats": {
     "damage": 9,
     "true_range": 16,

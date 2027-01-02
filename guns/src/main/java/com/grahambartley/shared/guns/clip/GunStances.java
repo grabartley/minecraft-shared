@@ -2,6 +2,7 @@ package com.grahambartley.shared.guns.clip;
 
 import com.grahambartley.shared.animation.api.ClipHand;
 import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.control.GunReadiness;
 import com.grahambartley.shared.guns.fire.ResolvedGun;
 import com.grahambartley.shared.guns.fire.Ticks;
 import com.grahambartley.shared.guns.item.HeldGuns;
@@ -82,12 +83,12 @@ public final class GunStances {
         .map(
             gun ->
                 new HandStance.Held(
-                    gun.spec().clips(),
+                    gun.spec(),
                     grip(player, hand),
                     gun.stats().integer(GunStat.DRAW_TICKS),
                     HeldGuns.aimTicks(gun),
                     new Stance(
-                        player.isSprinting(),
+                        GunReadiness.lowered(player, gun.stats()),
                         aimed,
                         walking,
                         steady,

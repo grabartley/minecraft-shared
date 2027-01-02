@@ -153,10 +153,78 @@ public final class TestGuns {
       final FireAction action,
       final WaterRule water,
       final Map<String, List<ItemMatch>> modSlots) {
-    return new GunSpec(
-        base.hands(),
+    return changed(
+        base,
         new GunTrigger(action, base.controls()),
         base.feed(),
+        water,
+        modSlots,
+        base.repair(),
+        base.clips(),
+        base.looks());
+  }
+
+  public static GunSpec looking(final GunSpec base, final GunLooks looks) {
+    return changed(
+        base,
+        base.trigger(),
+        base.feed(),
+        base.water(),
+        base.modSlots(),
+        base.repair(),
+        base.clips(),
+        looks);
+  }
+
+  public static GunSpec clipped(final GunSpec base, final GunClips clips) {
+    return changed(
+        base,
+        base.trigger(),
+        base.feed(),
+        base.water(),
+        base.modSlots(),
+        base.repair(),
+        clips,
+        base.looks());
+  }
+
+  public static GunSpec fedBy(final GunSpec base, final Feed feed) {
+    return changed(
+        base,
+        base.trigger(),
+        feed,
+        base.water(),
+        base.modSlots(),
+        base.repair(),
+        base.clips(),
+        base.looks());
+  }
+
+  public static GunSpec mendedWith(final GunSpec base, final ItemMatch repair) {
+    return changed(
+        base,
+        base.trigger(),
+        base.feed(),
+        base.water(),
+        base.modSlots(),
+        Optional.of(repair),
+        base.clips(),
+        base.looks());
+  }
+
+  private static GunSpec changed(
+      final GunSpec base,
+      final GunTrigger trigger,
+      final Feed feed,
+      final WaterRule water,
+      final Map<String, List<ItemMatch>> modSlots,
+      final Optional<ItemMatch> repair,
+      final GunClips clips,
+      final GunLooks looks) {
+    return new GunSpec(
+        base.hands(),
+        trigger,
+        feed,
         base.ammo(),
         base.charge(),
         base.speedloader(),
@@ -167,49 +235,9 @@ public final class TestGuns {
         base.stats(),
         base.crowded(),
         modSlots,
-        base.repair(),
-        base.clips(),
-        base.looks());
-  }
-
-  public static GunSpec looking(final GunSpec base, final GunLooks looks) {
-    return new GunSpec(
-        base.hands(),
-        base.trigger(),
-        base.feed(),
-        base.ammo(),
-        base.charge(),
-        base.speedloader(),
-        base.water(),
-        base.failure(),
-        base.steps(),
-        base.sounds(),
-        base.stats(),
-        base.crowded(),
-        base.modSlots(),
-        base.repair(),
-        base.clips(),
+        repair,
+        clips,
         looks);
-  }
-
-  public static GunSpec mendedWith(final GunSpec base, final ItemMatch repair) {
-    return new GunSpec(
-        base.hands(),
-        base.trigger(),
-        base.feed(),
-        base.ammo(),
-        base.charge(),
-        base.speedloader(),
-        base.water(),
-        base.failure(),
-        base.steps(),
-        base.sounds(),
-        base.stats(),
-        base.crowded(),
-        base.modSlots(),
-        Optional.of(repair),
-        base.clips(),
-        base.looks());
   }
 
   public static GunSpec spec(

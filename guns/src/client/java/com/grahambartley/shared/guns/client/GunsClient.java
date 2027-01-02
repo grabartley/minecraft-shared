@@ -77,14 +77,13 @@ public final class GunsClient implements ClientModInitializer {
           ClientAim.reset();
           GunInput.reset();
           ScopeSway.reset();
-          LoweredGun.reset();
           AmmoCounter.reset();
           resetFeel();
         });
     ClientTickEvents.END_CLIENT_TICK.register(
         client -> {
           if (client.player != null) {
-            GunReadiness.watch(client.player);
+            client.world.getPlayers().forEach(GunReadiness::watch);
             Cleaning.watch(client.player);
           }
           ViewKick.tick(client.player);
@@ -93,7 +92,6 @@ public final class GunsClient implements ClientModInitializer {
           ClientAim.tick(client);
           ScopeSway.tick(client);
           GunClipPlayer.tick(client);
-          LoweredGun.tick(client);
           AmmoCounter.tick(client);
           RefusalLine.tick(client);
           TracerLines.tick(client);

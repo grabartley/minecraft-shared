@@ -3,6 +3,7 @@ package com.grahambartley.shared.testserver.guns;
 import com.grahambartley.shared.gametest.ReceivedPackets;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
+import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.fire.GunBlocks;
 import com.grahambartley.shared.guns.fire.MuzzlePoints;
 import com.grahambartley.shared.guns.network.TracerPayload;
@@ -34,6 +35,7 @@ public final class GunMuzzleGameTest implements FabricGameTest {
   static final BlockPos WATCHER = new BlockPos(6, 2, 1);
   static final BlockPos TARGET = new BlockPos(2, 2, 6);
   static final double BELOW_THE_EYES = 0.35;
+  static final int AIM_TICKS = 20;
   static final double LYING_ABOVE_THE_EYES = 0.2;
   static final double SWIMMING_EYES = 0.4;
 
@@ -169,6 +171,36 @@ public final class GunMuzzleGameTest implements FabricGameTest {
               "the shot starts at " + beside + " from beside and " + through + " through the eyes");
           TestPlayers.finish(context, shooter, watcher);
         });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunMuzzleGameTest.anAimedShotStartsInTheMiddleOfTheShootersView",
+      tickLimit = TestPlayers.READY + AIM_TICKS + 5)
+  public void anAimedShotStartsInTheMiddleOfTheShootersView(final TestContext context) {
+    GunKit.isolate();
+    final ServerPlayerEntity shooter = TestPlayers.join(context, SHOOTER);
+    final ServerPlayerEntity watcher = TestPlayers.join(context, WATCHER);
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          shooter.setStackInHand(Hand.MAIN_HAND, GunKit.chambered(GunFixtures.SERVICE_PISTOL, 5));
+          GunShooting.aim(shooter, true);
+        });
+    context.runAtTick(
+        TestPlayers.READY + AIM_TICKS,
+        () -> {
+          final MuzzlePoints muzzle = MuzzlePoints.ofShot(shooter, Hand.MAIN_HAND);
+          context.assertTrue(
+              sideways(shooter, muzzle.seenBy(shooter)) < 1.0E-3, "the shooter sees it ahead");
+          context.assertTrue(
+              sideways(shooter, muzzle.seenBy(watcher)) > 0.3, "others see it at the gun hand");
+          TestPlayers.finish(context, shooter, watcher);
+        });
+  }
+
+  private static double sideways(final ServerPlayerEntity shooter, final Vec3d at) {
+    return Math.abs(at.subtract(shooter.getEyePos()).dotProduct(Muzzle.right(shooter.getYaw())));
   }
 
   @GameTest(

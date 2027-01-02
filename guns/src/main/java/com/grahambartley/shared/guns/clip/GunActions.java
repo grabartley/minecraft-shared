@@ -39,14 +39,14 @@ public final class GunActions {
       final GunSpec spec,
       final GunClip action,
       final int ticks) {
-    return play(holder, hand, action, spec.clips().find(action), ticks);
+    return play(holder, hand, action, spec.clip(action), ticks);
   }
 
   public static boolean play(
       final LivingEntity holder,
       final Hand hand,
       final GunClip action,
-      final Optional<Clip> clip,
+      final Clip clip,
       final int ticks) {
     if (!(holder instanceof ServerPlayerEntity player)) {
       return false;
@@ -55,14 +55,10 @@ public final class GunActions {
     if (!interrupts(action, running(player, hand))) {
       return false;
     }
-    if (clip.isEmpty()) {
-      PlayerClips.stop(player, GunChannels.action(hand));
-      return false;
-    }
     final ClipPlay play =
         timed(
             action,
-            ClipPlay.once(clip.get(), GunChannels.action(hand))
+            ClipPlay.once(clip, GunChannels.action(hand))
                 .with(action == GunClip.CLEAN ? ClipHand.of(hand) : GunStances.grip(player, hand))
                 .lasting(ticks));
     PlayerClips.start(player, play);

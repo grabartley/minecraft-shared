@@ -38,7 +38,7 @@ With a gun in the main hand, attack fires it and use aims down the sights. Neith
 - A gun with `trigger_controls` set to `press` clears a jam with one press, with nothing held. Attack clicks and starts clearing the main hand gun, and use does the same for the gun in the other hand. The clear takes `clear_ticks`, and pressing again does not start it over or speed it up. Switching item, dying or dropping the gun stops it and leaves the gun jammed. Each hand clears on its own, so both can clear at once. With one gun, in the main hand, use aims even while it is jammed.
 - A held use counts as one press, so an automatic gun that jams while use is held is not cleared until the player lets go and presses again. Attack clears a jam even while the gun is cooling down or the other hand is full. Use on the gun in the other hand does nothing until the cooldown is over.
 - With `press`, the first use on an empty gun in the other hand clicks and the second starts the reload, as attack does for the main hand. If its `key_reloads` is 0, the second use reloads it for as long as use is held.
-- A gun drawn from the hotbar or swapped into a hand cannot fire for `draw_ticks`. While sprinting, and for `sprint_to_fire_ticks` after, the gun is lowered and cannot fire or aim. In first person it drops into a low ready, turned across the body, and comes back up over that time. Pulling the trigger in that time fires the gun as soon as it is ready, unless the player starts sprinting again first. Pressing attack stops a sprint so the gun can come up, and so does use on a loaded gun in the other hand: hold it until that gun fires. While use is held and that gun is loaded, the sprint key cannot start another sprint.
+- A gun drawn from the hotbar or swapped into a hand cannot fire for `draw_ticks`. While sprinting, and for `sprint_to_fire_ticks` after, the gun is lowered and cannot fire or aim. The gun plays its `sprint` [clip](#clips) until then, and takes 3 ticks to come back up. It rises over the last 3 of `sprint_to_fire_ticks`, so it is up for the first shot. With fewer than 3 it starts to rise as the sprint ends and can fire before it is all the way up. Pulling the trigger in that time fires the gun as soon as it is ready, unless the player starts sprinting again first. Pressing attack stops a sprint so the gun can come up, and so does use on a loaded gun in the other hand: hold it until that gun fires. While use is held and that gun is loaded, the sprint key cannot start another sprint.
 - Each hip shot adds `bloom` to the spread, up to the moving spread. Aiming holds bloom back by how far the sights are up. Bloom fades by `bloom_recovery` degrees a second.
 - Each shot kicks the view sideways by up to `side_recoil` of the upward kick, either way, and both kicks settle back. Sneaking scales the kick by `sneak_recoil`.
 - Aimed through a scope with a zoom of 4 or more, the view sways in a slow figure of eight by `sway` degrees. Holding the sprint key holds the breath, since an aiming player cannot sprint, and stops the sway for up to `breath_ticks`. After that, after letting go, or after leaving the scope, the breath cannot be held again for `breath_recovery_ticks`.
@@ -121,10 +121,10 @@ An item field takes an item id, or a tag id starting with `#`.
 | `reload_steps` | none | The steps of a reload, in order |
 | `sounds` | none | Sound ids for `shot`, `far_shot`, `suppressed_shot`, `click`, `misfire`, `jam`, `unjam`, `cycle`, `charge`, `clean` and `interrupt`. Players far from a shot hear `far_shot` blended in by distance. A suppressed gun plays `suppressed_shot` and no far sound. The same block holds the [feel sounds](#feel-sounds), which have defaults |
 | `flash_texture` | the module's own | The picture of the muzzle flash, as a full path such as `my_mod:textures/effect/flash.png` |
-| `barrel` | none | Where the barrel ends on the gun's model, as `[x, y, z]` in model pixels, 16 to a block. The flash, the wisp of smoke and a laser's beam start there in first and third person. They start on the model drawn in the hand, even when a mod draws a different one there than in the inventory. They move with a fitted mod that [moves the muzzle](#drawing-gun-mods), if the drawn model shows fitted mods. Without it they start where the muzzle usually is, ahead of the hand |
+| `barrel` | none | Where the barrel ends on the gun's model, as `[x, y, z]` in model pixels, 16 to a block. The flash, the wisp of smoke and a laser's beam start there in first and third person. They start on the model drawn in the hand, even when a mod draws a different one there than in the inventory. They move with a fitted mod that [moves the muzzle](#drawing-gun-mods), if the drawn model shows fitted mods. Without it they start where the muzzle usually is, ahead of the hand, and in the holder's own view that point moves to the middle of the screen and up as they aim |
 | `casing` | none | The item drawn as this gun's spent [casing](#casings). A gun with none throws nothing out |
 | `effects` | none | What the gun does besides its stats, before its round and mods add theirs, as [Effects](#effects) says |
-| `clips` | none | The clip for each thing a player does with the gun, as [Clips](#clips) says |
+| `clips` | the module's own | The clip for each thing a player does with the gun, as [Clips](#clips) says |
 | `stats` | defaults | The gun's numbers, by the stat names below |
 | `crowded` | none | Stat changes while the other hand holds anything |
 | `mod_slots` | none | Each slot name and the mod items that fit it |
@@ -145,35 +145,40 @@ A gun with a charge and an empty charge first runs a charge step. The reload tim
 
 ### Clips
 
-`clips` names a clip for each thing a player does with the gun. The clips are files in the mod's assets, as [Clip Files](animation.md#clip-files) says. The module starts and stops them, shows them to everyone nearby, and mirrors them for a left handed player and for a gun in the off hand.
+The module has a clip for everything a player does with a gun, in first and third person, so a gun needs no clips of its own. It starts and stops them, shows them to everyone nearby, and mirrors them for a left handed player and for a gun in the off hand. Guns that are `one` handed and `two` handed have a set each.
+
+| Clip | Plays |
+| --- | --- |
+| `hip_idle`, `aimed_idle` | While the gun is held, with the sights down and up |
+| `empty_hip_idle`, `empty_aimed_idle` | In place of those two while no round is chambered |
+| `steady` | While the breath is held in a scope |
+| `hip_walk`, `aimed_walk` | While walking |
+| `sprint` | While the gun is lowered for a sprint |
+| `draw` | When the gun is drawn, over `draw_ticks`, or at its own length when that is 0 |
+| `aim_in`, `aim_out` | As the sights come up and go down, over the time that takes. A gun that aims at once skips them |
+| `hip_fire`, `aimed_fire` | On each shot |
+| `partial_reload`, `empty_reload` | Over a whole reload, with and without a round chambered |
+| `load_round` | Over each reload step of a gun that is not fed by a `magazine`, in place of a reload clip, as below |
+| `dry_click`, `jam` | When the trigger clicks and when a shot jams |
+| `clear`, `clean` | Over the time it takes to clear a jam or clean the gun |
+| `inspect`, `bash` | On those keys |
+
+To change a clip for one gun, name it in the gun's `clips`. The rest stay as they are. A clip is a file in the mod's assets, as [Clip Files](animation.md#clip-files) says:
 
 ```json
 "clips": {
 	"hip_idle": "my_mod:pistol#hip_idle",
-	"aimed_idle": "my_mod:pistol#aimed_idle",
 	"hip_fire": "my_mod:pistol#hip_fire"
 }
 ```
 
-Every clip is optional. A gun with none is held as the game holds any item. Using a gun never plays the game's item swap movement, in either hand and with or without clips, so it cannot cut across a clip. Changing between two of the same gun does not play it either, so give a gun a `draw` clip to show that change. A missing clip uses its stand in, when it has one:
+To change a clip for every gun that does not name its own, put a file in a resource pack in place of the module's. The one-handed set is `assets/gb_guns/animations/one_handed.animation.json` and the two-handed set is `two_handed.animation.json` beside it. A pack's file replaces the whole set, so start from a copy of the module's.
 
-| Clip | Plays | Stand in |
-| --- | --- | --- |
-| `hip_idle` | While the gun is held | none |
-| `aimed_idle` | While the sights are up | `hip_idle` |
-| `empty_hip_idle`, `empty_aimed_idle` | In place of those two while no round is chambered | `hip_idle`, `aimed_idle` |
-| `steady` | While the breath is held in a scope | `aimed_idle` |
-| `hip_walk`, `aimed_walk` | While walking | `hip_idle`, `aimed_idle` |
-| `sprint` | While sprinting, in place of the module's own lowered gun | none |
-| `draw` | When the gun is drawn, over `draw_ticks`, or at its own length when that is 0 | none |
-| `aim_in`, `aim_out` | As the sights come up and go down, over the time that takes. A gun that aims at once skips them | none |
-| `hip_fire`, `aimed_fire` | On each shot | none, `hip_fire` |
-| `partial_reload`, `empty_reload` | Over a whole reload, with and without a round chambered | none, `partial_reload` |
-| `dry_click`, `jam` | When the trigger clicks and when a shot jams | none |
-| `clear`, `clean` | Over the time it takes to clear a jam or clean the gun | none |
-| `inspect`, `bash` | On those keys. A bash with no clip swings the arm | none |
+In first person the built-in aimed clips move the gun 8 pixels to the middle of the screen and 1 pixel up from where its model's `firstperson_righthand` display puts it. Set the display so that the sights meet the crosshair after that move.
 
-A gun loaded one round at a time gives its reload step a `clip` of its own, which plays over each step in place of the reload clip. Putting the gun away, or stopping a reload, a clear or a cleaning, blends its clip out. A dry click, an inspection or a bash does not cut into any of those: the clip that is playing carries on.
+A `magazine` gun plays `partial_reload` or `empty_reload` over the whole reload. A gun with any other `feed` plays a clip over each step: its `clear` clip for a `chamber` step and its `load_round` clip for the rest, the charge included. If the gun names the clip for the reload it starts, `partial_reload` with a round chambered or `empty_reload` without, that plays over the whole reload instead. With either, a step that names a `clip` of its own plays that. A reload clip it cuts short does not start again, and one does not start at all when the first step names a `clip`, so name one for every step that comes after.
+
+Using a gun never plays the game's item swap movement, in either hand, so it cannot cut across a clip. Putting the gun away, or stopping a reload, a clear or a cleaning, blends its clip out. A dry click, an inspection or a bash does not cut into any of those: the clip that is playing carries on. A bash then swings the arm as the game does, so the blow still shows.
 
 `GunChannels` names the channel each clip plays on, for each hand, so a mod can ask `PlayerClips.playing` what a gun is doing. To play a clip over a gun's, use a channel of your own with a higher priority. A clip started on one of these channels replaces the gun's, and the gun's next clip there replaces yours:
 
@@ -340,13 +345,13 @@ A gun has its own effects, those of its chambered round and those of every fitte
 - **Non-lethal** shots do their damage as usual, but a blow that would kill a mob or a player leaves it at 1 health instead and calls `SUBDUED`. This comes before a totem of undying, so no totem is used up. Another such blow at 1 health calls `SUBDUED` again. Any other damage still kills, bashes included.
 - **Tracers** draw the path of each shot or pellet. Every player within 128 blocks of the path sees it, and it fades out over the second half of its time.
 - **A gun light** starts off. The interact key switches it when the player looks at nothing that can be used. With a light in each hand, one press switches both off if either is on, and both on otherwise. It lights the free space in front of whatever the holder looks at, through real light in the world, so every player sees it. Water still flows through the lit space, and a fire or a portal can still be lit in it. The gun remembers whether its light is on, but only lights the world while it is held.
-- **A laser** draws a beam from the gun's `barrel`, where each player sees the gun drawn, to the first thing in its way, with a dot where it lands. A `barrel` drawn inside a block, as a crawling player's often is, starts the beam where the gun goes in, and one held past a target at point-blank range starts it just short of the target. A gun with no `barrel`, or one that is not drawn, such as in first person while the HUD is hidden, starts its beam where the muzzle usually is, and closer to the eye when the target is near. Every player who has the holder in view sees it. It is hidden while the holder sprints.
+- **A laser** draws a beam from the gun's `barrel`, where each player sees the gun drawn, to the first thing in its way, with a dot where it lands. A `barrel` drawn inside a block, as a crawling player's often is, starts the beam where the gun goes in, and one held past a target at point-blank range starts it just short of the target. A gun with no `barrel`, or one that is not drawn, such as in first person while the HUD is hidden, starts its beam where the muzzle usually is, and closer to the eye when the target is near. Every player who has the holder in view sees it. It is hidden while the gun is lowered for a sprint.
 - **An outline optic** outlines creatures through walls while the gun is fully aimed. Only the player who aims sees it. It leaves out armour stands and anything invisible to that player.
 - **A wisp of smoke** starts at the gun's `barrel` in first and third person, rises and is gone in 10 ticks. It is at most a quarter of a block wide and 40% opaque. A gun's holder has at most 3 at once, and the oldest goes first, so automatic fire never builds a cloud. A suppressor or a flash hider does not remove it. It is the particle `gb_guns:muzzle_wisp`, so a resource pack changes it in `assets/gb_guns/particles/muzzle_wisp.json`.
 
 A gun light and a laser work in either hand, for players and for mobs.
 
-A player who crawls or swims holds the gun up in front of their face, so their shots and gun lights start there. Smoke, sparks, tracers and thrown cases do too, and so do the points that `BEAM` and `LIGHT` give. The game draws a gun low and to the side in the first person view, so the shooter, and anyone spectating through their eyes, sees them start at that lower point instead. The server can't tell when a shooter has switched to the third person view, so they still see puffs of smoke, sparks and tracers from the lower point there. A wisp of smoke and a laser's beam start at the gun as each player sees it, in every pose. Without a `barrel`, a crawling player's beam starts in front of their face too. For everything else, mobs always use the standing start point.
+A player who crawls or swims holds the gun up in front of their face, so their shots and gun lights start there. Smoke, sparks, tracers and thrown cases do too, and so do the points that `BEAM` and `LIGHT` give. The game draws a gun low and to the side in the first person view, so the shooter, and anyone spectating through their eyes, sees them start at that lower point instead, or just under the middle of the screen once the shooter aims. The server can't tell when a shooter has switched to the third person view, so they still see puffs of smoke, sparks and tracers from the lower point there. A wisp of smoke and a laser's beam start at the gun as each player sees it, in every pose. Without a `barrel`, a crawling player's beam starts in front of their face too. For everything else, mobs always use the standing start point.
 
 ## Gun Feel
 
@@ -355,7 +360,7 @@ Every gun gets these with no extra data, apart from casings, which need an item 
 | Effect | What it does | How a gun changes or drops it |
 | --- | --- | --- |
 | Muzzle flash | A flash at the end of the barrel for 2 ticks, seen within 128 blocks, that also lights the blocks around it. It never covers the screen, however close | `flash_texture`, `barrel` and `flash_size`. `flash` at 0 or `suppressed` at 1 drops it |
-| Muzzle smoke | Smoke at the muzzle, seen within 32 blocks. While a shooter aims in first person, none of the smoke from their own gun is drawn over the middle third of their screen, by width and by height. Others still see it | `smoke` and [`muzzle_smoke`](#effects). `smoke` at 0 drops it |
+| Muzzle smoke | Smoke at the muzzle, seen within 32 blocks. While a shooter aims in first person, none of the smoke or sparks from their own gun are drawn over the middle third of their screen, by width and by height. Others still see it | `smoke` and [`muzzle_smoke`](#effects). `smoke` at 0 drops it |
 | Casings | A casing leaves the gun, bounces, clinks and lies for 3 seconds, then fades | `casing`. Leave it out for none |
 | Impacts | A sound and particles that suit the block | `impacts` |
 | Hit mark | A mark on the crosshair for 6 ticks and a sound, for the shooter only | `hit`, `headshot` and `kill` |

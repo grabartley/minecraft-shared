@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
+import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.guns.TestGuns;
 import com.grahambartley.shared.guns.api.Feed;
 import com.grahambartley.shared.guns.api.FireAction;
@@ -239,6 +240,60 @@ class GunSpecTest {
     assertEquals(
         action == FireAction.PUMP || action == FireAction.BOLT,
         worked(TestGuns.servicePistol(), action).racksByHand());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "a magazine gun has one clip for the whole reload, MAGAZINE, INSERT_ROUND, false,, EMPTY_RELOAD,",
+    "a round put in by hand, BY_HAND, INSERT_ROUND, false,, EMPTY_RELOAD, gb_guns:two_handed#load_round",
+    "a step of a muzzle loader, MUZZLE, SEAT_ROUND, false,, EMPTY_RELOAD, gb_guns:two_handed#load_round",
+    "a rack works the action, BY_HAND, CHAMBER, false,, EMPTY_RELOAD, gb_guns:two_handed#clear",
+    "a step that names its clip, BY_HAND, INSERT_ROUND, true,, EMPTY_RELOAD, test:gun#step",
+    "a gun that names a clip for a round, BY_HAND, INSERT_ROUND, false, LOAD_ROUND, EMPTY_RELOAD, test:gun#gun",
+    "a gun that names its clear, BY_HAND, CHAMBER, false, CLEAR, EMPTY_RELOAD, test:gun#gun",
+    "a partial reload the gun names, BY_HAND, INSERT_ROUND, false, PARTIAL_RELOAD, PARTIAL_RELOAD,",
+    "an empty reload the gun names, BY_HAND, INSERT_ROUND, false, EMPTY_RELOAD, EMPTY_RELOAD,",
+    "a partial reload beside a named empty one, BY_HAND, INSERT_ROUND, false, EMPTY_RELOAD, PARTIAL_RELOAD, gb_guns:two_handed#load_round",
+    "an empty reload beside a named partial one, BY_HAND, INSERT_ROUND, false, PARTIAL_RELOAD, EMPTY_RELOAD, gb_guns:two_handed#load_round"
+  })
+  @DisplayName("the clip a reload step plays")
+  void stepClip(
+      final String why,
+      final Feed feed,
+      final StepAction action,
+      final boolean stepNames,
+      final GunClip gunNames,
+      final GunClip reload,
+      final String expected) {
+    final GunSpec base = TestGuns.crowdable(Hands.TWO);
+    final GunSpec spec =
+        TestGuns.clipped(
+            TestGuns.fedBy(base, feed),
+            gunNames == null ? GunClips.NONE : new GunClips(Map.of(gunNames, own("gun"))));
+    final ReloadStep step =
+        new ReloadStep(
+            "step",
+            action,
+            false,
+            Optional.empty(),
+            Optional.empty(),
+            stepNames ? Optional.of(own("step")) : Optional.empty());
+    assertEquals(Optional.ofNullable(expected), spec.clip(step, reload).map(Clip::toString));
+  }
+
+  @Test
+  @DisplayName("loading the charge plays the clip a gun names for a round")
+  void chargeClip() {
+    final GunSpec spec =
+        TestGuns.clipped(
+            TestGuns.wheellock(), new GunClips(Map.of(GunClip.LOAD_ROUND, own("gun"))));
+    assertEquals(
+        Optional.of(own("gun")),
+        spec.clip(ReloadStep.charge(Optional.empty()), GunClip.EMPTY_RELOAD));
+  }
+
+  private static Clip own(final String name) {
+    return new Clip(Identifier.of("test", "gun"), name);
   }
 
   private static GunSpec worked(final GunSpec spec, final FireAction action) {

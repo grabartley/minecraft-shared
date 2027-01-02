@@ -13,7 +13,7 @@ Mods import only from `com.grahambartley.shared.animation.api` and, in client co
 3. Add the mod's [clip files](#clip-files).
 4. Start and stop clips [from the server](#playing-a-clip).
 
-A mod with guns does not start gun clips itself. The `guns` module does, from the [`clips`](guns.md#clips) in each gun's data file.
+A mod with guns does not start gun clips itself. The `guns` module does: its own built-in clips, or the [`clips`](guns.md#clips) a gun's data file names.
 
 ## Playing A Clip
 
@@ -106,7 +106,7 @@ A clip with no first person version still shows: the held item sways with the ar
 
 Positions are in sixteenths of a block from where the game holds the item. An item moves to the middle of the screen at about -8.5 on x.
 
-The test server's service pistol is a worked example with every gun clip, in `test-server/src/main/resources/assets/gb_test_server/animations/service_pistol.animation.json`.
+The built-in gun clips are a worked example, with every gun clip in both views: `one_handed.animation.json` and `two_handed.animation.json` in `guns/src/client/resources/assets/gb_guns/animations/`.
 
 ## Testing Clips
 

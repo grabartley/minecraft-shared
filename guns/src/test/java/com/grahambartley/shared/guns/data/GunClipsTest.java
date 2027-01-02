@@ -5,13 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import com.grahambartley.shared.animation.api.Clip;
+import com.grahambartley.shared.guns.api.Hands;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
+import java.util.Arrays;
 import java.util.Map;
-import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class GunClipsTest {
 
@@ -20,6 +26,10 @@ class GunClipsTest {
 
   private static Clip clip(final String name) {
     return new Clip(Identifier.of("test", "pistol"), name);
+  }
+
+  private static Clip builtIn(final String file, final String name) {
+    return new Clip(Identifier.of("gb_guns", file), name);
   }
 
   private static DataResult<GunClips> parse(final String json) {
@@ -41,21 +51,36 @@ class GunClipsTest {
     assertTrue(parse("{\"hip_idel\": \"test:pistol#hip\"}").isError());
   }
 
-  @Test
-  @DisplayName("a missing clip falls back through its stand-ins")
-  void standsIn() {
-    final GunClips hipOnly = new GunClips(Map.of(GunClip.HIP_IDLE, HIP));
-    assertEquals(Optional.of(HIP), hipOnly.find(GunClip.EMPTY_AIMED_IDLE));
-    assertEquals(Optional.empty(), hipOnly.find(GunClip.SPRINT));
-    final GunClips hipShot = new GunClips(Map.of(GunClip.HIP_FIRE, HIP));
-    assertEquals(Optional.of(HIP), hipShot.find(GunClip.AIMED_FIRE));
+  @ParameterizedTest(name = "a gun held in {0} hand(s): {1}")
+  @CsvSource({"ONE, one_handed", "TWO, two_handed"})
+  @DisplayName("a gun that names no clips gets the built-in clip for every action")
+  void namesNone(final Hands hands, final String file) {
+    for (final GunClip clip : GunClip.values()) {
+      assertEquals(builtIn(file, clip.asString()), GunClips.NONE.of(clip, hands));
+    }
   }
 
-  @Test
-  @DisplayName("the nearest stand-in wins")
-  void nearest() {
-    final GunClips both = new GunClips(Map.of(GunClip.HIP_IDLE, HIP, GunClip.AIMED_IDLE, AIMED));
-    assertEquals(Optional.of(AIMED), both.find(GunClip.AIMED_WALK));
-    assertEquals(Optional.of(HIP), both.find(GunClip.HIP_WALK));
+  @ParameterizedTest(name = "naming {0}")
+  @EnumSource(GunClip.class)
+  @DisplayName("naming one clip changes that clip only")
+  void namesOne(final GunClip named) {
+    final GunClips clips = new GunClips(Map.of(named, HIP));
+    for (final GunClip clip : GunClip.values()) {
+      assertEquals(
+          clip == named ? HIP : builtIn("one_handed", clip.asString()), clips.of(clip, Hands.ONE));
+    }
+  }
+
+  @ParameterizedTest
+  @EnumSource(Hands.class)
+  @DisplayName("a gun that names every clip plays only its own")
+  void namesAll(final Hands hands) {
+    final GunClips clips =
+        new GunClips(
+            Arrays.stream(GunClip.values())
+                .collect(Collectors.toMap(Function.identity(), clip -> clip(clip.asString()))));
+    for (final GunClip clip : GunClip.values()) {
+      assertEquals(clip(clip.asString()), clips.of(clip, hands));
+    }
   }
 }
