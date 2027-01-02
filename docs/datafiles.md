@@ -19,6 +19,7 @@ public static final DataFolder<Lamp> LAMPS =
 - A file with a mistake is skipped with one error in the log, and every other file still loads. If a lower pack has a good file with that id, that one is used.
 - The folder is read in every namespace, so two mods that pick the same path read each other's files. Put the mod id in the path, as above, unless the name is sure to be its own.
 - The files are on the server only. Send a client what it needs to show.
+- `read(manager)` fills the folder from any resource manager. The game calls it for a registered folder, so a mod only needs it in its own unit tests.
 
 Do not use a dynamic registry for data like this. Those are not read again on `/reload`, and one file with a mistake stops the world from opening.
 

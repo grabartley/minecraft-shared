@@ -37,7 +37,7 @@ public final class DataFolder<T> {
     return Optional.ofNullable(values.get(id));
   }
 
-  void read(final ResourceManager manager) {
+  public void read(final ResourceManager manager) {
     values = Collections.unmodifiableMap(files.read(manager, folder.getPath(), codec));
   }
 
