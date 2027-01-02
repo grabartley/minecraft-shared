@@ -14,13 +14,15 @@ A mod that saves an attachment on an entity puts it in the entity's data under `
 
 ```json
 {
-"condition": "minecraft:entity_properties",
-"entity": "this",
-"predicate": {
-	"nbt": "{\"fabric:attachments\":{\"heistcraft:downed\":{}}}"
-}
+	"condition": "minecraft:entity_properties",
+	"entity": "this",
+	"predicate": {
+		"nbt": "{\"fabric:attachments\":{\"heistcraft:downed\":{}}}"
+	}
 }
 ```
+
+`{}` matches any attachment saved as a compound. One saved as a single value, such as a string or a number, has to be matched by that value.
 
 Only attachments registered as persistent are in the data. Without the other mod nothing has the attachment, so nothing matches.
 

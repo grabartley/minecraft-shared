@@ -72,6 +72,17 @@ class EntityPredicatesTest {
   }
 
   @Test
+  void aPredicateThatRefersToItselfFindsItselfAlreadyBeingTested() {
+    final LootCondition predicate = mock(LootCondition.class);
+    when(predicate.test(any(LootContext.class)))
+        .thenAnswer(
+            call ->
+                call.getArgument(0, LootContext.class).isActive(LootContext.predicate(predicate)));
+    load(Optional.of(predicate));
+    assertTrue(EntityPredicates.matches(entity, DOWNED));
+  }
+
+  @Test
   void nothingMatchesAPredicateNoDataPackHas() {
     load(Optional.empty());
     assertFalse(EntityPredicates.matches(entity, DOWNED));

@@ -2,6 +2,7 @@ package com.grahambartley.shared.predicates.api;
 
 import java.util.Optional;
 import net.minecraft.entity.Entity;
+import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.loot.context.LootContextParameters;
@@ -25,8 +26,13 @@ public final class EntityPredicates {
         .getRegistryManager()
         .get(RegistryKeys.PREDICATE)
         .getOrEmpty(RegistryKey.of(RegistryKeys.PREDICATE, predicate))
-        .filter(condition -> condition.test(contextOf(entity, world)))
+        .filter(condition -> holds(condition, contextOf(entity, world)))
         .isPresent();
+  }
+
+  private static boolean holds(final LootCondition condition, final LootContext context) {
+    context.markActive(LootContext.predicate(condition));
+    return condition.test(context);
   }
 
   private static LootContext contextOf(final Entity entity, final ServerWorld world) {
