@@ -1,0 +1,8 @@
+description = 'Whether an entity matches a predicate from a data pack.'
+
+dependencies {
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+	testImplementation "org.mockito:mockito-core:${mockito_version}"
+}
+
+sourceSets.test.java.srcDir project(':test-support').file('src/minecraft/java')
