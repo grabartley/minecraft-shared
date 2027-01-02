@@ -41,6 +41,7 @@ public final class GunActionClipsGameTest implements FabricGameTest {
   private static final int STEP_TICKS = 11;
   private static final int ROUND_TICKS = 12;
   private static final int INSERT_OR_RACK_TICKS = 6;
+  private static final int MUZZLE_RELOAD_TICKS = 30;
   private static final int CLEAR_TICKS = 20;
   private static final int CLEANING_TICKS = 60;
   private static final BlockPos SHOOTER = new BlockPos(2, 2, 2);
@@ -252,6 +253,41 @@ public final class GunActionClipsGameTest implements FabricGameTest {
               clips(player, player, ACTION),
               List.of("load_round", "load_round", "clear"),
               "a clip for each of two rounds, then the rack");
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = GunKit.ARENA,
+      batchId = "GunActionClipsGameTest.aNamedReloadClipPlaysOnPastTheRoundBeingSeated",
+      tickLimit = START + 2 * MUZZLE_RELOAD_TICKS)
+  public void aNamedReloadClipPlaysOnPastTheRoundBeingSeated(final TestContext context) {
+    GunKit.isolate(
+        GunKit.override(
+            GunOverrides.NONE,
+            GunFixtures.WHEELLOCK_PISTOL,
+            GunStat.RELOAD_TICKS,
+            MUZZLE_RELOAD_TICKS));
+    final ServerPlayerEntity player = join(context, SHOOTER);
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(
+              Hand.MAIN_HAND,
+              GunKit.gun(GunFixtures.WHEELLOCK_PISTOL, GunState.EMPTY.withCharge(20)));
+          player.getInventory().insertStack(new ItemStack(GunFixtures.IRON_BALL));
+          GunKit.press(player, Hand.MAIN_HAND);
+        });
+    context.runAtTick(
+        START + MUZZLE_RELOAD_TICKS + 10,
+        () -> {
+          final GunState loaded = GunComponents.state(player.getMainHandStack());
+          context.assertTrue(
+              loaded.chambered() && loaded.progress() == 0, "the ball is seated and rammed");
+          context.assertEquals(
+              clips(player, player, ACTION),
+              List.of("empty_reload"),
+              "one clip over the whole reload");
           TestPlayers.finish(context, player);
         });
   }

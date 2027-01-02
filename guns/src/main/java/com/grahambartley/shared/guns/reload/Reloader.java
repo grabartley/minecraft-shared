@@ -95,6 +95,7 @@ public final class Reloader {
   }
 
   public static void ended(final LivingEntity holder) {
+    BEGUN.remove(holder);
     GunNetworking.reloadStep(holder, ReloadStepPayload.ENDED);
     GunActions.end(holder, GunClip.PARTIAL_RELOAD);
     GunActions.end(holder, GunClip.EMPTY_RELOAD);
@@ -146,7 +147,10 @@ public final class Reloader {
     showStep(holder, hand, gun, resolved.get(), usedTicks);
     final boolean goesOn = available(left.getFirst(), spec, stats, next.get(), supply.get());
     if (goesOn) {
-      playStep(holder, hand, gun, resolved.get(), left.getFirst());
+      BEGUN
+          .get(holder)
+          .ifPresent(
+              reload -> playStep(holder, hand, gun, resolved.get(), left.getFirst(), reload));
     }
     GunEvents.CUE.invoker().cued(holder, hand, left.getFirst().name());
     return goesOn;
@@ -161,7 +165,7 @@ public final class Reloader {
     final GunClip reload = reloadClip(gun);
     BEGUN.put(holder, reload);
     if (resolved.spec().clip(first, reload).isPresent()) {
-      playStep(holder, hand, gun, resolved, first);
+      playStep(holder, hand, gun, resolved, first, reload);
       return;
     }
     if (holder instanceof ServerPlayerEntity player) {
@@ -176,8 +180,8 @@ public final class Reloader {
       final Hand hand,
       final ItemStack gun,
       final ResolvedGun resolved,
-      final ReloadStep step) {
-    final GunClip reload = BEGUN.get(holder).orElseGet(() -> reloadClip(gun));
+      final ReloadStep step,
+      final GunClip reload) {
     resolved
         .spec()
         .clip(step, reload)

@@ -3,6 +3,8 @@ package com.grahambartley.shared.testserver.guns;
 import com.grahambartley.shared.gametest.TestPlayerSpec;
 import com.grahambartley.shared.gametest.TestPlayers;
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.data.GunOverrides;
 import com.grahambartley.shared.guns.effect.Beam;
 import com.grahambartley.shared.guns.fire.MuzzlePoints;
 import java.util.List;
@@ -29,6 +31,7 @@ public final class GunLasersGameTest implements FabricGameTest {
 
   static final int START = TestPlayers.READY;
   static final int EVENT_WINDOW = 10;
+  static final int SPRINT_TO_FIRE_TICKS = 20;
   static final BlockPos SHOOTER = new BlockPos(2, 2, 1);
   static final BlockPos TARGET = new BlockPos(2, 2, 6);
 
@@ -161,10 +164,15 @@ public final class GunLasersGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = GunKit.ARENA,
-      batchId = "GunLasersGameTest.aLaserIsHiddenWhileItsHolderSprints",
-      tickLimit = START + 2 * EVENT_WINDOW + 5)
-  public void aLaserIsHiddenWhileItsHolderSprints(final TestContext context) {
-    GunKit.isolate();
+      batchId = "GunLasersGameTest.aLaserStaysHiddenUntilTheGunIsRaisedAfterASprint",
+      tickLimit = START + 3 * SPRINT_TO_FIRE_TICKS)
+  public void aLaserStaysHiddenUntilTheGunIsRaisedAfterASprint(final TestContext context) {
+    GunKit.isolate(
+        GunKit.override(
+            GunOverrides.NONE,
+            GunFixtures.SERVICE_PISTOL,
+            GunStat.SPRINT_TO_FIRE_TICKS,
+            SPRINT_TO_FIRE_TICKS));
     final ServerPlayerEntity player =
         TestPlayers.join(context, TestPlayerSpec.at(SHOOTER).facing(Direction.SOUTH));
     final List<GunEvents.Beam> beams = GunKit.listen(BEAMS, player);
@@ -174,14 +182,12 @@ public final class GunLasersGameTest implements FabricGameTest {
           player.setSprinting(true);
           player.setStackInHand(Hand.MAIN_HAND, GunKit.pistolFitted(GunFixtures.LASER_SIGHT));
         });
-    context.runAtTick(
-        START + EVENT_WINDOW,
-        () -> {
-          context.assertTrue(beams.isEmpty(), "no laser from a lowered gun");
-          player.setSprinting(false);
-        });
+    context.runAtTick(START + EVENT_WINDOW, () -> player.setSprinting(false));
     context.runAtTick(
         START + 2 * EVENT_WINDOW,
+        () -> context.assertTrue(beams.isEmpty(), "no laser from a gun that is still lowered"));
+    context.runAtTick(
+        START + 2 * EVENT_WINDOW + SPRINT_TO_FIRE_TICKS,
         () -> {
           context.assertFalse(beams.isEmpty(), "the laser is back with the gun up");
           TestPlayers.finish(context, player);

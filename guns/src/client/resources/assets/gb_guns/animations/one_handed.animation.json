@@ -2716,21 +2716,6 @@
 					}
 				},
 				"left_arm": {
-					"rotation": {
-						"0.2": {
-							"pre": [
-								"0",
-								"0",
-								"0"
-							],
-							"post": [
-								"0",
-								"0",
-								"0"
-							],
-							"lerp_mode": "catmullrom"
-						}
-					},
 					"position": {
 						"0.0": {
 							"post": [
@@ -3347,21 +3332,6 @@
 					}
 				},
 				"left_arm": {
-					"rotation": {
-						"0.2": {
-							"pre": [
-								"0",
-								"0",
-								"0"
-							],
-							"post": [
-								"0",
-								"0",
-								"0"
-							],
-							"lerp_mode": "catmullrom"
-						}
-					},
 					"position": {
 						"0.0": {
 							"post": [
