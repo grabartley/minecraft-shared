@@ -26,8 +26,11 @@ public record Stinger(
   }
 
   public Stinger {
-    if (!(seconds > 0.0)) {
+    if (!(seconds > 0.0 && Double.isFinite(seconds))) {
       throw new IllegalArgumentException("A stinger cannot last " + seconds + " seconds");
+    }
+    if (Double.isNaN(itemsFrom)) {
+      throw new IllegalArgumentException("Items need a time to show at");
     }
     underRibbon = List.copyOf(underRibbon);
     overRibbon = List.copyOf(overRibbon);

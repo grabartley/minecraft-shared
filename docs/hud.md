@@ -77,7 +77,7 @@ How a stinger behaves:
 - One plays at a time for the whole game. A second one cuts the first and its tune, whichever mod played it.
 - It follows real time, so the picture stays with the tune after a stutter, and it waits while the game is paused.
 - It stays in the top third of the screen at every GUI scale, and shrinks when that is too small for it or when the ribbon is wider than the screen.
-- It hangs below boss bars, and stays there when one goes away.
+- It hangs below boss bars, as long as they leave it half of the top third, and stays there when one goes away.
 - It takes no control from the player. F1 hides it while the tune plays on.
 - It ends when the player leaves the world or server.
 

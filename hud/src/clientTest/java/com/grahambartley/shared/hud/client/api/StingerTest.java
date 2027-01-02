@@ -76,9 +76,18 @@ class StingerTest {
   }
 
   @ParameterizedTest
-  @ValueSource(doubles = {0.0, -1.0, Double.NaN})
+  @ValueSource(doubles = {0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY})
   void aStingerHasToLast(final double seconds) {
     assertThrows(IllegalArgumentException.class, () -> Stinger.lasting(seconds));
+  }
+
+  @Test
+  void theRibbonAndTheItemsNeedATime() {
+    final Stinger stinger = Stinger.lasting(4.0);
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new Ribbon(RIBBON.sprite(), RIBBON.text(), 0xFFFFFF, Double.NaN));
+    assertThrows(IllegalArgumentException.class, () -> stinger.withItems(List.of(), Double.NaN));
   }
 
   @ParameterizedTest

@@ -5,8 +5,7 @@ import net.minecraft.util.Identifier;
 
 public record FilmStrip(Identifier texture, int size, int frames, boolean loops) {
 
-  public static final int FRAMES_PER_SECOND = 10;
-
+  private static final int FRAMES_PER_SECOND = 10;
   private static final double ROUNDING = 1.0e-6;
 
   public FilmStrip {

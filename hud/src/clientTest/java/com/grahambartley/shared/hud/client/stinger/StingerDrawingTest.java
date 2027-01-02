@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -20,7 +21,9 @@ import com.grahambartley.shared.hud.client.api.Ribbon;
 import com.grahambartley.shared.hud.client.api.Stinger;
 import com.grahambartley.shared.testsupport.MinecraftBootstrapExtension;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.util.math.MatrixStack;
@@ -28,6 +31,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import org.joml.Matrix4f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,13 +56,14 @@ class StingerDrawingTest {
           .withLayer(FilmStrip.looping(SPARKS, 64, 20), 3.0);
 
   private final DrawContext context = mock(DrawContext.class);
+  private final MatrixStack matrices = new MatrixStack();
   private final TextRenderer font = mock(TextRenderer.class);
   private MockedStatic<RenderSystem> renderSystem;
 
   @BeforeEach
   void openAScreen() {
     renderSystem = mockStatic(RenderSystem.class);
-    when(context.getMatrices()).thenReturn(new MatrixStack());
+    when(context.getMatrices()).thenReturn(matrices);
     when(context.getScaledWindowWidth()).thenReturn(320);
     when(context.getScaledWindowHeight()).thenReturn(240);
     when(font.getWidth(WORDS)).thenReturn(80);
@@ -125,6 +130,22 @@ class StingerDrawingTest {
     final ArgumentCaptor<Float> alpha = ArgumentCaptor.forClass(Float.class);
     verify(context, atLeastOnce()).setShaderColor(eq(1.0F), eq(1.0F), eq(1.0F), alpha.capture());
     assertEquals(1.0F, alpha.getAllValues().getLast());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"80, 0, 1.0, 0.0", "604, 0, 0.5, 0.0", "604, 1, 0.5, 17.0", "80, 9, 0.5128205, 40.0"})
+  void hangsBelowTheBossBarsAndShrinksForALongText(
+      final int textWidth, final int bossBars, final float scale, final float top) {
+    when(font.getWidth(WORDS)).thenReturn(textWidth);
+    final List<Matrix4f> drawnWith = new ArrayList<>();
+    doAnswer(call -> drawnWith.add(new Matrix4f(matrices.peek().getPositionMatrix())))
+        .when(context)
+        .drawGuiTexture(eq(RIBBON), anyInt(), anyInt(), anyInt(), anyInt());
+    new StingerDrawing(context, font, new StingerMotion(STINGER, 2.0)).draw(bossBars);
+    assertEquals(1, drawnWith.size());
+    assertEquals(scale, drawnWith.getFirst().m00(), 1.0e-6F);
+    assertEquals(scale, drawnWith.getFirst().m11(), 1.0e-6F);
+    assertEquals(top, drawnWith.getFirst().m31(), 1.0e-6F);
   }
 
   @ParameterizedTest
