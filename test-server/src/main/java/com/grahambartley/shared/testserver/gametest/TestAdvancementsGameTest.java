@@ -13,6 +13,8 @@ public final class TestAdvancementsGameTest implements FabricGameTest {
 
   private static final Identifier ROOT = Identifier.ofVanilla("story/root");
   private static final Identifier MISSING = Identifier.of("gb_test_server", "missing");
+  private static final Identifier NETHER_BIOMES = Identifier.ofVanilla("nether/explore_nether");
+  private static final Identifier ANY_FISH = Identifier.ofVanilla("husbandry/tactical_fishing");
 
   @GameTest(
       templateName = PlayerArena.TEMPLATE,
@@ -34,6 +36,29 @@ public final class TestAdvancementsGameTest implements FabricGameTest {
         root.value().criteria().size(),
         "every criterion counted");
     TestPlayers.finish(context, player);
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
+      batchId = "TestAdvancementsGameTest.theProgressBarFillsAsRequirementsAreMet")
+  public void theProgressBarFillsAsRequirementsAreMet(TestContext context) {
+    ServerPlayerEntity player = TestPlayers.join(context, PlayerArena.STAND);
+    context.assertEquals(TestAdvancements.progressBar(player, NETHER_BIOMES), 0.0F, "empty");
+
+    grant(player, NETHER_BIOMES, "minecraft:warped_forest");
+    context.assertEquals(
+        TestAdvancements.progressBar(player, NETHER_BIOMES), 1.0F / 5.0F, "one biome of five");
+
+    grant(player, ANY_FISH, "cod_bucket");
+    context.assertEquals(
+        TestAdvancements.progressBar(player, ANY_FISH), 1.0F, "any one fish fills the bar");
+    TestPlayers.finish(context, player);
+  }
+
+  private static void grant(ServerPlayerEntity player, Identifier id, String criterion) {
+    player
+        .getAdvancementTracker()
+        .grantCriterion(player.getServer().getAdvancementLoader().get(id), criterion);
   }
 
   @GameTest(

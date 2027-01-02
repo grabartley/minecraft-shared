@@ -18,6 +18,10 @@ public final class TestAdvancements {
     return Iterables.size(progress(player, advancement).getObtainedCriteria());
   }
 
+  public static float progressBar(ServerPlayerEntity player, Identifier advancement) {
+    return progress(player, advancement).getProgressBarPercentage();
+  }
+
   private static AdvancementProgress progress(ServerPlayerEntity player, Identifier id) {
     AdvancementEntry advancement = player.getServer().getAdvancementLoader().get(id);
     if (advancement == null) {

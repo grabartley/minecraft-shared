@@ -107,6 +107,29 @@ public final class TestPlayersGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = PlayerArena.TEMPLATE,
+      batchId = "TestPlayersGameTest.setOperatorLevelGrantsThatLevelAndNoMore")
+  public void setOperatorLevelGrantsThatLevelAndNoMore(TestContext context) {
+    ServerPlayerEntity player = TestPlayers.join(context, PlayerArena.STAND);
+
+    TestPlayers.setOperatorLevel(player, 2);
+    context.assertTrue(player.hasPermissionLevel(2), "the level asked for");
+    context.assertFalse(player.hasPermissionLevel(3), "nothing above it");
+    context.assertFalse(
+        savedOperators(context).contains(player.getUuidAsString()),
+        "the operator is never written to ops.json");
+
+    TestPlayers.setOperator(player, false);
+    context.assertFalse(player.hasPermissionLevel(1), "no longer an operator");
+
+    TestPlayers.setOperatorLevel(player, 2);
+    TestPlayers.leave(player);
+    context.assertFalse(
+        players(context).isOperator(player.getGameProfile()), "leaving clears the entry");
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = PlayerArena.TEMPLATE,
       batchId = "TestPlayersGameTest.aNewPlayerCannotBeHurtUntilJoinProtectionEnds",
       tickLimit = TestPlayers.READY + 5)
   public void aNewPlayerCannotBeHurtUntilJoinProtectionEnds(TestContext context) {
