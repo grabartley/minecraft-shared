@@ -15,12 +15,13 @@ class DataFolderTest {
 
   private static final Identifier FIVE = Identifier.of("pack", "five");
   private static final Identifier SIX = Identifier.of("pack", "six");
+  private static final Identifier SEVEN = Identifier.of("pack", "seven");
 
   private final DataFolder<Integer> sizes =
       new DataFolder<>(Identifier.of("test", "sizes"), "size", Codec.INT);
 
   private void reload(final Map<Identifier, String> files) {
-    sizes.reload(new FakeFiles(files));
+    sizes.read(new FakeFiles(files));
   }
 
   private static Identifier file(final Identifier id) {
@@ -44,13 +45,13 @@ class DataFolderTest {
   }
 
   @Test
-  @DisplayName("a reload replaces every value, and a map taken earlier does not change")
+  @DisplayName("a reload adds, changes and removes files, and a map taken earlier does not change")
   void reloads() {
-    reload(Map.of(file(FIVE), "5"));
+    reload(Map.of(file(FIVE), "5", file(SIX), "6"));
     final Map<Identifier, Integer> earlier = sizes.all();
-    reload(Map.of(file(SIX), "6"));
-    assertEquals(Map.of(SIX, 6), sizes.all());
-    assertEquals(Map.of(FIVE, 5), earlier);
+    reload(Map.of(file(SIX), "60", file(SEVEN), "7"));
+    assertEquals(Map.of(SIX, 60, SEVEN, 7), sizes.all());
+    assertEquals(Map.of(FIVE, 5, SIX, 6), earlier);
   }
 
   @Test

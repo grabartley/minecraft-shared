@@ -11,7 +11,7 @@ import net.minecraft.resource.ResourceType;
 import net.minecraft.util.Identifier;
 import org.slf4j.LoggerFactory;
 
-public final class DataFolder<T> implements SimpleSynchronousResourceReloadListener {
+public final class DataFolder<T> {
 
   private final Identifier folder;
   private final Codec<T> codec;
@@ -25,7 +25,7 @@ public final class DataFolder<T> implements SimpleSynchronousResourceReloadListe
   }
 
   public DataFolder<T> register() {
-    ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(this);
+    ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new Listener());
     return this;
   }
 
@@ -37,13 +37,20 @@ public final class DataFolder<T> implements SimpleSynchronousResourceReloadListe
     return Optional.ofNullable(values.get(id));
   }
 
-  @Override
-  public Identifier getFabricId() {
-    return folder;
+  void read(final ResourceManager manager) {
+    values = Collections.unmodifiableMap(files.read(manager, folder.getPath(), codec));
   }
 
-  @Override
-  public void reload(final ResourceManager manager) {
-    values = Collections.unmodifiableMap(files.read(manager, folder.getPath(), codec));
+  private final class Listener implements SimpleSynchronousResourceReloadListener {
+
+    @Override
+    public Identifier getFabricId() {
+      return folder;
+    }
+
+    @Override
+    public void reload(final ResourceManager manager) {
+      read(manager);
+    }
   }
 }

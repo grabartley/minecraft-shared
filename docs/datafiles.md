@@ -8,15 +8,16 @@ The `datafiles` module (mod id `gb_datafiles`) reads a folder of JSON files from
 
 ```java
 public static final DataFolder<Lamp> LAMPS =
-	new DataFolder<>(Identifier.of("mymod", "lamps"), "lamp", Lamp.CODEC).register();
+	new DataFolder<>(Identifier.of("mymod", "mymod/lamps"), "lamp", Lamp.CODEC).register();
 ```
 
-`data/somepack/lamps/street.json` is then `LAMPS.get(Identifier.of("somepack", "street"))`, and `LAMPS.all()` is every lamp by id.
+`data/somepack/mymod/lamps/street.json` is then `LAMPS.get(Identifier.of("somepack", "street"))`, and `LAMPS.all()` is every lamp by id.
 
 - The files are read before the server makes its worlds, and again on every `/reload`. Look a value up when it is needed instead of keeping it, and allow for it being gone.
 - Both methods read a map that never changes, and a reload swaps the whole map, so they are safe from any thread, such as one that generates chunks.
 - A file in a higher pack replaces the one with the same id below it.
 - A file with a mistake is skipped with one error in the log, and every other file still loads. If a lower pack has a good file with that id, that one is used.
+- The folder is read in every namespace, so two mods that pick the same path read each other's files. Put the mod id in the path, as above, unless the name is sure to be its own.
 - The files are on the server only. Send a client what it needs to show.
 
 Do not use a dynamic registry for data like this. Those are not read again on `/reload`, and one file with a mistake stops the world from opening.
@@ -36,16 +37,14 @@ Skipped lamp somepack:street in file/somepack: light: Value 16 outside of range 
 Skipped lamp somepack:street in file/somepack: light: this field is missing
 ```
 
-A field inside a field is named with the whole path, such as `bulb: light: ...`.
+A field inside a field is named with the whole path, such as `bulb: light: ...`, and a file with several mistakes lists each with its own path. An entry of a list or a map is not numbered, only the field that holds the list is named.
 
 ## Reading Files Without A Folder
 
 `DataFiles` is the reader underneath. It takes a name for the errors and somewhere to send them. Use it for files that are read by a listener of the mod's own, such as a client's resource pack files:
 
 - `read(manager, directory, codec)` reads and decodes a folder.
-- `json(manager, directory)` only parses it, and `decoded(files, codec)` decodes what it gave. Use the two when the JSON has to be looked at first.
-
-`DataFolderGameTest` in the test server loads a folder with a broken file in it, and reads a changed file with a reload.
+- `json(manager, directory)` only parses it, and `decoded(files, codec)` decodes what it gave. Use the two when the JSON has to be looked at first. They read only the copy in the highest pack, so a broken one leaves no value, and their errors do not name the pack.
 
 ## Using It
 

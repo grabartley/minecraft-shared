@@ -419,7 +419,7 @@ An explosion shakes the view of every player near it, up to 6 blocks for each po
 
 ## Drawing Gun Mods
 
-A fitted gun mod shows on the gun wherever the gun is drawn: in both hands, on other players and mobs, in an inventory, in an item frame and on the ground. It takes two resource pack files and no code. A gun or a mod with no file is drawn as it always was.
+A fitted gun mod shows on the gun wherever the gun is drawn: in both hands, on other players and mobs, in an inventory, in an item frame and on the ground. It takes two resource pack files and no code. A gun or a mod with no file is drawn as it always was. If a resource pack's file has a mistake, it is skipped with an error in the log and the file with the same name in a lower pack is used. Gun, ammo and mod data files have no such fallback: a broken one is left out.
 
 `assets/<namespace>/gun_models/<gun item>.json` says where each slot sits on the gun's own item model:
 

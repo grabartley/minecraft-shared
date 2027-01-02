@@ -81,4 +81,24 @@ class DataFilesTest {
     assertEquals(1, problems.size());
     assertTrue(problems.getFirst().startsWith("Skipped sizes test:good in pack 1: "));
   }
+
+  @Test
+  @DisplayName("a codec that throws skips its file and no other")
+  void throwingCodec() {
+    final Codec<Integer> even =
+        Codec.INT.xmap(
+            value -> {
+              if (value % 2 != 0) {
+                throw new IllegalArgumentException(value + " is odd");
+              }
+              return value;
+            },
+            value -> value);
+    assertEquals(
+        Map.of(GOOD, 2),
+        files.decoded(
+            Map.of(GOOD, JsonParser.parseString("2"), BAD, JsonParser.parseString("3")), even));
+    assertOnlyBadSkipped();
+    assertTrue(problems.getFirst().endsWith("3 is odd"));
+  }
 }

@@ -62,11 +62,14 @@ public final class DataFolderGameTest implements FabricGameTest {
     final MinecraftServer server = context.getWorld().getServer();
     server
         .reloadResources(packs)
-        .thenRunAsync(
-            () -> {
+        .whenCompleteAsync(
+            (done, failure) -> {
               FileUtils.deleteQuietly(pack.toFile());
               context.addInstantFinalTask(
-                  () -> context.assertTrue(problem == null, "The changed pack failed: " + problem));
+                  () -> {
+                    context.assertTrue(problem == null, "The changed pack failed: " + problem);
+                    context.assertTrue(failure == null, "The packs did not go back: " + failure);
+                  });
             },
             server);
   }

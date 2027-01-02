@@ -53,8 +53,7 @@ public record DataFiles(String name, Consumer<String> problems) {
     final Map<Identifier, T> decoded = new LinkedHashMap<>();
     files.forEach(
         (id, json) ->
-            codec
-                .parse(JsonOps.INSTANCE, json)
+            decoded(json, codec)
                 .ifError(error -> skipped(id.toString(), error.message()))
                 .ifSuccess(value -> decoded.put(id, value)));
     return decoded;
@@ -63,7 +62,7 @@ public record DataFiles(String name, Consumer<String> problems) {
   private <T> Optional<T> topmostGood(
       final Identifier id, final List<Resource> copies, final Codec<T> codec) {
     for (final Resource copy : copies.reversed()) {
-      final DataResult<T> value = parsed(copy).flatMap(json -> codec.parse(JsonOps.INSTANCE, json));
+      final DataResult<T> value = parsed(copy).flatMap(json -> decoded(json, codec));
       if (value.isSuccess()) {
         return value.result();
       }
@@ -77,6 +76,14 @@ public record DataFiles(String name, Consumer<String> problems) {
       return DataResult.success(JsonParser.parseReader(reader));
     } catch (IOException | RuntimeException error) {
       return DataResult.error(error::getMessage);
+    }
+  }
+
+  private static <T> DataResult<T> decoded(final JsonElement json, final Codec<T> codec) {
+    try {
+      return codec.parse(JsonOps.INSTANCE, json);
+    } catch (RuntimeException error) {
+      return DataResult.error(error::toString);
     }
   }
 

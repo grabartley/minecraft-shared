@@ -1,6 +1,7 @@
 package com.grahambartley.shared.datafiles.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
@@ -52,6 +53,34 @@ class DataFieldsTest {
         ROOM.encodeStart(JsonOps.INSTANCE, lamp)
             .flatMap(json -> ROOM.parse(JsonOps.INSTANCE, json))
             .getOrThrow());
+  }
+
+  @Test
+  @DisplayName("each of several mistakes has its whole path")
+  void everyMistakeHasItsPath() {
+    final String message =
+        read("{\"lamp\":{\"light\":99,\"range\":\"x\"}}").error().orElseThrow().message();
+    assertTrue(message.contains("lamp: light: Value 99 outside of range [0:15]"), message);
+    assertTrue(message.contains("lamp: range: Not a number"), message);
+    assertFalse(message.contains("lamp: lamp:"), message);
+  }
+
+  @Test
+  @DisplayName("a rule about a whole object names the object, after a wrong first choice inside it")
+  void ruleAboutAnObject() {
+    final Codec<Integer> light =
+        Codec.withAlternative(
+                DataFields.required("light", Codec.INT).codec(),
+                DataFields.required("glow", Codec.INT).codec())
+            .validate(value -> DataResult.error(() -> value + " is no light"));
+    assertEquals(
+        "lamp: 4 is no light",
+        DataFields.required("lamp", light)
+            .codec()
+            .parse(JsonOps.INSTANCE, JsonParser.parseString("{\"lamp\":{\"glow\":4}}"))
+            .error()
+            .orElseThrow()
+            .message());
   }
 
   @ParameterizedTest(name = "{0}")
