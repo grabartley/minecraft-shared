@@ -23,7 +23,6 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
@@ -57,13 +56,6 @@ public final class SeveredPieces {
   public static void register() {
     ClientTickEvents.END_WORLD_TICK.register(SeveredPieces::tick);
     WorldRenderEvents.AFTER_ENTITIES.register(SeveredPieceRenderer::render);
-    ClientPlayConnectionEvents.INIT.register((handler, client) -> clear());
-    ClientTickEvents.END_CLIENT_TICK.register(
-        client -> {
-          if (client.world == null) {
-            clear();
-          }
-        });
   }
 
   public static void blow(final Entity entity, final float yaw) {
@@ -80,7 +72,7 @@ public final class SeveredPieces {
     PIECES.clear();
   }
 
-  private static void clear() {
+  public static void forgetAll() {
     PIECES.clear();
     SEEN.clear();
     BLOWS.clear();

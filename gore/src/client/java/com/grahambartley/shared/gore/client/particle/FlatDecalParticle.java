@@ -2,8 +2,6 @@ package com.grahambartley.shared.gore.client.particle;
 
 import com.grahambartley.shared.gore.particle.DecalFootprint;
 import java.util.OptionalDouble;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.particle.ParticleManager;
 import net.minecraft.client.particle.ParticleTextureSheet;
@@ -69,6 +67,10 @@ public abstract class FlatDecalParticle extends SpriteBillboardParticle
 
   private static final LiveDecals<FlatDecalParticle> LIVE = new LiveDecals<>(LIMIT, CEILING);
 
+  public static void forgetAll() {
+    LIVE.clear();
+  }
+
   public static void dropAll() {
     LIVE.dropAll();
   }
@@ -114,16 +116,6 @@ public abstract class FlatDecalParticle extends SpriteBillboardParticle
     this.rimSprite = sprites.getSprite(shapes.rim(roll), shapes.lastSprite());
     this.bodySprite = sprites.getSprite(shapes.body(roll), shapes.lastSprite());
     setSprite(rimSprite);
-  }
-
-  public static void register() {
-    ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> LIVE.clear());
-    ClientTickEvents.END_CLIENT_TICK.register(
-        client -> {
-          if (client.world == null) {
-            LIVE.clear();
-          }
-        });
   }
 
   protected void aged() {}
