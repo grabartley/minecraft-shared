@@ -18,6 +18,7 @@ Shared code and build tooling for the Fabric mods Dogs Unleashed, Hardwired, Hei
 | `hud` | Runtime | Parts drawn over the world: a ring round the crosshair that fills while a player holds a key. See [docs/hud.md](docs/hud.md) |
 | `grapple` | Runtime | Pulls a player to a point or up onto a ledge, spares them the fall and draws the rope. See [docs/grapple.md](docs/grapple.md) |
 | `skills` | Runtime | Skill trees from data files: experience and points, learning and forgetting, attribute modifiers and named numbers from learned skills, powers with a key bar, cooldowns, clips and cues, a skill screen with a tab and theme for each mod, saving, events, commands and reading a mod's old save. See [docs/skills.md](docs/skills.md) |
+| `predicates` | Runtime | Whether an entity matches a predicate from a data pack, such as one that recognises another mod's state. See [docs/predicates.md](docs/predicates.md) |
 | `gametest` | Test | Players for gametests: connected to the test server, placed, given items, read back and removed when the test ends. See [docs/gametest.md](docs/gametest.md) |
 | `common` | Plain Java | Code with no Minecraft classes: rules, maths and data formats, built the same for every Minecraft line |
 | `gradle-plugin` | Build | The Gradle plugin every mod builds with, including the no-comments check, and the reusable mod CI and release workflows. See [docs/releasing.md](docs/releasing.md#building-a-mod-with-the-plugin) |
