@@ -80,11 +80,7 @@ public record DataFiles(String name, Consumer<String> problems) {
   }
 
   private static <T> DataResult<T> decoded(final JsonElement json, final Codec<T> codec) {
-    try {
-      return codec.parse(JsonOps.INSTANCE, json);
-    } catch (RuntimeException error) {
-      return DataResult.error(error::toString);
-    }
+    return FieldPath.caught(() -> codec.parse(JsonOps.INSTANCE, json));
   }
 
   private void skipped(final String file, final String error) {

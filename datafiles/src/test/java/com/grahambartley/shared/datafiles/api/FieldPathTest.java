@@ -52,23 +52,15 @@ class FieldPathTest {
         mistake(
             "the same mistake twice",
             () -> joined(wrong("lamp", "bad"), wrong("lamp", "bad")),
-            "room: lamp: bad; room: lamp: bad"),
+            "room: lamp: bad"),
         mistake(
             "one mistake that begins like another",
             () -> joined(wrong("lamp", "bad 1"), wrong("lamp", "bad 15")),
             "room: lamp: bad 1; room: lamp: bad 15"),
         mistake(
-            "a mistake of its own before a field's",
-            () -> joined(wrong("bad"), wrong("lamp", "bad")),
-            "room: bad; room: lamp: bad"),
-        mistake(
-            "a mistake of its own after a field's",
-            () -> joined(wrong("lamp", "bad"), wrong("bad")),
-            "room: lamp: bad; room: bad"),
-        mistake(
-            "a mistake of its own between two fields'",
-            () -> joined(wrong("lamp", "bad"), wrong("bad"), wrong("door", "bad")),
-            "room: lamp: bad; room: bad; room: door: bad"),
+            "a mistake of its own beside a field's",
+            () -> joined(wrong("bad"), wrong("lamp", "bad"), wrong("bad")),
+            "room: lamp: bad"),
         mistake(
             "a mistake after a first choice that did not fit",
             () -> {

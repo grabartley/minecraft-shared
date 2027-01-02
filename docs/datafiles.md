@@ -19,7 +19,7 @@ public static final DataFolder<Lamp> LAMPS =
 - A file with a mistake is skipped with one error in the log, and every other file still loads. If a lower pack has a good file with that id, that one is used.
 - The folder is read in every namespace, so two mods that pick the same path read each other's files. Put the mod id in the path, as above, unless the name is sure to be its own.
 - The files are on the server only. Send a client what it needs to show.
-- `read(manager)` fills the folder from any resource manager. The game calls it for a registered folder, so a mod only needs it in its own unit tests.
+- `read(manager)` fills the folder from any resource manager. The game calls it for a registered folder, so a mod only needs it in its own unit tests, where a `LifecycledResourceManagerImpl` over a `DirectoryResourcePack` of its resources folder will do.
 
 Do not use a dynamic registry for data like this. Those are not read again on `/reload`, and one file with a mistake stops the world from opening.
 
@@ -38,7 +38,10 @@ Skipped lamp somepack:street in file/somepack: light: Value 16 outside of range 
 Skipped lamp somepack:street in file/somepack: light: this field is missing
 ```
 
-A field inside a field is named with the whole path, such as `bulb: light: ...`, and a file with several mistakes lists each with its own path. An entry of a list or a map is not numbered, only the field that holds the list is named. Make every field with `DataFields`, as a mistake in a plain `fieldOf` only names the field around it.
+- A field inside a field is named with the whole path, such as `bulb: light: ...`, and fields with mistakes are each named with their own path.
+- A mistake in an object as a whole, such as a broken rule between two of its fields, is named with the path of the object. It is only named once the fields in it have no mistakes.
+- An entry of a list or a map is not numbered. Only the field that holds the list is named, once for all of its entries.
+- Make every field with `DataFields`, as a mistake in a plain `fieldOf` only names the field around it.
 
 ## Reading Files Without A Folder
 

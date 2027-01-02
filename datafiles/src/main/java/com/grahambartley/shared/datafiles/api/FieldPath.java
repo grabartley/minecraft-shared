@@ -2,19 +2,15 @@ package com.grahambartley.shared.datafiles.api;
 
 import com.mojang.serialization.DataResult;
 import java.util.ArrayDeque;
-import java.util.Comparator;
 import java.util.Deque;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 final class FieldPath {
 
   private static final ThreadLocal<FieldPath> READING = ThreadLocal.withInitial(FieldPath::new);
-  private static final String BETWEEN_ERRORS = "; ";
 
   private final Deque<Step> steps = new ArrayDeque<>();
 
@@ -22,7 +18,7 @@ final class FieldPath {
 
   static <T> DataResult<T> inside(final String field, final Supplier<DataResult<T>> read) {
     final FieldPath path = READING.get();
-    final Step step = new Step(field, new HashSet<>());
+    final Step step = new Step(field, new LinkedHashSet<>());
     path.steps.addLast(step);
     final DataResult<T> result;
     try {
@@ -46,7 +42,7 @@ final class FieldPath {
     return DataResult.error(() -> named);
   }
 
-  private static <T> DataResult<T> caught(final Supplier<DataResult<T>> read) {
+  static <T> DataResult<T> caught(final Supplier<DataResult<T>> read) {
     try {
       return read.get();
     } catch (RuntimeException error) {
@@ -70,34 +66,8 @@ final class FieldPath {
   private record Step(String field, Set<String> errors) {
 
     private String named(final String path, final String message) {
-      if (errors.isEmpty()) {
-        return path + message;
-      }
-      final Matcher known = knownErrors().matcher(message);
-      final StringBuilder whole = new StringBuilder();
-      int read = 0;
-      while (known.find()) {
-        whole.append(namedRest(path, message.substring(read, known.start()))).append(known.group());
-        read = known.end();
-      }
-      return whole.append(namedRest(path, message.substring(read))).toString();
-    }
-
-    private Pattern knownErrors() {
-      return Pattern.compile(
-          errors.stream()
-              .sorted(Comparator.comparingInt(String::length).reversed())
-              .map(Pattern::quote)
-              .collect(Collectors.joining("|")));
-    }
-
-    private static String namedRest(final String path, final String rest) {
-      if (rest.isEmpty() || rest.equals(BETWEEN_ERRORS)) {
-        return rest;
-      }
-      return rest.startsWith(BETWEEN_ERRORS)
-          ? BETWEEN_ERRORS + path + rest.substring(BETWEEN_ERRORS.length())
-          : path + rest;
+      final List<String> ofFields = errors.stream().filter(message::contains).toList();
+      return ofFields.isEmpty() ? path + message : String.join("; ", ofFields);
     }
   }
 }

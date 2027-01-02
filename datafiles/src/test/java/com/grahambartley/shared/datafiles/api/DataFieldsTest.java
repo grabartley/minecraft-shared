@@ -88,50 +88,39 @@ class DataFieldsTest {
   }
 
   static Stream<Arguments> mixedMistakes() {
-    final Codec<List<Lamp>> lamps = Lamp.CODEC.listOf();
+    final String light = "lamp: light: Value 99 outside of range [0:15]";
     final Codec<List<Integer>> two =
         DataFields.required("lights", Codec.intRange(0, 15).listOf())
             .codec()
-            .validate(
-                lights ->
-                    lights.size() == 2
-                        ? DataResult.success(lights)
-                        : DataResult.error(() -> "needs two lights", lights));
+            .validate(lights -> DataResult.error(() -> "needs two lights", lights));
+    final Codec<Integer> glow = DataFields.required("glow", Codec.INT).codec();
     return Stream.of(
+        Arguments.of(Lamp.CODEC.listOf(), "[{\"light\":99},7]", light),
+        Arguments.of(Lamp.CODEC.listOf(), "[7,{\"light\":99}]", light),
+        Arguments.of(Lamp.CODEC.listOf(), "[7]", "lamp: Not a JSON object: 7"),
+        Arguments.of(two, "{\"lights\":[99]}", "lamp: lights: Value 99 outside of range [0:15]"),
+        Arguments.of(two, "{\"lights\":[1]}", "lamp: needs two lights"),
+        Arguments.of(Codec.either(Codec.INT, Lamp.CODEC), "{\"light\":99}", light),
         Arguments.of(
-            lamps,
-            "[{\"light\":99},7]",
-            List.of("lamp: light: Value 99 outside of range [0:15]", "lamp: Not a JSON object: 7")),
+            Codec.either(Lamp.CODEC, glow),
+            "{}",
+            "lamp: light: this field is missing; lamp: glow: this field is missing"),
         Arguments.of(
-            lamps,
-            "[7,{\"light\":99}]",
-            List.of("lamp: light: Value 99 outside of range [0:15]", "lamp: Not a JSON object: 7")),
-        Arguments.of(
-            two,
-            "{\"lights\":[99]}",
-            List.of("lamp: lights: Value 99 outside of range [0:15]", "lamp: needs two lights")),
-        Arguments.of(
-            Codec.either(Codec.INT, Lamp.CODEC),
-            "{\"light\":99}",
-            List.of(
-                "lamp: Failed to parse either", "lamp: light: Value 99 outside of range [0:15]")));
+            Codec.unboundedMap(Codec.STRING, Lamp.CODEC), "{\"k\":{\"light\":99}}", light));
   }
 
   @ParameterizedTest(name = "{1}")
   @MethodSource("mixedMistakes")
-  @DisplayName("a mistake of the object itself has its path beside one of a field in it")
-  void mixedMistakesHaveTheirPaths(
-      final Codec<?> codec, final String json, final List<String> errors) {
-    final String message =
+  @DisplayName("the mistakes of an object's fields are named before those of the object")
+  void fieldsAreNamedFirst(final Codec<?> codec, final String json, final String error) {
+    assertEquals(
+        error,
         DataFields.required("lamp", codec)
             .codec()
             .parse(JsonOps.INSTANCE, JsonParser.parseString("{\"lamp\":" + json + "}"))
             .error()
             .orElseThrow()
-            .message();
-    assertTrue(message.startsWith("lamp: "), message);
-    errors.forEach(error -> assertTrue(message.contains(error), message));
-    assertFalse(message.contains("lamp: lamp:"), message);
+            .message());
   }
 
   @ParameterizedTest(name = "{0}")
