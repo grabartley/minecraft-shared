@@ -190,8 +190,8 @@ A mod also calls the module directly:
 
 | Event | Use |
 | --- | --- |
-| `BODY_HIDDEN` | Hide a body's severed pieces and wound blood |
-| `PIECE_FATE` | Say whether a severed piece fades, the default, crumbles, or is not thrown at all. Nightborn's vampire pieces crumble to ash, and a vampire in bat or mist form throws none |
+| `BODY_HIDDEN` | Hide a body's severed pieces, wound blood and blood trail |
+| `PIECE_FATE` | Say whether a severed piece fades, the default, crumbles, or with `NONE` is not thrown at all, while the wound still bleeds and leaves its trail. Nightborn's vampire pieces crumble to ash, and a vampire in bat or mist form throws none |
 | `CRUMBLING` | Draw a piece crumbling, at the spot it crumbles |
 | `WOUND_LOOK` | Draw another texture on a lost part's stump. Nightborn's regrowing bone and flesh |
 | `LIMBS` | Draw extra limb models on a body, through `LimbPass`. Nightborn's silver and regrowing limbs |
