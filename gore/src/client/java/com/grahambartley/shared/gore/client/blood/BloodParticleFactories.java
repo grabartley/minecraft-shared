@@ -1,14 +1,15 @@
 package com.grahambartley.shared.gore.client.blood;
 
+import com.grahambartley.shared.gore.api.BloodParticles;
+import com.grahambartley.shared.gore.client.api.GoreLevel;
+import com.grahambartley.shared.gore.client.api.GoreOptions;
 import com.grahambartley.shared.gore.client.api.SplatterLook;
 import com.grahambartley.shared.gore.client.particle.FlatDecalParticle;
 import com.grahambartley.shared.gore.particle.GoreParticles;
-import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.particle.ParticleFactory;
 import net.minecraft.client.particle.SpriteProvider;
-import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
@@ -20,19 +21,29 @@ public final class BloodParticleFactories {
   private BloodParticleFactories() {}
 
   static void register() {
-    register(GoreParticles.DROP, sprites -> drops = sprites);
-    register(GoreParticles.SPLAT, sprites -> splats = sprites);
-  }
-
-  private static void register(final SimpleParticleType type, final Consumer<SpriteProvider> keep) {
     ParticleFactoryRegistry.getInstance()
         .register(
-            type,
+            BloodParticles.DROP,
             sprites -> {
-              keep.accept(sprites);
-              return (ParticleFactory<SimpleParticleType>)
-                  (particle, world, x, y, z, vx, vy, vz) -> null;
+              drops = sprites;
+              return (particle, world, x, y, z, vx, vy, vz) ->
+                  loneDrop(world, new Vec3d(x, y, z), new Vec3d(vx, vy, vz), sprites);
             });
+    ParticleFactoryRegistry.getInstance()
+        .register(
+            GoreParticles.SPLAT,
+            sprites -> {
+              splats = sprites;
+              return (particle, world, x, y, z, vx, vy, vz) -> null;
+            });
+  }
+
+  private static BloodDropParticle loneDrop(
+      final ClientWorld world, final Vec3d at, final Vec3d velocity, final SpriteProvider sprites) {
+    final GoreLevel gore = GoreOptions.level();
+    return BloodFx.loneDropDrawn(gore, world.random.nextFloat())
+        ? new BloodDropParticle(world, at, velocity, sprites, SplatterLook.of(gore))
+        : null;
   }
 
   static void spawnDrop(

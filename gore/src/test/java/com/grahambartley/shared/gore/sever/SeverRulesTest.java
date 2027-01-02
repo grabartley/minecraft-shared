@@ -182,21 +182,18 @@ class SeverRulesTest {
     assertEquals(beheads, SeverRules.beheads(DEFAULTS, lord, SWORD, true, true, 10.0F, roll));
   }
 
-  @ParameterizedTest(name = "aimed {0}, already lost {1}, a totem saves {2}: {3}")
+  @ParameterizedTest(name = "aimed {0}, already lost {1}: {2}")
   @CsvSource({
-    "HEAD, , false, true",
-    "HEAD, LEFT_ARM, false, true",
-    "HEAD, HEAD, false, false",
-    "HEAD, , true, false",
-    "LEFT_ARM, , false, false",
-    ", , false, false"
+    "HEAD, , true",
+    "HEAD, LEFT_ARM, true",
+    "HEAD, HEAD, false",
+    "LEFT_ARM, , false",
+    ", , false"
   })
-  @DisplayName(
-      "only a blow aimed at a head still on its shoulders takes it, and a saving totem keeps it")
-  void headOff(
-      final BodyPart aimed, final BodyPart lost, final boolean totemSaves, final boolean off) {
+  @DisplayName("only a blow aimed at a head still on its shoulders takes it")
+  void headOff(final BodyPart aimed, final BodyPart lost, final boolean off) {
     final BodyState body = lost == null ? BodyState.WHOLE : BodyState.WHOLE.cut(lost, 0L, 0);
-    assertEquals(off, SeverRules.headOff(Optional.ofNullable(aimed), body, totemSaves));
+    assertEquals(off, SeverRules.headOff(Optional.ofNullable(aimed), body));
   }
 
   @ParameterizedTest(name = "chance {0}, roll {1}: {2}")

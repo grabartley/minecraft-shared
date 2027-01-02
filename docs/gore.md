@@ -46,7 +46,7 @@ Where the hit landed picks the part:
 | A mob's melee hit | A part picked by the zones' `mob_weights` |
 | An explosion or any other indirect hit | Any limb |
 
-A normal hit only ever takes an arm or a leg. The head comes off only when a mod cuts it, for example on a killing blow, with `Blows.beheads`.
+A normal hit only ever takes an arm or a leg. The head comes off only when a mod cuts it, for example on a killing blow, with `Blows.beheads` or `Blows.takesHead` ([Hooks](#hooks)).
 
 A part that comes off sprays blood, throws the piece, plays a cut sound and opens a wound. Cutting off a replaced part does none of that and opens no wound.
 
@@ -167,10 +167,11 @@ A mod also calls the module directly:
 - `BodyState` is a body's saved state. `fit` and `takeOff` give a copy with a fitted limb put on or taken off, `withParts` one with other parts, and `limbsLost` counts what is gone. `LostPart.regrowing` adds regrow data to a part. `Bodies.keep` puts the new state on the entity. Nightborn's silver limbs and regrowth use these.
 - `BodyRule.of(entity)` gives the entity's [body rule](#body-rules).
 - `Wounds.gash`, `closeGash`, `close` and `bleeding` open and close wounds.
-- `Sprays.spray(entity, spray, yaw, entryShare)` sends a burst of blood to every client that can see the entity. `Sprays.yaw(entity, source)` gives the direction away from whatever struck it. A `Spray` is a number of drops, a height, a speed, a spread, whether it sprays all around, and a number of pools. `Spray.SEVER`, `Spray.SHOT` and `Spray.SCATTER` are the module's own.
+- `Sprays.spray(entity, spray, yaw, entryShare)` sends a burst of blood to every client that can see the entity. `Sprays.yaw(entity, source)` gives the direction away from whatever struck it, and `Sprays.yaw(entity, from)` the direction away from another entity. A `Spray` is a number of drops, a height, a speed, a spread, whether it sprays all around, and a number of pools. `Spray.SEVER`, `Spray.SHOT` and `Spray.SCATTER` are the module's own.
+- `BloodParticles.DROP` is a single drop of blood, for blood that does not come from a wound, such as a trail on the ground. Spawn it like any vanilla particle, with `ServerWorld.spawnParticles` or `World.addParticle`. It falls, leaves a splat where it lands, and follows each player's [gore level](#gore-level) and vanilla Particles option. Nightborn's blood trails and boss attacks use it.
 - `Blows` lets a mod cut a part on its own terms. `Blows.aimed(victim, source)` gives the part a blow is aimed at, if any. `Blows.mayTakePart(victim, source)` says whether the blow may take a part at all: gore is on, no mod objects, the victim can be maimed, and it lost no part in the last 10 seconds.
 - `Blows.cut(victim, source, part, chance)` is for a mod with its own chances, such as HeistCraft's gun limb rolls. It cuts the part off when the blow may take one, the part is still there and a roll lands under `chance`, from 0 to 1, times the body rule's `chance_scale`. A body rule with `only_when_staggered` still needs the stagger. It says whether the part came off. The mod picks the part, usually with `Blows.aimed`, which gives a random arm or leg for an explosion or any other hit with no one point of impact.
-- `Blows.beheads(victim, source, taken)` rolls whether a killing blow takes the head, by the same rules as any other cut. It is false when the victim is still alive, the blow is not aimed at the head or the victim holds a totem of undying. Call it once for each killing blow, from Fabric's `ALLOW_DEATH` event or later, and cut the head with `Bodies.sever`. It reads the blow through the `BLOW` event again. The test server's `GoreFixtures` shows it.
+- `Blows.beheads(victim, source, taken)` rolls whether a killing blow takes the head, by the same rules as any other cut. It is false when the victim is still alive, the blow is not aimed at the head or the victim holds a totem of undying. `Blows.takesHead` is the same roll without the totem, for a victim the mod itself keeps from dying, so the totem is never used. Nightborn's vampires go down instead of dying. Call one of them once for each killing blow, from Fabric's `ALLOW_DEATH` event or later, and cut the head with `Bodies.sever`. It reads the blow through the `BLOW` event again. The test server's `GoreFixtures` shows it.
 - `Hands`, `Crawling` and `LimbPenalties` say what a body can do:
 
 | Call | What it says |

@@ -55,6 +55,11 @@ public final class Blows {
 
   public static boolean beheads(
       final LivingEntity victim, final DamageSource source, final float taken) {
+    return !victim.isHolding(Items.TOTEM_OF_UNDYING) && takesHead(victim, source, taken);
+  }
+
+  public static boolean takesHead(
+      final LivingEntity victim, final DamageSource source, final float taken) {
     return SeverRules.beheads(
             GoreSettingsStore.current(),
             Severing.victim(victim),
@@ -63,7 +68,6 @@ public final class Blows {
             Severing.pvp(victim),
             taken,
             victim.getRandom().nextDouble())
-        && SeverRules.headOff(
-            aimed(victim, source), Bodies.state(victim), victim.isHolding(Items.TOTEM_OF_UNDYING));
+        && SeverRules.headOff(aimed(victim, source), Bodies.state(victim));
   }
 }

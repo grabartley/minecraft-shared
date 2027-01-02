@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.api.ModInitializer;
@@ -27,6 +28,7 @@ public final class GoreFixtures implements ModInitializer {
   public static final String PROTECTED = MOD_ID + ".protected";
   public static final String CRAWLING = MOD_ID + ".crawling";
   public static final String BEHEADED = MOD_ID + ".beheaded";
+  public static final String BEHEADED_PAST_TOTEM = MOD_ID + ".beheaded_past_totem";
   public static final String LEGACY_SETTINGS = MOD_ID + "/server-config.json";
   public static final String LEGACY_SECTION = "dismemberment";
 
@@ -63,7 +65,9 @@ public final class GoreFixtures implements ModInitializer {
     GoreEvents.CRAWLS.register(entity -> entity.getCommandTags().contains(CRAWLING));
     ServerLivingEntityEvents.ALLOW_DEATH.register(
         (victim, source, taken) -> {
-          if (victim.getCommandTags().contains(BEHEADED) && Blows.beheads(victim, source, taken)) {
+          final Set<String> tags = victim.getCommandTags();
+          if (tags.contains(BEHEADED) && Blows.beheads(victim, source, taken)
+              || tags.contains(BEHEADED_PAST_TOTEM) && Blows.takesHead(victim, source, taken)) {
             Bodies.sever(victim, BodyPart.HEAD, Sprays.yaw(victim, source));
           }
           return true;

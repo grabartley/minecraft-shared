@@ -5,6 +5,7 @@ import com.grahambartley.shared.gore.api.GoreEvents;
 import com.grahambartley.shared.gore.api.Spray;
 import com.grahambartley.shared.gore.api.Sprays;
 import com.grahambartley.shared.gore.bleed.Bleeding;
+import com.grahambartley.shared.gore.sever.BlowAim;
 import com.grahambartley.shared.gore.sever.BlowReading;
 import java.util.Optional;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -53,7 +54,7 @@ public final class SprayNetworking {
   private static float entryShare(final LivingEntity entity, final DamageSource source) {
     final Entity direct = source.getSource();
     return direct != null && direct.getType().isIn(BlowReading.SHOTS)
-        ? SprayRules.entryShare(direct.getY(), entity.getY(), entity.getHeight())
+        ? SprayRules.entryShare(BlowAim.impact(entity, direct).y, entity.getY(), entity.getHeight())
         : Float.NaN;
   }
 

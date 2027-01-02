@@ -44,11 +44,8 @@ public final class SeverRules {
     return victim.health() <= 0.0F && lands(settings, victim, blow, byPlayer, pvp, taken, roll);
   }
 
-  public static boolean headOff(
-      final Optional<BodyPart> aimed, final BodyState body, final boolean totemSaves) {
-    return !totemSaves
-        && aimed.filter(BodyPart.HEAD::equals).isPresent()
-        && !body.missing(BodyPart.HEAD);
+  public static boolean headOff(final Optional<BodyPart> aimed, final BodyState body) {
+    return aimed.filter(BodyPart.HEAD::equals).isPresent() && !body.missing(BodyPart.HEAD);
   }
 
   static boolean lands(
