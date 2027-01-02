@@ -3,14 +3,15 @@
   <groupId>com.grahambartley.shared</groupId>
   <artifactId>predicates</artifactId>
   <versioning>
-    <latest>0.63.0+1.21.1</latest>
-    <release>0.63.0+1.21.1</release>
+    <latest>0.64.0+1.21.1</latest>
+    <release>0.64.0+1.21.1</release>
     <versions>
       <version>0.61.0+1.21.1</version>
       <version>0.61.1+1.21.1</version>
       <version>0.62.0+1.21.1</version>
       <version>0.63.0+1.21.1</version>
+      <version>0.64.0+1.21.1</version>
     </versions>
-    <lastUpdated>20270102162910</lastUpdated>
+    <lastUpdated>20270102173342</lastUpdated>
   </versioning>
 </metadata>
