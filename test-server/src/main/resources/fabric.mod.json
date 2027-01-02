@@ -90,7 +90,8 @@
       "com.grahambartley.shared.testserver.skills.PowersGameTest",
       "com.grahambartley.shared.testserver.skills.LastingPowersGameTest",
       "com.grahambartley.shared.testserver.skills.PowerBarGameTest",
-      "com.grahambartley.shared.testserver.predicates.EntityPredicatesGameTest"
+      "com.grahambartley.shared.testserver.predicates.EntityPredicatesGameTest",
+      "com.grahambartley.shared.testserver.datafiles.DataFolderGameTest"
     ]
   },
   "mixins": [
@@ -110,6 +111,7 @@
     "gb_chunks": "*",
     "gb_menus": "*",
     "gb_predicates": "*",
+    "gb_datafiles": "*",
     "gb_hud": "*",
     "gb_grapple": "*",
     "gb_journal": "*",

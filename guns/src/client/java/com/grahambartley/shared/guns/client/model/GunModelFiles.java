@@ -1,7 +1,7 @@
 package com.grahambartley.shared.guns.client.model;
 
+import com.grahambartley.shared.datafiles.api.DataFiles;
 import com.grahambartley.shared.guns.Guns;
-import com.grahambartley.shared.guns.data.DataFiles;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Map;
@@ -39,8 +39,7 @@ record GunModelFiles(Map<Identifier, GunModel> guns, Map<Identifier, GunModModel
       final String directory,
       final Codec<T> codec,
       final Consumer<String> problems) {
-    final DataFiles files = new DataFiles(directory + " file", problems);
-    return files.decoded(files.json(manager, directory), codec);
+    return new DataFiles(directory + " file", problems).read(manager, directory, codec);
   }
 
   List<Identifier> parts() {

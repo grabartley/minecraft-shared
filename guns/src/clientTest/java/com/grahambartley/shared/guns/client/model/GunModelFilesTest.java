@@ -3,7 +3,7 @@ package com.grahambartley.shared.guns.client.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.shared.guns.data.FakeFiles;
+import com.grahambartley.shared.testsupport.FakeFiles;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

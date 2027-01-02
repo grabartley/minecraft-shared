@@ -7,6 +7,7 @@ dependencies {
 	clientTestImplementation "org.mockito:mockito-core:${mockito_version}"
 	implementation project(path: ':controls', configuration: 'namedElements')
 	implementation project(path: ':config', configuration: 'namedElements')
+	implementation project(path: ':datafiles', configuration: 'namedElements')
 	implementation project(path: ':animation', configuration: 'namedElements')
 }
 
