@@ -64,16 +64,8 @@ public final class BlowAim {
             eye.add(attacker.getRotationVec(1.0F).multiply(REACH)),
             victim.getBodyYaw());
       }
-      case IMPACT -> {
-        final Vec3d at = direct.getPos();
-        final Vec3d step = direct.getVelocity();
-        yield part(
-            zones,
-            victim.getBoundingBox(),
-            at.subtract(step),
-            at.add(step.multiply(2.0)),
-            victim.getBodyYaw());
-      }
+      case IMPACT ->
+          part(zones, victim.getBoundingBox(), impact(victim, direct), victim.getBodyYaw());
       case MOB_WEIGHTS -> Optional.of(zones.weighted(random.nextDouble()));
       case RANDOM_LIMB -> {
         final List<BodyPart> limbs = BodyPart.limbs();
@@ -82,13 +74,23 @@ public final class BlowAim {
     };
   }
 
+  public static Vec3d impact(final LivingEntity victim, final Entity projectile) {
+    final Vec3d at = projectile.getPos();
+    final Vec3d step = projectile.getVelocity();
+    return meet(victim.getBoundingBox(), at.subtract(step), at.add(step.multiply(2.0)));
+  }
+
   static Optional<BodyPart> part(
       final BodyZones zones,
       final Box body,
       final Vec3d from,
       final Vec3d to,
       final float bodyYaw) {
-    final Vec3d point = meet(body, from, to);
+    return part(zones, body, meet(body, from, to), bodyYaw);
+  }
+
+  private static Optional<BodyPart> part(
+      final BodyZones zones, final Box body, final Vec3d point, final float bodyYaw) {
     return zones.at(height(body, point), side(body, point, bodyYaw));
   }
 

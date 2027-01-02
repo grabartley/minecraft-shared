@@ -1,11 +1,15 @@
 package com.grahambartley.shared.gore.sever;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.grahambartley.shared.gore.api.BodyPart;
 import com.grahambartley.shared.gore.bleed.WoundSite;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
@@ -57,6 +61,26 @@ class BlowAimTest {
     final Vec3d point = BlowAim.meet(BODY, new Vec3d(-2.0, y, 1.0), new Vec3d(2.0, y, 1.0));
     assertEquals(landed, point.y, 1.0E-9);
     assertEquals(0.3, point.z, 1.0E-9);
+  }
+
+  @ParameterizedTest(name = "at y {0} z {1}, moving y {2} z {3}: goes in at y {4}")
+  @CsvSource({
+    "1.7, -3.3, -0.5, 3.0, 1.2",
+    "1.0, -0.8, 0.0, 1.0, 1.0",
+    "0.9, 0.2, -0.5, 1.0, 1.15",
+    "1.2, -0.3, 0.0, 0.0, 1.2"
+  })
+  @DisplayName("a shot goes in where its path meets the body, not at the height it was fired from")
+  void impact(
+      final double y, final double z, final double fall, final double speed, final double entry) {
+    final LivingEntity victim = mock(LivingEntity.class);
+    when(victim.getBoundingBox()).thenReturn(BODY);
+    final Entity shot = mock(Entity.class);
+    when(shot.getPos()).thenReturn(new Vec3d(0.0, y, z));
+    when(shot.getVelocity()).thenReturn(new Vec3d(0.0, fall, speed));
+    final Vec3d point = BlowAim.impact(victim, shot);
+    assertEquals(entry, point.y, 1.0E-9);
+    assertEquals(-0.3, point.z, 1.0E-9);
   }
 
   @ParameterizedTest(name = "blast {0}, direct {1}, projectile {2}, player {3}: {4}")

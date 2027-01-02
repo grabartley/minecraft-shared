@@ -19,16 +19,20 @@ import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.math.Vec3d;
 
 public final class GoreHitGameTest implements FabricGameTest {
 
   static final double ENTRY_HEIGHT = 1.2;
   static final float SOUTH = 90.0F;
+  static final Vec3d SLOPING_DOWN = new Vec3d(0.0, -0.5, 3.0);
   static final float ENTRY_TOLERANCE = 1.0E-4F;
 
   private static DamageSource shotFromTheNorth(final TestContext context, final LivingEntity at) {
     final BulletEntity bullet = GunEntities.BULLET.create(context.getWorld());
-    bullet.setPosition(at.getX(), at.getY() + ENTRY_HEIGHT, at.getZ() - 0.5);
+    final Vec3d entry = new Vec3d(at.getX(), at.getY() + ENTRY_HEIGHT, at.getBoundingBox().minZ);
+    bullet.setPosition(entry.subtract(SLOPING_DOWN));
+    bullet.setVelocity(SLOPING_DOWN);
     return at.getDamageSources().arrow(bullet, null);
   }
 
