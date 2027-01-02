@@ -2,13 +2,29 @@ package com.grahambartley.shared.config.client.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.grahambartley.shared.config.TestSpecs;
+import com.grahambartley.shared.config.client.api.CustomRow;
 import com.grahambartley.shared.config.spec.DecimalKind;
 import com.grahambartley.shared.config.spec.DeclaredSetting;
+import com.grahambartley.shared.config.spec.DeclaredSpec;
 import com.grahambartley.shared.config.spec.IntegerKind;
 import com.grahambartley.shared.config.spec.RuntimeChoiceKind;
+import com.grahambartley.shared.config.value.SettingValues;
+import java.util.List;
 import java.util.stream.Stream;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.text.OrderedText;
+import net.minecraft.text.Text;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -26,7 +42,11 @@ class SettingControlsTest {
   private static final DeclaredSetting<Double> SIGNED_FRACTION =
       DeclaredSetting.decimal("signed_fraction", 1, -9999, 9999, 0.5);
 
+  private static final int VANILLA_EDITABLE = 0xE0E0E0;
+  private static final int VANILLA_UNEDITABLE = 0x707070;
+
   private final TestSpecs specs = new TestSpecs();
+  private static final TextRenderer FONT = mock(TextRenderer.class);
 
   static Stream<Arguments> typed() {
     return Stream.of(
@@ -84,5 +104,55 @@ class SettingControlsTest {
         SettingControls.Choice.FIELD,
         SettingControls.Choice.of(new IntegerKind(Integer.MIN_VALUE, Integer.MAX_VALUE)));
     assertEquals(SettingControls.Choice.FIELD, SettingControls.Choice.of(specs.delay.kind()));
+  }
+
+  private static DeclaredSetting<Integer> customField() {
+    final DeclaredSetting<Integer> setting =
+        DeclaredSetting.integer("field", 5, 0, 99999).customRow();
+    CustomRow.register(
+        setting,
+        row -> {
+          final TextFieldWidget field = new TextFieldWidget(FONT, 0, 0, 100, 20, Text.empty());
+          field.setText(row.value().toString());
+          return field;
+        });
+    return setting;
+  }
+
+  static Stream<Arguments> fields() {
+    return Stream.of(
+        Arguments.of(DeclaredSetting.integer("field", 5, 0, 99999), true, VANILLA_EDITABLE),
+        Arguments.of(DeclaredSetting.integer("field", 5, 0, 99999), false, VANILLA_UNEDITABLE),
+        Arguments.of(customField(), true, VANILLA_EDITABLE),
+        Arguments.of(customField(), false, VANILLA_UNEDITABLE));
+  }
+
+  @ParameterizedTest
+  @MethodSource("fields")
+  @DisplayName("a text field is grey and inactive only for a player who cannot edit it")
+  void readOnlyField(
+      final DeclaredSetting<Integer> setting, final boolean editable, final int colour) {
+    when(FONT.trimToWidth(anyString(), anyInt())).thenAnswer(call -> call.getArgument(0));
+    final DrawContext context = mock(DrawContext.class);
+
+    final TextFieldWidget field = (TextFieldWidget) controls(setting, editable).create(setting);
+    field.renderWidget(context, 0, 0, 0);
+
+    assertEquals(editable, field.active);
+    verify(context)
+        .drawTextWithShadow(eq(FONT), any(OrderedText.class), anyInt(), anyInt(), eq(colour));
+  }
+
+  private SettingControls controls(final DeclaredSetting<?> setting, final boolean editable) {
+    final DeclaredSpec spec =
+        DeclaredSpec.builder("setting_controls").section("general", setting).build();
+    final ConfigDraft draft =
+        new ConfigDraft(
+            spec,
+            List.of(),
+            shown -> SettingValues.defaults(shown.clientSettings()),
+            SettingValues.defaults(spec.worldSettings()),
+            editable);
+    return new SettingControls(FONT, draft, () -> {}, list -> {});
   }
 }

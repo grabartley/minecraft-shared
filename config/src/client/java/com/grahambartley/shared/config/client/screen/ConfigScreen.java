@@ -21,7 +21,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.EmptyWidget;
 import net.minecraft.client.gui.widget.MultilineTextWidget;
@@ -153,23 +152,13 @@ public final class ConfigScreen extends Screen {
             new SettingRow(
                 textRenderer,
                 parts(setting),
-                control(controls, setting),
+                controls.create(setting),
                 () -> problems.stream().anyMatch(problem -> problem.setting() == setting),
                 labelWidth,
                 tooltipWidth,
                 this::setTooltip));
       }
     }
-  }
-
-  private ClickableWidget control(
-      final SettingControls controls, final DeclaredSetting<?> setting) {
-    if (!setting.usesCustomRow()) {
-      return controls.create(setting);
-    }
-    final ClickableWidget widget = CustomRows.create(setting, draft, this::edited);
-    widget.active = widget.active && draft.editable(setting);
-    return widget;
   }
 
   private static SettingRow.Parts parts(final DeclaredSetting<?> setting) {

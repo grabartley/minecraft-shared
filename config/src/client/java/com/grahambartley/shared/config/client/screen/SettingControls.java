@@ -45,8 +45,14 @@ public final class SettingControls {
   }
 
   public ClickableWidget create(final DeclaredSetting<?> setting) {
-    final ClickableWidget widget = build(setting);
-    widget.active = draft.editable(setting);
+    final ClickableWidget widget =
+        setting.usesCustomRow() ? CustomRows.create(setting, draft, edited) : build(setting);
+    if (!draft.editable(setting)) {
+      widget.active = false;
+      if (widget instanceof TextFieldWidget field) {
+        field.setEditable(false);
+      }
+    }
     return widget;
   }
 
