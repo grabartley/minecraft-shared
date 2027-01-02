@@ -80,7 +80,7 @@ public record DataFiles(String name, Consumer<String> problems) {
   }
 
   private static <T> DataResult<T> decoded(final JsonElement json, final Codec<T> codec) {
-    return FieldPath.caught(() -> codec.parse(JsonOps.INSTANCE, json));
+    return FieldPath.file(() -> codec.parse(JsonOps.INSTANCE, json));
   }
 
   private void skipped(final String file, final String error) {

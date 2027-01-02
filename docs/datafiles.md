@@ -40,8 +40,8 @@ Skipped lamp somepack:street in file/somepack: light: this field is missing
 
 - A field inside a field is named with the whole path, such as `bulb: light: ...`, and fields with mistakes are each named with their own path.
 - A mistake in an object as a whole, such as a broken rule between two of its fields, is named with the path of the object. It is only named once the fields in it have no mistakes.
-- An entry of a list or a map is not numbered. Only the field that holds the list is named, once for all of its entries.
-- Make every field with `DataFields`, as a mistake in a plain `fieldOf` only names the field around it.
+- An entry of a list or a map is not numbered. The field that holds the list is named, and the field inside the entry when the entry is an object.
+- Make every field with `DataFields`, as a mistake in a plain `fieldOf` only names the field around it, and only once the others have no mistakes.
 
 ## Reading Files Without A Folder
 

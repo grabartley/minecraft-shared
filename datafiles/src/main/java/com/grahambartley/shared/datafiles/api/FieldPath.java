@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 final class FieldPath {
 
@@ -16,7 +17,21 @@ final class FieldPath {
 
   private FieldPath() {}
 
+  static <T> DataResult<T> file(final Supplier<DataResult<T>> read) {
+    return within("", read);
+  }
+
   static <T> DataResult<T> inside(final String field, final Supplier<DataResult<T>> read) {
+    return within(field + ": ", read);
+  }
+
+  static <T> DataResult<T> missing(final String field) {
+    final FieldPath path = READING.get();
+    final String named = path.keep(path.to(field + ": ") + "this field is missing");
+    return DataResult.error(() -> named);
+  }
+
+  private static <T> DataResult<T> within(final String field, final Supplier<DataResult<T>> read) {
     final FieldPath path = READING.get();
     final Step step = new Step(field, new LinkedHashSet<>());
     path.steps.addLast(step);
@@ -36,13 +51,7 @@ final class FieldPath {
         .orElse(result);
   }
 
-  static <T> DataResult<T> missing(final String field) {
-    final FieldPath path = READING.get();
-    final String named = path.keep(path.to(field) + "this field is missing");
-    return DataResult.error(() -> named);
-  }
-
-  static <T> DataResult<T> caught(final Supplier<DataResult<T>> read) {
+  private static <T> DataResult<T> caught(final Supplier<DataResult<T>> read) {
     try {
       return read.get();
     } catch (RuntimeException error) {
@@ -51,9 +60,7 @@ final class FieldPath {
   }
 
   private String to(final String field) {
-    final StringBuilder whole = new StringBuilder();
-    steps.forEach(step -> whole.append(step.field()).append(": "));
-    return whole.append(field).append(": ").toString();
+    return steps.stream().map(Step::field).collect(Collectors.joining()) + field;
   }
 
   private String keep(final String error) {

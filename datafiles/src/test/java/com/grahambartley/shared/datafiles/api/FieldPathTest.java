@@ -95,4 +95,11 @@ class FieldPathTest {
     FieldPath.inside("room", read);
     assertEquals("hall: bad", message(wrong("hall", "bad")));
   }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("mistakes")
+  @DisplayName("a whole file follows the same rule, with no path of its own")
+  void wholeFile(final String name, final Supplier<DataResult<Integer>> read, final String error) {
+    assertEquals(error.replace("room: ", ""), message(FieldPath.file(read)));
+  }
 }
