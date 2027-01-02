@@ -90,7 +90,7 @@ A player that joins:
 
 In a game the client moves the player and the server only checks it. A test player has no client, so a push the server sends does nothing to it. `movingLikeItsClient()` adds the missing half for tests about pulls, knockback and falls. Each tick the player takes the last velocity the server sent it, or the throw of a blast, moves by it, falls, stops at blocks, slides up onto slabs and stairs, lands, and reports where it is. Its speed drops as the game's own does: by the slipperiness of the block it stands on, less in the air, and with Slow Falling and Levitation. It confirms teleports, and answers chunks and keep-alives too. It never walks, jumps, swims or climbs by itself, it moves through water as through air, and it stays put while it rides something. Blocks that slow or bounce whoever touches them, such as soul sand, honey, slime and cobwebs, do nothing more to it. The player tick still runs once, as part of the connection's own tick. The player tick and the move both run before the actions added with `beforeEachTick`.
 
-`TestPlayers.leave` disconnects players early, `TestPlayers.finish` disconnects them and completes the test, and `TestPlayers.leaveAll` disconnects every player this module joined, including players from other tests in the same batch, so it belongs in batch hooks rather than in a test that shares its batch. `TestPlayers.setOperator` adds or removes a player from the operator list after it joined. It gives level 4. `TestPlayers.setOperatorLevel` gives the level a test asks for, such as 2 for a check that level 2 is enough. Leaving removes the player from the operator list.
+`TestPlayers.leave` disconnects players early, `TestPlayers.finish` disconnects them and completes the test, and `TestPlayers.leaveAll` disconnects every player this module joined, including players from other tests in the same batch, so it belongs in batch hooks rather than in a test that shares its batch. `TestPlayers.setOperator` adds or removes a player from the operator list after it joined. It gives level 4. `TestPlayers.setOperatorLevel` gives the level a test asks for, such as 2 for a check that level 2 is enough, and refuses a level outside 1 to 4. Leaving removes the player from the operator list.
 
 ## Moving And Facing
 
@@ -133,7 +133,7 @@ A player made with Minecraft's own mock player methods is not connected through 
 
 ## Advancements
 
-`TestAdvancements.hasEarned` says whether the player has an advancement, `criteriaEarned` counts its criteria the player has earned, and `progressBar` is how full its progress bar is, from 0 to 1. They differ when any one of several criteria meets a requirement. All three fail on an advancement id that is not loaded, so a typo cannot pass as "not earned".
+`TestAdvancements.hasEarned` says whether the player has an advancement, `criteriaEarned` counts its criteria the player has earned, and `progressBar` is how full its progress bar is, from 0 to 1. The last two differ when any one of several criteria is enough: one fish out of four earns Tactical Fishing, so `criteriaEarned` is 1 and `progressBar` is a full 1. All three fail on an advancement id that is not loaded, so a typo cannot pass as "not earned".
 
 ## What Stays In A Mod
 

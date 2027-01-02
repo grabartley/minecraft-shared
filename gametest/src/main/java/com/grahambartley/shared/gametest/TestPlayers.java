@@ -93,16 +93,20 @@ public final class TestPlayers {
   }
 
   public static void setOperator(ServerPlayerEntity player, boolean operator) {
-    PlayerManager players = player.getServer().getPlayerManager();
     if (operator) {
-      op(players, player.getGameProfile(), OPERATOR_LEVEL);
-    } else {
-      deop(players, player.getGameProfile());
+      setOperatorLevel(player, OPERATOR_LEVEL);
+      return;
     }
+    PlayerManager players = player.getServer().getPlayerManager();
+    deop(players, player.getGameProfile());
     players.sendCommandTree(player);
   }
 
   public static void setOperatorLevel(ServerPlayerEntity player, int level) {
+    if (level < 1 || level > OPERATOR_LEVEL) {
+      throw new IllegalArgumentException(
+          "An operator level is from 1 to " + OPERATOR_LEVEL + ", not " + level);
+    }
     PlayerManager players = player.getServer().getPlayerManager();
     op(players, player.getGameProfile(), level);
     players.sendCommandTree(player);
