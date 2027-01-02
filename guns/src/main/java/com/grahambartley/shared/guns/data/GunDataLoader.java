@@ -2,6 +2,7 @@ package com.grahambartley.shared.guns.data;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.grahambartley.shared.datafiles.api.DataFiles;
 import com.grahambartley.shared.guns.Guns;
 import com.grahambartley.shared.guns.api.GunStat;
 import java.util.List;

@@ -1,9 +1,10 @@
-package com.grahambartley.shared.guns.data;
+package com.grahambartley.shared.datafiles.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
+import com.grahambartley.shared.testsupport.FakeFiles;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,5 +48,37 @@ class DataFilesTest {
             Map.of(GOOD, JsonParser.parseString("[1, 2]"), BAD, JsonParser.parseString("[1, {}]")),
             Codec.INT.listOf()));
     assertOnlyBadSkipped();
+  }
+
+  @Test
+  @DisplayName("a folder is decoded, and a file with a mistake is left out and named with its pack")
+  void read() {
+    final FakeFiles pack =
+        new FakeFiles(
+            Map.of(
+                Identifier.of("test", "sizes/good.json"), "[1, 2]",
+                Identifier.of("test", "sizes/bad.json"), "[1, {}]"));
+    assertEquals(Map.of(GOOD, List.of(1, 2)), files.read(pack, "sizes", Codec.INT.listOf()));
+    assertEquals(1, problems.size());
+    assertTrue(problems.getFirst().startsWith("Skipped sizes test:bad in pack 0: "));
+  }
+
+  @Test
+  @DisplayName("the file of the highest pack wins")
+  void highestPackWins() {
+    final Identifier file = Identifier.of("test", "sizes/good.json");
+    final FakeFiles packs = new FakeFiles(List.of(Map.of(file, "1"), Map.of(file, "2")));
+    assertEquals(Map.of(GOOD, 2), files.read(packs, "sizes", Codec.INT));
+    assertEquals(List.of(), problems);
+  }
+
+  @Test
+  @DisplayName("a broken file in a higher pack leaves the one below it in use")
+  void brokenOverride() {
+    final Identifier file = Identifier.of("test", "sizes/good.json");
+    final FakeFiles packs = new FakeFiles(List.of(Map.of(file, "1"), Map.of(file, "{")));
+    assertEquals(Map.of(GOOD, 1), files.read(packs, "sizes", Codec.INT));
+    assertEquals(1, problems.size());
+    assertTrue(problems.getFirst().startsWith("Skipped sizes test:good in pack 1: "));
   }
 }

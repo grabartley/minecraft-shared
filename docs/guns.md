@@ -11,7 +11,7 @@ Everything a mod may use from its code is in `com.grahambartley.shared.guns.api`
 1. Depend on the module and nest it in the mod's jar, as [Using A Module In A Mod](releasing.md#using-a-module-in-a-mod) says, including the version range in `depends`.
 2. Register the mod's gun, round and gun mod items under its own namespace, as [Items](#items) says.
 3. Add a data file for each gun in `data/<namespace>/guns/`, and add each gun item to `c:tools/guns`, so other mods can tell it is a gun.
-4. Nest the [`controls`](controls.md), [`config`](config.md) and [`animation`](animation.md) modules too, at the same version, and depend on GeckoLib, which `animation` needs. Guns registers its keys through `controls`, keeps the player's aim and camera shake settings in `config` and plays its clips through `animation`.
+4. Nest the [`controls`](controls.md), [`config`](config.md), [`animation`](animation.md) and [`datafiles`](datafiles.md) modules too, at the same version, and depend on GeckoLib, which `animation` needs. Guns registers its keys through `controls`, keeps the player's aim and camera shake settings in `config`, plays its clips through `animation` and reads its data files through `datafiles`.
 5. Set `key_reloads` to 0 on any gun that should only reload by holding use. The module registers the [reload key](#reloading) itself, so a mod registers no key of its own.
 6. Add any [hooks](#hooks) the mod needs, such as `GunHolder` on mobs that carry guns.
 7. The module ships its own lines in 7 languages. A mod rewords any of them by adding the same keys to its own `assets/gb_guns/lang/` files.

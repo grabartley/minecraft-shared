@@ -116,7 +116,7 @@ The mod also puts `"patchouli": ">=1.21.1-92"` under `depends` in its `fabric.mo
 
 `awareness` and `gore` build on `config`. Their jars do not nest `config`, so a mod that uses either adds and nests `config` too, at the same version.
 
-`guns` builds on `controls`, `config` and `animation` in the same way, so a mod that uses `guns` adds and nests all three too, at the same version.
+`guns` builds on `controls`, `config`, `animation` and `datafiles` in the same way, so a mod that uses `guns` adds and nests all four too, at the same version.
 
 Then the mod states the range of the module it accepts in its `fabric.mod.json`, using the module's mod id:
 
