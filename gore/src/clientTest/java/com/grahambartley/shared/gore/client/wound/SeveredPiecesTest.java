@@ -47,17 +47,24 @@ class SeveredPiecesTest {
     assertEquals(List.of(), SeveredPieces.newCuts(before, before.cut(part, 500L, 0), 500L));
   }
 
-  @ParameterizedTest(name = "look {0}, invisible {1}, hidden {2}: {3}")
+  @ParameterizedTest(name = "look {0}, invisible {1}, hidden {2}, fate {3}: {4}")
   @CsvSource({
-    "true, false, false, true",
-    "false, false, false, false",
-    "true, true, false, false",
-    "true, false, true, false"
+    "true, false, false, FADES, true",
+    "true, false, false, CRUMBLES, true",
+    "true, false, false, NONE, false",
+    "false, false, false, FADES, false",
+    "true, true, false, FADES, false",
+    "true, false, true, FADES, false"
   })
-  @DisplayName("a piece is thrown only from a body that is drawn, and never on gore Off")
+  @DisplayName(
+      "a piece is thrown only from a body that is drawn, never on gore Off or with a fate of NONE")
   void thrown(
-      final boolean look, final boolean invisible, final boolean hidden, final boolean expected) {
-    assertEquals(expected, SeveredPieces.thrown(look, invisible, hidden));
+      final boolean look,
+      final boolean invisible,
+      final boolean hidden,
+      final PieceFate fate,
+      final boolean expected) {
+    assertEquals(expected, SeveredPieces.thrown(look, invisible, hidden, fate));
   }
 
   @ParameterizedTest(name = "blow {0}, outward ({1}, {2}) -> ({3}, {4})")
