@@ -11,10 +11,12 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
@@ -96,6 +98,37 @@ public final class GoreAimGameTest implements FabricGameTest {
               Bodies.state(husk).parts().keySet(), Set.of(BodyPart.HEAD), "the parts it lost");
           GoreKit.finish(context, fighter);
         });
+  }
+
+  @GameTest(
+      templateName = GoreKit.ARENA,
+      batchId = "GoreAimGameTest.aTotemKeepsAHeadOnUnlessTheModSaysItIsNotUsed",
+      tickLimit = START + 5)
+  public void aTotemKeepsAHeadOnUnlessTheModSaysItIsNotUsed(final TestContext context) {
+    GoreKit.settings(context, GoreKit.CERTAIN);
+    final ServerPlayerEntity fighter = GoreKit.fighter(context, Items.IRON_SWORD);
+    context.runAtTick(
+        START,
+        () -> {
+          context.assertFalse(
+              losesItsHead(context, fighter, GoreFixtures.BEHEADED), "the totem keeps the head on");
+          context.assertTrue(
+              losesItsHead(context, fighter, GoreFixtures.BEHEADED_PAST_TOTEM),
+              "the head comes off a victim its mod saves without the totem");
+          GoreKit.finish(context, fighter);
+        });
+  }
+
+  private static boolean losesItsHead(
+      final TestContext context, final ServerPlayerEntity fighter, final String tag) {
+    final HuskEntity husk = GoreKit.husk(context, BLOW - 1.0F);
+    husk.setStackInHand(Hand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+    husk.addCommandTag(tag);
+    GoreKit.aim(fighter, husk, HEAD, TRUNK);
+    GoreKit.hit(husk, GoreKit.blowFrom(fighter), BLOW);
+    final boolean lost = Bodies.state(husk).missing(BodyPart.HEAD);
+    husk.discard();
+    return lost;
   }
 
   @GameTest(

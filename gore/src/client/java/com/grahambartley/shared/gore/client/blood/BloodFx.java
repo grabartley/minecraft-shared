@@ -50,6 +50,7 @@ public final class BloodFx {
   }
 
   static final int POOL_REACH = 2;
+  static final float REDUCED_SHARE = 0.5F;
 
   private BloodFx() {}
 
@@ -73,6 +74,10 @@ public final class BloodFx {
 
   static boolean drawn(final GoreLevel gore, final ParticlesMode particles) {
     return SplatterLook.of(gore).drawn() && particles != ParticlesMode.MINIMAL;
+  }
+
+  static boolean loneDropDrawn(final GoreLevel gore, final float roll) {
+    return SplatterLook.of(gore).drawn() && (gore == GoreLevel.FULL || roll < REDUCED_SHARE);
   }
 
   static int share(final GoreLevel gore, final ParticlesMode particles, final int drops) {

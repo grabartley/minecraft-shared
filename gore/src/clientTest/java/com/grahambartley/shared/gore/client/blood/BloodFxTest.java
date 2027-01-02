@@ -46,6 +46,20 @@ class BloodFxTest {
     assertEquals(look, burst.look());
   }
 
+  @ParameterizedTest(name = "gore {0}, roll {1}: drawn {2}")
+  @CsvSource({
+    "FULL, 0.0, true",
+    "FULL, 0.99, true",
+    "REDUCED, 0.0, true",
+    "REDUCED, 0.49, true",
+    "REDUCED, 0.5, false",
+    "OFF, 0.0, false"
+  })
+  @DisplayName("a mod's own drop is drawn by the gore option, half of them when it is reduced")
+  void loneDrops(final GoreLevel gore, final float roll, final boolean drawn) {
+    assertEquals(drawn, BloodFx.loneDropDrawn(gore, roll));
+  }
+
   @ParameterizedTest(name = "gore {0}, particles {1}")
   @EnumSource(GoreLevel.class)
   @DisplayName("a spray with no drops, such as a bloodless body's cut, draws nothing")

@@ -18,8 +18,10 @@ public final class Sprays {
 
   public static float yaw(final LivingEntity entity, final DamageSource source) {
     final Entity from = source.getSource() != null ? source.getSource() : source.getAttacker();
-    return from == null
-        ? Float.NaN
-        : SprayRules.sprayYaw(entity.getX() - from.getX(), entity.getZ() - from.getZ());
+    return from == null ? Float.NaN : yaw(entity, from);
+  }
+
+  public static float yaw(final Entity entity, final Entity from) {
+    return SprayRules.sprayYaw(entity.getX() - from.getX(), entity.getZ() - from.getZ());
   }
 }
