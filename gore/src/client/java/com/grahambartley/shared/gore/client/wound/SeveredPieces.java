@@ -112,10 +112,12 @@ public final class SeveredPieces {
   private static void spawn(
       final ClientWorld world, final LivingEntity living, final BodyPart part, final long now) {
     final Optional<WoundLook> look = WoundLooks.ofPiece(GoreOptions.level());
+    final PieceFate fate = GoreClientEvents.PIECE_FATE.invoker().fate(living, PieceFate.FADES);
     if (!thrown(
         look.isPresent(),
         living.isInvisible(),
-        GoreClientEvents.BODY_HIDDEN.invoker().hidden(living))) {
+        GoreClientEvents.BODY_HIDDEN.invoker().hidden(living),
+        fate)) {
       return;
     }
     final Optional<PieceModel> model = PieceModels.of(living, part);
@@ -133,7 +135,7 @@ public final class SeveredPieces {
         new SeveredPiece(
             model.get(),
             look.get(),
-            GoreClientEvents.PIECE_FATE.invoker().fate(living, PieceFate.FADES),
+            fate,
             living.bodyYaw,
             PieceFlight.thrown(
                 WoundBleeds.site(world, living, part),
@@ -188,8 +190,12 @@ public final class SeveredPieces {
         .toList();
   }
 
-  static boolean thrown(final boolean lookShown, final boolean invisible, final boolean hidden) {
-    return lookShown && !invisible && !hidden;
+  static boolean thrown(
+      final boolean lookShown,
+      final boolean invisible,
+      final boolean hidden,
+      final PieceFate fate) {
+    return lookShown && !invisible && !hidden && fate != PieceFate.NONE;
   }
 
   static Vec3d velocity(final float blowYaw, final Vec3d outward, final Vec3d body) {
