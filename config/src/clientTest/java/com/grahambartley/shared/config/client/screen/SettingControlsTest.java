@@ -1,6 +1,7 @@
 package com.grahambartley.shared.config.client.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -44,9 +45,9 @@ class SettingControlsTest {
 
   private static final int VANILLA_EDITABLE = 0xE0E0E0;
   private static final int VANILLA_UNEDITABLE = 0x707070;
+  private static final TextRenderer FONT = font();
 
   private final TestSpecs specs = new TestSpecs();
-  private static final TextRenderer FONT = mock(TextRenderer.class);
 
   static Stream<Arguments> typed() {
     return Stream.of(
@@ -106,6 +107,12 @@ class SettingControlsTest {
     assertEquals(SettingControls.Choice.FIELD, SettingControls.Choice.of(specs.delay.kind()));
   }
 
+  private static TextRenderer font() {
+    final TextRenderer font = mock(TextRenderer.class);
+    when(font.trimToWidth(anyString(), anyInt())).thenAnswer(call -> call.getArgument(0));
+    return font;
+  }
+
   private static DeclaredSetting<Integer> customField() {
     final DeclaredSetting<Integer> setting =
         DeclaredSetting.integer("field", 5, 0, 99999).customRow();
@@ -132,7 +139,6 @@ class SettingControlsTest {
   @DisplayName("a text field is grey and inactive only for a player who cannot edit it")
   void readOnlyField(
       final DeclaredSetting<Integer> setting, final boolean editable, final int colour) {
-    when(FONT.trimToWidth(anyString(), anyInt())).thenAnswer(call -> call.getArgument(0));
     final DrawContext context = mock(DrawContext.class);
 
     final TextFieldWidget field = (TextFieldWidget) controls(setting, editable).create(setting);
@@ -141,6 +147,22 @@ class SettingControlsTest {
     assertEquals(editable, field.active);
     verify(context)
         .drawTextWithShadow(eq(FONT), any(OrderedText.class), anyInt(), anyInt(), eq(colour));
+  }
+
+  @Test
+  @DisplayName("a custom control its mod turned off stays off for a player who can edit")
+  void customControlTurnedOff() {
+    final DeclaredSetting<Integer> setting =
+        DeclaredSetting.integer("off", 5, 0, 99999).customRow();
+    CustomRow.register(
+        setting,
+        row -> {
+          final TextFieldWidget field = new TextFieldWidget(FONT, 0, 0, 100, 20, Text.empty());
+          field.active = false;
+          return field;
+        });
+
+    assertFalse(controls(setting, true).create(setting).active);
   }
 
   private SettingControls controls(final DeclaredSetting<?> setting, final boolean editable) {
